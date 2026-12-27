@@ -13,6 +13,8 @@ Hace falta Java 21.
 
 En GitHub se arma solo con cada cambio: pestaña Actions, "Armar", y al final `moonlight-cielo`.
 
+Al empujar algo a la rama `vistas`, GitHub abre el juego, lo recorre y deja las capturas en la rama `capturas`.
+
 Sin Minecraft:
 
     python3 arte/verificar.py --muestras    # revisa las texturas y arma arte/muestras/texturas.png
