@@ -200,6 +200,49 @@ cambio = {P["w"]: P["s"], P["h"]: P["r"], P["c"]: P["V"], P["b"]: P["v"], P["a"]
 for y in range(16):
     for x in range(16): ee.putpixel((x, y), cambio.get(ee.getpixel((x, y)), ee.getpixel((x, y))))
 guardar("item/espada_eclipse", ee)
+# Vigía, fruta y selenita
+def panel(tapa):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            o = min(x, y, 15 - x, 15 - y); r = math.hypot(x - 7.5, y - 7.5)
+            c = "n" if o == 0 else "c" if o == 1 and y < 8 else "b" if o == 1 else "a" if (x + y) % 5 else "m"
+            if (x in (3, 12)) and (y in (3, 12)): c = "s"
+            if tapa: c = "n" if r < 2.6 else "h" if r < 3.6 else "V" if r < 4.6 else c
+            elif 4 < x < 11 and 6 < y < 9: c = "r" if x % 2 else "V"
+            im.putpixel((x, y), P[c])
+    return im
+guardar("block/vigia_estelar", panel(False)); guardar("block/vigia_estelar_arriba", panel(True))
+sel = Image.open(T / "block/piedra_lunar.png").convert("RGBA")
+for x, y in ((2, 3), (9, 1), (6, 7), (12, 9), (3, 12)):
+    for i, j, c in ((1, 0, "w"), (0, 1, "s"), (1, 1, "w"), (2, 1, "l"), (1, 2, "r"), (2, 2, "V"), (0, 2, "l")): sel.putpixel((x + i, y + j), P[c])
+guardar("block/mineral_selenita", sel)
+mapa("item/selenita", dibujo("     nn", "    nwsn", "   nwsswn", "  nwsslln", " nwssllrn", " nssllrVn", "  nllrVn", "   nrVn", "    nn"))
+mapa("item/fruta_estelar", dibujo("     nn", "    nbbn nn", "     nbnbbn", "    nnnnbn", "  nnllrrnn", " nllwlrrrVn", " nlwslrrsVn", " nlllrsrrVn", " nrlrrrrVVn", " nrrsrrVVvn", "  nVrrVVvn", "   nnVvnn", "     nn"))
+for edad in range(3):
+    im = Image.new("RGBA", (16, 16)); az = random.Random(4)
+    alto = (6, 10, 13)[edad]
+    for y in range(alto):
+        ancho = int((3 + edad * 1.5) * math.sin(math.pi * min(1, (y + 2) / (alto + 1))) + 1.5)
+        for x in range(8 - ancho, 8 + ancho):
+            if az.random() < .84: im.putpixel((x, 15 - y), P[az.choice("vvVVab") if y < alto - 2 else az.choice("Vlc")])
+    if edad == 1: brotes = ((5, 9), (10, 11))
+    elif edad == 2: brotes = ((4, 8), (10, 6), (7, 11), (11, 11))
+    else: brotes = ()
+    for x, y in brotes:
+        im.putpixel((x, y), P["s" if edad == 2 else "l"])
+        if edad == 2:
+            for i, j, c in ((1, 0, "r"), (0, 1, "r"), (1, 1, "r"), (2, 1, "V"), (1, 2, "V")): im.putpixel((x + i, y + j), P[c])
+    guardar(f"block/arbusto_estelar_{edad}", im)
+tonos = {P["w"]: P["w"], P["h"]: P["s"], P["c"]: P["l"], P["b"]: P["r"], P["a"]: P["V"], P["m"]: P["v"]}
+def tenir(de, a):
+    im = Image.open(T / f"{de}.png").convert("RGBA")
+    for y in range(im.height):
+        for x in range(im.width): im.putpixel((x, y), tonos.get(im.getpixel((x, y)), im.getpixel((x, y))))
+    guardar(a, im)
+for de, a in (("casco_lunar", "casco"), ("pechera_lunar", "pechera"), ("pantalones_lunares", "pantalones"), ("botas_lunares", "botas")): tenir(f"item/{de}", f"item/{a}_selenita")
+for n in (1, 2): tenir(f"models/armor/lunar_layer_{n}", f"models/armor/selenita_layer_{n}")
+
 def luna(u, v):
     x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); R = .62
     crateres = [(-.2, -.22, .17), (.18, .1, .22), (-.1, .32, .12), (.3, -.28, .1), (-.38, .08, .09), (.02, -.42, .08), (.36, .34, .08), (-.32, .34, .07)]

@@ -3,12 +3,14 @@ package moonlight.prueba;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.UUID;
+import moonlight.cielo.Cometa;
 import moonlight.cielo.Crater;
 import moonlight.cielo.CristalBloque;
 import moonlight.cielo.Fragmentos;
 import moonlight.cielo.Memoria;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
+import moonlight.cielo.VigiaBloque;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.criatura.MedusaEstelar;
 import moonlight.cielo.mar.Eclipse;
@@ -178,16 +180,38 @@ public final class MoonLightPrueba {
         });
     }
 
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void elVigiaRevientaElFragmento(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var vigia = ayuda.absolutePos(BlockPos.ZERO).above(160);
+        for (var donde : BlockPos.betweenClosed(vigia.offset(-3, -1, -3), vigia.offset(3, -1, 3))) {
+            mundo.setBlockAndUpdate(donde, Blocks.DIRT.defaultBlockState());
+        }
+        mundo.setBlockAndUpdate(vigia, Registro.VIGIA.get().defaultBlockState().setValue(VigiaBloque.CARGA, 1));
+        ayuda.assertTrue(Memoria.de(mundo.getServer()).vigias().contains(vigia), "el mundo no lo recuerda");
+        Cometa.lanzarA(mundo, vigia.offset(2, -1, 2), true);
+        ayuda.runAfterDelay(100, () -> {
+            ayuda.assertTrue(mundo.getBlockState(vigia.offset(2, -1, 2)).is(Blocks.DIRT), "el fragmento llegó al suelo");
+            ayuda.assertTrue(mundo.getBlockState(vigia).getValue(VigiaBloque.CARGA) == 0, "no gastó la carga");
+            var restos = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(vigia).inflate(8), o -> o.getItem().is(Registro.FRAGMENTO_COMETA.get()));
+            ayuda.assertTrue(restos.size() == 1 && restos.getFirst().getItem().getCount() == 2, "no dejó los restos");
+            restos.forEach(ItemEntity::discard);
+            mundo.setBlockAndUpdate(vigia, Blocks.AIR.defaultBlockState());
+            ayuda.assertTrue(!Memoria.de(mundo.getServer()).vigias().contains(vigia), "al sacarlo, el mundo lo sigue recordando");
+            ayuda.succeed();
+        });
+    }
+
     /** Un error en un JSON no detiene el juego: solo desaparece la receta. Por eso se cuentan. */
     @GameTest(template = "vacio")
     public static void lasRecetasYElBotinCargan(GameTestHelper ayuda) {
         var servidor = ayuda.getLevel().getServer();
         long recetas = servidor.getRecipeManager().getRecipes().stream()
             .filter(receta -> receta.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(recetas == 17, "cargaron " + recetas + " recetas de 17");
+        ayuda.assertTrue(recetas == 22, "cargaron " + recetas + " recetas de 22");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(logros == 7, "cargaron " + logros + " logros de 7");
+        ayuda.assertTrue(logros == 9, "cargaron " + logros + " logros de 9");
         var crecido = Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(CristalBloque.EDAD, 2);
         var suelta = net.minecraft.world.level.block.Block.getDrops(crecido, ayuda.getLevel(), ayuda.absolutePos(BlockPos.ZERO), null);
         ayuda.assertTrue(suelta.stream().anyMatch(o -> o.is(Registro.ESQUIRLA_CRISTAL.get())), "el cristal crecido no suelta esquirlas");

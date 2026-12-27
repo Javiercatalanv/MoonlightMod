@@ -1,4 +1,16 @@
 {
+  "grieta": {
+    "subtitle": "subtitulo.moonlight_cielo.grieta",
+    "sounds": [
+      "moonlight_cielo:grieta"
+    ]
+  },
+  "vigia": {
+    "subtitle": "subtitulo.moonlight_cielo.vigia",
+    "sounds": [
+      "moonlight_cielo:vigia"
+    ]
+  },
   "caida": {
     "subtitle": "subtitulo.moonlight_cielo.caida",
     "sounds": [

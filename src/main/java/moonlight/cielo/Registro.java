@@ -82,12 +82,18 @@ public final class Registro {
     public static final DeferredBlock<TelescopioBloque> TELESCOPIO = BLOQUES.registerBlock("telescopio", TelescopioBloque::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noOcclusion().strength(2.5F).sound(SoundType.COPPER));
 
+    public static final DeferredBlock<VigiaBloque> VIGIA = BLOQUES.registerBlock("vigia_estelar", VigiaBloque::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).requiresCorrectToolForDrops().noOcclusion().strength(4F, 1200F)
+            .sound(SoundType.COPPER).lightLevel(estado -> estado.getValue(VigiaBloque.CARGA) == 0 ? 0 : 6 + estado.getValue(VigiaBloque.CARGA)));
+
     public static final DeferredItem<BlockItem> ROCA_COMETA_OBJETO = OBJETOS.registerSimpleBlockItem(ROCA_COMETA);
     public static final DeferredItem<BlockItem> MINERAL_COMETA_OBJETO = OBJETOS.registerSimpleBlockItem(MINERAL_COMETA);
     public static final DeferredItem<BlockItem> BLOQUE_LUNAR_OBJETO = OBJETOS.registerSimpleBlockItem(BLOQUE_LUNAR);
     public static final DeferredItem<BlockItem> CRISTAL_COMETA_OBJETO = OBJETOS.registerSimpleBlockItem(CRISTAL_COMETA);
     public static final DeferredItem<BlockItem> FLOR_LUNAR_OBJETO = OBJETOS.registerSimpleBlockItem(FLOR_LUNAR);
     public static final DeferredItem<BlockItem> TELESCOPIO_OBJETO = OBJETOS.registerSimpleBlockItem(TELESCOPIO);
+
+    public static final DeferredItem<BlockItem> VIGIA_OBJETO = OBJETOS.registerSimpleBlockItem(VIGIA);
 
     public static final DeferredItem<Item> FRAGMENTO_COMETA =
         OBJETOS.registerSimpleItem("fragmento_cometa", new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -122,6 +128,19 @@ public final class Registro {
     public static final DeferredItem<ArmorItem> PANTALONES_LUNARES = armadura("pantalones_lunares", ArmorItem.Type.LEGGINGS);
     public static final DeferredItem<ArmorItem> BOTAS_LUNARES = armadura("botas_lunares", ArmorItem.Type.BOOTS);
 
+    public static final Holder<ArmorMaterial> ARMADURA_SELENITA = MATERIALES.register("selenita", () -> new ArmorMaterial(
+        new EnumMap<>(Map.of(ArmorItem.Type.BOOTS, 3, ArmorItem.Type.LEGGINGS, 6, ArmorItem.Type.CHESTPLATE, 8,
+            ArmorItem.Type.HELMET, 3, ArmorItem.Type.BODY, 11)),
+        20, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Mar.SELENITA.get()),
+        List.of(new ArmorMaterial.Layer(MoonLightCielo.id("selenita"))), 3.5F, 0.08F));
+
+    public static final DeferredItem<ArmorItem> CASCO_SELENITA = armadura("casco_selenita", ARMADURA_SELENITA, ArmorItem.Type.HELMET, 40);
+    public static final DeferredItem<ArmorItem> PECHERA_SELENITA =
+        armadura("pechera_selenita", ARMADURA_SELENITA, ArmorItem.Type.CHESTPLATE, 40);
+    public static final DeferredItem<ArmorItem> PANTALONES_SELENITA =
+        armadura("pantalones_selenita", ARMADURA_SELENITA, ArmorItem.Type.LEGGINGS, 40);
+    public static final DeferredItem<ArmorItem> BOTAS_SELENITA = armadura("botas_selenita", ARMADURA_SELENITA, ArmorItem.Type.BOOTS, 40);
+
     public static final Supplier<AttachmentType<Observador>> OBSERVADOR = ADJUNTOS.register("observador",
         () -> AttachmentType.builder(() -> Observador.NUEVO).serialize(Observador.CODEC).copyOnDeath().build());
 
@@ -140,7 +159,11 @@ public final class Registro {
     private Registro() {}
 
     private static DeferredItem<ArmorItem> armadura(String nombre, ArmorItem.Type parte) {
-        return OBJETOS.registerItem(nombre, p -> new ArmorItem(ARMADURA, parte, p.durability(parte.getDurability(35))));
+        return armadura(nombre, ARMADURA, parte, 35);
+    }
+
+    private static DeferredItem<ArmorItem> armadura(String nombre, Holder<ArmorMaterial> material, ArmorItem.Type parte, int aguante) {
+        return OBJETOS.registerItem(nombre, p -> new ArmorItem(material, parte, p.durability(parte.getDurability(aguante))));
     }
 
     static void registrar(IEventBus bus) {

@@ -46,6 +46,20 @@
     "block/farol_estelar_apagado": {"tamano":[16,16],"tipo":"opaca"},
     "item/corazon_eclipse": {"tamano":[16,16],"tipo":"recorte"},
     "item/espada_eclipse": {"tamano":[16,16],"tipo":"recorte"},
+    "block/vigia_estelar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/vigia_estelar_arriba": {"tamano":[16,16],"tipo":"opaca"},
+    "block/mineral_selenita": {"tamano":[16,16],"tipo":"opaca"},
+    "block/arbusto_estelar_0": {"tamano":[16,16],"tipo":"recorte"},
+    "block/arbusto_estelar_1": {"tamano":[16,16],"tipo":"recorte"},
+    "block/arbusto_estelar_2": {"tamano":[16,16],"tipo":"recorte"},
+    "item/selenita": {"tamano":[16,16],"tipo":"recorte"},
+    "item/fruta_estelar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/casco_selenita": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pechera_selenita": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pantalones_selenita": {"tamano":[16,16],"tipo":"recorte"},
+    "item/botas_selenita": {"tamano":[16,16],"tipo":"recorte"},
+    "models/armor/selenita_layer_1": {"tamano":[64,32],"tipo":"recorte"},
+    "models/armor/selenita_layer_2": {"tamano":[64,32],"tipo":"recorte"},
     "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
   }
 }

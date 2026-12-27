@@ -10,6 +10,8 @@ public final class Sonidos {
     static final DeferredRegister<SoundEvent> TODOS = DeferredRegister.create(Registries.SOUND_EVENT, MoonLightCielo.ID);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CAIDA = sonido("caida");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIETA = sonido("grieta");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIGIA = sonido("vigia");
     public static final DeferredHolder<SoundEvent, SoundEvent> DESCUBRIR = sonido("descubrir");
     public static final DeferredHolder<SoundEvent, SoundEvent> HILO = sonido("hilo");
     public static final DeferredHolder<SoundEvent, SoundEvent> FAROL = sonido("farol");

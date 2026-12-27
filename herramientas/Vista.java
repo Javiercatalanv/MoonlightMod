@@ -24,6 +24,18 @@ final class Vista {
             Estela.nucleo(c[0], c[1], c[2], 3, 1, new Trazo(nucleo));
             guardar("arte/muestras/cometa_" + (e + 1) + ".png");
         }
+        float[] momentos = {1.6F, 2.75F, 4.6F, 30};
+        for (int e = 0; e < momentos.length; e++) {
+            fondo();
+            float s = momentos[e], hora = 13400 + s * 20;
+            Estela.grieta(s, 1, new Trazo(estrella));
+            Estela.fogonazo(s, 1, new Trazo(nucleo));
+            if (s > Estela.SE_ROMPE) {
+                Estela.cola(Estela.empuje(s), Estela.atras(s), hora, 0, s, 1, new Trazo(estela));
+                Estela.nucleo(Estela.empuje(s), Estela.atras(s), hora, 0, s, 1, new Trazo(nucleo));
+            }
+            guardar("arte/muestras/grieta_" + (e + 1) + ".png");
+        }
     }
 
     static void fondo() {

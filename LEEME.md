@@ -26,7 +26,8 @@ Sin Minecraft:
 
 En un mundo creativo con trucos:
 
-1. `/time set 14000` y `/moonlight noche 1`. Mira al sureste. Repite con 4 y con 8 para verlo crecer.
+1. `/time set 13300` y `/moonlight noche 1`. Mira al sureste: a los pocos segundos se rompe el cielo y entra el
+   cometa. Con 4 y con 8 lo ves crecer.
 2. `/moonlight noche 8` y `/time set 14400`: a los pocos segundos se parte y empiezan a caer fragmentos.
 3. `/moonlight caida`: cae uno ahora. Lejos del punto de aparición abre un cráter; cerca, queda como objeto.
 4. Pon un telescopio bajo cielo abierto y úsalo de noche.
@@ -34,6 +35,11 @@ En un mundo creativo con trucos:
 
 6. Criaturas: están los huevos en la pestaña MoonLight. El zorro se domestica con flores lunares.
 7. `/moonlight mar` lleva al Mar de la Luna sin portal. Al sur de la llegada, cruzando el puente, está el altar.
+
+## Cuidar la casa
+
+El vigía estelar revienta en el aire los fragmentos que van a caer a menos de 64 bloques. Se carga con esquirlas
+de cristal: cada disparo gasta una y caben 8. Agachado se ponen todas de una vez.
 
 ## El Mar de la Luna
 
@@ -45,6 +51,9 @@ En un mundo creativo con trucos:
    Tiene tres fases y no se puede saltar ninguna. Desde la segunda, los faroles se vuelven a apagar si se demoran
    y sale una onda por el suelo que se esquiva saltando.
 5. En una mesa de herrería: bloque lunar, espada lunar y corazón del Eclipse.
+
+Solo ahí hay fruta estelar, que hace saltar alto, caer lento y domestica a un zorro a la primera, y selenita: en
+una mesa de herrería, lingote lunar, pieza de armadura lunar y selenita.
 
 Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.
 

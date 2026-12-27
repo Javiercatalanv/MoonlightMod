@@ -2,6 +2,7 @@ package moonlight.cielo.criatura;
 
 import moonlight.cielo.Registro;
 import moonlight.cielo.Sonidos;
+import moonlight.cielo.mar.Mar;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 
-/** Se domestica con flores lunares. Sigue, defiende y se sienta cuando se le pide. */
+/** Se domestica con flores lunares, y a la primera con una fruta estelar. Sigue, defiende y se sienta cuando se le pide. */
 public final class ZorroLunar extends TamableAnimal {
     public ZorroLunar(EntityType<? extends ZorroLunar> tipo, Level mundo) {
         super(tipo, mundo);
@@ -48,7 +49,7 @@ public final class ZorroLunar extends TamableAnimal {
         goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.1, 10, 2));
-        goalSelector.addGoal(5, new TemptGoal(this, 1, Ingredient.of(Registro.FLOR_LUNAR.get()), false));
+        goalSelector.addGoal(5, new TemptGoal(this, 1, Ingredient.of(Registro.FLOR_LUNAR.get(), Mar.FRUTA.get()), false));
         goalSelector.addGoal(6, new BreedGoal(this, 1));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.9));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8));
@@ -59,7 +60,7 @@ public final class ZorroLunar extends TamableAnimal {
 
     @Override
     public boolean isFood(ItemStack objeto) {
-        return objeto.is(Registro.FLOR_LUNAR_OBJETO.get());
+        return objeto.is(Registro.FLOR_LUNAR_OBJETO.get()) || objeto.is(Mar.FRUTA.get());
     }
 
     @Override
@@ -67,8 +68,9 @@ public final class ZorroLunar extends TamableAnimal {
         var objeto = persona.getItemInHand(mano);
         if (!isTame() && isFood(objeto)) {
             if (!level().isClientSide) {
+                boolean seguro = objeto.is(Mar.FRUTA.get());
                 objeto.consume(1, persona);
-                if (random.nextInt(3) == 0) {
+                if (seguro || random.nextInt(3) == 0) {
                     tame(persona);
                     setOrderedToSit(true);
                     level().broadcastEntityEvent(this, (byte) 7);

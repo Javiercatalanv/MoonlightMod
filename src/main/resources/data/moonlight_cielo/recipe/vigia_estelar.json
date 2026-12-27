@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ele",
+    "rdr",
+    "rrr"
+  ],
+  "key": {
+    "e": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    "l": {
+      "item": "moonlight_cielo:lingote_lunar"
+    },
+    "r": {
+      "item": "moonlight_cielo:roca_cometa"
+    },
+    "d": {
+      "item": "minecraft:dispenser"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:vigia_estelar",
+    "count": 1
+  }
+}

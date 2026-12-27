@@ -3,6 +3,8 @@ package moonlight.cielo;
 import moonlight.cielo.logica.Luna;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -12,11 +14,13 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** La luna mejora las herramientas y protege a quien lleva la armadura completa. */
 public final class EquipoLunar {
     public static final TagKey<Item> HERRAMIENTAS = TagKey.create(Registries.ITEM, MoonLightCielo.id("herramientas_lunares"));
     public static final TagKey<Item> ARMADURA = TagKey.create(Registries.ITEM, MoonLightCielo.id("armadura_lunar"));
+    public static final TagKey<Item> SELENITA = TagKey.create(Registries.ITEM, MoonLightCielo.id("armadura_selenita"));
     private static final EquipmentSlot[] PARTES = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     /** Las que siempre rinden como en luna llena. */
@@ -43,11 +47,22 @@ public final class EquipoLunar {
         if (evento.getSource().getDirectEntity() instanceof Player persona && persona.getMainHandItem().is(HERRAMIENTAS)) {
             evento.setAmount(evento.getAmount() * (1 + Luna.mejora(brillo(persona.getMainHandItem(), persona.level()))));
         }
-        if (completa(evento.getEntity())) evento.setAmount(evento.getAmount() * (1 - Luna.proteccion(brillo)));
+        if (completa(evento.getEntity(), SELENITA)) evento.setAmount(evento.getAmount() * (1 - Luna.MAXIMO_ARMADURA));
+        else if (completa(evento.getEntity(), ARMADURA)) evento.setAmount(evento.getAmount() * (1 - Luna.proteccion(brillo)));
     }
 
-    private static boolean completa(LivingEntity quien) {
-        for (var parte : PARTES) if (!quien.getItemBySlot(parte).is(ARMADURA)) return false;
+    /** Con la selenita completa, agacharse en el aire es planear. */
+    @SubscribeEvent
+    static void planear(PlayerTickEvent.Post evento) {
+        var persona = evento.getEntity();
+        if (persona.level().isClientSide || persona.onGround() || !persona.isShiftKeyDown() || persona.getAbilities().flying
+            || persona.isInWater() || !completa(persona, SELENITA)) return;
+        persona.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 8, 0, true, false, false));
+        persona.resetFallDistance();
+    }
+
+    private static boolean completa(LivingEntity quien, TagKey<Item> cual) {
+        for (var parte : PARTES) if (!quien.getItemBySlot(parte).is(cual)) return false;
         return true;
     }
 }

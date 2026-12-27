@@ -99,6 +99,10 @@ public final class Vistas {
                     .defaultBlockState(), 2);
             }
         }, 60);
+        cielo("0a_triza", 1, 13400 + 34);
+        cielo("0b_estalla", 1, 13400 + 52);
+        cielo("0c_sale", 1, 13400 + 84);
+        cielo("0d_abierta", 1, 13400 + 600);
         cielo("1_noche_1", 1, 16000);
         cielo("2_noche_4", 4, 16000);
         cielo("3_noche_8", 8, 14300);
@@ -135,6 +139,12 @@ public final class Vistas {
                 mundo.setBlockAndUpdate(base.offset(-8 + e, 0, 0),
                     Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(moonlight.cielo.CristalBloque.EDAD, e));
             }
+            mundo.setBlockAndUpdate(base.offset(-6, 0, -2), Registro.VIGIA.get().defaultBlockState().setValue(moonlight.cielo.VigiaBloque.CARGA, 8));
+            mundo.setBlockAndUpdate(base.offset(-9, 0, -2), Mar.MINERAL_SELENITA.get().defaultBlockState());
+            for (int e = 0; e < 3; e++) {
+                mundo.setBlockAndUpdate(base.offset(-11 + e, -1, -1), Mar.POLVO.get().defaultBlockState());
+                mundo.setBlockAndUpdate(base.offset(-11 + e, 0, -1), Mar.ARBUSTO.get().defaultBlockState().setValue(moonlight.cielo.mar.ArbustoBloque.EDAD, e));
+            }
             mundo.setBlockAndUpdate(base.offset(-4, 0, 0),
                 Registro.TELESCOPIO.get().defaultBlockState().setValue(TelescopioBloque.HACIA, Direction.WEST));
         }, 20);
@@ -156,6 +166,13 @@ public final class Vistas {
         mirar(-8, 0, -8, 180, 5);
         cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 20);
         foto("8_armadura_frente");
+        servidor((mundo, jugador) -> {
+            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_SELENITA.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_SELENITA.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_SELENITA.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_SELENITA.get().getDefaultInstance());
+        }, 20);
+        foto("8b_selenita");
         cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 20);
         foto("9_armadura_espalda");
         cliente(() -> {
@@ -229,6 +246,16 @@ public final class Vistas {
             }
         }, 60);
         foto("20b_eclipse_vencido");
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            int[] hay = new int[2];
+            for (var donde : BlockPos.betweenClosed(-80, 4, -80, 80, 120, 80)) {
+                var estado = mar.getBlockState(donde);
+                if (estado.is(Mar.ARBUSTO.get())) hay[0]++;
+                if (estado.is(Mar.MINERAL_SELENITA.get())) hay[1]++;
+            }
+            System.out.println("EN 100 TROZOS: " + hay[0] + " arbustos y " + hay[1] + " de selenita");
+        }, 60);
         // Buscar una ruina que el mundo haya puesto solo.
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();

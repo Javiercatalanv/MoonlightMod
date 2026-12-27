@@ -8,6 +8,8 @@ public record Ciclo(long inicio, int largo) {
     /** La Noche del Cometa: entre estas horas se parte y cae. */
     public static final int CAIDA_DESDE = 14500;
     public static final int CAIDA_HASTA = 18500;
+    /** La primera noche, a esta hora se rompe el cielo y entra el cometa. */
+    public static final int GRIETA = 13400;
 
     public static long dia(long tiempo) {
         return Math.floorDiv(tiempo, (long) DIA);
@@ -35,6 +37,11 @@ public record Ciclo(long inicio, int largo) {
     public boolean cayendo(long tiempo) {
         int hora = hora(tiempo);
         return noche(tiempo) == largo && hora >= CAIDA_DESDE && hora < CAIDA_HASTA;
+    }
+
+    /** Segundos desde que se rompió el cielo; negativo si falta, o si no es la primera noche. */
+    public static float grieta(int noche, float hora) {
+        return noche == 1 ? (hora - GRIETA) / 20F : -1;
     }
 
     /** A qué hora cae cada fragmento, repartidos en la ventana. */

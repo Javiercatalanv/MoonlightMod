@@ -2,8 +2,10 @@ package moonlight.cielo;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -27,6 +29,9 @@ public final class Memoria extends SavedData {
     private int caidos;
     /** Cuántos cometas han caído en este mundo. */
     private int numero;
+    /** El último cometa que rompió el cielo. */
+    private long grieta = SIN_EMPEZAR;
+    private final Set<BlockPos> vigias = new HashSet<>();
     /** Si ya se armó la isla de llegada del Mar de la Luna. */
     private boolean isla;
     /** Dónde abrió cada cráter y de qué cometa fue, del más viejo al más nuevo. */
@@ -48,6 +53,7 @@ public final class Memoria extends SavedData {
     public void empezar(long dia) {
         inicio = dia;
         cometa = SIN_EMPEZAR;
+        grieta = SIN_EMPEZAR;
         caidos = 0;
         setDirty();
     }
@@ -61,6 +67,23 @@ public final class Memoria extends SavedData {
             setDirty();
         }
         return caidos;
+    }
+
+    public boolean seRompio(long cual) {
+        return grieta == cual;
+    }
+
+    public void rompio(long cual) {
+        grieta = cual;
+        setDirty();
+    }
+
+    public Set<BlockPos> vigias() {
+        return vigias;
+    }
+
+    public void vigila(BlockPos donde, boolean esta) {
+        if (esta ? vigias.add(donde.immutable()) : vigias.remove(donde)) setDirty();
     }
 
     public boolean hayIsla() {
@@ -141,6 +164,8 @@ public final class Memoria extends SavedData {
         datos.putInt("caidos", caidos);
         datos.putInt("numero", numero);
         datos.putBoolean("isla", isla);
+        datos.putLong("grieta", grieta);
+        datos.putLongArray("vigias", vigias.stream().mapToLong(BlockPos::asLong).toArray());
         datos.putLongArray("crateres", crateres.stream().mapToLong(marca -> marca.donde.asLong()).toArray());
         datos.putIntArray("crateres_cometa", crateres.stream().mapToInt(Marca::cometa).toArray());
         var dibujos = new CompoundTag();
@@ -163,6 +188,8 @@ public final class Memoria extends SavedData {
         memoria.caidos = datos.getInt("caidos");
         memoria.numero = datos.getInt("numero");
         memoria.isla = datos.getBoolean("isla");
+        if (datos.contains("grieta")) memoria.grieta = datos.getLong("grieta");
+        for (long vigia : datos.getLongArray("vigias")) memoria.vigias.add(BlockPos.of(vigia));
         long[] lugares = datos.getLongArray("crateres");
         int[] cometas = datos.getIntArray("crateres_cometa");
         for (int n = 0; n < Math.min(lugares.length, cometas.length); n++) {

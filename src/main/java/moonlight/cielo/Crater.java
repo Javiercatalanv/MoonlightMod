@@ -127,8 +127,12 @@ public final class Crater {
 
     /** Cuando no hay dónde abrir uno: el fragmento queda en el suelo y no rompe nada. */
     static void soltar(ServerLevel mundo, BlockPos suelo) {
+        soltar(mundo, suelo, 3);
+    }
+
+    static void soltar(ServerLevel mundo, BlockPos suelo, int cuantos) {
         var objeto = new ItemEntity(mundo, suelo.getX() + 0.5, suelo.getY() + 1.2, suelo.getZ() + 0.5,
-            Fragmentos.de(Memoria.de(mundo.getServer()).numero(), 3));
+            Fragmentos.de(Memoria.de(mundo.getServer()).numero(), cuantos));
         objeto.setGlowingTag(true);
         mundo.addFreshEntity(objeto);
     }

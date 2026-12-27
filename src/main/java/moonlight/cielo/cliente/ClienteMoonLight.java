@@ -5,6 +5,7 @@ import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.logica.Luna;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -31,6 +33,18 @@ public final class ClienteMoonLight {
     static void dibujar(RenderLevelStageEvent evento) {
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) CieloCliente.dibujar(evento);
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) HiloCliente.dibujar(evento);
+    }
+
+    /** Un remezón corto. Respeta la opción de efectos de distorsión del juego. */
+    @SubscribeEvent
+    static void temblar(ViewportEvent.ComputeCameraAngles evento) {
+        float parcial = (float) evento.getPartialTick();
+        float fuerza = CieloCliente.temblor(parcial) * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+        if (fuerza < 0.01F) return;
+        double t = (evento.getCamera().getEntity().tickCount + parcial) * 1.9;
+        evento.setPitch(evento.getPitch() + fuerza * 1.1F * (float) Math.sin(t * 1.3));
+        evento.setYaw(evento.getYaw() + fuerza * 0.8F * (float) Math.sin(t * 1.7 + 1));
+        evento.setRoll(evento.getRoll() + fuerza * 0.9F * (float) Math.sin(t + 2));
     }
 
     @SubscribeEvent
@@ -51,6 +65,9 @@ public final class ClienteMoonLight {
         if (evento.getItemStack().is(EquipoLunar.HERRAMIENTAS)) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.luna", Math.round(Luna.mejora(EquipoLunar.brillo(evento.getItemStack(), evento.getEntity().level())) * 100))
                 .withStyle(ChatFormatting.AQUA));
+        } else if (evento.getItemStack().is(EquipoLunar.SELENITA)) {
+            evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.selenita", Math.round(Luna.MAXIMO_ARMADURA * 100)).withStyle(ChatFormatting.AQUA));
+            evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.planear").withStyle(ChatFormatting.LIGHT_PURPLE));
         } else if (evento.getItemStack().is(EquipoLunar.ARMADURA)) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.armadura", Math.round(Luna.proteccion(brillo) * 100))
                 .withStyle(ChatFormatting.AQUA));

@@ -1,0 +1,36 @@
+{
+  "parent": "moonlight_cielo:mar",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:pechera_selenita"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.selenita"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.selenita.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:casco_selenita"
+          },
+          {
+            "items": "moonlight_cielo:pechera_selenita"
+          },
+          {
+            "items": "moonlight_cielo:pantalones_selenita"
+          },
+          {
+            "items": "moonlight_cielo:botas_selenita"
+          }
+        ]
+      }
+    }
+  }
+}

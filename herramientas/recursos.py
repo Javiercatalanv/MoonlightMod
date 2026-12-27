@@ -58,6 +58,21 @@ for b in ("piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar", "altar
 for n, padre in (("corazon_eclipse", "item/generated"), ("espada_eclipse", "item/handheld")):
     pon(A / f"models/item/{n}.json", {"parent": mc(padre), "textures": {"layer0": m(f"item/{n}")}})
 
+pon(A / "blockstates/mineral_selenita.json", {"variants": {"": {"model": m("block/mineral_selenita")}}})
+pon(A / "models/block/mineral_selenita.json", {"parent": mc("block/cube_all"), "textures": {"all": m("block/mineral_selenita")}})
+pon(A / "models/item/mineral_selenita.json", {"parent": m("block/mineral_selenita")})
+for e in range(3): cruz(f"arbusto_estelar_{e}")
+pon(A / "blockstates/arbusto_estelar.json", {"variants": {f"edad={e}": {"model": m(f"block/arbusto_estelar_{e}")} for e in range(3)}})
+pon(A / "models/item/arbusto_estelar.json", {"parent": mc("item/generated"), "textures": {"layer0": m("block/arbusto_estelar_2")}})
+SELENITA = ["casco_selenita", "pechera_selenita", "pantalones_selenita", "botas_selenita"]
+for n in ["selenita", "fruta_estelar"] + SELENITA: pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
+def bulto(desde, hasta, lado, arriba): return {"from": desde, "to": hasta, "faces": {c: {"texture": arriba if c in ("up", "down") else lado} for c in ("north", "south", "east", "west", "up", "down")}}
+pon(A / "models/block/vigia_estelar.json", {"parent": mc("block/block"), "textures": {"lado": m("block/vigia_estelar"), "arriba": m("block/vigia_estelar_arriba"),
+    "particle": m("block/vigia_estelar")}, "elements": [bulto([1, 0, 1], [15, 5, 15], "#lado", "#lado"), bulto([5, 5, 5], [11, 16, 11], "#lado", "#arriba"),
+    bulto([4, 9, 4], [12, 12, 12], "#lado", "#lado")]})
+pon(A / "blockstates/vigia_estelar.json", {"variants": {"": {"model": m("block/vigia_estelar")}}})
+pon(A / "models/item/vigia_estelar.json", {"parent": m("block/vigia_estelar")})
+
 # La dimensión: islas flotantes, partiendo de las cuentas de Minecraft para las suyas
 def suma(a, b): return {"type": mc("add"), "argument1": a, "argument2": b}
 def por(a, b): return {"type": mc("mul"), "argument1": a, "argument2": b}
@@ -86,7 +101,7 @@ pon(D / "worldgen/biome/mar_lunar.json", {"has_precipitation": False, "temperatu
         "particle": {"options": {"type": mc("end_rod")}, "probability": .0004}},
     "spawners": {"ambient": [grupo("medusa_estelar", 10, 1, 3)], "axolotls": [], "creature": [], "misc": [], "monster": [grupo("sombra", 10, 1, 2)],
         "underground_water_creature": [], "water_ambient": [], "water_creature": []},
-    "features": [[], [], [m("mar_ruina")], [], [], [], [m("mar_mineral")], [], [], [m("mar_flores"), m("mar_cristales")], []]})
+    "features": [[], [], [m("mar_ruina")], [], [], [], [m("mar_mineral"), m("mar_selenita")], [], [], [m("mar_flores"), m("mar_cristales"), m("mar_arbustos")], []]})
 def rasgo(n, tipo, config, *lugar):
     pon(D / f"worldgen/configured_feature/{n}.json", {"type": tipo, "config": config})
     pon(D / f"worldgen/placed_feature/{n}.json", {"feature": m(n), "placement": list(lugar) + [{"type": mc("biome")}]})
@@ -102,6 +117,10 @@ rasgo("mar_cristales", mc("random_patch"), manchon("cristal_cometa", 26, {"edad"
 rasgo("mar_mineral", mc("ore"), {"size": 6, "discard_chance_on_air_exposure": 0.0, "targets": [{"target": {"predicate_type": mc("block_match"),
     "block": m("piedra_lunar")}, "state": {"Name": m("mineral_cometa")}}]}, {"type": mc("count"), "count": 5}, {"type": mc("in_square")},
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 110}}})
+rasgo("mar_arbustos", mc("random_patch"), manchon("arbusto_estelar", 14, {"edad": "2"}), cada(5), *en_suelo)
+rasgo("mar_selenita", mc("ore"), {"size": 4, "discard_chance_on_air_exposure": 0.0, "targets": [{"target": {"predicate_type": mc("block_match"),
+    "block": m("piedra_lunar")}, "state": {"Name": m("mineral_selenita")}}]}, {"type": mc("count"), "count": 2}, {"type": mc("in_square")},
+    {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 80}}})
 rasgo("mar_ruina", m("ruina"), {}, cada(26), *en_suelo)
 
 # Botín
@@ -115,9 +134,13 @@ def cosa(n, *funciones): return {"type": mc("item"), "name": m(n), **({"function
 def cuantos(a, b): return {"function": mc("set_count"), "count": {"type": mc("uniform"), "min": a, "max": b}}
 fortuna = {"function": mc("apply_bonus"), "enchantment": mc("fortune"), "formula": mc("ore_drops")}
 seda = {"condition": mc("match_tool"), "predicate": {"predicates": {mc("enchantments"): [{"enchantments": mc("silk_touch"), "levels": {"min": 1}}]}}}
-for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio", "piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar"): tabla(n, bolsa(cosa(n), sobrevive))
+for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio", "piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar"): tabla(n, bolsa(cosa(n), sobrevive))
 tabla("mineral_cometa", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_cometa"), "conditions": [seda]},
     cosa("fragmento_cometa", cuantos(1, 3), fortuna, {"function": mc("explosion_decay")})]}))
+tabla("mineral_selenita", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_selenita"), "conditions": [seda]},
+    cosa("selenita", fortuna, {"function": mc("explosion_decay")})]}))
+tabla("arbusto_estelar", bolsa(cosa("arbusto_estelar"), sobrevive), {**bolsa(cosa("fruta_estelar", cuantos(1, 2))), "conditions": [{"condition": mc("block_state_property"),
+    "block": m("arbusto_estelar"), "properties": {"edad": "2"}}]})
 def edad(e): return {"condition": mc("block_state_property"), "block": m("cristal_cometa"), "properties": {"edad": str(e)}}
 tabla("cristal_cometa", bolsa({"type": mc("alternatives"), "children": [
     {**cosa("cristal_cometa"), "conditions": [seda]},
@@ -129,7 +152,7 @@ def premio(n, peso, a=1, b=1, *funciones): return {"type": mc("item"), "name": n
 pon(D / "loot_table/chests/ruina.json", {"type": mc("chest"), "random_sequence": m("chests/ruina"), "pools": [
     {"rolls": {"type": mc("uniform"), "min": 3, "max": 6}, "entries": [premio("esquirla_cristal", 20, 2, 7), premio("fragmento_cometa", 14, 1, 4),
         premio("flor_lunar", 10, 1, 4), premio(mc("ender_pearl"), 8, 1, 3), premio(mc("golden_carrot"), 10, 2, 6), premio(mc("experience_bottle"), 8, 2, 6)]},
-    {"rolls": 1, "entries": [premio("lingote_lunar", 14, 1, 3), premio(mc("diamond"), 8, 1, 3), premio(mc("golden_apple"), 6), premio("bloque_lunar", 3),
+    {"rolls": 1, "entries": [premio("lingote_lunar", 14, 1, 3), premio(mc("diamond"), 8, 1, 3), premio(mc("golden_apple"), 6), premio("bloque_lunar", 3), premio("selenita", 6),
         {"type": mc("item"), "name": mc("book"), "weight": 8, "functions": [{"function": mc("enchant_with_levels"), "levels": {"type": mc("uniform"), "min": 20, "max": 34}}]},
         premio(mc("enchanted_golden_apple"), 1)]}]})
 
@@ -168,6 +191,9 @@ forma("botas_lunares", ["# #", "# #"], L, "equipment")
 forma("telescopio", ["ec ", " c ", "ppp"], {"e": "esquirla_cristal", "c": mc("copper_ingot"), "p": mc("amethyst_shard")})
 forma("hilo_rojo", [" s ", "sfs", " s "], {"s": mc("red_dye"), "f": "fragmento_cometa"})
 
+forma("vigia_estelar", ["ele", "rdr", "rrr"], {"e": "esquirla_cristal", "l": "lingote_lunar", "r": "roca_cometa", "d": mc("dispenser")})
+for n, de in zip(SELENITA, PLANOS[4:]): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("lingote_lunar"), "base": item(de),
+    "addition": item("selenita"), "result": {"id": m(n), "count": 1}})
 forma("ladrillo_lunar", ["##", "##"], {"#": "piedra_lunar"}, "building", 4)
 forma("marco_lunar", ["rlr", "rcr", "rlr"], {"r": "roca_cometa", "l": "lingote_lunar", "c": "esquirla_cristal"}, "building", 4)
 pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item("espada_lunar"),
@@ -175,7 +201,9 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
 
 # Etiquetas
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita")])
+etiqueta("minecraft/tags/block/needs_diamond_tool.json", [m("mineral_selenita")])
+etiqueta(f"{ID}/tags/item/armadura_selenita.json", [m(n) for n in SELENITA])
 etiqueta("minecraft/tags/block/mineable/shovel.json", [m("polvo_lunar")])
 etiqueta("minecraft/tags/block/dirt.json", [m("polvo_lunar")])
 etiqueta(f"{ID}/tags/item/siempre_luna_llena.json", [m("espada_eclipse")])
@@ -185,7 +213,8 @@ etiqueta("minecraft/tags/item/small_flowers.json", [m("flor_lunar")])
 etiqueta("minecraft/tags/item/swords.json", [m("espada_lunar"), m("espada_eclipse")])
 for t, n in (("pickaxes", "pico_lunar"), ("axes", "hacha_lunar"), ("shovels", "pala_lunar"), ("hoes", "azada_lunar"),
     ("head_armor", "casco_lunar"), ("chest_armor", "pechera_lunar"), ("leg_armor", "pantalones_lunares"), ("foot_armor", "botas_lunares")):
-    etiqueta(f"minecraft/tags/item/{t}.json", [m(n)])
+    otra = dict(zip(PLANOS[4:], SELENITA)).get(n)
+    etiqueta(f"minecraft/tags/item/{t}.json", [m(n)] + ([m(otra)] if otra else []))
 etiqueta(f"{ID}/tags/item/herramientas_lunares.json", [m(n) for n in MANO + ["espada_eclipse"]])
 etiqueta(f"{ID}/tags/item/armadura_lunar.json", [m(n) for n in PLANOS[4:]])
 etiqueta(f"{ID}/tags/block/crater_reemplazable.json", ["#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld", "#minecraft:small_flowers",
@@ -222,6 +251,19 @@ T = {
     "block.moonlight_cielo.farol_estelar": ("Farol estelar", "Star Lantern"),
     "item.moonlight_cielo.corazon_eclipse": ("Corazón del Eclipse", "Heart of the Eclipse"),
     "item.moonlight_cielo.espada_eclipse": ("Espada del Eclipse", "Eclipse Sword"),
+    "block.moonlight_cielo.vigia_estelar": ("Vigía estelar", "Star Sentinel"),
+    "block.moonlight_cielo.mineral_selenita": ("Mineral de selenita", "Selenite Ore"),
+    "block.moonlight_cielo.arbusto_estelar": ("Arbusto estelar", "Star Bush"),
+    "item.moonlight_cielo.selenita": ("Selenita", "Selenite"),
+    "item.moonlight_cielo.fruta_estelar": ("Fruta estelar", "Star Fruit"),
+    "item.moonlight_cielo.casco_selenita": ("Casco de selenita", "Selenite Helmet"),
+    "item.moonlight_cielo.pechera_selenita": ("Pechera de selenita", "Selenite Chestplate"),
+    "item.moonlight_cielo.pantalones_selenita": ("Pantalones de selenita", "Selenite Leggings"),
+    "item.moonlight_cielo.botas_selenita": ("Botas de selenita", "Selenite Boots"),
+    "detalle.moonlight_cielo.selenita": ("Completa, siempre quita %s%% del daño", "Full set: always removes %s%% of damage"),
+    "detalle.moonlight_cielo.planear": ("Completa, agáchate en el aire para planear", "Full set: sneak in the air to glide"),
+    "mensaje.moonlight_cielo.vigia": ("Carga %s de %s. Cuida %s bloques a la redonda", "Charge %s of %s. Guards %s blocks around"),
+    "mensaje.moonlight_cielo.grieta": ("El cielo se rompió. Algo viene entrando.", "The sky has shattered. Something is coming through."),
     "entity.moonlight_cielo.eclipse": ("El Eclipse", "The Eclipse"),
     "mensaje.moonlight_cielo.portal_aqui_no": ("El portal solo se abre en el mundo normal", "The portal only opens in the Overworld"),
     "mensaje.moonlight_cielo.portal_incompleto": ("Faltan piezas: van 12 marcos alrededor de un hueco de 3 por 3", "Incomplete: 12 frames around a 3 by 3 gap"),
@@ -283,7 +325,7 @@ T = {
 }
 
 # Sonidos
-SONIDOS = {"caida": ("Cae un fragmento", "Fragment falls"), "descubrir": ("Se descubre una constelación", "Constellation found"),
+SONIDOS = {"grieta": ("El cielo se rompe", "The sky shatters"), "vigia": ("Dispara el vigía", "Sentinel fires"), "caida": ("Cae un fragmento", "Fragment falls"), "descubrir": ("Se descubre una constelación", "Constellation found"),
     "hilo": ("El hilo vibra", "Thread hums"), "farol": ("Se enciende una estrella", "A star is lit"), "medusa": ("La medusa canta", "Jellyfish sings"),
     "zorro": ("El zorro lunar ladra", "Moon fox yips"), "sombra": ("La sombra susurra", "Shade whispers"), "portal": ("El portal resuena", "Portal resonates"),
     "eclipse": ("El Eclipse gruñe", "Eclipse rumbles"), "rayo": ("Cae un rayo de luna", "Moonbeam strikes"), "eclipse_cae": ("El Eclipse cae", "Eclipse falls")}
@@ -307,8 +349,10 @@ logro("hilo", "hilo_rojo", ("Lo que nos une", "What Ties Us"), ("Fabrica un hilo
 def disparo(n, icono, titulo, texto, padre, criterio, marco="task"):
     logro(n, icono, titulo, texto, padre, marco=marco); donde = D / f"advancement/{n}.json"; dato = json.loads(donde.read_text(encoding="utf-8"))
     dato["criteria"] = {"logra": criterio}; pon(donde, dato)
+logro("vigia", "vigia_estelar", ("Esta casa se respeta", "Not This House"), ("Fabrica un vigía estelar", "Craft a star sentinel"), "raiz")
 disparo("mar", "marco_lunar", ("El Mar de la Luna", "The Sea of the Moon"), ("Cruza el portal con fragmentos de tres cometas", "Cross the portal with fragments of three comets"),
     "raiz", {"trigger": mc("changed_dimension"), "conditions": {"to": m("mar_lunar")}}, "goal")
+logro("selenita", "pechera_selenita", ("Nacidos del mar", "Born of the Sea"), ("Consigue la armadura de selenita completa", "Get the full selenite armor"), "mar", SELENITA, "challenge")
 logro("eclipse", "corazon_eclipse", ("Que vuelvan las estrellas", "Bring Back the Stars"), ("Vence al Eclipse", "Defeat the Eclipse"), "mar", marco="challenge")
 
 for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})

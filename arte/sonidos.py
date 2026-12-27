@@ -48,3 +48,13 @@ x = t(3.4); guarda("eclipse", eco(sum(np.sin(2 * np.pi * f * x + 2 * np.sin(x * 
 x = t(1.3); guarda("rayo", eco(baja(1900, 90, 1.3) * np.exp(-x * 4) + ruido(1.3, (4000, 200)) * np.exp(-x * 5)), .85)
 x = t(4.5); fin = baja(220, 30, 4.5) * np.exp(-x * .8) * .7 + ruido(4.5, (1200, 80)) * np.exp(-x * 1.1) * .6
 guarda("eclipse_cae", eco(suma((0, fin), *[(1.4 + i * .22, nota(f, 2.4, 1.8) * .3) for i, f in enumerate((392, 587, 784, 988, 1175, 1568))])), .95)
+
+# La grieta: tensión que sube, vidrio que estalla con un golpe hondo, y un acorde que queda en el aire
+def vidrio(cuando, cuantos, dura):
+    return suma(*[(cuando + dura * azar.random() ** 2, nota(1800 + 5200 * azar.random(), .5, 9, ((1, 1), (1.47, .5), (2.09, .3))) * (.04 + .13 * azar.random())) for _ in range(cuantos)])
+x = t(2.4); sube = (ruido(2.4, (150, 3000)) * .5 + baja(60, 210, 2.4) * .5) * (x / 2.4) ** 2.2
+trizas = suma(*[(k, ruido(.09, 7000) * np.exp(-t(.09) * 60) * (.35 + .1 * i)) for i, k in enumerate((.05, .55, .98, 1.42, 1.8, 2.05, 2.22))])
+x = t(5.5); golpe = ruido(5.5, (2600, 60)) * np.exp(-x * 1.5) * 1.2 + baja(130, 24, 5.5) * np.exp(-x * 1.1) * 1.3
+x = t(7); coro = sum(np.sin(2 * np.pi * f * x + 1.5 * np.sin(x * (2 + i * .3))) for i, f in enumerate((146.8, 220, 293.7, 440, 554.4, 880))) * np.clip(x / 1.2, 0, 1) * np.exp(-np.clip(x - 2.2, 0, None) * .75) * .17
+guarda("grieta", eco(suma((0, sube), (0, trizas), (2.4, golpe), (2.4, vidrio(0, 90, 1.6)), (2.7, coro))), .98)
+x = t(1.1); guarda("vigia", eco(baja(260, 1500, 1.1) * np.exp(-x * 2.6) * .7 + ruido(1.1, (5000, 700)) * np.exp(-x * 4)), .85)

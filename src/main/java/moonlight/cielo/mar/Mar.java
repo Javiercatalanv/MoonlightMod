@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -61,6 +62,22 @@ public final class Mar {
     public static final DeferredBlock<FarolBloque> FAROL = Registro.BLOQUES.registerBlock("farol_estelar", FarolBloque::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noLootTable().strength(-1F, 3_600_000F).sound(SoundType.GLASS)
             .pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(BlockStateProperties.LIT) ? 15 : 0));
+
+    public static final DeferredBlock<Block> MINERAL_SELENITA = Registro.BLOQUES.registerSimpleBlock("mineral_selenita",
+        BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).requiresCorrectToolForDrops().strength(4.5F, 6F)
+            .sound(SoundType.CALCITE).lightLevel(estado -> 5));
+    public static final DeferredBlock<ArbustoBloque> ARBUSTO = Registro.BLOQUES.registerBlock("arbusto_estelar", ArbustoBloque::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().noOcclusion().strength(0.2F).randomTicks()
+            .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY).lightLevel(estado -> 3 * estado.getValue(ArbustoBloque.EDAD)));
+
+    public static final DeferredItem<BlockItem> MINERAL_SELENITA_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(MINERAL_SELENITA);
+    public static final DeferredItem<BlockItem> ARBUSTO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(ARBUSTO);
+    public static final DeferredItem<Item> SELENITA = Registro.OBJETOS.registerSimpleItem("selenita", new Item.Properties().rarity(Rarity.RARE));
+    /** Llena harto, y por un rato se salta alto y se cae lento. */
+    public static final DeferredItem<Item> FRUTA = Registro.OBJETOS.registerSimpleItem("fruta_estelar",
+        new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.9F).alwaysEdible()
+            .effect(() -> new MobEffectInstance(MobEffects.JUMP, 400, 1), 1F)
+            .effect(() -> new MobEffectInstance(MobEffects.SLOW_FALLING, 400), 1F).build()));
 
     public static final DeferredItem<BlockItem> PIEDRA_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(PIEDRA);
     public static final DeferredItem<BlockItem> POLVO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(POLVO);

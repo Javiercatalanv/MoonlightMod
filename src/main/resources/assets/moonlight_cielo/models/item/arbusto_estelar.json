@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "moonlight_cielo:block/arbusto_estelar_2"
+  }
+}

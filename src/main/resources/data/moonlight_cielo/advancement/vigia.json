@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:raiz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:vigia_estelar"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.vigia"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.vigia.texto"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:vigia_estelar"
+          }
+        ]
+      }
+    }
+  }
+}
