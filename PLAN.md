@@ -12,9 +12,11 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Escrito, sin compilar ni probar en el juego:** etapas 0 a 4. Se escribió en un equipo sin acceso a los
-servidores de Minecraft, comparando con el código público de NeoForge 1.21.1. Pasan las pruebas de la lógica
-pura y el verificador de texturas. Lo primero es compilar y corregir lo que aparezca.
+**Etapas 0 a 4: escritas, compilan y pasan las pruebas** (la lógica, las texturas y tres dentro de un servidor
+de Minecraft: el cráter, lo que se guarda, y que carguen recetas, logros y botín).
+
+**Falta verlas en el juego.** Esas pruebas no abren ventana, así que nadie ha comprobado cómo se ve el cometa,
+la pantalla del observatorio, la armadura puesta ni el hilo entre dos jugadores.
 
 **Cambios respecto al plan:**
 
