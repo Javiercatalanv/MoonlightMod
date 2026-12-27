@@ -23,7 +23,9 @@ jobs:
         run: |
           mkdir -p build/vistas
           printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:5\nguiScale:2\nmaxFps:30\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\nlang:es_es\n' > build/vistas/options.txt
+          set -o pipefail
           timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain runVistas 2>&1 | tee /tmp/vistas.txt | tail -150
+          ls build/vistas/screenshots/*.png
       - name: Guardar capturas
         if: always()
         run: |
