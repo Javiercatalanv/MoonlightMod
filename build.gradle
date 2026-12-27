@@ -51,6 +51,15 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'moonlight_prueba'
             gameDirectory = file('build/juego')
         }
+        // Abre el juego, lo recorre solo y deja capturas en build/vistas/screenshots.
+        vistas {
+            client()
+            sourceSet = sourceSets.prueba
+            loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
+            systemProperty 'moonlight.vistas', 'si'
+            gameDirectory = file('build/vistas')
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
     }
 }
 

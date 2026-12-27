@@ -25,7 +25,7 @@ pon(A / "blockstates/flor_lunar.json", {"variants": {"": {"model": m("block/flor
 for n, t in (("cristal_cometa", "cristal_cometa_2"), ("flor_lunar", "flor_lunar")):
     pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"block/{t}")}})
 def caja(desde, hasta, textura, giro=None):
-    c = {"from": desde, "to": hasta, "faces": {l: {"texture": textura, "uv": [0, 0, 16, 16] if textura == "#tubo" else [4, 4, 12, 12]}
+    c = {"from": desde, "to": hasta, "faces": {l: {"texture": textura, "uv": [0, 0, 16, 16] if textura == "#tubo" or hasta[0] - desde[0] > 4 else [1, 1, 5, 9]}
         for l in ("north", "south", "east", "west", "up", "down")}}
     if giro: c["rotation"] = giro
     return c

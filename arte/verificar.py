@@ -7,7 +7,8 @@ from PIL import Image
 aqui = Path(__file__).parent
 base = aqui.parent / "src/main/resources/assets/moonlight_cielo/textures"
 lista = json.loads((aqui / "lista.json").read_text(encoding="utf-8"))
-paleta = {tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in lista["paleta"]}
+def colores(cuales): return {tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in cuales}
+paleta, rojos = colores(lista["paleta"]), colores(lista["paleta_roja"])
 fallas = []
 for nombre, pide in lista["texturas"].items():
     archivo = base / f"{nombre}.png"
@@ -23,7 +24,7 @@ for nombre, pide in lista["texturas"].items():
         if any(0 < p[3] < 255 for p in puntos): fallas.append(f"{nombre}: tiene semitransparencias")
         if all(p[3] for p in puntos): fallas.append(f"{nombre}: le falta el fondo transparente")
     if pide["tipo"] in ("opaca", "recorte", "libre"):
-        fuera = {p[:3] for p in puntos if p[3]} - paleta
+        fuera = {p[:3] for p in puntos if p[3]} - paleta - (rojos if pide.get("rojos") else set())
         if fuera: fallas.append(f"{nombre}: {len(fuera)} colores fuera de la paleta, como #%02X%02X%02X" % sorted(fuera)[0])
     if pide["tipo"] == "luz" and any(im.getpixel((x, y))[3] > 40 for x in (0, im.width - 1) for y in (0, im.height - 1)):
         fallas.append(f"{nombre}: las esquinas deben ser transparentes")
