@@ -117,9 +117,9 @@ rasgo("mar_cristales", mc("random_patch"), manchon("cristal_cometa", 26, {"edad"
 rasgo("mar_mineral", mc("ore"), {"size": 6, "discard_chance_on_air_exposure": 0.0, "targets": [{"target": {"predicate_type": mc("block_match"),
     "block": m("piedra_lunar")}, "state": {"Name": m("mineral_cometa")}}]}, {"type": mc("count"), "count": 5}, {"type": mc("in_square")},
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 110}}})
-rasgo("mar_arbustos", mc("random_patch"), manchon("arbusto_estelar", 14, {"edad": "2"}), cada(5), *en_suelo)
+rasgo("mar_arbustos", mc("random_patch"), manchon("arbusto_estelar", 20, {"edad": "2"}), cada(1), *en_suelo)
 rasgo("mar_selenita", mc("ore"), {"size": 4, "discard_chance_on_air_exposure": 0.0, "targets": [{"target": {"predicate_type": mc("block_match"),
-    "block": m("piedra_lunar")}, "state": {"Name": m("mineral_selenita")}}]}, {"type": mc("count"), "count": 2}, {"type": mc("in_square")},
+    "block": m("piedra_lunar")}, "state": {"Name": m("mineral_selenita")}}]}, {"type": mc("count"), "count": 14}, {"type": mc("in_square")},
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 80}}})
 rasgo("mar_ruina", m("ruina"), {}, cada(26), *en_suelo)
 
