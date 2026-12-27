@@ -84,7 +84,7 @@ public final class Vistas {
     private void abrirMundo() {
         var ajustes = new LevelSettings("vistas", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(),
             WorldDataConfiguration.DEFAULT);
-        juego.createWorldOpenFlows().createFreshLevel("vistas", ajustes, new WorldOptions(20261227L, false, false),
+        juego.createWorldOpenFlows().createFreshLevel("vistas", ajustes, new WorldOptions(20261227L, true, false),
             WorldPresets::createNormalWorldDimensions, juego.screen);
     }
 
