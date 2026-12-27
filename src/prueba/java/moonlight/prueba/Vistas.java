@@ -12,6 +12,7 @@ import moonlight.cielo.TelescopioBloque;
 import moonlight.cielo.castillo.CastilloPieza;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.libro.Entrada;
 import moonlight.cielo.mar.Islas;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.client.CameraType;
@@ -509,10 +510,39 @@ public final class Vistas {
         enCastillo(26, 8, 20, 14, 7, 27, 60, "36_ventanas");
         enCastillo(-30, 47, 12, 8, 36, 40, 100, "37_techo");
         enCastillo(0, 9, 24, 7, 17, 44, 60, "38_arcos");
+        // El libro: el atril del castillo, y cada nivel de sus páginas.
+        enCastillo(-14, 1, 42, -20, 0, 45, 60, "46_atril");
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().add(new net.minecraft.world.item.ItemStack(moonlight.cielo.libro.Libro.HOJA.get(), 9));
+            jugador.getInventory().add(moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            System.out.println("ATRIL " + jugador.serverLevel().getBlockState(castillo.atril()));
+            for (int n = 0; n < 9; n++) moonlight.cielo.libro.Libro.agregar(jugador, castillo.atril());
+        }, 8);
+        foto("47_hoja_nueva");
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(9)), 3);
+        foto("48_tapa");
+        cliente(() -> {}, 20);
+        libro(null, null, "49_indice");
+        libro(Entrada.Seccion.CRIATURAS, null, "50_criaturas");
+        libro(Entrada.Seccion.HISTORIA, Entrada.HISTORIA_4, "51_historia");
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16)), 20);
+        libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KING, "52_moon_king");
+        libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KNIGHT, "53_moon_knight");
+        libro(Entrada.Seccion.CRIATURAS, Entrada.ECLIPSE, "54_eclipse");
+        libro(Entrada.Seccion.CRIATURAS, Entrada.ZORRO, "55_zorro");
+        libro(Entrada.Seccion.EQUIPO, Entrada.ARMADURA_REY, "56_armadura");
+        cliente(() -> juego.setScreen(null), 5);
         // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
         servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
         servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "
             + jugador.blockPosition().distManhattan(base.offset(14, 0, 0)) + " bloques del portal"), 10);
+    }
+
+    private void libro(Entrada.Seccion seccion, Entrada entrada, String nombre) {
+        cliente(() -> {
+            if (juego.screen instanceof moonlight.cielo.cliente.LibroPantalla libro) libro.ir(seccion, entrada);
+        }, 5);
+        foto(nombre);
     }
 
     /** Una foto justo cuando el rey va en cierta parte de una acción, mirándolo de lado. */

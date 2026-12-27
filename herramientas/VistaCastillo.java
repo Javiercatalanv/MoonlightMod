@@ -14,7 +14,7 @@ final class VistaCastillo {
     static final int[] COLOR = {0, 0, 0x2B2F5C, 0x86B4E8, 0x5A7FC4, 0xD6E6F7, 0x20223A, 0xE9EDF5, 0x14162B, 0xC9F0FF, 0x2F4FB8, 0x7FC4F5, 0x7A48C0, 0xE76FB0,
         0xFFFFFF, 0x303040, 0xFFF6D8, 0x9FE8FF, 0x22222C, 0x3B2747, 0x3B2747, 0x2E1D38, 0x9FC2EE, 0xFFF6D8, 0xE76FB0, 0xE76FB0, 0xE76FB0, 0xE76FB0,
         0x8A6A3A, 0xC98A2B, 0xFFD24A, 0xFF3030, 0xFF8030, 0xFFB030,
-        0x86B4E8, 0x86B4E8, 0x86B4E8, 0x86B4E8, 0x20223A, 0x2E1D38, 0x22222C};
+        0x86B4E8, 0x86B4E8, 0x86B4E8, 0x86B4E8, 0x20223A, 0x2E1D38, 0x22222C, 0xFFE27A};
     /** Lo que ocupa cada bloque: ocho cubitos (bit x + 2y + 4z), o un aviso para postes, losas y paneles. */
     static final int[] FORMA = new int[AX * AY * AZ];
 
@@ -141,7 +141,7 @@ final class VistaCastillo {
             var q = en(x, y, z);
             if (q == Que.CABALLERO || q == Que.ARQUERO) {
                 if (!visto.contains((long) (x + 64) << 40 | (long) (y + 64) << 20 | z + 64)) System.out.println("no se llega a " + q + " " + x + " " + y + " " + z);
-            } else if (q == Que.COFRE || q == Que.COFRE_REY || q == Que.TRONO || q.name().startsWith("OFRENDA") || q == Que.GENERADOR) {
+            } else if (q == Que.COFRE || q == Que.COFRE_REY || q == Que.TRONO || q == Que.ATRIL || q.name().startsWith("OFRENDA") || q == Que.GENERADOR) {
                 boolean cerca = false;
                 for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) cerca |= visto.contains((long) (x + d[0] + 64) << 40 | (long) (y + 64) << 20 | z + d[1] + 64);
                 if (!cerca) System.out.println("no se alcanza " + q + " " + x + " " + y + " " + z);

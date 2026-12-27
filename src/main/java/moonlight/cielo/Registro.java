@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.libro.Libro;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -53,7 +54,7 @@ public final class Registro {
         DeferredRegister.create(Registries.ARMOR_MATERIAL, MoonLightCielo.ID);
     private static final DeferredRegister<CreativeModeTab> PESTANAS =
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MoonLightCielo.ID);
-    private static final DeferredRegister<AttachmentType<?>> ADJUNTOS =
+    public static final DeferredRegister<AttachmentType<?>> ADJUNTOS =
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MoonLightCielo.ID);
 
     private static final DeferredRegister.DataComponents DATOS =
@@ -182,6 +183,7 @@ public final class Registro {
     static void registrar(IEventBus bus) {
         Mar.registrar(bus);
         Castillos.registrar(bus);
+        Libro.registrar();
         Criaturas.registrar(bus, OBJETOS);
         DATOS.register(bus);
         Sonidos.TODOS.register(bus);

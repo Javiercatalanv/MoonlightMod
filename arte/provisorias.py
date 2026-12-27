@@ -328,3 +328,101 @@ for y in range(24, 156):
         gui.putpixel((x, y), P["b"] if orilla < 2 else P["n"])
 for _ in range(70): gui.putpixel((azar.randrange(13, 139), azar.randrange(27, 153)), P[azar.choice("aaab")])
 guardar("gui/observatorio", gui)
+
+# El libro MoonLight: la tapa con la luna, las páginas, el objeto, la hoja y el atril
+ORO, ORO_CLARO, ORO_HONDO = (227, 172, 46, 255), (255, 226, 122, 255), (160, 106, 20, 255)
+PAPEL, PAPEL_HONDO, PAPEL_ORILLA = (243, 236, 221, 255), (226, 216, 200, 255), (201, 188, 176, 255)
+def cuero(im, x0, y0, x1, y1, azar):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if (x in (x0, x1 - 1)) and (y in (y0, y1 - 1)): continue
+            o = min(x - x0, y - y0, x1 - 1 - x, y1 - 1 - y)
+            im.putpixel((x, y), P["n"] if o == 0 else P["a"] if o == 1 else (32, 41, 92, 255) if azar.random() < .06 else P["m"])
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+def luna_llena(im, cx, cy, radio):
+    crateres = [(-.35, -.3, .24), (.3, -.45, .15), (.38, .12, .26), (-.12, .42, .2), (-.6, .2, .12), (.05, -.05, .1), (.62, -.2, .09), (.2, .68, .12), (-.3, .05, .08)]
+    tonos = [(150, 164, 214, 255), (184, 198, 236, 255), (214, 224, 248, 255), (238, 242, 255, 255), (255, 252, 240, 255)]
+    for y in range(int(cy - radio * 1.7), int(cy + radio * 1.7) + 1):
+        for x in range(int(cx - radio * 1.7), int(cx + radio * 1.7) + 1):
+            if not (0 <= x < im.width and 0 <= y < im.height): continue
+            dx, dy = (x - cx) / radio, (y - cy) / radio; r = math.hypot(dx, dy)
+            if r > 1:
+                k = (1.42 - r) / .42   # halo punteado
+                if k > 0 and k > (BAYER[y % 4][x % 4] + .5) / 16: im.putpixel((x, y), P["a"] if k < .55 else P["b"])
+                continue
+            luz_ = 3.7 - 1.5 * r ** 3 - .9 * (dx * .7 + dy * .7)
+            for a, b, c in crateres:
+                d = math.hypot(dx - a, dy - b) / c
+                if d < .82: luz_ -= 1.25
+                elif d < 1.05: luz_ += .7 if (dx - a) + (dy - b) > 0 else -.5
+            im.putpixel((x, y), tonos[max(0, min(4, round(luz_)))])
+azar = random.Random(28)
+tapa = Image.new("RGBA", (148, 192)); cuero(tapa, 0, 0, 148, 192, azar)
+for y in range(1, 191):   # el lomo
+    for x in range(1, 11): tapa.putpixel((x, y), P["n"] if x in (9, 10) else (20, 27, 62, 255))
+    if y % 38 in (18, 19, 20): [tapa.putpixel((x, y), ORO if y % 38 == 19 else ORO_HONDO) for x in range(1, 9)]
+for y in range(6, 186):   # el marco dorado
+    for x in range(15, 143):
+        o = min(x - 15, y - 6, 142 - x, 185 - y)
+        if o == 0: tapa.putpixel((x, y), ORO)
+        elif o == 3 and (x + y) % 3: tapa.putpixel((x, y), ORO_HONDO)
+for ex, ey, sx, sy in ((15, 6, 1, 1), (142, 6, -1, 1), (15, 185, 1, -1), (142, 185, -1, -1)):
+    for a in range(18):
+        for b in range(18 - a):
+            if a + b < 14 or a + b == 17: tapa.putpixel((ex + sx * a, ey + sy * b), ORO_CLARO if a + b == 17 or a == 0 or b == 0 else ORO if (a - b) % 4 else ORO_HONDO)
+for _ in range(60):
+    x, y = azar.randrange(22, 136), azar.randrange(14, 178); tapa.putpixel((x, y), P[azar.choice("bchs")])
+luna_llena(tapa, 77, 75, 37)
+for n, fase in enumerate((-.75, -.35, 0, .35, .75)):   # las fases, bajo el título
+    cx, r = 45 + n * 16, 5
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            if x * x + y * y > r * r + 2: continue
+            ancho = math.sqrt(max(0, r * r + 2 - y * y)); llena = fase == 0 or (x > ancho * (1 - 2 * (1 - abs(fase))) if fase < 0 else x < -ancho * (1 - 2 * (1 - abs(fase))))
+            tapa.putpixel((cx + x, 172 + y - 2), P["s"] if llena else P["a"])
+guardar("gui/libro_tapa", tapa)
+
+azar = random.Random(4)
+hojas = Image.new("RGBA", (296, 192)); cuero(hojas, 0, 0, 296, 192, azar)
+for lado in (0, 1):
+    x0, x1 = (6, 148) if lado == 0 else (148, 290)
+    for y in range(6, 186):
+        for x in range(x0, x1):
+            orilla = min(y - 6, 185 - y, x - x0 if lado == 0 else x1 - 1 - x); lomo = x1 - 1 - x if lado == 0 else x - x0
+            c = PAPEL_ORILLA if orilla in (0, 2) else PAPEL_HONDO if orilla in (1, 3) else PAPEL
+            if lomo < 9: c = tuple(int(v * (.8 + .022 * lomo)) for v in PAPEL[:3]) + (255,)
+            elif orilla > 3 and azar.random() < .015: c = (236, 228, 212, 255)
+            hojas.putpixel((x, y), c)
+for ex, ey, sx, sy in ((0, 0, 1, 1), (295, 0, -1, 1), (0, 191, 1, -1), (295, 191, -1, -1)):
+    for a in range(12):
+        for b in range(12 - a): hojas.putpixel((ex + sx * a, ey + sy * b), ORO_CLARO if a + b == 11 or a == 0 or b == 0 else ORO)
+guardar("gui/libro_paginas", hojas)
+
+libro = Image.new("RGBA", (16, 16))
+for y in range(1, 15):
+    for x in range(2, 14):
+        libro.putpixel((x, y), P["n"] if x in (2, 13) or y in (1, 14) else ORO_HONDO if x == 3 and y in (4, 11) else (20, 27, 62, 255) if x == 3 else P["m"])
+for x in range(4, 13): libro.putpixel((x, 13), P["s"] if x % 2 else PAPEL_HONDO)
+for x, y in ((12, 2), (11, 2), (12, 3), (12, 12), (11, 12), (12, 11), (4, 2), (4, 12)): libro.putpixel((x, y), ORO)
+for y in range(16):
+    for x in range(16):
+        d = math.hypot(x - 8, y - 7)
+        if d < 3.7: libro.putpixel((x, y), P["h"] if (x, y) in ((7, 6), (9, 8), (8, 9), (10, 6)) else P["s"] if d < 3 else P["w"])
+guardar("item/libro_moonlight", libro)
+
+hoja = Image.new("RGBA", (16, 16))
+for y in range(1, 15):
+    corrido = (y * 5) % 3 == 0
+    for x in range(3 + corrido, 13 - ((y * 7) % 4 == 0)): hoja.putpixel((x, y), PAPEL if min(x - 3, y - 1, 12 - x, 14 - y) > 0 else PAPEL_ORILLA)
+for x, y in ((8, 3), (7, 3), (6, 4), (6, 5), (6, 6), (7, 7), (8, 7), (9, 6)): hoja.putpixel((x, y), P["b"])
+for y in (9, 11, 13):
+    for x in range(5, 11 if y < 13 else 8): hoja.putpixel((x, y), P["V"] if (x + y) % 3 else P["l"])
+guardar("item/hoja_lunar", hoja)
+
+paginas = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        c = ORO_HONDO if x in (0, 15) or y in (0, 15) else ORO if x in (1, 14) or y in (1, 14) else PAPEL_ORILLA if x in (7, 8) else PAPEL
+        if 3 <= y <= 12 and y % 2 and (3 <= x <= 5 or 10 <= x <= 12): c = P["b"] if (x + y) % 4 else P["V"]
+        paginas.putpixel((x, y), c)
+guardar("block/atril_lunar_paginas", paginas)

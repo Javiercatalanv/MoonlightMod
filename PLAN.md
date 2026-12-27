@@ -12,7 +12,7 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Todas las etapas están escritas y juntas en `main`** (versión 1.0.0-beta.7). Compilan, pasan las pruebas dentro de
+**Todas las etapas están escritas y juntas en `main`** (versión 1.0.0-beta.8). Compilan, pasan las pruebas dentro de
 un servidor y se revisaron en capturas de un Minecraft real (rama `capturas`).
 
 **Falta jugarlas entre varias personas:** el hilo rojo entre dos, la pelea con el Eclipse, el equilibrio, el

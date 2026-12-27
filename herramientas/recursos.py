@@ -1,6 +1,6 @@
 """Escribe modelos, recetas, botín, etiquetas, logros e idiomas. Al agregar un bloque u objeto se cambia
 aquí y se corre de nuevo: python3 herramientas/recursos.py"""
-import json
+import json, re, sys
 from pathlib import Path
 
 R = Path(__file__).parent.parent / "src/main/resources"
@@ -136,6 +136,16 @@ pon(A / "models/item/mandoble_rey.json", {"parent": mc("item/handheld"), "textur
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 8, 1.5], "scale": [1.7, 1.7, .9]}}})
 pon(A / "models/item/huevo_moon_knight.json", {"parent": mc("item/template_spawn_egg")})
 
+# El libro, sus hojas y el atril
+for n in ("libro_moonlight", "hoja_lunar"): pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
+tabla_atril = bulto([0, 11, 1], [16, 13, 15], "#b", "#p"); tabla_atril["rotation"] = {"origin": [8, 12, 8], "axis": "x", "angle": -22.5}
+tabla_atril["faces"]["up"]["rotation"] = 180; tabla_atril["faces"]["down"]["texture"] = "#b"
+pon(A / "models/block/atril_lunar.json", {"parent": mc("block/block"), "textures": {"b": m("block/pedestal_lunar_lado"), "p": m("block/atril_lunar_paginas"), "particle": m("block/pedestal_lunar_lado")},
+    "elements": [bulto([2, 0, 2], [14, 2, 14], "#b", "#b"), bulto([5, 2, 5], [11, 11, 11], "#b", "#b"), tabla_atril]})
+pon(A / "blockstates/atril_lunar.json", {"variants": {f"facing={l}": {"model": m("block/atril_lunar"), **({"y": y} if y else {})}
+    for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+pon(A / "models/item/atril_lunar.json", {"parent": m("block/atril_lunar")})
+
 # Los castillos: separados por unos 400 bloques
 pon(D / "worldgen/structure/castillo.json", {"type": m("castillo"), "biomes": m("mar_lunar"), "step": "surface_structures", "spawn_overrides": {}})
 pon(D / "worldgen/structure_set/castillos.json", {"structures": [{"structure": m("castillo"), "weight": 1}],
@@ -230,15 +240,16 @@ pon(D / "loot_table/chests/ruina.json", {"type": mc("chest"), "random_sequence":
     {"rolls": 1, "entries": [premio("lingote_lunar", 14, 1, 3), premio(mc("diamond"), 8, 1, 3), premio(mc("golden_apple"), 6), premio("bloque_lunar", 3), premio("selenita", 6),
         {"type": mc("item"), "name": mc("book"), "weight": 8, "functions": [{"function": mc("enchant_with_levels"), "levels": {"type": mc("uniform"), "min": 20, "max": 34}}]},
         premio(mc("enchanted_golden_apple"), 1)]},
+    {"rolls": 1, "entries": [premio("hoja_lunar", 1, 1, 2)]},
     {"rolls": 1, "conditions": [{"condition": mc("random_chance"), "chance": .6}], "entries": [{"type": mc("item"), "name": mc("map"), "functions": [
         {"function": mc("exploration_map"), "destination": m("en_mapas"), "decoration": mc("mansion"), "zoom": 2, "search_radius": 50, "skip_existing_chunks": False},
         {"function": mc("set_name"), "name": {"translate": f"item.{ID}.mapa_castillo"}, "target": "item_name"}]}]}]})
 libro = {"type": mc("item"), "name": mc("book"), "weight": 9, "functions": [{"function": mc("enchant_with_levels"), "levels": {"type": mc("uniform"), "min": 25, "max": 39}}]}
-pon(D / "loot_table/chests/castillo.json", {"type": mc("chest"), "random_sequence": m("chests/castillo"), "pools": [
+pon(D / "loot_table/chests/castillo.json", {"type": mc("chest"), "random_sequence": m("chests/castillo"), "pools": [{"rolls": 1, "entries": [premio("hoja_lunar", 1)]},
     {"rolls": {"type": mc("uniform"), "min": 4, "max": 7}, "entries": [premio("esquirla_cristal", 16, 4, 10), premio("fragmento_cometa", 12, 2, 5), premio("insignia_lunar", 8),
         premio(mc("golden_carrot"), 12, 3, 8), premio(mc("experience_bottle"), 10, 3, 9), premio("fruta_estelar", 10, 2, 5), premio(mc("arrow"), 10, 8, 24)]},
     {"rolls": 2, "entries": [premio("lingote_lunar", 14, 2, 5), premio("selenita", 10, 1, 3), premio(mc("diamond"), 9, 2, 4), premio(mc("golden_apple"), 8, 1, 2), libro]}]})
-pon(D / "loot_table/chests/castillo_rey.json", {"type": mc("chest"), "random_sequence": m("chests/castillo_rey"), "pools": [
+pon(D / "loot_table/chests/castillo_rey.json", {"type": mc("chest"), "random_sequence": m("chests/castillo_rey"), "pools": [{"rolls": 1, "entries": [premio("hoja_lunar", 1, 2, 2)]},
     {"rolls": 3, "entries": [premio("bloque_lunar", 10, 1, 3), premio("selenita", 12, 2, 5), premio(mc("diamond"), 10, 3, 6), premio(mc("netherite_scrap"), 6, 1, 2), libro]},
     {"rolls": 1, "entries": [premio("cristal_eclipse", 8, 1, 2), premio(mc("enchanted_golden_apple"), 3), premio("insignia_lunar", 8, 1, 2)]}]})
 
@@ -268,6 +279,7 @@ pon(D / "recipe/lingote_lunar.json", {"type": mc("crafting_shapeless"), "categor
     "ingredients": [item("fragmento_cometa")] * 2 + [item("esquirla_cristal")] * 2 + [item(mc("iron_ingot"))], "result": {"id": m("lingote_lunar"), "count": 1}})
 pon(D / "recipe/lingote_lunar_de_bloque.json", {"type": mc("crafting_shapeless"), "category": "misc",
     "ingredients": [item("bloque_lunar")], "result": {"id": m("lingote_lunar"), "count": 9}})
+pon(D / "recipe/libro_moonlight.json", {"type": mc("crafting_shapeless"), "category": "misc", "ingredients": [item(mc("book")), item("esquirla_cristal")], "result": {"id": m("libro_moonlight"), "count": 1}})
 forma("bloque_lunar", ["###"] * 3, L, "building")
 forma("espada_lunar", ["#", "#", "/"], PALO, "equipment")
 forma("pico_lunar", ["###", " / ", " / "], PALO, "equipment")
@@ -463,6 +475,24 @@ T = {
         ("sur", "south"), ("suroeste", "southwest"), ("oeste", "west"), ("noroeste", "northwest"))},
 }
 
+# El libro: los textos van aparte, y tienen que calzar con los capítulos de Entrada.java
+sys.path.insert(0, str(Path(__file__).parent))
+from libro_textos import ENTRADAS, SECCIONES
+codigo = (R.parent / "java/moonlight/cielo/libro/Entrada.java").read_text(encoding="utf-8")
+en_codigo = {n.lower() for n in re.findall(r"^    ([A-Z_0-9]+)\(Seccion", codigo, re.M)}
+assert en_codigo == set(ENTRADAS), f"el libro no calza: {en_codigo ^ set(ENTRADAS)}"
+for n, (es, sobre, en, about) in SECCIONES.items(): T[f"libro.{ID}.seccion.{n}"], T[f"libro.{ID}.seccion.{n}.sobre"] = (es, en), (sobre, about)
+for n, (es, texto, en, text) in ENTRADAS.items(): T[f"libro.{ID}.{n}"], T[f"libro.{ID}.{n}.texto"] = (es, en), (texto, text)
+T.update({f"libro.{ID}.indice": ("Índice", "Contents"), f"libro.{ID}.volver": ("Volver", "Back"), f"libro.{ID}.perdida": ("Hoja perdida", "Lost page"),
+    f"libro.{ID}.hojas": ("%s de %s hojas", "%s of %s pages"),
+    f"item.{ID}.libro_moonlight": ("Libro MoonLight", "MoonLight Book"), f"item.{ID}.hoja_lunar": ("Hoja lunar", "Moon Page"),
+    f"block.{ID}.atril_lunar": ("Atril lunar", "Moon Lectern"),
+    f"detalle.{ID}.libro": ("Úsalo para leer", "Use to read"), f"detalle.{ID}.hoja": ("Agrégala en el atril de un castillo de la luna", "Add it at the lectern of a moon castle"),
+    f"mensaje.{ID}.atril_devuelve": ("El atril te entrega un libro", "The lectern hands you a book"),
+    f"mensaje.{ID}.atril_completo": ("El libro está completo", "The book is complete"),
+    f"mensaje.{ID}.atril_faltan": ("Trae hojas lunares: están en los cofres de esta dimensión. Llevas %s de %s", "Bring moon pages: they are in this dimension's chests. You have %s of %s"),
+    f"mensaje.{ID}.atril_nueva": ("Capítulo nuevo: %s (%s de %s)", "New chapter: %s (%s of %s)")})
+
 # Sonidos
 SONIDOS = {"rey": ("Suena el cuerno del rey", "The king's horn sounds"), "tajo": ("Un tajo corta el aire", "A slash cuts the air"), "grieta": ("El cielo se rompe", "The sky shatters"), "vigia": ("Dispara el vigía", "Sentinel fires"), "caida": ("Cae un fragmento", "Fragment falls"), "descubrir": ("Se descubre una constelación", "Constellation found"),
     "hilo": ("El hilo vibra", "Thread hums"), "farol": ("Se enciende una estrella", "A star is lit"), "medusa": ("La medusa canta", "Jellyfish sings"),
@@ -498,6 +528,9 @@ disparo("castillo", "ladrillo_nocturno", ("Donde vive la noche", "Where Night Li
     {"trigger": mc("location"), "conditions": {"player": [{"condition": mc("entity_properties"), "entity": "this", "predicate": {"location": {"structures": m("castillo")}}}]}})
 logro("rey", "alma_rey", ("El rey ha caído", "The King Is Dead"), ("Vence al Moon King y toma su alma", "Defeat the Moon King and take his soul"), "castillo", marco="challenge")
 logro("armadura_rey", "pechera_rey", ("Larga vida al rey", "Long Live the King"), ("Viste la armadura completa del Moon King", "Get the Moon King's full armor"), "rey", REY, "challenge")
+
+disparo("libro", "libro_moonlight", ("Queda espacio en el margen", "Room in the Margin"), ("Completa el libro MoonLight", "Complete the MoonLight Book"), "castillo", {"trigger": mc("impossible")}, "challenge")
+donde = D / "advancement/libro.json"; dato = json.loads(donde.read_text(encoding="utf-8")); dato["criteria"] = {"completo": dato["criteria"]["logra"]}; pon(donde, dato)
 
 for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})
 pon(A / "lang/en_us.json", {k: v[1] for k, v in T.items()})

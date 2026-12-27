@@ -76,6 +76,14 @@ y una selenita. Llenos, se toca el trono y hay que vencer dos oleadas de su guar
 El plano está en `logica/Catedral.java`: `en` dice qué bloque va, y `corte` lo cambia por una escalera donde un bloque entero
 quedaría tosco. Los vidrios van como paneles en los muros derechos. Se mira sin Minecraft con `java -cp /tmp/logica VistaCastillo`.
 
+### El libro MoonLight
+
+Cada persona recibe uno al entrar por primera vez; si lo pierde, se hace con un libro y una esquirla de cristal. Trae 12
+capítulos abiertos y 16 que se abren con hojas lunares. Las hojas salen en los cofres del Mar de la Luna y se agregan tocando
+el atril que hay en cada castillo, en un brazo del crucero. Una hoja le sirve a todos los que estén a menos de 12 bloques.
+
+Los capítulos y su orden están en `libro/Entrada.java`, y los textos en `herramientas/libro_textos.py`.
+
 Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.
 
 ## Comandos
@@ -97,6 +105,7 @@ Lo que un cráter puede romper está en la etiqueta de bloques `crater_reemplaza
 | `.../logica` | Cuentas que no dependen de Minecraft |
 | `.../criatura` | Medusa, zorro y sombra |
 | `.../castillo` | Los castillos, los Moon Knights, el Moon King y los rituales |
+| `.../libro` | El libro, las hojas y el atril |
 | `.../mar` | La dimensión, el portal, las ruinas y el Eclipse |
 | `.../cliente` | Los cielos, los modelos y la pantalla del observatorio |
 | `src/prueba` | Pruebas dentro de Minecraft. No van en el mod |

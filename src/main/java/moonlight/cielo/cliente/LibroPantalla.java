@@ -1,0 +1,304 @@
+package moonlight.cielo.cliente;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import moonlight.cielo.MoonLightCielo;
+import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.libro.Entrada;
+import moonlight.cielo.libro.Entrada.Seccion;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+
+/** El libro abierto: tapa, índice de secciones, capítulos de una sección y el capítulo. */
+public final class LibroPantalla extends Screen {
+    private static final ResourceLocation TAPA = MoonLightCielo.id("textures/gui/libro_tapa.png");
+    private static final ResourceLocation PAGINAS = MoonLightCielo.id("textures/gui/libro_paginas.png");
+    private static final int ANCHO = 296;
+    private static final int ALTO = 192;
+    private static final int TAPA_ANCHO = 148;
+    /** El espacio para escribir en cada página. */
+    private static final int HOJA = 116;
+    private static final int IZQUIERDA = 20;
+    private static final int DERECHA = 160;
+    private static final int ARRIBA = 18;
+    private static final int RENGLONES = 15;
+    /** En la primera página el dibujo y el título ocupan parte. */
+    private static final int RENGLONES_PRIMERA = 8;
+    private static final int TINTA = 0xFF232A55;
+    private static final int TITULO = 0xFF3D2A78;
+    private static final int SUAVE = 0xFF8C88AE;
+    private static final int MARCA = 0x304F7FD9;
+    private static final float ABRIR = 14;
+
+    /** Algo que se puede tocar. */
+    private record Zona(int x, int y, int ancho, int alto, Runnable hacer) {
+        boolean tiene(double a, double b) {
+            return a >= x && b >= y && a < x + ancho && b < y + alto;
+        }
+    }
+
+    /** Dónde quedó la última vez, mientras no se cierre el juego. */
+    private static Seccion ultimaSeccion;
+    private static Entrada ultimaEntrada;
+
+    private final int hojas;
+    private final List<Zona> zonas = new ArrayList<>();
+    private final Map<Entrada, LivingEntity> criaturas = new HashMap<>();
+    private List<FormattedCharSequence> renglones = List.of();
+    private Seccion seccion;
+    private Entrada entrada;
+    private int pliego;
+    private float abriendo;
+    private int x0;
+    private int y0;
+
+    public LibroPantalla(int hojas) {
+        super(Component.translatable("item.moonlight_cielo.libro_moonlight"));
+        this.hojas = hojas;
+        seccion = ultimaSeccion;
+        entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas) ? ultimaEntrada : null;
+    }
+
+    @Override
+    protected void init() {
+        x0 = (width - ANCHO) / 2;
+        y0 = (height - ALTO) / 2;
+        escribir();
+    }
+
+    /** Abre un lugar del libro. Sin sección va al índice; sin capítulo, a la lista de la sección. */
+    public void ir(Seccion aSeccion, Entrada aEntrada) {
+        seccion = ultimaSeccion = aSeccion;
+        entrada = ultimaEntrada = aEntrada;
+        pliego = 0;
+        abriendo = ABRIR;
+        escribir();
+        sonar();
+    }
+
+    private void sonar() {
+        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+    }
+
+    private void escribir() {
+        renglones = entrada == null || font == null ? List.of() : font.split(Component.translatable(entrada.clave() + ".texto"), HOJA);
+    }
+
+    private int pliegos() {
+        int resto = renglones.size() - RENGLONES_PRIMERA - RENGLONES;
+        return 1 + Math.max(0, Mth.positiveCeilDiv(resto, RENGLONES * 2));
+    }
+
+    private void pasar(int cuantos) {
+        int nuevo = Mth.clamp(pliego + cuantos, 0, pliegos() - 1);
+        if (nuevo == pliego) return;
+        pliego = nuevo;
+        sonar();
+    }
+
+    private void volver() {
+        if (entrada != null) ir(seccion, null);
+        else if (seccion != null) ir(null, null);
+    }
+
+    // ------------------------------------------------------------- dibujo
+
+    @Override
+    public void render(GuiGraphics pintor, int ratonX, int ratonY, float parcial) {
+        super.render(pintor, ratonX, ratonY, parcial);
+        zonas.clear();
+        if (abriendo < ABRIR) {
+            abriendo += minecraft.getTimer().getRealtimeDeltaTicks();
+            tapa(pintor);
+            return;
+        }
+        pintor.blit(PAGINAS, x0, y0, ANCHO, ALTO, 0, 0, ANCHO, ALTO, ANCHO, ALTO);
+        if (entrada != null) capitulo(pintor, ratonX, ratonY);
+        else if (seccion != null) lista(pintor, ratonX, ratonY);
+        else indice(pintor, ratonX, ratonY);
+        if (seccion != null) {
+            boton(pintor, ratonX, ratonY, x0 + IZQUIERDA - 4, y0 + ALTO - 24, 46, Component.literal("« ").append(Component.translatable("libro.moonlight_cielo.volver")), this::volver);
+        }
+    }
+
+    /** La tapa con la luna, que se corre hacia el lomo antes de abrirse. */
+    private void tapa(GuiGraphics pintor) {
+        float va = Mth.clamp((abriendo - 8) / (ABRIR - 8), 0, 1);
+        int x = (width - TAPA_ANCHO) / 2 + (int) (va * va * TAPA_ANCHO / 2);
+        pintor.blit(TAPA, x, y0, TAPA_ANCHO, ALTO, 0, 0, TAPA_ANCHO, ALTO, TAPA_ANCHO, ALTO);
+        var pose = pintor.pose();
+        pose.pushPose();
+        pose.translate(x + TAPA_ANCHO / 2F + 3, y0 + 146, 0);
+        pose.scale(1.7F, 1.7F, 1);
+        pintor.drawString(font, "MoonLight", -font.width("MoonLight") / 2, 0, 0xFFFFE27A, true);
+        pose.popPose();
+    }
+
+    private void indice(GuiGraphics pintor, int ratonX, int ratonY) {
+        int x = x0 + IZQUIERDA;
+        // En la página izquierda, la luna de la tapa: se va llenando con las hojas.
+        pintor.blit(TAPA, x + 13, y0 + 26, 90, 90, 32, 30, 90, 90, TAPA_ANCHO, ALTO);
+        centrado(pintor, Component.literal("MoonLight"), x + HOJA / 2, y0 + 124, TITULO);
+        centrado(pintor, Component.translatable("libro.moonlight_cielo.hojas", hojas, Entrada.HOJAS), x + HOJA / 2, y0 + 138, SUAVE);
+        pintor.fill(x + 13, y0 + 151, x + 103, y0 + 155, 0xFFCFC9E4);
+        pintor.fill(x + 13, y0 + 151, x + 13 + 90 * hojas / Entrada.HOJAS, y0 + 155, 0xFF4F7FD9);
+        int y = y0 + ARRIBA;
+        pintor.drawString(font, Component.translatable("libro.moonlight_cielo.indice"), x0 + DERECHA, y, TITULO, false);
+        y += 15;
+        for (var cual : Seccion.values()) {
+            renglon(pintor, ratonX, ratonY, y, cual.icono(), Component.translatable(cual.clave()), TINTA, () -> ir(cual, null));
+            y += 23;
+        }
+    }
+
+    private void lista(GuiGraphics pintor, int ratonX, int ratonY) {
+        int x = x0 + IZQUIERDA;
+        dibujo(pintor, seccion.icono(), x + HOJA / 2, y0 + 48, 3);
+        int y = parrafo(pintor, Component.translatable(seccion.clave()), x, y0 + 82, TITULO);
+        parrafo(pintor, Component.translatable(seccion.clave() + ".sobre"), x, y + 5, TINTA);
+        y = y0 + ARRIBA;
+        for (var cual : seccion.entradas()) {
+            boolean abierta = cual.abierta(hojas);
+            if (abierta) renglon(pintor, ratonX, ratonY, y, cual.icono(), Component.translatable(cual.clave()), TINTA, () -> ir(seccion, cual));
+            else renglon(pintor, ratonX, ratonY, y, null, Component.translatable("libro.moonlight_cielo.perdida"), SUAVE, null);
+            y += 23;
+        }
+    }
+
+    private void capitulo(GuiGraphics pintor, int ratonX, int ratonY) {
+        int x = x0 + IZQUIERDA, desde = 0;
+        if (pliego == 0) {
+            if (entrada.criatura != null) criatura(pintor, x, ratonX, ratonY);
+            else dibujo(pintor, entrada.icono(), x + HOJA / 2, y0 + ARRIBA + 22, 2.5F);
+            centrado(pintor, Component.translatable(entrada.clave()), x + HOJA / 2, y0 + ARRIBA + 52, TITULO);
+            columna(pintor, x, y0 + ARRIBA + 65, 0, RENGLONES_PRIMERA);
+            desde = RENGLONES_PRIMERA;
+        } else {
+            desde = RENGLONES_PRIMERA + RENGLONES + (pliego - 1) * RENGLONES * 2;
+            columna(pintor, x, y0 + ARRIBA, desde, RENGLONES);
+            desde += RENGLONES;
+        }
+        columna(pintor, x0 + DERECHA, y0 + ARRIBA, desde, RENGLONES);
+        int abajo = y0 + ALTO - 24;
+        if (pliegos() > 1) centrado(pintor, Component.literal(pliego + 1 + " / " + pliegos()), x0 + DERECHA + HOJA / 2, abajo + 2, SUAVE);
+        if (pliego > 0) boton(pintor, ratonX, ratonY, x0 + DERECHA, abajo, 16, Component.literal("<"), () -> pasar(-1));
+        if (pliego < pliegos() - 1) boton(pintor, ratonX, ratonY, x0 + DERECHA + HOJA - 16, abajo, 16, Component.literal(">"), () -> pasar(1));
+    }
+
+    private void columna(GuiGraphics pintor, int x, int y, int desde, int cuantos) {
+        for (int n = desde; n < Math.min(renglones.size(), desde + cuantos); n++) pintor.drawString(font, renglones.get(n), x, y + (n - desde) * 9, TINTA, false);
+    }
+
+    private int parrafo(GuiGraphics pintor, Component texto, int x, int y, int color) {
+        for (var renglon : font.split(texto, HOJA)) {
+            pintor.drawString(font, renglon, x, y, color, false);
+            y += 10;
+        }
+        return y;
+    }
+
+    private void centrado(GuiGraphics pintor, Component texto, int x, int y, int color) {
+        pintor.drawString(font, texto, x - font.width(texto) / 2, y, color, false);
+    }
+
+    private static void dibujo(GuiGraphics pintor, ItemLike que, int x, int y, float escala) {
+        var pose = pintor.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(escala, escala, 1);
+        pintor.renderItem(new ItemStack(que), -8, -8);
+        pose.popPose();
+    }
+
+    private void renglon(GuiGraphics pintor, int ratonX, int ratonY, int y, ItemLike icono, Component texto, int color, Runnable hacer) {
+        var zona = new Zona(x0 + DERECHA - 3, y, HOJA + 6, 21, hacer);
+        if (hacer != null) {
+            zonas.add(zona);
+            if (zona.tiene(ratonX, ratonY)) pintor.fill(zona.x, zona.y, zona.x + zona.ancho, zona.y + zona.alto, MARCA);
+        }
+        if (icono != null) pintor.renderItem(new ItemStack(icono), x0 + DERECHA, y + 2);
+        else pintor.drawString(font, "?", x0 + DERECHA + 6, y + 7, color, false);
+        var lineas = font.split(texto, HOJA - 20);
+        int alto = Math.min(2, lineas.size()) * 9;
+        for (int n = 0; n < Math.min(2, lineas.size()); n++) pintor.drawString(font, lineas.get(n), x0 + DERECHA + 21, y + 11 - alto / 2 + n * 9, color, false);
+    }
+
+    private void boton(GuiGraphics pintor, int ratonX, int ratonY, int x, int y, int ancho, Component texto, Runnable hacer) {
+        var zona = new Zona(x, y, ancho, 13, hacer);
+        zonas.add(zona);
+        if (zona.tiene(ratonX, ratonY)) pintor.fill(x, y, x + ancho, y + 13, MARCA);
+        pintor.drawString(font, texto, x + (ancho - font.width(texto)) / 2, y + 3, TITULO, false);
+    }
+
+    private void criatura(GuiGraphics pintor, int x, int ratonX, int ratonY) {
+        var quien = criaturas.computeIfAbsent(entrada, cual -> {
+            var nueva = cual.criatura.get().create(minecraft.level);
+            if (cual == Entrada.MOON_KING) nueva.setItemSlot(EquipmentSlot.MAINHAND, Castillos.MANDOBLE.get().getDefaultInstance());
+            if (cual == Entrada.MOON_KNIGHT) nueva.setItemSlot(EquipmentSlot.MAINHAND, moonlight.cielo.Registro.ESPADA_LUNAR.get().getDefaultInstance());
+            return nueva;
+        });
+        quien.tickCount = minecraft.player.tickCount;
+        int y = y0 + ARRIBA - 8;
+        InventoryScreen.renderEntityInInventoryFollowsMouse(pintor, x, y, x + HOJA, y + 58, entrada.escala, 0.0625F, ratonX, ratonY, quien);
+    }
+
+    // ------------------------------------------------------------- manejo
+
+    @Override
+    public boolean mouseClicked(double ratonX, double ratonY, int boton) {
+        if (abriendo < ABRIR) {
+            abriendo = ABRIR;
+            sonar();
+            return true;
+        }
+        if (boton == 1) {
+            volver();
+            return true;
+        }
+        for (var zona : List.copyOf(zonas)) {
+            if (zona.tiene(ratonX, ratonY)) {
+                zona.hacer.run();
+                return true;
+            }
+        }
+        return super.mouseClicked(ratonX, ratonY, boton);
+    }
+
+    @Override
+    public boolean mouseScrolled(double ratonX, double ratonY, double costado, double cuanto) {
+        if (entrada != null) pasar(cuanto > 0 ? -1 : 1);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int tecla, int codigo, int extras) {
+        switch (tecla) {
+            case com.mojang.blaze3d.platform.InputConstants.KEY_LEFT -> pasar(-1);
+            case com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT -> pasar(1);
+            case com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE -> volver();
+            default -> {
+                if (!minecraft.options.keyInventory.matches(tecla, codigo)) return super.keyPressed(tecla, codigo, extras);
+                onClose();
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

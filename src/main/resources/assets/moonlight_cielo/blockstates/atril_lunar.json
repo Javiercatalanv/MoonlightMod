@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "moonlight_cielo:block/atril_lunar"
+    },
+    "facing=east": {
+      "model": "moonlight_cielo:block/atril_lunar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "moonlight_cielo:block/atril_lunar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "moonlight_cielo:block/atril_lunar",
+      "y": 270
+    }
+  }
+}

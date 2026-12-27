@@ -1,5 +1,6 @@
 package moonlight.cielo;
 
+import moonlight.cielo.libro.Libro;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -22,6 +23,7 @@ public final class MoonLightCielo {
         NeoForge.EVENT_BUS.register(Comandos.class);
         NeoForge.EVENT_BUS.register(Fragmentos.class);
         NeoForge.EVENT_BUS.register(HiloRojo.class);
+        NeoForge.EVENT_BUS.register(Libro.class);
     }
 
     public static ResourceLocation id(String nombre) {

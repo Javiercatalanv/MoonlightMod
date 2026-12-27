@@ -19,6 +19,8 @@ import moonlight.cielo.castillo.Ritual;
 import moonlight.cielo.castillo.TronoBloque;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.criatura.MedusaEstelar;
+import moonlight.cielo.libro.Entrada;
+import moonlight.cielo.libro.Libro;
 import moonlight.cielo.mar.AltarBloque;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
@@ -270,6 +272,39 @@ public final class MoonLightPrueba {
         }).thenSucceed();
     }
 
+    /** El libro llega solo, cada hoja abre un capítulo a todos los que están junto al atril, y al final se completa. */
+    @SuppressWarnings("removal")
+    @GameTest(template = "vacio", batch = "libro", timeoutTicks = 2000)
+    public static void elLibroSeCompletaConHojas(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var atril = ayuda.absolutePos(BlockPos.ZERO).above(60);
+        mundo.setBlockAndUpdate(atril, Libro.ATRIL.get().defaultBlockState());
+        var una = ayuda.makeMockServerPlayerInLevel();
+        var otra = ayuda.makeMockServerPlayerInLevel();
+        for (var persona : List.of(una, otra)) {
+            ayuda.assertTrue(persona.getInventory().countItem(Libro.LIBRO.get()) == 1, "no recibió el libro al entrar");
+            persona.teleportTo(mundo, atril.getX() + 1.5, atril.getY(), atril.getZ() + 0.5, 0, 0);
+        }
+        Libro.agregar(una, atril);
+        ayuda.assertTrue(una.getData(Libro.HOJAS) == 0, "aprendió sin hojas");
+        una.getInventory().add(new ItemStack(Libro.HOJA.get(), Entrada.HOJAS + 3));
+        for (int n = 1; n <= Entrada.HOJAS; n++) {
+            ayuda.assertTrue(!Entrada.deHoja(n - 1).abierta(una.getData(Libro.HOJAS)), "estaba abierto antes de tiempo");
+            Libro.agregar(una, atril);
+            ayuda.assertTrue(una.getData(Libro.HOJAS) == n && otra.getData(Libro.HOJAS) == n, "la hoja " + n + " no sirvió a las dos");
+            ayuda.assertTrue(Entrada.deHoja(n - 1).abierta(n), "no abrió su capítulo");
+        }
+        Libro.agregar(una, atril);
+        ayuda.assertTrue(una.getInventory().countItem(Libro.HOJA.get()) == 3, "gastó hojas con el libro completo");
+        var logro = mundo.getServer().getAdvancements().get(moonlight.cielo.MoonLightCielo.id("libro"));
+        ayuda.assertTrue(una.getAdvancements().getOrStartProgress(logro).isDone(), "no dio el logro");
+        una.getInventory().clearContent();
+        Libro.agregar(una, atril);
+        ayuda.assertTrue(una.getInventory().countItem(Libro.LIBRO.get()) == 1, "no devolvió el libro perdido");
+        for (var persona : List.of(una, otra)) mundo.getServer().getPlayerList().remove(persona);
+        ayuda.succeed();
+    }
+
     /** El paso por la sombra, con las dos salidas y una persona de verdad. Va en su propia tanda: a la otra prueba del rey le estorba que haya gente. */
     @SuppressWarnings("removal")
     @GameTest(template = "vacio", batch = "sombra", timeoutTicks = 30_000)
@@ -331,7 +366,7 @@ public final class MoonLightPrueba {
         var servidor = ayuda.getLevel().getServer();
         long recetas = servidor.getRecipeManager().getRecipes().stream()
             .filter(receta -> receta.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(recetas == 50, "cargaron " + recetas + " recetas de 50");
+        ayuda.assertTrue(recetas == 51, "cargaron " + recetas + " recetas de 51");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
         ayuda.assertTrue(logros == 12, "cargaron " + logros + " logros de 12");

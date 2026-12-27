@@ -11,7 +11,7 @@ public final class Catedral {
         NADA, AIRE, MURO, CLARO, PIEDRA, POLVO, TEJA, BLANCO, NEGRO, LUZ, AZUL, CELESTE, MORADO, ROSADO, NIEVE,
         CADENA, VELA, FAROL, HIERRO, BANCO_ESTE, BANCO_OESTE, RESPALDO, ESCALON, TRONO, OFRENDA_0, OFRENDA_1, OFRENDA_2, OFRENDA_3,
         ESCALERA, COFRE, COFRE_REY, GENERADOR, CABALLERO, ARQUERO,
-        ZOCALO, CORNISA, POSTE, LOSA_CLARA, LOSA_TEJA, LOSA_ROBLE, LOSA_HIERRO
+        ZOCALO, CORNISA, POSTE, LOSA_CLARA, LOSA_TEJA, LOSA_ROBLE, LOSA_HIERRO, ATRIL
     }
 
     public static final int X = 34;
@@ -22,6 +22,10 @@ public final class Catedral {
     /** Dónde está el trono. */
     public static final int TRONO_Y = 3;
     public static final int TRONO_Z = 63;
+
+    /** El atril del libro, en un brazo del crucero. Mira hacia el centro. */
+    public static final int ATRIL_X = -20;
+    public static final int ATRIL_Z = 45;
 
     private static final int VANO = 8;
     private static final int ALTO = 20;
@@ -226,6 +230,8 @@ public final class Catedral {
         if (ax == 5 && z >= 62 && z <= 64 && y == 3) return Que.VELA;
         // Los cuatro pedestales, en las esquinas del crucero.
         if (y == 0 && ax == 5 && (z == 41 || z == 50)) return ofrenda((x > 0 ? 1 : 0) + (z == 50 ? 2 : 0));
+        if (y == 0 && x == ATRIL_X && z == ATRIL_Z) return Que.ATRIL;
+        if (y == 0 && x == ATRIL_X && Math.abs(z - ATRIL_Z) == 2) return Que.VELA;
         if (y == 0 && ax == 21 && z == 49) return Que.GENERADOR;
         if (y == 0 && ax == 21 && z == 41) return Que.COFRE;
         // El coro: dos filas de asientos mirando al centro.

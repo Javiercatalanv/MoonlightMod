@@ -91,14 +91,26 @@ public final class Red {
         }
     }
 
+    /** Abre el libro MoonLight, con tantas hojas agregadas. */
+    public record Leer(int hojas) implements CustomPacketPayload {
+        public static final Type<Leer> TIPO = new Type<>(MoonLightCielo.id("leer"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Leer> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Leer::hojas, Leer::new);
+
+        @Override
+        public Type<Leer> type() {
+            return TIPO;
+        }
+    }
+
     private Red() {}
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("2");
+        var red = evento.registrar("3");
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));
+        red.playToClient(Leer.TIPO, Leer.CODEC, (dato, contexto) -> Pantallas.leer(dato.hojas()));
         red.playToClient(Hilo.TIPO, Hilo.CODEC, (dato, contexto) -> HiloCliente.recibir(dato));
         red.playToServer(Elegir.TIPO, Elegir.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer jugador) Observatorio.elegir(jugador, dato.cual());

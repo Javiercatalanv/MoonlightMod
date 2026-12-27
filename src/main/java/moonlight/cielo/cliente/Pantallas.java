@@ -9,4 +9,8 @@ public final class Pantallas {
     public static void abrir(Red.Mirar dato) {
         Minecraft.getInstance().setScreen(new ObservatorioPantalla(dato));
     }
+
+    public static void leer(int hojas) {
+        Minecraft.getInstance().setScreen(new LibroPantalla(hojas));
+    }
 }

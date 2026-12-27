@@ -3,6 +3,7 @@ package moonlight.cielo.castillo;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.libro.Libro;
 import moonlight.cielo.logica.Catedral;
 import moonlight.cielo.logica.Catedral.Que;
 import moonlight.cielo.mar.Mar;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -81,6 +83,18 @@ public final class CastilloPieza extends StructurePiece {
     /** Un lugar del plano, en el mundo. */
     public BlockPos lugar(int x, int y, int z) {
         return puerta.offset(new BlockPos(x, y, z).rotate(giro));
+    }
+
+    public BlockPos atril() {
+        return lugar(Catedral.ATRIL_X, 0, Catedral.ATRIL_Z);
+    }
+
+    public BlockState estadoAtril() {
+        return atrilDelPlano().rotate(giro);
+    }
+
+    private static BlockState atrilDelPlano() {
+        return Libro.ATRIL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST);
     }
 
     /** Hacia dónde mira quien entra por la puerta, en grados. */
@@ -166,6 +180,7 @@ public final class CastilloPieza extends StructurePiece {
             case RESPALDO -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
             case BANCO_ESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
             case BANCO_OESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
+            case ATRIL -> atrilDelPlano();
             case POSTE -> Castillos.LUNAR_MURO.get().defaultBlockState();
             case LOSA_CLARA -> Castillos.LUNAR_LOSA.get().defaultBlockState();
             case LOSA_TEJA -> Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();

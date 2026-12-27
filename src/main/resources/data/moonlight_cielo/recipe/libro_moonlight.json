@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "moonlight_cielo:esquirla_cristal"
+    }
+  ],
+  "result": {
+    "id": "moonlight_cielo:libro_moonlight",
+    "count": 1
+  }
+}

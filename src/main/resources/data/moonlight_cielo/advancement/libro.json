@@ -1,0 +1,20 @@
+{
+  "parent": "moonlight_cielo:castillo",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:libro_moonlight"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.libro"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.libro.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "completo": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

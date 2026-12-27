@@ -92,6 +92,11 @@
     "block/vitral_morado_canto": {"tamano":[16,16],"tipo":"vidrio"},
     "block/vitral_rosado_canto": {"tamano":[16,16],"tipo":"vidrio"},
     "block/vitral_claro_canto": {"tamano":[16,16],"tipo":"vidrio"},
+    "gui/libro_tapa": {"tamano":[148,192],"tipo":"dibujo"},
+    "gui/libro_paginas": {"tamano":[296,192],"tipo":"dibujo"},
+    "item/libro_moonlight": {"tamano":[16,16],"tipo":"dibujo"},
+    "item/hoja_lunar": {"tamano":[16,16],"tipo":"dibujo"},
+    "block/atril_lunar_paginas": {"tamano":[16,16],"tipo":"dibujo"},
     "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
   }
 }
