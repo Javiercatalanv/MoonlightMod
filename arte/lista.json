@@ -1,0 +1,33 @@
+{
+  "paleta": ["#0B1026","#1B2450","#2F3E7E","#4F7FD9","#7FC4F5","#C9F0FF","#4B2A7B","#8A5BD1","#C9A2F2","#E76FB0","#FFF6D8","#FFFFFF"],
+  "texturas": {
+    "item/fragmento_cometa": {"tamano":[16,16],"tipo":"recorte"},
+    "item/esquirla_cristal": {"tamano":[16,16],"tipo":"recorte"},
+    "item/lingote_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/hilo_rojo": {"tamano":[16,16],"tipo":"recorte"},
+    "item/espada_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pico_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/hacha_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pala_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/azada_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/casco_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pechera_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "item/pantalones_lunares": {"tamano":[16,16],"tipo":"recorte"},
+    "item/botas_lunares": {"tamano":[16,16],"tipo":"recorte"},
+    "block/roca_cometa": {"tamano":[16,16],"tipo":"opaca"},
+    "block/mineral_cometa": {"tamano":[16,16],"tipo":"opaca"},
+    "block/bloque_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/cristal_cometa_0": {"tamano":[16,16],"tipo":"recorte"},
+    "block/cristal_cometa_1": {"tamano":[16,16],"tipo":"recorte"},
+    "block/cristal_cometa_2": {"tamano":[16,16],"tipo":"recorte"},
+    "block/flor_lunar": {"tamano":[16,16],"tipo":"recorte"},
+    "block/telescopio_tubo": {"tamano":[16,16],"tipo":"opaca"},
+    "block/telescopio_base": {"tamano":[16,16],"tipo":"opaca"},
+    "models/armor/lunar_layer_1": {"tamano":[64,32],"tipo":"recorte"},
+    "models/armor/lunar_layer_2": {"tamano":[64,32],"tipo":"recorte"},
+    "environment/cometa_nucleo": {"tamano":[64,64],"tipo":"luz"},
+    "environment/cometa_estela": {"tamano":[256,64],"tipo":"luz"},
+    "environment/estrella": {"tamano":[32,32],"tipo":"luz"},
+    "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
+  }
+}

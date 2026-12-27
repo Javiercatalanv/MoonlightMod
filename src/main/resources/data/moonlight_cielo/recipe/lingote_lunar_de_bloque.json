@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "moonlight_cielo:bloque_lunar"
+    }
+  ],
+  "result": {
+    "id": "moonlight_cielo:lingote_lunar",
+    "count": 9
+  }
+}

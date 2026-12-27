@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:raiz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:hilo_rojo"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.hilo"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.hilo.texto"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:hilo_rojo"
+          }
+        ]
+      }
+    }
+  }
+}

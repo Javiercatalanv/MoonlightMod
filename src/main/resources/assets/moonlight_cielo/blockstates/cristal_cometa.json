@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "edad=0": {
+      "model": "moonlight_cielo:block/cristal_cometa_0"
+    },
+    "edad=1": {
+      "model": "moonlight_cielo:block/cristal_cometa_1"
+    },
+    "edad=2": {
+      "model": "moonlight_cielo:block/cristal_cometa_2"
+    }
+  }
+}

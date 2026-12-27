@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:raiz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:lingote_lunar"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.lingote"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.lingote.texto"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:lingote_lunar"
+          }
+        ]
+      }
+    }
+  }
+}

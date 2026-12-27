@@ -1,0 +1,39 @@
+name: Armar
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('build.gradle', 'gradle.properties', 'gradle/wrapper/*') }}
+      - name: Texturas
+        run: |
+          pip install pillow
+          python3 arte/verificar.py
+      - name: Lógica
+        run: |
+          javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java herramientas/*.java
+          java -cp /tmp/logica PruebaLogica
+      - name: Compilar
+        run: ./gradlew --console=plain build
+      - name: Pruebas dentro de Minecraft
+        run: ./gradlew --console=plain runPrueba
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonlight-cielo
+          path: build/libs/*.jar
+          if-no-files-found: error

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "moonlight_cielo:fragmento_cometa"
+    },
+    {
+      "item": "moonlight_cielo:fragmento_cometa"
+    },
+    {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "moonlight_cielo:lingote_lunar",
+    "count": 1
+  }
+}

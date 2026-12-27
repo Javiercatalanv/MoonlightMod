@@ -1,0 +1,178 @@
+"""Escribe modelos, recetas, botín, etiquetas, logros e idiomas. Al agregar un bloque u objeto se cambia
+aquí y se corre de nuevo: python3 herramientas/recursos.py"""
+import json
+from pathlib import Path
+
+R = Path(__file__).parent.parent / "src/main/resources"
+ID = "moonlight_cielo"
+A, D = R / "assets" / ID, R / "data" / ID
+def pon(donde, dato):
+    donde.parent.mkdir(parents=True, exist_ok=True)
+    donde.write_text(json.dumps(dato, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def m(n): return f"{ID}:{n}"
+def mc(n): return f"minecraft:{n}"
+
+# Bloques y objetos
+for b in ("roca_cometa", "mineral_cometa", "bloque_lunar"):
+    pon(A / f"blockstates/{b}.json", {"variants": {"": {"model": m(f"block/{b}")}}})
+    pon(A / f"models/block/{b}.json", {"parent": mc("block/cube_all"), "textures": {"all": m(f"block/{b}")}})
+    pon(A / f"models/item/{b}.json", {"parent": m(f"block/{b}")})
+def cruz(n): pon(A / f"models/block/{n}.json", {"parent": mc("block/cross"), "render_type": mc("cutout"), "textures": {"cross": m(f"block/{n}")}})
+for e in range(3): cruz(f"cristal_cometa_{e}")
+cruz("flor_lunar")
+pon(A / "blockstates/cristal_cometa.json", {"variants": {f"edad={e}": {"model": m(f"block/cristal_cometa_{e}")} for e in range(3)}})
+pon(A / "blockstates/flor_lunar.json", {"variants": {"": {"model": m("block/flor_lunar")}}})
+for n, t in (("cristal_cometa", "cristal_cometa_2"), ("flor_lunar", "flor_lunar")):
+    pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"block/{t}")}})
+def caja(desde, hasta, textura, giro=None):
+    c = {"from": desde, "to": hasta, "faces": {l: {"texture": textura, "uv": [0, 0, 16, 16] if textura == "#tubo" else [4, 4, 12, 12]}
+        for l in ("north", "south", "east", "west", "up", "down")}}
+    if giro: c["rotation"] = giro
+    return c
+sube = {"origin": [8, 11, 8], "axis": "x", "angle": 22.5}
+pon(A / "models/block/telescopio.json", {"parent": mc("block/block"),
+    "textures": {"tubo": m("block/telescopio_tubo"), "base": m("block/telescopio_base"), "particle": m("block/telescopio_base")},
+    "elements": [caja([3, 0, 3], [13, 2, 13], "#base"), caja([7, 2, 7], [9, 10, 9], "#base"), caja([6, 9, 6], [10, 11, 10], "#base"),
+        caja([6, 10, 1], [10, 14, 13], "#tubo", sube), caja([5, 9, -1], [11, 15, 2], "#tubo", sube), caja([7, 11, 13], [9, 13, 16], "#base", sube)]})
+pon(A / "blockstates/telescopio.json", {"variants": {f"facing={l}": {"model": m("block/telescopio"), **({"y": y} if y else {})}
+    for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+pon(A / "models/item/telescopio.json", {"parent": m("block/telescopio")})
+PLANOS = ["fragmento_cometa", "esquirla_cristal", "lingote_lunar", "hilo_rojo", "casco_lunar", "pechera_lunar", "pantalones_lunares", "botas_lunares"]
+MANO = ["espada_lunar", "pico_lunar", "hacha_lunar", "pala_lunar", "azada_lunar"]
+for n in PLANOS + MANO:
+    pon(A / f"models/item/{n}.json", {"parent": mc("item/handheld" if n in MANO else "item/generated"), "textures": {"layer0": m(f"item/{n}")}})
+
+# Botín
+def bolsa(entrada, *condiciones):
+    p = {"rolls": 1, "entries": [entrada]}
+    if condiciones: p["conditions"] = list(condiciones)
+    return p
+def tabla(n, *bolsas): pon(D / f"loot_table/blocks/{n}.json", {"type": mc("block"), "pools": list(bolsas), "random_sequence": m(f"blocks/{n}")})
+sobrevive = {"condition": mc("survives_explosion")}
+def cosa(n, *funciones): return {"type": mc("item"), "name": m(n), **({"functions": list(funciones)} if funciones else {})}
+def cuantos(a, b): return {"function": mc("set_count"), "count": {"type": mc("uniform"), "min": a, "max": b}}
+fortuna = {"function": mc("apply_bonus"), "enchantment": mc("fortune"), "formula": mc("ore_drops")}
+seda = {"condition": mc("match_tool"), "predicate": {"predicates": {mc("enchantments"): [{"enchantments": mc("silk_touch"), "levels": {"min": 1}}]}}}
+for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio"): tabla(n, bolsa(cosa(n), sobrevive))
+tabla("mineral_cometa", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_cometa"), "conditions": [seda]},
+    cosa("fragmento_cometa", cuantos(1, 3), fortuna, {"function": mc("explosion_decay")})]}))
+def edad(e): return {"condition": mc("block_state_property"), "block": m("cristal_cometa"), "properties": {"edad": str(e)}}
+tabla("cristal_cometa", bolsa({"type": mc("alternatives"), "children": [
+    {**cosa("cristal_cometa"), "conditions": [seda]},
+    {**cosa("esquirla_cristal", cuantos(3, 5), fortuna), "conditions": [edad(2)]},
+    {**cosa("esquirla_cristal", cuantos(1, 2)), "conditions": [edad(1)]},
+    cosa("esquirla_cristal")]}))
+
+# Recetas
+def item(n): return {"item": n if ":" in n else m(n)}
+def forma(n, dibujo, clave, categoria="misc", cuantas=1):
+    pon(D / f"recipe/{n}.json", {"type": mc("crafting_shaped"), "category": categoria, "pattern": dibujo,
+        "key": {k: item(v) for k, v in clave.items()}, "result": {"id": m(n), "count": cuantas}})
+L, PALO = {"#": "lingote_lunar"}, {"#": "lingote_lunar", "/": mc("stick")}
+pon(D / "recipe/lingote_lunar.json", {"type": mc("crafting_shapeless"), "category": "misc",
+    "ingredients": [item("fragmento_cometa")] * 2 + [item("esquirla_cristal")] * 2 + [item(mc("iron_ingot"))], "result": {"id": m("lingote_lunar"), "count": 1}})
+pon(D / "recipe/lingote_lunar_de_bloque.json", {"type": mc("crafting_shapeless"), "category": "misc",
+    "ingredients": [item("bloque_lunar")], "result": {"id": m("lingote_lunar"), "count": 9}})
+forma("bloque_lunar", ["###"] * 3, L, "building")
+forma("espada_lunar", ["#", "#", "/"], PALO, "equipment")
+forma("pico_lunar", ["###", " / ", " / "], PALO, "equipment")
+forma("hacha_lunar", ["##", "#/", " /"], PALO, "equipment")
+forma("pala_lunar", ["#", "/", "/"], PALO, "equipment")
+forma("azada_lunar", ["##", " /", " /"], PALO, "equipment")
+forma("casco_lunar", ["###", "# #"], L, "equipment")
+forma("pechera_lunar", ["# #", "###", "###"], L, "equipment")
+forma("pantalones_lunares", ["###", "# #", "# #"], L, "equipment")
+forma("botas_lunares", ["# #", "# #"], L, "equipment")
+forma("telescopio", ["ec ", " c ", "ppp"], {"e": "esquirla_cristal", "c": mc("copper_ingot"), "p": mc("amethyst_shard")})
+forma("hilo_rojo", [" s ", "sfs", " s "], {"s": mc("red_dye"), "f": "fragmento_cometa"})
+
+# Etiquetas
+def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio")])
+etiqueta("minecraft/tags/block/needs_iron_tool.json", [m("mineral_cometa"), m("bloque_lunar")])
+etiqueta("minecraft/tags/block/small_flowers.json", [m("flor_lunar")])
+etiqueta("minecraft/tags/item/small_flowers.json", [m("flor_lunar")])
+for t, n in (("swords", "espada_lunar"), ("pickaxes", "pico_lunar"), ("axes", "hacha_lunar"), ("shovels", "pala_lunar"), ("hoes", "azada_lunar"),
+    ("head_armor", "casco_lunar"), ("chest_armor", "pechera_lunar"), ("leg_armor", "pantalones_lunares"), ("foot_armor", "botas_lunares")):
+    etiqueta(f"minecraft/tags/item/{t}.json", [m(n)])
+etiqueta(f"{ID}/tags/item/herramientas_lunares.json", [m(n) for n in MANO])
+etiqueta(f"{ID}/tags/item/armadura_lunar.json", [m(n) for n in PLANOS[4:]])
+etiqueta(f"{ID}/tags/block/crater_reemplazable.json", ["#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld", "#minecraft:small_flowers",
+    "#minecraft:tall_flowers"] + [mc(n) for n in ("gravel", "clay", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "snow", "snow_block", "terracotta")])
+
+# Idiomas: (español, inglés)
+T = {
+    "itemGroup.moonlight_cielo": ("MoonLight", "MoonLight"),
+    "block.moonlight_cielo.roca_cometa": ("Roca de cometa", "Comet Rock"),
+    "block.moonlight_cielo.mineral_cometa": ("Mineral de cometa", "Comet Ore"),
+    "block.moonlight_cielo.bloque_lunar": ("Bloque lunar", "Lunar Block"),
+    "block.moonlight_cielo.cristal_cometa": ("Cristal de cometa", "Comet Crystal"),
+    "block.moonlight_cielo.flor_lunar": ("Flor lunar", "Moon Flower"),
+    "block.moonlight_cielo.telescopio": ("Telescopio", "Telescope"),
+    "item.moonlight_cielo.fragmento_cometa": ("Fragmento de cometa", "Comet Fragment"),
+    "item.moonlight_cielo.esquirla_cristal": ("Esquirla de cristal", "Crystal Shard"),
+    "item.moonlight_cielo.lingote_lunar": ("Lingote lunar", "Lunar Ingot"),
+    "item.moonlight_cielo.hilo_rojo": ("Hilo rojo", "Red Thread"),
+    "item.moonlight_cielo.espada_lunar": ("Espada lunar", "Lunar Sword"),
+    "item.moonlight_cielo.pico_lunar": ("Pico lunar", "Lunar Pickaxe"),
+    "item.moonlight_cielo.hacha_lunar": ("Hacha lunar", "Lunar Axe"),
+    "item.moonlight_cielo.pala_lunar": ("Pala lunar", "Lunar Shovel"),
+    "item.moonlight_cielo.azada_lunar": ("Azada lunar", "Lunar Hoe"),
+    "item.moonlight_cielo.casco_lunar": ("Casco lunar", "Lunar Helmet"),
+    "item.moonlight_cielo.pechera_lunar": ("Pechera lunar", "Lunar Chestplate"),
+    "item.moonlight_cielo.pantalones_lunares": ("Pantalones lunares", "Lunar Leggings"),
+    "item.moonlight_cielo.botas_lunares": ("Botas lunares", "Lunar Boots"),
+    "detalle.moonlight_cielo.luna": ("La luna suma %s%% de fuerza y velocidad", "The moon adds %s%% strength and speed"),
+    "detalle.moonlight_cielo.armadura": ("Completa, la luna quita %s%% del daño", "Full set: the moon removes %s%% of damage"),
+    "mensaje.moonlight_cielo.noche": ("Noche %s de %s del cometa", "Comet night %s of %s"),
+    "mensaje.moonlight_cielo.esta_noche": ("Esta noche el cometa se parte. Mira al cielo.", "Tonight the comet breaks apart. Look up."),
+    "mensaje.moonlight_cielo.sin_cielo": ("El telescopio necesita cielo abierto", "The telescope needs open sky"),
+    "mensaje.moonlight_cielo.de_dia": ("Espera a que anochezca", "Wait for nightfall"),
+    "mensaje.moonlight_cielo.nublado": ("Está nublado", "It is cloudy"),
+    "mensaje.moonlight_cielo.hilo_propuesto": ("Le ofreciste tu hilo a %s", "You offered your thread to %s"),
+    "mensaje.moonlight_cielo.hilo_te_proponen": ("%s quiere unirse a ti con el hilo rojo.", "%s wants to tie the red thread with you."),
+    "mensaje.moonlight_cielo.hilo_aceptar": ("[Aceptar]", "[Accept]"),
+    "mensaje.moonlight_cielo.hilo_sin_propuesta": ("Nadie te ha ofrecido un hilo", "No one has offered you a thread"),
+    "mensaje.moonlight_cielo.hilo_unido": ("El hilo te une con %s", "The thread ties you to %s"),
+    "mensaje.moonlight_cielo.hilo_cortado": ("El hilo se cortó", "The thread was cut"),
+    "mensaje.moonlight_cielo.hilo_suelto": ("El hilo no lleva a nadie. Úsalo sobre otra persona.", "The thread leads to no one. Use it on someone."),
+    "mensaje.moonlight_cielo.hilo_ausente": ("El hilo está quieto: no está en el mundo", "The thread is still: they are not here"),
+    "mensaje.moonlight_cielo.hilo_otro_mundo": ("%s está en otra dimensión", "%s is in another dimension"),
+    "mensaje.moonlight_cielo.hilo_rumbo": ("%s está a %s bloques, hacia el %s", "%s is %s blocks away, to the %s"),
+    "mensaje.moonlight_cielo.hilo_de_dia": ("El hilo solo lleva de noche", "The thread only pulls at night"),
+    "mensaje.moonlight_cielo.hilo_ya_viajo": ("El hilo ya te llevó esta noche", "The thread already took you tonight"),
+    "mensaje.moonlight_cielo.hilo_ahora_no": ("Ahora no se puede", "Not right now"),
+    "pantalla.moonlight_cielo.titulo": ("Observatorio", "Observatory"),
+    "pantalla.moonlight_cielo.mia": ("Mi constelación", "My constellation"),
+    "pantalla.moonlight_cielo.borrar": ("Borrar", "Clear"),
+    "pantalla.moonlight_cielo.guardar": ("Guardar", "Save"),
+    "pantalla.moonlight_cielo.por_descubrir": ("Se descubre una por noche", "One is discovered each night"),
+    "pantalla.moonlight_cielo.descubriste": ("¡Descubriste una! Tócala para activarla", "New one found! Click it to activate"),
+    "pantalla.moonlight_cielo.activar": ("Tócala otra vez para activarla o soltarla", "Click again to toggle it"),
+    "pantalla.moonlight_cielo.dibuja": ("%s de %s estrellas. Clic derecho quita una", "%s of %s stars. Right click removes one"),
+    "constelacion.moonlight_cielo.liebre": ("La Liebre", "The Hare"),
+    "constelacion.moonlight_cielo.liebre.poder": ("De noche saltas más alto", "Jump higher at night"),
+    "constelacion.moonlight_cielo.buho": ("El Búho", "The Owl"),
+    "constelacion.moonlight_cielo.buho.poder": ("Ves en la oscuridad", "See in the dark at night"),
+    "constelacion.moonlight_cielo.ciervo": ("El Ciervo", "The Stag"),
+    "constelacion.moonlight_cielo.ciervo.poder": ("De noche corres más rápido", "Run faster at night"),
+    **{f"rumbo.moonlight_cielo.{e}": (e, i) for e, i in (("norte", "north"), ("noreste", "northeast"), ("este", "east"), ("sureste", "southeast"),
+        ("sur", "south"), ("suroeste", "southwest"), ("oeste", "west"), ("noroeste", "northwest"))},
+}
+
+# Logros
+def logro(n, icono, titulo, texto, padre=None, pide=None, marco="task"):
+    pide = pide or [icono]
+    T[f"logro.{ID}.{n}"], T[f"logro.{ID}.{n}.texto"] = titulo, texto
+    vista = {"icon": {"id": m(icono)}, "title": {"translate": f"logro.{ID}.{n}"}, "description": {"translate": f"logro.{ID}.{n}.texto"}, "frame": marco}
+    if not padre: vista["background"] = m("textures/block/roca_cometa.png")
+    pon(D / f"advancement/{n}.json", {**({"parent": m(padre)} if padre else {}), "display": vista,
+        "criteria": {"tiene": {"trigger": mc("inventory_changed"), "conditions": {"items": [{"items": m(p)} for p in pide]}}}})
+logro("raiz", "fragmento_cometa", ("La noche en que cayó el cielo", "The Night the Sky Fell"), ("Recoge un fragmento de cometa", "Pick up a comet fragment"))
+logro("lingote", "lingote_lunar", ("Luz sólida", "Solid Light"), ("Fabrica un lingote lunar", "Craft a lunar ingot"), "raiz")
+logro("armadura", "pechera_lunar", ("Vestido de luna", "Dressed in Moonlight"), ("Consigue la armadura lunar completa", "Get the full lunar armor"), "lingote", PLANOS[4:], "challenge")
+logro("telescopio", "telescopio", ("Mira hacia arriba", "Look Up"), ("Fabrica un telescopio", "Craft a telescope"), "raiz")
+logro("hilo", "hilo_rojo", ("Lo que nos une", "What Ties Us"), ("Fabrica un hilo rojo", "Craft a red thread"), "raiz")
+
+for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})
+pon(A / "lang/en_us.json", {k: v[1] for k, v in T.items()})

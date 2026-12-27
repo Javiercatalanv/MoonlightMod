@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:raiz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:telescopio"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.telescopio"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.telescopio.texto"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:telescopio"
+          }
+        ]
+      }
+    }
+  }
+}

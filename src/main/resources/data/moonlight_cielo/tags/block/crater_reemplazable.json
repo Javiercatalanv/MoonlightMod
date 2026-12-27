@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:small_flowers",
+    "#minecraft:tall_flowers",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:dead_bush",
+    "minecraft:snow",
+    "minecraft:snow_block",
+    "minecraft:terracotta"
+  ]
+}

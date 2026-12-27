@@ -1,0 +1,154 @@
+"""Texturas provisorias, para que el mod se vea entero mientras llega el arte definitivo.
+Solo crea las que faltan: nunca pisa una que ya existe. Uso: python3 arte/provisorias.py"""
+import math, random
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+T = Path(__file__).parent.parent / "src/main/resources/assets/moonlight_cielo/textures"
+P = {k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) + (255,) for k, v in {
+    "n": "0B1026", "m": "1B2450", "a": "2F3E7E", "b": "4F7FD9", "c": "7FC4F5", "h": "C9F0FF",
+    "v": "4B2A7B", "V": "8A5BD1", "l": "C9A2F2", "r": "E76FB0", "s": "FFF6D8", "w": "FFFFFF"}.items()}
+
+def guardar(nombre, im):
+    donde = T / f"{nombre}.png"
+    if donde.exists():
+        return
+    donde.parent.mkdir(parents=True, exist_ok=True)
+    im.save(donde)
+
+def mapa(nombre, filas):
+    im = Image.new("RGBA", (16, 16))
+    for y, fila in enumerate(filas):
+        for x, c in enumerate(fila):
+            if c in P: im.putpixel((x, y), P[c])
+    guardar(nombre, im)
+
+def dibujo(*filas):
+    alto = (16 - len(filas)) // 2
+    return [""] * alto + [" " * ((16 - max(map(len, filas))) // 2) + f for f in filas]
+
+mapa("item/fragmento_cometa", dibujo("      nn", "    nnchn", "   nbchwcn", "  nbbchhcn", " nVbbcccbn", " nVVbbcbbn", "nvVVlbbbn", "nvvVVlbn", " nvvVVnn", "  nnnnn"))
+mapa("item/esquirla_cristal", dibujo("       nn", "      nwn", "     nhwn", "    nhhcn", "   nchcbn", "   nccbn", "  nlcbn", "  nlVn", " nVVn", " nvn", " nn"))
+mapa("item/lingote_lunar", dibujo("       nnnnn", "    nnnwwshn", " nnnwwsshhcn", "nwwsshhhccbn", "nshhhhcccban", "nchcccbbaan", "nccbbaann", " nnnnnn"))
+mapa("item/hilo_rojo", dibujo("    nnnn", "   nrrlrn", "  nrlrrlrn", "  nrrlrrrn", "  nlrrlrrn", "  nrlrrlrn", "  nrrlrrnrn", "   nrrrn nrn", "    nnn   nrn", "         nrn", "        nrn", "         n"))
+mango = {(3 + i, 12 - i) for i in range(6)}
+def herramienta(nombre, cabeza):
+    im = Image.new("RGBA", (16, 16))
+    for x, y in mango:
+        im.putpixel((x, y), P["V"]); im.putpixel((x - 1, y), P["v"]); im.putpixel((x, y + 1), P["n"])
+    for y, fila in enumerate(cabeza):
+        for x, c in enumerate(fila):
+            if c in P: im.putpixel((x, y), P[c])
+    guardar(nombre, im)
+herramienta("item/pico_lunar", ["", "", "     nnnnnn", "    nhwshhcnn", "     nnnnhccbn", "         nccbn", "         nVcbn", "          ncbn", "           cbn", "           cbn", "           nan", "            n"])
+herramienta("item/hacha_lunar", ["", "       nnn", "      nwhcnn", "     nwshccbn", "     nshcccVn", "     nhccbVn", "      nnbbcn", "        nnbn", "          n"])
+herramienta("item/pala_lunar", ["", "           nnn", "          nwscn", "         nwshcn", "        nshhcbn", "         nccbn", "          nnn"])
+herramienta("item/azada_lunar", ["", "", "      nnnnn", "     nwshccnn", "      nnnncVn", "          nVn", "          n"])
+im = Image.new("RGBA", (16, 16))
+for i in range(9):
+    for d, c in ((-1, "w"), (0, "h"), (1, "b")):
+        im.putpixel((5 + i + (d > 0), 10 - i + (d >= 0)), P[c])
+for x, y, c in ((3, 9, "l"), (4, 10, "V"), (5, 11, "V"), (6, 12, "v"), (3, 12, "V"), (2, 13, "v"), (4, 11, "l"), (1, 14, "r"), (14, 1, "s")):
+    im.putpixel((x, y), P[c])
+guardar("item/espada_lunar", im)
+mapa("item/casco_lunar", dibujo("  nnnnnn", " nwshhccn", "nwshssccbn", "nshhrrccbn", "nhccnnbban", "nhcn  nban", " nn    nn"))
+mapa("item/pechera_lunar", dibujo("nnn    nnn", "nwhnnnnccbn", "nshhcchcban", "nnshcccbann", " nshssccbn", " nhhsrccbn", " nhcccbbbn", " nccccbban", " nccbbbaan", "  nnnnnnn"))
+mapa("item/pantalones_lunares", dibujo("nnnnnnnnn", "nwshssccbn", "nshccccban", "nshcnnbban", "nhcn  nban", "nhcn  nban", "nccn  nban", "ncbn  naan", " nn    nn"))
+mapa("item/botas_lunares", dibujo("nnn   nnn", "nwcn  nhbn", "nscn  ncbn", "nhcnn ncbnn", "nhccbnnccban", "nvvvvnnvvvvn", " nnnn  nnnn"))
+
+def ruido(semilla, colores, pesos):
+    azar = random.Random(semilla)
+    base = [[azar.random() for _ in range(16)] for _ in range(16)]
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = sum(base[(y + j) % 16][(x + i) % 16] for i in (0, 1) for j in (0, 1)) / 4 * .7 + base[y][x] * .3
+            k = min(len(colores) - 1, sum(v > p for p in pesos))
+            im.putpixel((x, y), P[colores[k]])
+    return im
+roca = ruido(7, "nmav", (.34, .56, .70))
+guardar("block/roca_cometa", roca)
+mineral = roca.copy()
+for x, y in ((3, 3), (10, 2), (6, 8), (12, 10), (3, 12)):
+    for i, j, c in ((0, 0, "w"), (1, 0, "h"), (0, 1, "c"), (1, 1, "b"), (2, 1, "V"), (1, 2, "V")):
+        mineral.putpixel((x + i, y + j), P[c])
+guardar("block/mineral_cometa", mineral)
+lunar = ruido(3, "chs", (.40, .66))
+for i in range(16):
+    for x, y, c in ((i, 0, "w"), (0, i, "w"), (i, 15, "b"), (15, i, "b")): lunar.putpixel((x, y), P[c])
+guardar("block/bloque_lunar", lunar)
+for edad, puntas in enumerate(([(6, 5), (9, 4)], [(4, 6), (7, 10), (11, 7)], [(3, 8), (7, 15), (10, 11), (13, 6)])):
+    im = Image.new("RGBA", (16, 16))
+    for x, alto in puntas:
+        for y in range(alto):
+            fila = 15 - y
+            im.putpixel((x, fila), P["w" if y == alto - 1 else "h" if y > alto * .5 else "c"])
+            if y < alto - 1: im.putpixel((x + 1, fila), P["c" if y > alto * .6 else "V"])
+            if y < alto - 2: im.putpixel((x - 1, fila), P["l" if y > alto * .4 else "v"])
+    guardar(f"block/cristal_cometa_{edad}", im)
+flor = Image.new("RGBA", (16, 16))
+for y in range(9, 16): flor.putpixel((7, y), P["b"]); flor.putpixel((8, y), P["a"])
+for x, y, c in ((5, 12, "b"), (6, 13, "b"), (10, 11, "c"), (9, 12, "b")): flor.putpixel((x, y), P[c])
+for y, f in enumerate(("   ll", " l hh l", "llhwwhll", " hwssrh", " lwsswl", "llhwwhll", " l hh l", "   VV")):
+    for x, c in enumerate(f):
+        if c in P: flor.putpixel((4 + x, 1 + y), P[c])
+guardar("block/flor_lunar", flor)
+tubo = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16): tubo.putpixel((x, y), P["s" if x in (2, 13) else "hcccbbbbbbbaaaam"[y]])
+guardar("block/telescopio_tubo", tubo)
+base = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16): base.putpixel((x, y), P["VVvvVvvv"[(x + (y // 5) * 3) % 8]] if y % 5 else P["n"])
+guardar("block/telescopio_base", base)
+
+def armadura(nombre, cajas):
+    im = Image.new("RGBA", (64, 32))
+    for u, v, an, al, pr, desde, hasta in cajas:
+        for y in range(v, v + pr + al):
+            for x in range(u, u + 2 * (an + pr)):
+                if y < v + pr and not u + pr <= x < u + pr + 2 * an: continue
+                if y >= v + pr and not desde <= y - v - pr < hasta: continue
+                borde = y in (v + pr + hasta - 1, v + pr + desde) or x % 8 == 0
+                im.putpixel((x, y), P["a" if borde else "s" if (x * 5 + y * 3) % 23 == 0 else "h" if (x + y) % 5 < 2 else "c"])
+    guardar(nombre, im)
+# Cabeza, cuerpo, brazos y botas; el casco deja ver la cara.
+armadura("models/armor/lunar_layer_1", [(0, 0, 8, 8, 8, 0, 5), (16, 16, 8, 12, 4, 0, 11), (40, 16, 4, 12, 4, 0, 6), (0, 16, 4, 12, 4, 7, 12)])
+armadura("models/armor/lunar_layer_2", [(16, 16, 8, 12, 4, 7, 12), (0, 16, 4, 12, 4, 0, 9)])
+
+def luz(nombre, alto, ancho, alfa):
+    y, x = np.mgrid[0:alto, 0:ancho]
+    a = np.clip(alfa((x + .5) / ancho, (y + .5) / alto), 0, 1)
+    im = np.full((alto, ancho, 4), 255, np.uint8); im[..., 3] = (a * 255).astype(np.uint8)
+    guardar(nombre, Image.fromarray(im, "RGBA"))
+def nucleo(u, v):
+    x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y)
+    halo = np.clip(1 - r, 0, 1) ** 2.6 * .8
+    centro = np.exp(-(r / .11) ** 2) * 1.2
+    rayos = (np.exp(-np.abs(x) / .022) * np.exp(-(y / .38) ** 2) + np.exp(-np.abs(y) / .022) * np.exp(-(x / .38) ** 2)) * .45
+    return (halo + centro + rayos) * np.clip((1 - r) * 5, 0, 1)
+luz("environment/cometa_nucleo", 64, 64, nucleo)
+fibras = random.Random(11); F = [(fibras.uniform(.08, .92), fibras.uniform(.01, .035), fibras.uniform(.15, .5), fibras.uniform(0, 6)) for _ in range(16)]
+def estela(u, v):
+    suave = np.clip(1 - np.abs(v * 2 - 1), 0, 1) ** 1.3
+    hilos = sum(f * np.exp(-((v - c - .012 * np.sin(u * 7 + p)) / g) ** 2) for c, g, f, p in F)
+    return suave * (.62 + hilos * .9)
+luz("environment/cometa_estela", 64, 256, estela)
+def estrella(u, v):
+    x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y)
+    return np.exp(-(r / .24) ** 2) * 1.4 + (np.exp(-np.abs(x) / .05) + np.exp(-np.abs(y) / .05)) * np.clip(1 - r, 0, 1) ** 2 * .6
+luz("environment/estrella", 32, 32, estrella)
+
+gui = Image.new("RGBA", (256, 256))
+azar = random.Random(5)
+for y in range(184):
+    for x in range(248):
+        orilla = min(x, y, 247 - x, 183 - y)
+        gui.putpixel((x, y), P["n"] if orilla == 0 else P["b"] if orilla == 1 else P["a"] if orilla < 4 else P["m"])
+for y in range(24, 156):
+    for x in range(10, 142):
+        orilla = min(x - 10, y - 24, 141 - x, 155 - y)
+        gui.putpixel((x, y), P["b"] if orilla < 2 else P["n"])
+for _ in range(70): gui.putpixel((azar.randrange(13, 139), azar.randrange(27, 153)), P[azar.choice("aaab")])
+guardar("gui/observatorio", gui)

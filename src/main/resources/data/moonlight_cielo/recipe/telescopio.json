@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ec ",
+    " c ",
+    "ppp"
+  ],
+  "key": {
+    "e": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    "c": {
+      "item": "minecraft:copper_ingot"
+    },
+    "p": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:telescopio",
+    "count": 1
+  }
+}

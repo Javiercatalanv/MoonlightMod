@@ -1,0 +1,36 @@
+{
+  "parent": "moonlight_cielo:lingote",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:pechera_lunar"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.armadura"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.armadura.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:casco_lunar"
+          },
+          {
+            "items": "moonlight_cielo:pechera_lunar"
+          },
+          {
+            "items": "moonlight_cielo:pantalones_lunares"
+          },
+          {
+            "items": "moonlight_cielo:botas_lunares"
+          }
+        ]
+      }
+    }
+  }
+}

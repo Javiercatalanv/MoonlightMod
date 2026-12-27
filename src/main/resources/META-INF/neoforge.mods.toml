@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "Todos los derechos reservados"
+
+[[mods]]
+modId = "moonlight_cielo"
+version = "${version}"
+displayName = "MoonLight"
+authors = "Grupo MoonLight"
+description = '''
+La noche en que cayó el cielo: un cometa se acerca noche a noche, se parte y sus fragmentos caen al mundo.
+Lo instalan el servidor y todos los jugadores.
+'''
+
+[[dependencies.moonlight_cielo]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.moonlight_cielo]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "BOTH"

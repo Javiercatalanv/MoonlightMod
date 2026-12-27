@@ -1,0 +1,69 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'moonlight'
+base.archivesName = "moonlight-cielo-neoforge-${minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    // Corren dentro de un Minecraft de verdad y no van en el mod.
+    prueba {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
+neoForge {
+    enable {
+        version = neo_version
+        disableRecompilation = true
+    }
+    addModdingDependenciesTo(sourceSets.prueba)
+
+    mods {
+        moonlight_cielo {
+            sourceSet(sourceSets.main)
+        }
+        moonlight_prueba {
+            sourceSet(sourceSets.prueba)
+        }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [mods.moonlight_cielo]
+            gameDirectory = file('run/cliente')
+        }
+        server {
+            server()
+            loadedMods = [mods.moonlight_cielo]
+            gameDirectory = file('run/servidor')
+        }
+        prueba {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.prueba
+            loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'moonlight_prueba'
+            gameDirectory = file('build/juego')
+        }
+    }
+}
+
+def mundo = layout.buildDirectory.dir('juego/world')
+tasks.register('mundoNuevo', Delete) { delete mundo }
+tasks.matching { it.name == 'runPrueba' }.configureEach { dependsOn 'mundoNuevo' }
+
+tasks.named('processResources', ProcessResources).configure {
+    def values = [version: mod_version, minecraft: minecraft_version]
+    inputs.properties values
+    filesMatching('META-INF/neoforge.mods.toml') { expand values }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,95 @@
+package moonlight.cielo;
+
+import java.util.List;
+import moonlight.cielo.cliente.CieloCliente;
+import moonlight.cielo.cliente.Pantallas;
+import moonlight.cielo.logica.Constelacion;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Lo que se dicen el servidor y los juegos. */
+public final class Red {
+    private static final StreamCodec<io.netty.buffer.ByteBuf, List<Integer>> ESTRELLAS =
+        ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(Constelacion.MAXIMO));
+
+    /** En qué noche va el cometa. */
+    public record Estado(int noche, int largo) implements CustomPacketPayload {
+        public static final Type<Estado> TIPO = new Type<>(MoonLightCielo.id("estado"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Estado> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Estado::noche, ByteBufCodecs.VAR_INT, Estado::largo, Estado::new);
+
+        @Override
+        public Type<Estado> type() {
+            return TIPO;
+        }
+    }
+
+    /** Los dibujos de todos. */
+    public record Cielo(List<List<Integer>> dibujos) implements CustomPacketPayload {
+        public static final Type<Cielo> TIPO = new Type<>(MoonLightCielo.id("cielo"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Cielo> CODEC = StreamCodec.composite(
+            ESTRELLAS.apply(ByteBufCodecs.list(64)), Cielo::dibujos, Cielo::new);
+
+        @Override
+        public Type<Cielo> type() {
+            return TIPO;
+        }
+    }
+
+    /** Abre el observatorio. `nueva` es la recién descubierta, o -1. */
+    public record Mirar(int vistas, int activa, int nueva, List<Integer> dibujo) implements CustomPacketPayload {
+        public static final Type<Mirar> TIPO = new Type<>(MoonLightCielo.id("mirar"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Mirar> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Mirar::vistas, ByteBufCodecs.VAR_INT, Mirar::activa, ByteBufCodecs.VAR_INT, Mirar::nueva,
+            ESTRELLAS, Mirar::dibujo, Mirar::new);
+
+        @Override
+        public Type<Mirar> type() {
+            return TIPO;
+        }
+    }
+
+    /** Elige una constelación, o -1 para ninguna. */
+    public record Elegir(int cual) implements CustomPacketPayload {
+        public static final Type<Elegir> TIPO = new Type<>(MoonLightCielo.id("elegir"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Elegir> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, Elegir::cual, Elegir::new);
+
+        @Override
+        public Type<Elegir> type() {
+            return TIPO;
+        }
+    }
+
+    /** Guarda el dibujo propio. Vacío, lo borra. */
+    public record Dibujar(List<Integer> dibujo) implements CustomPacketPayload {
+        public static final Type<Dibujar> TIPO = new Type<>(MoonLightCielo.id("dibujar"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Dibujar> CODEC =
+            StreamCodec.composite(ESTRELLAS, Dibujar::dibujo, Dibujar::new);
+
+        @Override
+        public Type<Dibujar> type() {
+            return TIPO;
+        }
+    }
+
+    private Red() {}
+
+    static void registrar(RegisterPayloadHandlersEvent evento) {
+        // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
+        var red = evento.registrar("1");
+        red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
+        red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
+        red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));
+        red.playToServer(Elegir.TIPO, Elegir.CODEC, (dato, contexto) -> {
+            if (contexto.player() instanceof ServerPlayer jugador) Observatorio.elegir(jugador, dato.cual());
+        });
+        red.playToServer(Dibujar.TIPO, Dibujar.CODEC, (dato, contexto) -> {
+            if (contexto.player() instanceof ServerPlayer jugador) Observatorio.dibujar(jugador, dato.dibujo());
+        });
+    }
+}

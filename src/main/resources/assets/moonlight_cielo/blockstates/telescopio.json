@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "moonlight_cielo:block/telescopio"
+    },
+    "facing=east": {
+      "model": "moonlight_cielo:block/telescopio",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "moonlight_cielo:block/telescopio",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "moonlight_cielo:block/telescopio",
+      "y": 270
+    }
+  }
+}
