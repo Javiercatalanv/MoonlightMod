@@ -128,7 +128,7 @@ luna = {(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (7
 for q in luna: im.putpixel(q, P["s"] + (255,)); luz.putpixel(q, P["s"] + (255,))
 im.save(T / "moon_knight.png"); luz.save(T / "moon_knight_brillo.png")
 # Rey: marfil y plata sobre azul noche, corona dorada pálida, capa con estrellas y un disco de luna detrás
-im, luz = persona("moon_king", placa("a", "m", "m", "n"), placa("w", "s", "h", "l"), "a", "s", 2)
+im, luz = persona("moon_king", placa("a", "m", "m", "n"), placa("w", "h", "c", "s"), "a", "s", 2)
 for y in range(0, 10):
     for x in range(100, 122): im.putpixel((x, y), P["s" if (x + y) % 3 else "w"] + (255,))
 for y in range(11, 16):

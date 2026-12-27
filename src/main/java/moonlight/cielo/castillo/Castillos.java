@@ -1,5 +1,6 @@
 package moonlight.cielo.castillo;
 
+import java.util.List;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.mar.Mar;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -46,6 +48,13 @@ public final class Castillos {
         BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noLootTable().noOcclusion().strength(-1F, 3_600_000F)
             .sound(SoundType.LODESTONE).pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(PedestalBloque.LLENO) ? 14 : 3));
 
+    /** Vidrios que brillan solos: de noche se ven encendidos por dentro y por fuera. */
+    public static final DeferredBlock<TransparentBlock> VITRAL_AZUL = vitral("azul", MapColor.COLOR_BLUE);
+    public static final DeferredBlock<TransparentBlock> VITRAL_CELESTE = vitral("celeste", MapColor.COLOR_LIGHT_BLUE);
+    public static final DeferredBlock<TransparentBlock> VITRAL_MORADO = vitral("morado", MapColor.COLOR_PURPLE);
+    public static final DeferredBlock<TransparentBlock> VITRAL_ROSADO = vitral("rosado", MapColor.COLOR_MAGENTA);
+    public static final DeferredBlock<TransparentBlock> VITRAL_CLARO = vitral("claro", MapColor.SNOW);
+
     public static final DeferredItem<BlockItem> LADRILLO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(LADRILLO);
     public static final DeferredItem<BlockItem> TRONO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(TRONO);
     public static final DeferredItem<BlockItem> PEDESTAL_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(PEDESTAL);
@@ -57,7 +66,18 @@ public final class Castillos {
     public static final DeferredItem<SwordItem> MANDOBLE = Registro.OBJETOS.registerItem("mandoble_rey",
         p -> new SwordItem(Mar.ECLIPSE, p.rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(Mar.ECLIPSE, 5, -2.9F))));
 
+    static {
+        for (var vitral : List.of(VITRAL_AZUL, VITRAL_CELESTE, VITRAL_MORADO, VITRAL_ROSADO, VITRAL_CLARO)) Registro.OBJETOS.registerSimpleBlockItem(vitral);
+    }
+
     private Castillos() {}
+
+    private static DeferredBlock<TransparentBlock> vitral(String color, MapColor mapa) {
+        return Registro.BLOQUES.registerBlock("vitral_" + color, TransparentBlock::new, BlockBehaviour.Properties.of().mapColor(mapa)
+            .strength(0.6F).sound(SoundType.GLASS).noOcclusion().lightLevel(estado -> 10).emissiveRendering((estado, mundo, donde) -> true)
+            .isValidSpawn((estado, mundo, donde, tipo) -> false).isRedstoneConductor((estado, mundo, donde) -> false)
+            .isSuffocating((estado, mundo, donde) -> false).isViewBlocking((estado, mundo, donde) -> false));
+    }
 
     public static void registrar(IEventBus bus) {
         ESTRUCTURAS.register(bus);

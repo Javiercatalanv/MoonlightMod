@@ -76,6 +76,12 @@ pon(A / "models/item/vigia_estelar.json", {"parent": m("block/vigia_estelar")})
 pon(A / "blockstates/ladrillo_nocturno.json", {"variants": {"": {"model": m("block/ladrillo_nocturno")}}})
 pon(A / "models/block/ladrillo_nocturno.json", {"parent": mc("block/cube_all"), "textures": {"all": m("block/ladrillo_nocturno")}})
 pon(A / "models/item/ladrillo_nocturno.json", {"parent": m("block/ladrillo_nocturno")})
+VITRALES = {"azul": ("blue", "Vitral azul", "Blue Stained Moonglass"), "celeste": ("light_blue", "Vitral celeste", "Light Blue Stained Moonglass"),
+    "morado": ("purple", "Vitral morado", "Purple Stained Moonglass"), "rosado": ("magenta", "Vitral rosado", "Pink Stained Moonglass"), "claro": ("white", "Vitral claro", "Pale Stained Moonglass")}
+for n in VITRALES:
+    pon(A / f"blockstates/vitral_{n}.json", {"variants": {"": {"model": m(f"block/vitral_{n}")}}})
+    pon(A / f"models/block/vitral_{n}.json", {"parent": mc("block/cube_all"), "render_type": mc("translucent"), "textures": {"all": m(f"block/vitral_{n}")}})
+    pon(A / f"models/item/vitral_{n}.json", {"parent": m(f"block/vitral_{n}")})
 for n in ("", "_lleno"):
     pon(A / f"models/block/pedestal_lunar{n}.json", {"parent": mc("block/block"), "textures": {"lado": m("block/pedestal_lunar_lado"), "arriba": m(f"block/pedestal_lunar{n}"),
         "particle": m("block/pedestal_lunar_lado")}, "elements": [bulto([2, 0, 2], [14, 3, 14], "#lado", "#lado"), bulto([4, 3, 4], [12, 11, 12], "#lado", "#lado"),
@@ -170,6 +176,7 @@ tabla("mineral_selenita", bolsa({"type": mc("alternatives"), "children": [{**cos
     cosa("selenita", fortuna, {"function": mc("explosion_decay")})]}))
 tabla("arbusto_estelar", bolsa(cosa("arbusto_estelar"), sobrevive), {**bolsa(cosa("fruta_estelar", cuantos(1, 2))), "conditions": [{"condition": mc("block_state_property"),
     "block": m("arbusto_estelar"), "properties": {"edad": "2"}}]})
+for n in VITRALES: tabla(f"vitral_{n}", bolsa(cosa(f"vitral_{n}"), sobrevive))
 def edad(e): return {"condition": mc("block_state_property"), "block": m("cristal_cometa"), "properties": {"edad": str(e)}}
 tabla("cristal_cometa", bolsa({"type": mc("alternatives"), "children": [
     {**cosa("cristal_cometa"), "conditions": [seda]},
@@ -238,6 +245,7 @@ forma("hilo_rojo", [" s ", "sfs", " s "], {"s": mc("red_dye"), "f": "fragmento_c
 forma("vigia_estelar", ["ele", "rdr", "rrr"], {"e": "esquirla_cristal", "l": "lingote_lunar", "r": "roca_cometa", "d": mc("dispenser")})
 for n, de in zip(SELENITA, PLANOS[4:]): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("lingote_lunar"), "base": item(de),
     "addition": item("selenita"), "result": {"id": m(n), "count": 1}})
+for n, (color, _, _) in VITRALES.items(): forma(f"vitral_{n}", ["ggg", "geg", "ggg"], {"g": mc(f"{color}_stained_glass"), "e": "esquirla_cristal"}, "building", 8)
 forma("cristal_eclipse", ["ese", "efe", "rrr"], {"e": "esquirla_cristal", "s": "selenita", "f": "fragmento_cometa", "r": "roca_cometa"})
 forma("ladrillo_nocturno", ["lll", "lrl", "lll"], {"l": "ladrillo_lunar", "r": "roca_cometa"}, "building", 8)
 for n, de in zip(REY, SELENITA): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item(de),
@@ -314,6 +322,7 @@ T = {
     "mensaje.moonlight_cielo.vigia": ("Carga %s de %s. Cuida %s bloques a la redonda", "Charge %s of %s. Guards %s blocks around"),
     "mensaje.moonlight_cielo.grieta": ("El cielo se rompió. Algo viene entrando.", "The sky has shattered. Something is coming through."),
     "block.moonlight_cielo.ladrillo_nocturno": ("Ladrillos nocturnos", "Nocturne Bricks"),
+    **{f"block.moonlight_cielo.vitral_{n}": (es, en) for n, (_, es, en) in VITRALES.items()},
     "block.moonlight_cielo.pedestal_lunar": ("Pedestal lunar", "Lunar Pedestal"),
     "block.moonlight_cielo.trono_lunar": ("Trono lunar", "Lunar Throne"),
     "block.moonlight_cielo.cristal_eclipse": ("Cristal del Eclipse", "Eclipse Crystal"),

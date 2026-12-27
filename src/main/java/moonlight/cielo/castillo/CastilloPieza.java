@@ -133,11 +133,11 @@ public final class CastilloPieza extends StructurePiece {
             case BLANCO -> Blocks.CALCITE.defaultBlockState();
             case NEGRO, HIERRO -> Blocks.POLISHED_BLACKSTONE.defaultBlockState();
             case LUZ -> Registro.BLOQUE_LUNAR.get().defaultBlockState();
-            case AZUL -> Blocks.BLUE_STAINED_GLASS.defaultBlockState();
-            case CELESTE -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
-            case MORADO -> Blocks.PURPLE_STAINED_GLASS.defaultBlockState();
-            case ROSADO -> Blocks.MAGENTA_STAINED_GLASS.defaultBlockState();
-            case NIEVE -> Blocks.WHITE_STAINED_GLASS.defaultBlockState();
+            case AZUL -> Castillos.VITRAL_AZUL.get().defaultBlockState();
+            case CELESTE -> Castillos.VITRAL_CELESTE.get().defaultBlockState();
+            case MORADO -> Castillos.VITRAL_MORADO.get().defaultBlockState();
+            case ROSADO -> Castillos.VITRAL_ROSADO.get().defaultBlockState();
+            case NIEVE -> Castillos.VITRAL_CLARO.get().defaultBlockState();
             case CADENA -> Blocks.CHAIN.defaultBlockState();
             case VELA -> Blocks.END_ROD.defaultBlockState();
             case FAROL -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);

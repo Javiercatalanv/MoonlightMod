@@ -79,6 +79,11 @@
     "entity/moon_knight_brillo": {"tamano":[128,128],"tipo":"libre"},
     "entity/moon_king": {"tamano":[128,128],"tipo":"libre"},
     "entity/moon_king_brillo": {"tamano":[128,128],"tipo":"libre"},
+    "block/vitral_azul": {"tamano":[16,16],"tipo":"libre"},
+    "block/vitral_celeste": {"tamano":[16,16],"tipo":"libre"},
+    "block/vitral_morado": {"tamano":[16,16],"tipo":"libre"},
+    "block/vitral_rosado": {"tamano":[16,16],"tipo":"libre"},
+    "block/vitral_claro": {"tamano":[16,16],"tipo":"libre"},
     "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
   }
 }

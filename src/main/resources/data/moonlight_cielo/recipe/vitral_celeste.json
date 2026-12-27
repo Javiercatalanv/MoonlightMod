@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ggg",
+    "geg",
+    "ggg"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:light_blue_stained_glass"
+    },
+    "e": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:vitral_celeste",
+    "count": 8
+  }
+}
