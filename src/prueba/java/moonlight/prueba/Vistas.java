@@ -79,6 +79,7 @@ public final class Vistas {
     private double empezoVideo = -1;
     private double antes;
     private int cuadros;
+    private double abierto = 70;
 
     private double ahora(net.minecraft.client.DeltaTracker reloj) {
         return ticks + reloj.getGameTimeDeltaPartialTick(true);
@@ -99,6 +100,9 @@ public final class Vistas {
         yo.yRotO = yo.yHeadRot = yo.yHeadRotO = yo.yBodyRot = yo.yBodyRotO = giro;
         yo.setXRot(yo.getXRot() + (4 - yo.getXRot()) * k);
         yo.xRotO = yo.getXRot();
+        // Se acerca cuando el rey está lejos.
+        abierto += ((hacia.length() > 7 ? 46 : 70) - abierto) * k;
+        juego.options.fov().set((int) Math.round(abierto));
     }
 
     private void grabar(double ahora) {
@@ -139,19 +143,30 @@ public final class Vistas {
             var rey = moonlight.cielo.castillo.MoonKing.invocar(mar, castillo.lugar(0, 3, 63));
             var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 49));
             rey.moveTo(pie.x, pie.y, pie.z, castillo.haciaAdentro() + 180, 0);
+            for (int lado = -1; lado <= 1; lado += 2) {
+                var soldado = Criaturas.CABALLERO.get().create(mar);
+                soldado.armar(false);
+                soldado.setNoAi(true);
+                var puesto = Vec3.atBottomCenterOf(castillo.lugar(lado * 3, 0, 48));
+                soldado.moveTo(puesto.x, puesto.y, puesto.z, castillo.haciaAdentro() + 180, 0);
+                soldado.setYBodyRot(castillo.haciaAdentro() + 180);
+                soldado.setYHeadRot(castillo.haciaAdentro() + 180);
+                mar.addFreshEntity(soldado);
+            }
         }, 20);
         cliente(() -> {
             juego.options.gamma().set(1.0);
             juego.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             orden("tick rate 2");
         }, 3);
-        cliente(() -> grabando = true, 8);
+        cliente(() -> grabando = true, 22);
         pasoGrabado(true, 8);
         pasoGrabado(false, 14);
         cliente(() -> {
             grabando = false;
             System.out.println("VIDEO " + cuadros + " cuadros");
             juego.options.gamma().set(0.5);
+            juego.options.fov().set(70);
             juego.options.setCameraType(CameraType.FIRST_PERSON);
             orden("tick rate 20");
         }, 10);

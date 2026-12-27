@@ -1,5 +1,5 @@
 """Pinta las texturas de las criaturas sobre el despliegue de sus modelos (cliente/Modelos.java).
-Uso: python3 arte/criaturas.py. Pisa todas las que hace."""
+Uso: python3 arte/criaturas.py. Pisa todas las que hace, menos las del Moon King y el Moon Knight."""
 from pathlib import Path
 from PIL import Image
 
@@ -96,66 +96,7 @@ for lado in (0, 48):
             im.putpixel((lado + x, 40 + y), P[c] + (int(255 * min(1, 1.25 - k * .8)),))
 im.save(T / "eclipse.png")
 
-# Los del castillo. Cada uno lleva aparte lo que brilla.
-def sobre(im, dato):
-    for (x, y), c in dato.items(): im.putpixel((x, y), P[c] + (255,))
-def placa(claro, medio, hondo, borde):
-    def f(cara, x, y, w, h):
-        o = min(x, y, w - 1 - x, h - 1 - y)
-        if o == 0: return borde if (x + y) % 9 else claro, 255
-        return (claro if y < h * .3 else medio if y < h * .7 else hondo) if (x * 5 + y * 3) % 13 else medio, 255
-    return f
-def persona(nombre, base, peto, tela, detalle, ancho):
-    im, luz = Image.new("RGBA", (128, 128)), Image.new("RGBA", (128, 128))
-    caja(im, 0, 0, 8, 8, 8, lambda *a: ("n", 255))
-    caja(im, 16, 16, 8, 12, 4, base); caja(im, 40, 16, 4, 12, 4, base); caja(im, 0, 16, 4, 12, 4, base)
-    caja(im, 64, 0, 9, 9, 9, peto); caja(im, 64, 18, 9, 8, 5, peto); caja(im, 64, 32, 6 + ancho, 5, 6, peto)
-    for v in (18, 26):
-        for lado in (0, 8):
-            for y in range(8):
-                for x in range(8):
-                    if y < 8 - abs(x - 3.5) * .9 + 1.5: im.putpixel((92 + lado + x, v + y), P[tela if x not in (0, 7) else detalle] + (255,))
-    return im, luz
-# Caballero: placas celestes, visor en ranura y un emblema de luna en el pecho
-im, luz = persona("moon_knight", placa("b", "a", "m", "n"), placa("h", "c", "b", "a"), "v", "V", 0)
-for v in (0, 3, 6):
-    for y in range(v, min(v + 8, 8)):
-        for x in range(100, 118): im.putpixel((x, y), P["s"] + (255,))
-for x in range(75, 80):   # frente del yelmo: x 73..81, y 9..17
-    for y in (12, 13): im.putpixel((x, y), P["n"] + (255,))
-for y in range(14, 18): im.putpixel((77, y), P["n"] + (255,))
-sobre(luz, {(75, 12): "h", (76, 12): "w", (78, 12): "w", (79, 12): "h"})
-luna = {(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (73, 23), (74, 23)}
-for q in luna: im.putpixel(q, P["s"] + (255,)); luz.putpixel(q, P["s"] + (255,))
-im.save(T / "moon_knight.png"); luz.save(T / "moon_knight_brillo.png")
-# Rey: placas casi negras con filos y vetas azules que brillan, corona dorada, capa con estrellas y un disco de luna detrás
-im, luz = persona("moon_king", placa("q", "K", "k", "k"), placa("Q", "q", "K", "b"), "K", "b", 2)
-def veta(puntos):
-    for q in puntos: im.putpixel(q, P["c"] + (255,)); luz.putpixel(q, P["b"] + (255,))
-# En el peto (frente: x 69..77, y 23..30), una luna creciente y dos vetas que bajan de los hombros; y en brazos, piernas y hombreras
-veta([(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (73, 24), (70, 23), (76, 24), (76, 25), (75, 26)])
-veta([(x, y) for x0, y0 in ((44, 20), (4, 20)) for x, y in ((x0 + 1, y0 + 3), (x0 + 1, y0 + 4), (x0 + 2, y0 + 5), (x0 + 2, y0 + 6), (x0 + 1, y0 + 7), (x0 + 1, y0 + 8))])
-veta([(x, 40) for x in range(71, 77)])
-for y in range(0, 10):
-    for x in range(100, 122): im.putpixel((x, y), P["y" if y % 5 < 2 or (x + 2 * y) % 7 == 0 else "G" if y == 9 else "g"] + (255,)); luz.putpixel((x, y), (96, 66, 14, 255))
-for y in range(11, 16):
-    for x in range(74, 81): im.putpixel((x, y), P["n"] + (255,))
-for q in ((75, 12), (76, 13), (79, 12), (78, 13)): im.putpixel(q, P["h"] + (255,)); luz.putpixel(q, P["c"] + (255,))
-for lado in (0, 24):
-    for y in range(24):
-        for x in range(24):
-            r = math.hypot(x - 11.5, y - 11.5); g = math.atan2(y - 11.5, x - 11.5)
-            if 7.6 < r < 9.4 or 9.4 <= r < 11.6 and math.cos(g * 8) > .55:
-                c = "h" if r < 8.6 else "c"
-                im.putpixel((lado + x, 64 + y), P[c] + (255,)); luz.putpixel((lado + x, 64 + y), P["b" if r > 8.6 else "c"] + (255,))
-for lado in (0, 14):
-    for y in range(22):
-        for x in range(14):
-            if y > 18 and (x * 3 + y) % 5 < y - 18: continue
-            estrella = (x * 11 + y * 7) % 37 == 0
-            im.putpixel((48 + lado + x, 64 + y), P["h" if estrella else "b" if x in (0, 13) else "a" if y > 14 and (x + y) % 3 == 0 else "K" if y < 5 else "n"] + (255,))
-            if estrella: luz.putpixel((48 + lado + x, 64 + y), P["h"] + (255,))
-im.save(T / "moon_king.png"); luz.save(T / "moon_king_brillo.png")
+# El Moon King y el Moon Knight (y sus capas de brillo) son arte definitivo, hecho a mano: este script no los toca.
 
 # Lo que acompaña al rey cuando pasa por la sombra: el charco, la luna que carga y el rayo
 def mezcla(a, b, k): return tuple(round(p + (q - p) * k) for p, q in zip(P[a], P[b]))
