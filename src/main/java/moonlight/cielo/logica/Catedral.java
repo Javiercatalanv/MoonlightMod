@@ -417,6 +417,11 @@ public final class Catedral {
         return Que.NADA;
     }
 
+    /** Desde qué altura de su piso se curva la ventana de una torre. Arriba se achica para caber bajo la cornisa. */
+    private int arranque(int y) {
+        return Math.min(9, torre - 7 - (y - Math.floorMod(y - 13, 14)));
+    }
+
     private Que torres(int ax, int y, int z) {
         int u = Math.abs(ax - TORRE_X), w = Math.abs(z - TORRE_Z), d = Math.max(u, w), menor = Math.min(u, w);
         if (d > 6) return Que.NADA;
@@ -430,15 +435,15 @@ public final class Catedral {
         }
         if (d == 6 && menor < 5 && (z == TORRE_Z - 6 || ax == TORRE_X + 6 || y > 36)) {
             // El marco de cada ventana, que sobresale del muro.
-            int alto = Math.floorMod(y - 13, 14), alfeizar = y < 13 ? 5 : 3;
-            if (y >= 4 && y < torre - 2 && menor <= 2 && alto == alfeizar) return Que.CORNISA;
-            if (y > 4 && y < torre - 2 && alto > alfeizar && arco(menor, alto, 2.9, 9) && !arco(menor, alto, 1.9, 9)) return Que.CLARO;
+            int alto = Math.floorMod(y - 13, 14), alfeizar = y < 13 ? 5 : 3, arranque = arranque(y);
+            if (arranque >= 4 && menor <= 2 && alto == alfeizar) return Que.CORNISA;
+            if (arranque >= 4 && alto > alfeizar && arco(menor, alto, 2.9, arranque) && !arco(menor, alto, 1.9, arranque)) return Que.CLARO;
         }
         if (d == 6) return menor >= 5 && y < torre - 4 ? Que.MURO : y == torre - 1 || y == torre - 15 ? Que.CLARO : Que.NADA;
         if (d < 5) return Que.NADA;
         int tramo = Math.floorMod(y - 13, 14);
-        boolean ventana = y > 4 && y < torre - 2 && tramo >= 4 && arco(menor, tramo, 1.9, 9) && !(w == 5 && z > TORRE_Z && y < 13);
-        if (ventana && !(ax == 10 && y < 34)) return y > torre - 15 ? Que.AIRE : vidrio(menor, y);
+        boolean ventana = y > 4 && arranque(y) >= 4 && tramo >= 4 && arco(menor, tramo, 1.9, arranque(y)) && !(w == 5 && z > TORRE_Z && y < 13);
+        if (ventana && !(ax == 10 && y < 34)) return arranque(y + 14) < 4 ? Que.AIRE : vidrio(menor, y);
         return tramo == 0 || menor == 5 && y % 5 == 0 ? Que.CLARO : Que.MURO;
     }
 

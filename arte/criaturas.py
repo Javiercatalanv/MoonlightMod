@@ -137,7 +137,7 @@ veta([(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (73,
 veta([(x, y) for x0, y0 in ((44, 20), (4, 20)) for x, y in ((x0 + 1, y0 + 3), (x0 + 1, y0 + 4), (x0 + 2, y0 + 5), (x0 + 2, y0 + 6), (x0 + 1, y0 + 7), (x0 + 1, y0 + 8))])
 veta([(x, 40) for x in range(71, 77)])
 for y in range(0, 10):
-    for x in range(100, 122): im.putpixel((x, y), P["y" if y % 5 == 0 else "G" if y % 5 == 4 or (x + 2 * y) % 7 == 0 else "g"] + (255,))
+    for x in range(100, 122): im.putpixel((x, y), P["y" if y % 5 < 2 or (x + 2 * y) % 7 == 0 else "G" if y == 9 else "g"] + (255,)); luz.putpixel((x, y), (96, 66, 14, 255))
 for y in range(11, 16):
     for x in range(74, 81): im.putpixel((x, y), P["n"] + (255,))
 for q in ((75, 12), (76, 13), (79, 12), (78, 13)): im.putpixel(q, P["h"] + (255,)); luz.putpixel(q, P["c"] + (255,))

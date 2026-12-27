@@ -69,7 +69,8 @@ persona. En la mesa de herrería, bloque lunar, pieza de selenita y alma dan la 
 Para que vuelva: los cuatro pedestales del crucero piden un corazón del Eclipse, un cristal del Eclipse, una insignia lunar
 y una selenita. Llenos, se toca el trono y hay que vencer dos oleadas de su guardia.
 
-El plano está en `logica/Catedral.java`. Se mira sin Minecraft con `java -cp /tmp/logica VistaCastillo`.
+El plano está en `logica/Catedral.java`: `en` dice qué bloque va, y `corte` lo cambia por una escalera donde un bloque entero
+quedaría tosco. Los vidrios van como paneles en los muros derechos. Se mira sin Minecraft con `java -cp /tmp/logica VistaCastillo`.
 
 Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.
 
