@@ -11,8 +11,8 @@ No cambies nombres ni rutas, y no toques Java, JSON ni Gradle. Si algo de eso te
 
 ## Cómo es el arte
 
-- `arte/lista.json` tiene las 28 texturas, su tamaño exacto, su tipo y la paleta de 12 colores.
-- Las que hay son provisorias y ya calzan. Mejóralas o rehazlas conservando la silueta y el sentido.
+- `arte/lista.json` tiene todas las texturas, su tamaño exacto, su tipo y la paleta de 12 colores.
+- Las que hay ya calzan. Mejora solo las que te pidan, conservando la silueta y el sentido.
 - Pixel art al estilo de Minecraft: luz desde arriba a la izquierda, contorno oscuro, 4 a 7 colores por textura.
 - Dibuja a 16x16 de verdad, con un guion de Python y Pillow que ponga cada píxel. No achiques imágenes grandes.
 - Diseños originales. No copies texturas de otros mods, juegos ni películas.
@@ -21,13 +21,14 @@ No cambies nombres ni rutas, y no toques Java, JSON ni Gradle. Si algo de eso te
 | --- | --- |
 | `recorte` | Fondo transparente. Cada píxel es opaco o invisible, nunca a medias |
 | `opaca` | Sin transparencia. Debe repetirse sin que se note el borde |
-| `luz` | Blanca con transparencia suave: el juego le pone el color. Esquinas transparentes |
+| `luz` | Grises sobre negro, sin transparencia: el juego suma esa luz y le pone el color. Esquinas casi negras |
 | `libre` | Solo la paleta |
 
 ## Cuidados
 
 - `models/armor/lunar_layer_1` y `_2`: usan el despliegue de armadura de Minecraft de 64x32. Pinta solo donde ya
   hay píxeles; fuera de ahí no se ve o sale en otra parte del cuerpo.
+- Los nombres y tamaños son los de `lista.json`. No crees otra lista ni otro verificador.
 - `gui/observatorio`: el panel ocupa 248x184 desde la esquina. El cielo oscuro va de (12,26) a (140,154) y debe
   quedar tranquilo, porque encima se dibujan las estrellas. A la derecha, desde x=148, van los botones.
 - `cometa_estela`: a la izquierda está el núcleo y a la derecha la punta. Se desvanece arriba y abajo, no a lo largo.

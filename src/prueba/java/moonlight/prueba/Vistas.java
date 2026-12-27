@@ -1,0 +1,222 @@
+package moonlight.prueba;
+
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
+import moonlight.cielo.Crater;
+import moonlight.cielo.MoonLightCielo;
+import moonlight.cielo.Red;
+import moonlight.cielo.Registro;
+import moonlight.cielo.TelescopioBloque;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Abre el juego, recorre el mod y toma capturas, sin nadie al teclado. Solo con `./gradlew runVistas`. */
+@Mod(value = "moonlight_prueba", dist = Dist.CLIENT)
+public final class Vistas {
+    /** Un paso, y cuántos ticks se espera después. */
+    private record Paso(Runnable hacer, int espera) {}
+
+    private final Queue<Paso> pasos = new ArrayDeque<>();
+    private final Minecraft juego = Minecraft.getInstance();
+    private boolean empezo;
+    private int espera = 40;
+    private BlockPos base;
+
+    public Vistas() {
+        if (System.getProperty("moonlight.vistas") != null) NeoForge.EVENT_BUS.addListener(this::tick);
+    }
+
+    private void tick(ClientTickEvent.Post evento) {
+        if (!empezo) {
+            if (juego.screen instanceof TitleScreen && juego.getOverlay() == null && espera-- <= 0) {
+                empezo = true;
+                espera = 200;
+                abrirMundo();
+                preparar();
+            }
+            return;
+        }
+        if (juego.player == null || juego.level == null || juego.getSingleplayerServer() == null || espera-- > 0) return;
+        var paso = pasos.poll();
+        if (paso == null) {
+            juego.stop();
+            espera = Integer.MAX_VALUE;
+            return;
+        }
+        paso.hacer.run();
+        espera = paso.espera;
+    }
+
+    private void abrirMundo() {
+        var ajustes = new LevelSettings("vistas", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+            WorldDataConfiguration.DEFAULT);
+        juego.createWorldOpenFlows().createFreshLevel("vistas", ajustes, new WorldOptions(20261227L, false, false),
+            WorldPresets::createNormalWorldDimensions, juego.screen);
+    }
+
+    private void preparar() {
+        servidor((mundo, jugador) -> {
+            orden("gamerule doDaylightCycle false");
+            orden("gamerule doWeatherCycle false");
+            orden("weather clear");
+            base = jugador.blockPosition();
+            // Un lugar parejo: el terreno del mundo no es lo que se mira aquí.
+            for (var donde : BlockPos.betweenClosed(base.offset(-24, -8, -24), base.offset(24, 24, 24))) {
+                int alto = donde.getY() - base.getY();
+                mundo.setBlock(donde, (alto >= 0 ? Blocks.AIR : alto == -1 ? Blocks.GRASS_BLOCK : alto > -4 ? Blocks.DIRT : Blocks.STONE)
+                    .defaultBlockState(), 2);
+            }
+        }, 60);
+        cielo("1_noche_1", 1, 16000);
+        cielo("2_noche_4", 4, 16000);
+        cielo("3_noche_8", 8, 14300);
+        cielo("4_se_parte", 8, 16800);
+
+        servidor((mundo, jugador) -> {
+            Crater.abrir(mundo, base.offset(0, -1, 10), RandomSource.create(5));
+            orden("time set 13500");
+        }, 60);
+        mirar(0, 5, 0, 0, 28);
+        foto("5_crater_noche");
+        servidor((mundo, jugador) -> {
+            for (var donde : BlockPos.betweenClosed(base.offset(-6, -8, 4), base.offset(6, 2, 16))) {
+                var estado = mundo.getBlockState(donde);
+                if (estado.is(Registro.CRISTAL_COMETA.get())) {
+                    mundo.setBlock(donde, estado.setValue(moonlight.cielo.CristalBloque.EDAD, 1 + Math.floorMod(donde.getX(), 2)), 2);
+                }
+            }
+            orden("time set 6000");
+        }, 40);
+        mirar(0, 5, 0, 0, 38);
+        foto("6_crater_dia");
+
+        servidor((mundo, jugador) -> {
+            var fila = new net.minecraft.world.level.block.Block[] {Registro.ROCA_COMETA.get(), Registro.MINERAL_COMETA.get(),
+                Registro.BLOQUE_LUNAR.get()};
+            for (int n = 0; n < fila.length; n++) {
+                mundo.setBlockAndUpdate(base.offset(-12 + n, 0, 0), fila[n].defaultBlockState());
+                mundo.setBlockAndUpdate(base.offset(-12 + n, 1, 0), fila[n].defaultBlockState());
+            }
+            mundo.setBlockAndUpdate(base.offset(-9, 0, 0), Registro.FLOR_LUNAR.get().defaultBlockState());
+            for (int e = 0; e < 3; e++) {
+                mundo.setBlockAndUpdate(base.offset(-8 + e, -1, 0), Registro.ROCA_COMETA.get().defaultBlockState());
+                mundo.setBlockAndUpdate(base.offset(-8 + e, 0, 0),
+                    Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(moonlight.cielo.CristalBloque.EDAD, e));
+            }
+            mundo.setBlockAndUpdate(base.offset(-4, 0, 0),
+                Registro.TELESCOPIO.get().defaultBlockState().setValue(TelescopioBloque.HACIA, Direction.WEST));
+        }, 20);
+        mirar(-8, 1, -5, 0, 20);
+        foto("7_bloques");
+
+        servidor((mundo, jugador) -> {
+            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_LUNAR.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_LUNAR.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_LUNARES.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_LUNARES.get().getDefaultInstance());
+            int lugar = 0;
+            for (var objeto : BuiltInRegistries.ITEM) {
+                var nombre = BuiltInRegistries.ITEM.getKey(objeto);
+                if (nombre.getNamespace().equals(MoonLightCielo.ID)) jugador.getInventory().setItem(lugar++, objeto.getDefaultInstance());
+            }
+            jugador.setItemInHand(InteractionHand.MAIN_HAND, Registro.ESPADA_LUNAR.get().getDefaultInstance());
+        }, 20);
+        mirar(-8, 0, -8, 180, 5);
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 20);
+        foto("8_armadura_frente");
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 20);
+        foto("9_armadura_espalda");
+        cliente(() -> {
+            juego.options.setCameraType(CameraType.FIRST_PERSON);
+            juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player));
+        }, 20);
+        foto("10_inventario");
+        cliente(() -> juego.setScreen(null), 5);
+
+        // El telescopio de verdad: se usa como lo usaría alguien, y el servidor responde.
+        servidor((mundo, jugador) -> orden("time set 16000"), 20);
+        mirar(-4, 0, -2, 0, 30);
+        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+            Vec3.atCenterOf(base.offset(-4, 0, 0)), Direction.NORTH, base.offset(-4, 0, 0), false)), 40);
+        foto("11_observatorio");
+        cliente(() -> {
+            PacketDistributor.sendToServer(new Red.Dibujar(List.of(648, 1300, 1340, 2080, 2600, 3300, 3340, 2700)));
+            juego.setScreen(null);
+        }, 40);
+        mirar(0, 0, 0, -110, -40);
+        foto("12_constelacion_propia");
+        servidor((mundo, jugador) -> moonlight.cielo.Cometa.lanzar(mundo, jugador), 45);
+        foto("13_fragmento_cayendo");
+    }
+
+    private void cielo(String nombre, int noche, int hora) {
+        servidor((mundo, jugador) -> {
+            orden("time set " + hora);
+            orden("moonlight noche " + noche);
+        }, 10);
+        mirar(0, 0, 0, -38, -42);
+        foto(nombre);
+    }
+
+    private void mirar(int x, int y, int z, float giro, float altura) {
+        servidor((mundo, jugador) -> {
+            jugador.getAbilities().flying = y > 0;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(mundo, base.getX() + x + 0.5, base.getY() + y, base.getZ() + z + 0.5, giro, altura);
+        }, 60);
+    }
+
+    private void foto(String nombre) {
+        cliente(() -> {
+            boolean antes = juego.options.hideGui;
+            Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre));
+            juego.options.hideGui = antes;
+        }, 10);
+    }
+
+    private void cliente(Runnable hacer, int espera) {
+        pasos.add(new Paso(hacer, espera));
+    }
+
+    private interface EnServidor {
+        void hacer(ServerLevel mundo, ServerPlayer jugador);
+    }
+
+    private void servidor(EnServidor hacer, int espera) {
+        pasos.add(new Paso(() -> {
+            var servidor = juego.getSingleplayerServer();
+            servidor.execute(() -> hacer.hacer(servidor.overworld(), servidor.getPlayerList().getPlayers().getFirst()));
+        }, espera));
+    }
+
+    private void orden(String texto) {
+        var servidor = juego.getSingleplayerServer();
+        servidor.getCommands().performPrefixedCommand(servidor.createCommandSourceStack().withSuppressedOutput(), texto);
+    }
+}

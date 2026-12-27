@@ -88,7 +88,7 @@ public final class Crater {
                     double lejos = Math.sqrt(x * x + z * z + (y < 0 ? y * y * 2.2 : 0));
                     if (lejos <= radio) {
                         mundo.setBlock(donde, aire, Block.UPDATE_ALL);
-                    } else if (y < 0 && lejos <= radio + 1.6 && azar.nextInt(10) > 0) {
+                    } else if (y < 0 && (lejos <= radio + 1.3 || lejos <= radio + 2 && azar.nextInt(3) > 0)) {
                         var nuevo = azar.nextInt(7) == 0 ? Registro.MINERAL_COMETA : Registro.ROCA_COMETA;
                         mundo.setBlock(donde, nuevo.get().defaultBlockState(), Block.UPDATE_ALL);
                     }

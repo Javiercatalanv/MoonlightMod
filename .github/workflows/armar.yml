@@ -1,6 +1,7 @@
 name: Armar
 on:
   push:
+    branches-ignore: [vistas, capturas]
   workflow_dispatch:
 permissions:
   contents: read
