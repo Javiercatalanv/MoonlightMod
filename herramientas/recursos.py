@@ -124,6 +124,8 @@ T = {
     "item.moonlight_cielo.botas_lunares": ("Botas lunares", "Lunar Boots"),
     "detalle.moonlight_cielo.luna": ("La luna suma %s%% de fuerza y velocidad", "The moon adds %s%% strength and speed"),
     "detalle.moonlight_cielo.armadura": ("Completa, la luna quita %s%% del daño", "Full set: the moon removes %s%% of damage"),
+    "detalle.moonlight_cielo.cometa": ("Del cometa n.º %s", "From comet #%s"),
+    "mensaje.moonlight_cielo.dejar_de_mirar": ("Agáchate para dejar de mirar", "Sneak to stop looking"),
     "mensaje.moonlight_cielo.noche": ("Noche %s de %s del cometa", "Comet night %s of %s"),
     "mensaje.moonlight_cielo.esta_noche": ("Esta noche el cometa se parte. Mira al cielo.", "Tonight the comet breaks apart. Look up."),
     "mensaje.moonlight_cielo.sin_cielo": ("El telescopio necesita cielo abierto", "The telescope needs open sky"),
@@ -144,6 +146,7 @@ T = {
     "mensaje.moonlight_cielo.hilo_ahora_no": ("Ahora no se puede", "Not right now"),
     "pantalla.moonlight_cielo.titulo": ("Observatorio", "Observatory"),
     "pantalla.moonlight_cielo.mia": ("Mi constelación", "My constellation"),
+    "pantalla.moonlight_cielo.acercar": ("Mirar de cerca", "Look closer"),
     "pantalla.moonlight_cielo.borrar": ("Borrar", "Clear"),
     "pantalla.moonlight_cielo.guardar": ("Guardar", "Save"),
     "pantalla.moonlight_cielo.por_descubrir": ("Se descubre una por noche", "One is discovered each night"),
@@ -159,6 +162,14 @@ T = {
     **{f"rumbo.moonlight_cielo.{e}": (e, i) for e, i in (("norte", "north"), ("noreste", "northeast"), ("este", "east"), ("sureste", "southeast"),
         ("sur", "south"), ("suroeste", "southwest"), ("oeste", "west"), ("noroeste", "northwest"))},
 }
+
+# Sonidos
+SONIDOS = {"caida": ("Cae un fragmento", "Fragment falls"), "descubrir": ("Se descubre una constelación", "Constellation found"),
+    "hilo": ("El hilo vibra", "Thread hums"), "farol": ("Se enciende una estrella", "A star is lit"), "medusa": ("La medusa canta", "Jellyfish sings"),
+    "zorro": ("El zorro lunar ladra", "Moon fox yips"), "sombra": ("La sombra susurra", "Shade whispers"), "portal": ("El portal resuena", "Portal resonates"),
+    "eclipse": ("El Eclipse gruñe", "Eclipse rumbles"), "rayo": ("Cae un rayo de luna", "Moonbeam strikes"), "eclipse_cae": ("El Eclipse cae", "Eclipse falls")}
+pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}", "sounds": [m(n)]} for n in SONIDOS})
+for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
 
 # Logros
 def logro(n, icono, titulo, texto, padre=None, pide=None, marco="task"):

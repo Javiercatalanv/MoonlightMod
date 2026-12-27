@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -107,8 +106,7 @@ public final class Cometa {
         // En el vuelo alguien pudo construir ahí: se mira de nuevo.
         if (fragmento.seguro && Crater.seguro(mundo, fragmento.destino)) Crater.abrir(mundo, fragmento.destino, mundo.random);
         else Crater.soltar(mundo, fragmento.destino);
-        mundo.playSound(null, fragmento.destino, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 5F, 0.6F);
-        mundo.playSound(null, fragmento.destino, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 6F, 0.7F);
+        mundo.playSound(null, fragmento.destino, Sonidos.CAIDA.get(), SoundSource.AMBIENT, 6F, 0.9F + mundo.random.nextFloat() * 0.2F);
         return true;
     }
 

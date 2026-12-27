@@ -7,6 +7,7 @@ import moonlight.cielo.logica.Constelacion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
@@ -39,6 +40,7 @@ public final class Observatorio {
                 nueva = faltan.get(mundo.random.nextInt(faltan.size()));
                 observador = new Observador(observador.vistas() | 1 << nueva, observador.activa(), noche);
                 jugador.setData(Registro.OBSERVADOR, observador);
+                mundo.playSound(null, telescopio, Sonidos.DESCUBRIR.get(), SoundSource.BLOCKS, 1F, 1F);
             }
         }
         var dibujo = Memoria.de(jugador.server).cielo().getOrDefault(jugador.getUUID(), List.of());

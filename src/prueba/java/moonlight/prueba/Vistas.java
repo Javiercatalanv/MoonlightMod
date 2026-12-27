@@ -171,6 +171,11 @@ public final class Vistas {
         }, 40);
         mirar(0, 0, 0, -110, -40);
         foto("12_constelacion_propia");
+        cliente(moonlight.cielo.cliente.Mirada::empezar, 30);
+        foto("12b_de_cerca");
+        mirar(0, 0, 0, 0, 5);
+        cliente(() -> moonlight.cielo.cliente.HiloCliente.recibir(new Red.Hilo(-1, base.getX() + 3, base.getY(), base.getZ() + 14)), 4);
+        foto("12c_hilo");
         servidor((mundo, jugador) -> moonlight.cielo.Cometa.lanzar(mundo, jugador), 45);
         foto("13_fragmento_cayendo");
     }

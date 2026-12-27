@@ -2,6 +2,7 @@ package moonlight.cielo.cliente;
 
 import moonlight.cielo.EquipoLunar;
 import moonlight.cielo.MoonLightCielo;
+import moonlight.cielo.Registro;
 import moonlight.cielo.logica.Luna;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,20 +20,28 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class ClienteMoonLight {
     public ClienteMoonLight(ModContainer mod) {
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);
+        NeoForge.EVENT_BUS.register(Mirada.class);
     }
 
     @SubscribeEvent
     static void dibujar(RenderLevelStageEvent evento) {
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) CieloCliente.dibujar(evento);
+        if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) HiloCliente.dibujar(evento);
     }
 
     @SubscribeEvent
     static void salir(ClientPlayerNetworkEvent.LoggingOut evento) {
         CieloCliente.olvidar();
+        HiloCliente.olvidar();
+        Mirada.terminar();
     }
 
     @SubscribeEvent
     static void detalle(ItemTooltipEvent evento) {
+        var cometa = evento.getItemStack().get(Registro.COMETA.get());
+        if (cometa != null) {
+            evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.cometa", cometa).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         if (evento.getEntity() == null) return;
         float brillo = evento.getEntity().level().getMoonBrightness();
         if (evento.getItemStack().is(EquipoLunar.HERRAMIENTAS)) {

@@ -1,12 +1,15 @@
 package moonlight.cielo;
 
+import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
@@ -33,6 +36,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -47,6 +51,13 @@ public final class Registro {
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MoonLightCielo.ID);
     private static final DeferredRegister<AttachmentType<?>> ADJUNTOS =
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MoonLightCielo.ID);
+
+    private static final DeferredRegister.DataComponents DATOS =
+        DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MoonLightCielo.ID);
+
+    /** De qué cometa vino un fragmento: 1 el primero que cayó en el mundo. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMETA =
+        DATOS.registerComponentType("cometa", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     public static final DeferredBlock<Block> ROCA_COMETA = BLOQUES.registerSimpleBlock("roca_cometa",
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).requiresCorrectToolForDrops().strength(2.5F, 6F)
@@ -126,6 +137,8 @@ public final class Registro {
     }
 
     static void registrar(IEventBus bus) {
+        DATOS.register(bus);
+        Sonidos.TODOS.register(bus);
         BLOQUES.register(bus);
         MATERIALES.register(bus);
         OBJETOS.register(bus);

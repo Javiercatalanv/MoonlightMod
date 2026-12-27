@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -20,6 +19,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Une a dos personas que aceptan. Al usarlo dice dónde está la otra; agachado, lleva hasta
@@ -76,6 +78,18 @@ public final class HiloRojo extends Item {
         }
     }
 
+    /** A quien lleva el hilo en la mano se le muestra hacia dónde va. */
+    @SubscribeEvent
+    static void tick(PlayerTickEvent.Post evento) {
+        if (!(evento.getEntity() instanceof ServerPlayer jugador) || jugador.tickCount % 10 != 0
+            || !jugador.isHolding(Registro.HILO_ROJO.get())) return;
+        var pareja = Memoria.de(jugador.server).pareja(jugador.getUUID());
+        var otro = pareja == null ? null : jugador.server.getPlayerList().getPlayer(pareja);
+        if (otro != null && otro.level() == jugador.level()) {
+            PacketDistributor.sendToPlayer(jugador, new Red.Hilo(otro.getId(), otro.getX(), otro.getY(), otro.getZ()));
+        }
+    }
+
     private static void viajar(ServerPlayer jugador, ServerPlayer otro, Memoria memoria) {
         long tiempo = jugador.server.overworld().getDayTime(), noche = Ciclo.dia(tiempo);
         if (!Ciclo.esNoche(tiempo)) {
@@ -88,7 +102,7 @@ public final class HiloRojo extends Item {
             memoria.viajo(jugador.getUUID(), noche);
             jugador.teleportTo(otro.serverLevel(), otro.getX(), otro.getY(), otro.getZ(), jugador.getYRot(), jugador.getXRot());
             jugador.resetFallDistance();
-            otro.serverLevel().playSound(null, otro.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 1.2F);
+            otro.serverLevel().playSound(null, otro.blockPosition(), Sonidos.HILO.get(), SoundSource.PLAYERS, 1.5F, 1F);
             otro.serverLevel().sendParticles(ParticleTypes.END_ROD, otro.getX(), otro.getY() + 1, otro.getZ(), 40, 0.5, 0.8, 0.5, 0.05);
         }
     }
@@ -101,6 +115,7 @@ public final class HiloRojo extends Item {
             return false;
         }
         Memoria.de(jugador.server).unir(jugador.getUUID(), otro.getUUID());
+        jugador.level().playSound(null, jugador.blockPosition(), Sonidos.HILO.get(), SoundSource.PLAYERS, 1F, 1F);
         decir(jugador, "hilo_unido", otro.getDisplayName());
         decir(otro, "hilo_unido", jugador.getDisplayName());
         return true;

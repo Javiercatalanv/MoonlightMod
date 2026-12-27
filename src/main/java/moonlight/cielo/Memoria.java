@@ -1,5 +1,6 @@
 package moonlight.cielo;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.logica.Constelacion;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -15,11 +17,18 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Lo que el mundo recuerda: el ciclo, el cielo de cada persona y los hilos. */
 public final class Memoria extends SavedData {
+    private record Marca(BlockPos donde, int cometa) {}
+
+    private static final int CRATERES = 2000;
     private static final long SIN_EMPEZAR = Long.MIN_VALUE;
 
     private long inicio = SIN_EMPEZAR;
     private long cometa = SIN_EMPEZAR;
     private int caidos;
+    /** Cuántos cometas han caído en este mundo. */
+    private int numero;
+    /** Dónde abrió cada cráter y de qué cometa fue, del más viejo al más nuevo. */
+    private final List<Marca> crateres = new ArrayList<>();
     /** Ordenado, para que cada dibujo quede siempre en el mismo lugar del cielo. */
     private final Map<UUID, List<Integer>> cielo = new TreeMap<>();
     private final Map<UUID, UUID> hilos = new HashMap<>();
@@ -46,9 +55,26 @@ public final class Memoria extends SavedData {
         if (cometa != cual) {
             cometa = cual;
             caidos = 0;
+            numero++;
             setDirty();
         }
         return caidos;
+    }
+
+    public int numero() {
+        return Math.max(1, numero);
+    }
+
+    public void abrio(BlockPos donde) {
+        crateres.add(new Marca(donde.immutable(), numero()));
+        if (crateres.size() > CRATERES) crateres.removeFirst();
+        setDirty();
+    }
+
+    /** 0 si ahí no hay un cráter conocido. Si se pisan dos, manda el último. */
+    public int cometaDe(BlockPos donde) {
+        for (int n = crateres.size() - 1; n >= 0; n--) if (Fragmentos.cerca(crateres.get(n).donde, donde)) return crateres.get(n).cometa;
+        return 0;
     }
 
     public void cayo() {
@@ -102,6 +128,9 @@ public final class Memoria extends SavedData {
         datos.putLong("inicio", inicio);
         datos.putLong("cometa", cometa);
         datos.putInt("caidos", caidos);
+        datos.putInt("numero", numero);
+        datos.putLongArray("crateres", crateres.stream().mapToLong(marca -> marca.donde.asLong()).toArray());
+        datos.putIntArray("crateres_cometa", crateres.stream().mapToInt(Marca::cometa).toArray());
         var dibujos = new CompoundTag();
         cielo.forEach((quien, estrellas) ->
             dibujos.putIntArray(quien.toString(), estrellas.stream().mapToInt(Integer::intValue).toArray()));
@@ -120,6 +149,12 @@ public final class Memoria extends SavedData {
         memoria.inicio = datos.getLong("inicio");
         memoria.cometa = datos.getLong("cometa");
         memoria.caidos = datos.getInt("caidos");
+        memoria.numero = datos.getInt("numero");
+        long[] lugares = datos.getLongArray("crateres");
+        int[] cometas = datos.getIntArray("crateres_cometa");
+        for (int n = 0; n < Math.min(lugares.length, cometas.length); n++) {
+            memoria.crateres.add(new Marca(BlockPos.of(lugares[n]), cometas[n]));
+        }
         var dibujos = datos.getCompound("cielo");
         for (var quien : dibujos.getAllKeys()) {
             var estrellas = IntStream.of(dibujos.getIntArray(quien)).boxed().toList();

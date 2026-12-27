@@ -32,6 +32,8 @@ public final class MoonLightPrueba {
         var construido = suelo.offset(1, 0, 1);
         mundo.setBlockAndUpdate(construido, Blocks.OAK_PLANKS.defaultBlockState());
         Crater.abrir(mundo, suelo, RandomSource.create(7));
+        ayuda.assertTrue(Memoria.de(mundo.getServer()).cometaDe(suelo.below(2)) >= 1, "el cráter no recuerda su cometa");
+        ayuda.assertTrue(Memoria.de(mundo.getServer()).cometaDe(suelo.offset(40, 0, 0)) == 0, "un lugar cualquiera no es de un cometa");
         ayuda.assertTrue(mundo.getBlockState(construido).is(Blocks.OAK_PLANKS), "rompió algo construido");
         ayuda.assertTrue(mundo.getBlockState(suelo).isAir(), "no abrió el cráter");
         int rocas = 0, minerales = 0, cristales = 0;

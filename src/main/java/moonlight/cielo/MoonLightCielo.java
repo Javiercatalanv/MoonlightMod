@@ -20,6 +20,8 @@ public final class MoonLightCielo {
         NeoForge.EVENT_BUS.register(EquipoLunar.class);
         NeoForge.EVENT_BUS.register(Observatorio.class);
         NeoForge.EVENT_BUS.register(Comandos.class);
+        NeoForge.EVENT_BUS.register(Fragmentos.class);
+        NeoForge.EVENT_BUS.register(HiloRojo.class);
     }
 
     public static ResourceLocation id(String nombre) {
