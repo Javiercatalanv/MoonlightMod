@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -59,10 +60,109 @@ public final class Vistas {
     private static CastilloPieza castillo;
 
     public Vistas() {
-        if (System.getProperty("moonlight.vistas") != null) NeoForge.EVENT_BUS.addListener(this::tick);
+        if (System.getProperty("moonlight.vistas") == null) return;
+        NeoForge.EVENT_BUS.addListener(this::tick);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
+            if (grabando) seguirAlRey(ahora(evento.getPartialTick()));
+        });
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post evento) -> {
+            if (grabando) grabar(ahora(evento.getPartialTick()));
+        });
+    }
+
+    // ------------------------------------------------------------- video
+    // El juego corre en cámara lenta y se guarda un cuadro por cada 1/30 de segundo del juego, no del reloj.
+
+    private static final double POR_CUADRO = 20 / 30.0;
+    private boolean grabando;
+    private int ticks;
+    private double empezoVideo = -1;
+    private double antes;
+    private int cuadros;
+
+    private double ahora(net.minecraft.client.DeltaTracker reloj) {
+        return ticks + reloj.getGameTimeDeltaPartialTick(true);
+    }
+
+    private void seguirAlRey(double ahora) {
+        var rey = rey();
+        var yo = juego.player;
+        if (yo == null || rey == null) return;
+        double paso = Math.clamp(ahora - antes, 0, 2);
+        antes = ahora;
+        if (rey.accion() == moonlight.cielo.castillo.MoonKing.OCULTO) return;
+        var hacia = rey.position().subtract(yo.position());
+        float quiere = (float) Math.toDegrees(Math.atan2(hacia.z, hacia.x)) - 90 + 26;
+        float k = (float) (1 - Math.exp(-paso * 0.2));
+        float giro = yo.getYRot() + net.minecraft.util.Mth.wrapDegrees(quiere - yo.getYRot()) * k;
+        yo.setYRot(giro);
+        yo.yRotO = yo.yHeadRot = yo.yHeadRotO = yo.yBodyRot = yo.yBodyRotO = giro;
+        yo.setXRot(yo.getXRot() + (4 - yo.getXRot()) * k);
+        yo.xRotO = yo.getXRot();
+    }
+
+    private void grabar(double ahora) {
+        if (empezoVideo < 0) empezoVideo = ahora;
+        int desde = cuadros;
+        while (cuadros * POR_CUADRO <= ahora - empezoVideo) cuadros++;
+        if (cuadros == desde) return;
+        int hasta = cuadros;
+        var imagen = Screenshot.takeScreenshot(juego.getMainRenderTarget());
+        net.minecraft.Util.ioPool().execute(() -> {
+            var carpeta = juego.gameDirectory.toPath().resolve("video");
+            try (imagen) {
+                java.nio.file.Files.createDirectories(carpeta);
+                for (int n = desde; n < hasta; n++) imagen.writeToFile(carpeta.resolve("%05d.png".formatted(n)));
+            } catch (java.io.IOException problema) {
+                System.out.println("VIDEO: " + problema);
+            }
+        });
+    }
+
+    private void pasoGrabado(boolean lejos, int despues) {
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60))
+            .forEach(rey -> rey.hundirse(jugador, lejos)), 6);
+        pasos.add(new Paso(() -> rey() != null && rey().accion() == moonlight.cielo.castillo.MoonKing.NADA, () -> {}, despues));
+    }
+
+    private void video() {
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            var zona = jugador.getBoundingBox().inflate(70);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, zona).forEach(moonlight.cielo.castillo.MoonKing::discard);
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(40);
+            jugador.setHealth(40);
+            var aqui = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 41));
+            jugador.teleportTo(mar, aqui.x, aqui.y, aqui.z, castillo.haciaAdentro() + 26, 4);
+            var rey = moonlight.cielo.castillo.MoonKing.invocar(mar, castillo.lugar(0, 3, 63));
+            var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 49));
+            rey.moveTo(pie.x, pie.y, pie.z, castillo.haciaAdentro() + 180, 0);
+        }, 20);
+        cliente(() -> {
+            juego.options.gamma().set(1.0);
+            juego.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            orden("tick rate 2");
+        }, 3);
+        cliente(() -> grabando = true, 8);
+        pasoGrabado(true, 8);
+        pasoGrabado(false, 14);
+        cliente(() -> {
+            grabando = false;
+            System.out.println("VIDEO " + cuadros + " cuadros");
+            juego.options.gamma().set(0.5);
+            juego.options.setCameraType(CameraType.FIRST_PERSON);
+            orden("tick rate 20");
+        }, 10);
+        servidor((mundo, jugador) -> {
+            jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20);
+            jugador.setGameMode(GameType.CREATIVE);
+        }, 5);
     }
 
     private void tick(ClientTickEvent.Post evento) {
+        ticks++;
         if (!empezo) {
             if (juego.screen instanceof TitleScreen && juego.getOverlay() == null && espera-- <= 0) {
                 empezo = true;
@@ -367,6 +467,7 @@ public final class Vistas {
         fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, 0, "45_tajo");
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         servidor((mundo, jugador) -> orden("tick rate 20"), 10);
+        video();
         servidor((mundo, jugador) -> {
             jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
             jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_REY.get().getDefaultInstance());
