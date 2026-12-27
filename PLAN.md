@@ -12,11 +12,13 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Etapas 0 a 4: escritas, compilan y pasan las pruebas** (la lógica, las texturas y tres dentro de un servidor
-de Minecraft: el cráter, lo que se guarda, y que carguen recetas, logros y botín).
+**Etapas 0 a 4: listas para jugar.** Compilan, pasan las pruebas, y se revisó cada pantalla en capturas de un
+Minecraft real (rama `capturas`): el cometa, la caída, el cráter, los bloques, la armadura y el observatorio.
 
-**Falta verlas en el juego.** Esas pruebas no abren ventana, así que nadie ha comprobado cómo se ve el cometa,
-la pantalla del observatorio, la armadura puesta ni el hilo entre dos jugadores.
+**Falta jugarlas con más gente:** el hilo rojo entre dos personas, el rendimiento en un servidor, el equilibrio
+y cómo se ve con shaders.
+
+**Etapa 5:** escrita en la rama `criaturas`, para no mezclarla con la 0.1.
 
 **Cambios respecto al plan:**
 
@@ -28,7 +30,7 @@ la pantalla del observatorio, la armadura puesta ni el hilo entre dos jugadores.
 - El hilo rojo avisa el rumbo con texto. No dibuja una línea.
 - Faltan sonidos propios, la prueba con shaders (1.4) y ajustar el equilibrio jugando (3.4).
 
-**Sin empezar:** etapas 5 y 6. No partir hasta que la 0.1 se haya jugado.
+**Sin empezar:** etapa 6. No partir hasta que la 0.1 se haya jugado.
 
 La lista exacta de texturas es `arte/lista.json`, y manda sobre las tablas de más abajo.
 
