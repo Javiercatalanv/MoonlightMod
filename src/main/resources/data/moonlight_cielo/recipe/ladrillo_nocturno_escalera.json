@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "moonlight_cielo:ladrillo_nocturno"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:ladrillo_nocturno_escalera",
+    "count": 4
+  }
+}

@@ -18,12 +18,17 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -35,6 +40,9 @@ import net.minecraft.world.phys.Vec3;
 public final class CastilloPieza extends StructurePiece {
     private static final ResourceKey<LootTable> BOTIN = botin("castillo");
     private static final ResourceKey<LootTable> BOTIN_REY = botin("castillo_rey");
+
+    private static final Direction[] LADOS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    private static final StairsShape[] ESQUINAS = {StairsShape.STRAIGHT, StairsShape.INNER_LEFT, StairsShape.INNER_RIGHT, StairsShape.OUTER_LEFT, StairsShape.OUTER_RIGHT};
 
     private final BlockPos puerta;
     private final Rotation giro;
@@ -91,13 +99,13 @@ public final class CastilloPieza extends StructurePiece {
                 for (int y = caja.minY(); y <= caja.maxY(); y++) {
                     var donde = new BlockPos(x, y, z);
                     var local = donde.subtract(puerta).rotate(vuelta);
-                    poner(mundo, donde, plano.en(local.getX(), local.getY(), local.getZ()), local.getX() > 0, azar, trozo);
+                    poner(mundo, donde, plano.en(local.getX(), local.getY(), local.getZ()), local, azar, trozo);
                 }
             }
         }
     }
 
-    private void poner(WorldGenLevel mundo, BlockPos donde, Que que, boolean derecha, RandomSource azar, BoundingBox trozo) {
+    private void poner(WorldGenLevel mundo, BlockPos donde, Que que, BlockPos local, RandomSource azar, BoundingBox trozo) {
         switch (que) {
             case NADA -> {}
             case COFRE, COFRE_REY -> createChest(mundo, trozo, azar, donde, que == Que.COFRE ? BOTIN : BOTIN_REY,
@@ -117,35 +125,53 @@ public final class CastilloPieza extends StructurePiece {
                 mundo.addFreshEntityWithPassengers(soldado);
             }
             default -> {
-                var estado = estado(que, derecha).rotate(giro);
+                var estado = estado(que, local.getX(), local.getY(), local.getZ()).rotate(giro);
                 if (mundo.getBlockState(donde) != estado) mundo.setBlock(donde, estado, Block.UPDATE_CLIENTS);
             }
         }
     }
 
-    private static BlockState estado(Que que, boolean derecha) {
+    private BlockState estado(Que que, int x, int y, int z) {
+        int corte = plano.corte(x, y, z, que);
+        if (corte > 0) {
+            var escalera = switch (que) {
+                case MURO -> Castillos.LADRILLO_ESCALERA.get();
+                case TEJA -> Blocks.DEEPSLATE_TILE_STAIRS;
+                case NEGRO, ESCALON -> Blocks.POLISHED_BLACKSTONE_STAIRS;
+                default -> Castillos.LUNAR_ESCALERA.get();
+            };
+            return escalera.defaultBlockState().setValue(StairBlock.FACING, LADOS[(corte - 1) % 4])
+                .setValue(StairBlock.HALF, corte > 4 ? Half.TOP : Half.BOTTOM).setValue(StairBlock.SHAPE, ESQUINAS[plano.esquina(x, y, z, corte)]);
+        }
+        if (Catedral.vidriado(que)) {
+            int color = que.ordinal() - Que.AZUL.ordinal(), panel = plano.panel(x, y, z);
+            if (panel == 0) return Castillos.VITRALES.get(color).get().defaultBlockState();
+            // Las uniones se escriben aquí: Minecraft no las revisa al construir un trozo.
+            return Castillos.PANELES.get(color).get().defaultBlockState()
+                .setValue(IronBarsBlock.EAST, panel == 1).setValue(IronBarsBlock.WEST, panel == 1)
+                .setValue(IronBarsBlock.NORTH, panel == 2).setValue(IronBarsBlock.SOUTH, panel == 2);
+        }
         return switch (que) {
             case MURO -> Castillos.LADRILLO.get().defaultBlockState();
-            case CLARO -> Mar.LADRILLO.get().defaultBlockState();
+            case CLARO, ZOCALO, CORNISA -> Mar.LADRILLO.get().defaultBlockState();
             case PIEDRA -> Mar.PIEDRA.get().defaultBlockState();
             case POLVO -> Mar.POLVO.get().defaultBlockState();
             case TEJA -> Blocks.DEEPSLATE_TILES.defaultBlockState();
             case BLANCO -> Blocks.CALCITE.defaultBlockState();
             case NEGRO, HIERRO -> Blocks.POLISHED_BLACKSTONE.defaultBlockState();
             case LUZ -> Registro.BLOQUE_LUNAR.get().defaultBlockState();
-            case AZUL -> Castillos.VITRAL_AZUL.get().defaultBlockState();
-            case CELESTE -> Castillos.VITRAL_CELESTE.get().defaultBlockState();
-            case MORADO -> Castillos.VITRAL_MORADO.get().defaultBlockState();
-            case ROSADO -> Castillos.VITRAL_ROSADO.get().defaultBlockState();
-            case NIEVE -> Castillos.VITRAL_CLARO.get().defaultBlockState();
             case CADENA -> Blocks.CHAIN.defaultBlockState();
             case VELA -> Blocks.END_ROD.defaultBlockState();
             case FAROL -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
             case RESPALDO -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
             case BANCO_ESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
             case BANCO_OESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
-            case ESCALON -> Blocks.POLISHED_BLACKSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
-            case ESCALERA -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, derecha ? Direction.WEST : Direction.EAST);
+            case POSTE -> Castillos.LUNAR_MURO.get().defaultBlockState();
+            case LOSA_CLARA -> Castillos.LUNAR_LOSA.get().defaultBlockState();
+            case LOSA_TEJA -> Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();
+            case LOSA_ROBLE -> Blocks.DARK_OAK_SLAB.defaultBlockState();
+            case LOSA_HIERRO -> Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+            case ESCALERA -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, x > 0 ? Direction.WEST : Direction.EAST);
             case TRONO -> Castillos.TRONO.get().defaultBlockState();
             case OFRENDA_0, OFRENDA_1, OFRENDA_2, OFRENDA_3 -> Castillos.PEDESTAL.get().defaultBlockState()
                 .setValue(PedestalBloque.PIDE, que.ordinal() - Que.OFRENDA_0.ordinal());

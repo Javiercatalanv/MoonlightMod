@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "moonlight_cielo:ladrillo_lunar"
+  },
+  "result": {
+    "id": "moonlight_cielo:ladrillo_lunar_escalera",
+    "count": 1
+  }
+}

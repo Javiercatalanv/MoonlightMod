@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "moonlight_cielo:block/ladrillo_lunar"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "moonlight_cielo:block/ladrillo_nocturno_losa"
+    },
+    "type=top": {
+      "model": "moonlight_cielo:block/ladrillo_nocturno_losa_arriba"
+    },
+    "type=double": {
+      "model": "moonlight_cielo:block/ladrillo_nocturno"
+    }
+  }
+}

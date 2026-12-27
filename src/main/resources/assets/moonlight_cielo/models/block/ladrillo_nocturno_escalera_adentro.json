@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "moonlight_cielo:block/ladrillo_nocturno",
+    "top": "moonlight_cielo:block/ladrillo_nocturno",
+    "side": "moonlight_cielo:block/ladrillo_nocturno"
+  }
+}

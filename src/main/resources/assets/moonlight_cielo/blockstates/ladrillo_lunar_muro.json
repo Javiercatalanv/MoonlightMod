@@ -1,0 +1,90 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_poste"
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_lado",
+        "uvlock": true
+      },
+      "when": {
+        "north": "low"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_lado",
+        "y": 90,
+        "uvlock": true
+      },
+      "when": {
+        "east": "low"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_lado",
+        "y": 180,
+        "uvlock": true
+      },
+      "when": {
+        "south": "low"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_lado",
+        "y": 270,
+        "uvlock": true
+      },
+      "when": {
+        "west": "low"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_alto",
+        "uvlock": true
+      },
+      "when": {
+        "north": "tall"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_alto",
+        "y": 90,
+        "uvlock": true
+      },
+      "when": {
+        "east": "tall"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_alto",
+        "y": 180,
+        "uvlock": true
+      },
+      "when": {
+        "south": "tall"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/ladrillo_lunar_muro_alto",
+        "y": 270,
+        "uvlock": true
+      },
+      "when": {
+        "west": "tall"
+      }
+    }
+  ]
+}

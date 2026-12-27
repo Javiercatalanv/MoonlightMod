@@ -354,6 +354,20 @@ public final class Vistas {
         enCastillo(0, 0, 30, 0, 1, 10, 30, "33_armadura_rey");
         servidor((mundo, jugador) -> System.out.println("EFECTOS " + jugador.getActiveEffects()), 5);
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 5);
+        // Los vidrios: abajo los del mod, arriba los de Minecraft, para compararlos.
+        servidor((mundo, jugador) -> {
+            var suyos = new net.minecraft.world.level.block.Block[] {Blocks.BLUE_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS,
+                Blocks.MAGENTA_STAINED_GLASS, Blocks.WHITE_STAINED_GLASS};
+            for (int n = 0; n < 5; n++) for (int y = 0; y < 4; y++) {
+                var bloque = y < 2 ? moonlight.cielo.castillo.Castillos.VITRALES.get(n).get() : suyos[n];
+                jugador.serverLevel().setBlockAndUpdate(castillo.lugar(n - 2, y, 12), bloque.defaultBlockState());
+            }
+        }, 20);
+        enCastillo(0, 0, 7, 0, 1, 12, 30, "34_vidrios");
+        enCastillo(-13, 1, -13, 0, 10, 0, 60, "35_portada");
+        enCastillo(26, 8, 20, 14, 7, 27, 60, "36_ventanas");
+        enCastillo(-30, 47, 12, 8, 36, 40, 100, "37_techo");
+        enCastillo(0, 9, 24, 7, 17, 44, 60, "38_arcos");
         // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
         servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
         servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "

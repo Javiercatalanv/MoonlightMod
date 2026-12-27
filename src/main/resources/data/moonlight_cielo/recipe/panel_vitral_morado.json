@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "moonlight_cielo:vitral_morado"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:panel_vitral_morado",
+    "count": 16
+  }
+}

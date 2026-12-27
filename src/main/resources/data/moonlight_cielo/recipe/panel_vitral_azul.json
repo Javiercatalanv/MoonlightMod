@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "moonlight_cielo:vitral_azul"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:panel_vitral_azul",
+    "count": 16
+  }
+}

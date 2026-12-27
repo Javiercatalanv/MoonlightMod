@@ -24,7 +24,7 @@ for nombre, pide in lista["texturas"].items():
         if any(0 < p[3] < 255 for p in puntos): fallas.append(f"{nombre}: tiene semitransparencias")
         if all(p[3] for p in puntos): fallas.append(f"{nombre}: le falta el fondo transparente")
     if pide["tipo"] in ("opaca", "recorte", "libre"):
-        fuera = {p[:3] for p in puntos if p[3]} - paleta - (rojos if pide.get("rojos") else set())
+        fuera = {p[:3] for p in puntos if p[3]} - paleta - (rojos if pide.get("rojos") else set()) - colores(pide.get("mas", []))
         if fuera: fallas.append(f"{nombre}: {len(fuera)} colores fuera de la paleta, como #%02X%02X%02X" % sorted(fuera)[0])
     if pide["tipo"] == "luz" and any(max(im.getpixel((x, y))[:3]) > 40 for x in (0, im.width - 1) for y in (0, im.height - 1)):
         fallas.append(f"{nombre}: las esquinas deben ser casi negras")

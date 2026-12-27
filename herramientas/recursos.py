@@ -82,6 +82,40 @@ for n in VITRALES:
     pon(A / f"blockstates/vitral_{n}.json", {"variants": {"": {"model": m(f"block/vitral_{n}")}}})
     pon(A / f"models/block/vitral_{n}.json", {"parent": mc("block/cube_all"), "render_type": mc("translucent"), "textures": {"all": m(f"block/vitral_{n}")}})
     pon(A / f"models/item/vitral_{n}.json", {"parent": m(f"block/vitral_{n}")})
+    panel, t = f"panel_vitral_{n}", {"pane": m(f"block/vitral_{n}"), "edge": m(f"block/vitral_{n}_canto")}
+    for parte in ("post", "side", "side_alt", "noside", "noside_alt"):
+        pon(A / f"models/block/{panel}_{parte}.json", {"parent": mc(f"block/template_glass_pane_{parte}"), "render_type": mc("translucent"), "textures": t})
+    def pieza(parte, giro=0): return {"model": m(f"block/{panel}_{parte}"), **({"y": giro} if giro else {})}
+    pon(A / f"blockstates/{panel}.json", {"multipart": [{"apply": pieza("post")}] + [{"apply": pieza(*que), "when": {lado: va}} for lado, va, que in (
+        ("north", "true", ("side",)), ("east", "true", ("side", 90)), ("south", "true", ("side_alt",)), ("west", "true", ("side_alt", 90)),
+        ("north", "false", ("noside",)), ("east", "false", ("noside_alt",)), ("south", "false", ("noside_alt", 90)), ("west", "false", ("noside", 270)))]})
+    pon(A / f"models/item/{panel}.json", {"parent": mc("item/generated"), "render_type": mc("translucent"), "textures": {"layer0": m(f"block/vitral_{n}")}})
+# Escaleras, losas y muros de los dos ladrillos
+LADRILLOS = ("ladrillo_lunar", "ladrillo_nocturno")
+for b in LADRILLOS:
+    t = {k: m(f"block/{b}") for k in ("bottom", "top", "side")}
+    for sufijo, padre in (("", "stairs"), ("_adentro", "inner_stairs"), ("_afuera", "outer_stairs")):
+        pon(A / f"models/block/{b}_escalera{sufijo}.json", {"parent": mc(f"block/{padre}"), "textures": t})
+    casos = {}
+    for lado, giro in (("east", 0), ("south", 90), ("west", 180), ("north", 270)):
+        for mitad in ("bottom", "top"):
+            for forma_ in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+                y = giro
+                if forma_ != "straight": y += (-90 if "left" in forma_ else 0) + (90 if mitad == "top" else 0)
+                modelo = f"block/{b}_escalera" + {"s": "", "i": "_adentro", "o": "_afuera"}[forma_[0]]
+                x, y = 180 if mitad == "top" else 0, y % 360
+                casos[f"facing={lado},half={mitad},shape={forma_}"] = {"model": m(modelo), **({"x": x} if x else {}), **({"y": y} if y else {}), **({"uvlock": True} if x or y else {})}
+    pon(A / f"blockstates/{b}_escalera.json", {"variants": casos})
+    pon(A / f"models/block/{b}_losa.json", {"parent": mc("block/slab"), "textures": t})
+    pon(A / f"models/block/{b}_losa_arriba.json", {"parent": mc("block/slab_top"), "textures": t})
+    pon(A / f"blockstates/{b}_losa.json", {"variants": {"type=bottom": {"model": m(f"block/{b}_losa")}, "type=top": {"model": m(f"block/{b}_losa_arriba")},
+        "type=double": {"model": m(f"block/{b}")}}})
+    for parte, padre in (("poste", "template_wall_post"), ("lado", "template_wall_side"), ("alto", "template_wall_side_tall"), ("mano", "wall_inventory")):
+        pon(A / f"models/block/{b}_muro_{parte}.json", {"parent": mc(f"block/{padre}"), "textures": {"wall": m(f"block/{b}")}})
+    pon(A / f"blockstates/{b}_muro.json", {"multipart": [{"apply": {"model": m(f"block/{b}_muro_poste")}, "when": {"up": "true"}}] + [
+        {"apply": {"model": m(f"block/{b}_muro_{parte}"), **({"y": giro} if giro else {}), "uvlock": True}, "when": {lado: valor}}
+        for parte, valor in (("lado", "low"), ("alto", "tall")) for lado, giro in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]})
+    for f, modelo in (("escalera", "escalera"), ("losa", "losa"), ("muro", "muro_mano")): pon(A / f"models/item/{b}_{f}.json", {"parent": m(f"block/{b}_{modelo}")})
 for n in ("", "_lleno"):
     pon(A / f"models/block/pedestal_lunar{n}.json", {"parent": mc("block/block"), "textures": {"lado": m("block/pedestal_lunar_lado"), "arriba": m(f"block/pedestal_lunar{n}"),
         "particle": m("block/pedestal_lunar_lado")}, "elements": [bulto([2, 0, 2], [14, 3, 14], "#lado", "#lado"), bulto([4, 3, 4], [12, 11, 12], "#lado", "#lado"),
@@ -176,7 +210,12 @@ tabla("mineral_selenita", bolsa({"type": mc("alternatives"), "children": [{**cos
     cosa("selenita", fortuna, {"function": mc("explosion_decay")})]}))
 tabla("arbusto_estelar", bolsa(cosa("arbusto_estelar"), sobrevive), {**bolsa(cosa("fruta_estelar", cuantos(1, 2))), "conditions": [{"condition": mc("block_state_property"),
     "block": m("arbusto_estelar"), "properties": {"edad": "2"}}]})
-for n in VITRALES: tabla(f"vitral_{n}", bolsa(cosa(f"vitral_{n}"), sobrevive))
+for n in VITRALES:
+    for v in (f"vitral_{n}", f"panel_vitral_{n}"): tabla(v, bolsa(cosa(v), sobrevive))
+for b in LADRILLOS:
+    for f in ("escalera", "muro"): tabla(f"{b}_{f}", bolsa(cosa(f"{b}_{f}"), sobrevive))
+    tabla(f"{b}_losa", bolsa(cosa(f"{b}_losa", {"function": mc("set_count"), "count": 2, "add": False, "conditions": [{"condition": mc("block_state_property"),
+        "block": m(f"{b}_losa"), "properties": {"type": "double"}}]}, {"function": mc("explosion_decay")})))
 def edad(e): return {"condition": mc("block_state_property"), "block": m("cristal_cometa"), "properties": {"edad": str(e)}}
 tabla("cristal_cometa", bolsa({"type": mc("alternatives"), "children": [
     {**cosa("cristal_cometa"), "conditions": [seda]},
@@ -246,6 +285,13 @@ forma("vigia_estelar", ["ele", "rdr", "rrr"], {"e": "esquirla_cristal", "l": "li
 for n, de in zip(SELENITA, PLANOS[4:]): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("lingote_lunar"), "base": item(de),
     "addition": item("selenita"), "result": {"id": m(n), "count": 1}})
 for n, (color, _, _) in VITRALES.items(): forma(f"vitral_{n}", ["ggg", "geg", "ggg"], {"g": mc(f"{color}_stained_glass"), "e": "esquirla_cristal"}, "building", 8)
+for n in VITRALES: forma(f"panel_vitral_{n}", ["###", "###"], {"#": f"vitral_{n}"}, "building", 16)
+for b in LADRILLOS:
+    forma(f"{b}_escalera", ["#  ", "## ", "###"], {"#": b}, "building", 4)
+    forma(f"{b}_losa", ["###"], {"#": b}, "building", 6)
+    forma(f"{b}_muro", ["###", "###"], {"#": b}, "building", 6)
+    for f, cuantas in (("escalera", 1), ("losa", 2), ("muro", 1)):
+        pon(D / f"recipe/{b}_{f}_cortado.json", {"type": mc("stonecutting"), "ingredient": item(b), "result": {"id": m(f"{b}_{f}"), "count": cuantas}})
 forma("cristal_eclipse", ["ese", "efe", "rrr"], {"e": "esquirla_cristal", "s": "selenita", "f": "fragmento_cometa", "r": "roca_cometa"})
 forma("ladrillo_nocturno", ["lll", "lrl", "lll"], {"l": "ladrillo_lunar", "r": "roca_cometa"}, "building", 8)
 for n, de in zip(REY, SELENITA): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item(de),
@@ -257,7 +303,10 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
 
 # Etiquetas
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
+    for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS])
+etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
 etiqueta(f"{ID}/tags/item/armadura_rey.json", [m(n) for n in REY])
 etiqueta("minecraft/tags/block/needs_diamond_tool.json", [m("mineral_selenita")])
 etiqueta(f"{ID}/tags/item/armadura_selenita.json", [m(n) for n in SELENITA + REY])
@@ -323,6 +372,9 @@ T = {
     "mensaje.moonlight_cielo.grieta": ("El cielo se rompió. Algo viene entrando.", "The sky has shattered. Something is coming through."),
     "block.moonlight_cielo.ladrillo_nocturno": ("Ladrillos nocturnos", "Nocturne Bricks"),
     **{f"block.moonlight_cielo.vitral_{n}": (es, en) for n, (_, es, en) in VITRALES.items()},
+    **{f"block.moonlight_cielo.panel_vitral_{n}": (es.replace("Vitral", "Panel de vitral"), en + " Pane") for n, (_, es, en) in VITRALES.items()},
+    **{f"block.moonlight_cielo.{b}_{f}": (f"{es} {de}", f"{en} {en2}") for b, de, en in (("ladrillo_lunar", "de ladrillos lunares", "Moon Brick"), ("ladrillo_nocturno", "de ladrillos nocturnos", "Night Brick"))
+        for f, es, en2 in (("escalera", "Escaleras", "Stairs"), ("losa", "Losa", "Slab"), ("muro", "Muro", "Wall"))},
     "block.moonlight_cielo.pedestal_lunar": ("Pedestal lunar", "Lunar Pedestal"),
     "block.moonlight_cielo.trono_lunar": ("Trono lunar", "Lunar Throne"),
     "block.moonlight_cielo.cristal_eclipse": ("Cristal del Eclipse", "Eclipse Crystal"),

@@ -1,0 +1,77 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_post"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_side"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_side",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_side_alt"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_side_alt",
+        "y": 90
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_noside"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_noside_alt"
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_noside_alt",
+        "y": 90
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "moonlight_cielo:block/panel_vitral_azul_noside",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    }
+  ]
+}

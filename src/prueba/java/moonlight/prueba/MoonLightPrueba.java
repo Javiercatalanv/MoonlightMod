@@ -288,7 +288,7 @@ public final class MoonLightPrueba {
         var servidor = ayuda.getLevel().getServer();
         long recetas = servidor.getRecipeManager().getRecipes().stream()
             .filter(receta -> receta.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(recetas == 33, "cargaron " + recetas + " recetas de 33");
+        ayuda.assertTrue(recetas == 50, "cargaron " + recetas + " recetas de 50");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
         ayuda.assertTrue(logros == 12, "cargaron " + logros + " logros de 12");

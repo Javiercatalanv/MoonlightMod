@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside_alt",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "pane": "moonlight_cielo:block/vitral_celeste",
+    "edge": "moonlight_cielo:block/vitral_celeste_canto"
+  }
+}

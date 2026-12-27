@@ -10,7 +10,8 @@ public final class Catedral {
     public enum Que {
         NADA, AIRE, MURO, CLARO, PIEDRA, POLVO, TEJA, BLANCO, NEGRO, LUZ, AZUL, CELESTE, MORADO, ROSADO, NIEVE,
         CADENA, VELA, FAROL, HIERRO, BANCO_ESTE, BANCO_OESTE, RESPALDO, ESCALON, TRONO, OFRENDA_0, OFRENDA_1, OFRENDA_2, OFRENDA_3,
-        ESCALERA, COFRE, COFRE_REY, GENERADOR, CABALLERO, ARQUERO
+        ESCALERA, COFRE, COFRE_REY, GENERADOR, CABALLERO, ARQUERO,
+        ZOCALO, CORNISA, POSTE, LOSA_CLARA, LOSA_TEJA, LOSA_ROBLE, LOSA_HIERRO
     }
 
     public static final int X = 34;
@@ -38,12 +39,107 @@ public final class Catedral {
 
     public Que en(int x, int y, int z) {
         if (y < 0) return isla(x, y, z);
-        var adentro = interior(x, y, z);
-        if (adentro != Que.NADA) return adentro;
-        var solido = cuerpo(x, y, z);
+        var solido = base(x, y, z);
+        if (solido == Que.NADA) solido = molduras(x, y, z);
         if (solido != Que.NADA) return solido;
         // Alrededor se despeja el terreno, para que ninguna isla atraviese los muros.
         return enIsla(x, z) < 1.02 || y > 20 && enIsla(x, z) < 1.2 ? Que.AIRE : Que.NADA;
+    }
+
+    private Que base(int x, int y, int z) {
+        var adentro = interior(x, y, z);
+        return adentro != Que.NADA ? adentro : cuerpo(x, y, z);
+    }
+
+    // ------------------------------------------------- escaleras en vez de bloques enteros
+
+    /** Los lados, en el orden norte, este, sur y oeste. */
+    private static final int[] DX = {0, 1, 0, -1};
+    private static final int[] DZ = {-1, 0, 1, 0};
+    /** Esquinas de una escalera, en el orden de Minecraft. */
+    public static final int RECTA = 0, ADENTRO_IZQUIERDA = 1, ADENTRO_DERECHA = 2, AFUERA_IZQUIERDA = 3, AFUERA_DERECHA = 4;
+
+    private static boolean hueco(Que q) {
+        return q == Que.NADA || q == Que.AIRE || q == Que.CABALLERO;
+    }
+
+    private static boolean macizo(Que q) {
+        return switch (q) {
+            case MURO, CLARO, PIEDRA, TEJA, NEGRO, BLANCO, LUZ, ZOCALO, CORNISA -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean vidriado(Que q) {
+        return q.ordinal() >= Que.AZUL.ordinal() && q.ordinal() <= Que.NIEVE.ordinal();
+    }
+
+    /**
+     * Cómo se corta un bloque para que no quede un escalón tosco: 0 va entero; si no, una escalera con el respaldo
+     * hacia el lado `(corte - 1) % 4`, y puesta de cabeza si pasa de 4. Así se suavizan techos, arcos y bóvedas.
+     */
+    public int corte(int x, int y, int z, Que que) {
+        if (y < 0) return 0;
+        return switch (que) {
+            case ESCALON -> 3;
+            case ZOCALO -> hacia(x, y, z, 0, false);
+            case CORNISA -> 4 + hacia(x, y, z, 0, false);
+            case MURO, CLARO, TEJA, NEGRO -> {
+                int lado = hueco(en(x, y + 1, z)) ? hacia(x, y, z, 1, true) : 0;
+                if (lado > 0 || que == Que.TEJA) yield lado;
+                lado = hueco(en(x, y - 1, z)) ? hacia(x, y, z, -1, false) : 0;
+                yield lado > 0 ? 4 + lado : 0;
+            }
+            default -> 0;
+        };
+    }
+
+    /** El lado macizo que tiene un hueco enfrente, y que sigue macizo `paso` bloques más arriba o abajo. */
+    private int hacia(int x, int y, int z, int paso, boolean repisa) {
+        for (int vuelta = 0; vuelta < (repisa ? 2 : 1); vuelta++) for (int d = 0; d < 4; d++) {
+            if (!hueco(en(x - DX[d], y, z - DZ[d])) || !macizo(en(x + DX[d], y, z + DZ[d]))) continue;
+            // Una moldura se apoya en un muro, no en otra moldura.
+            if (paso == 0 && moldura(en(x + DX[d], y, z + DZ[d]))) continue;
+            var sigue = en(x + DX[d], y + paso, z + DZ[d]);
+            if (vuelta == 0 ? macizo(sigue) : vidriado(sigue)) return d + 1;
+        }
+        for (int d = 1; d < 4; d += 2) for (int e = 0; e < 4; e += 2) {
+            if (hueco(en(x - DX[d], y, z)) && hueco(en(x, y, z - DZ[e])) && macizo(en(x + DX[d], y, z)) && macizo(en(x, y, z + DZ[e]))
+                && macizo(en(x + DX[d], y + paso, z + DZ[e]))) return d + 1;
+        }
+        return paso == 0 ? 1 : 0;
+    }
+
+    private static boolean moldura(Que q) {
+        return q == Que.ZOCALO || q == Que.CORNISA;
+    }
+
+    /** La esquina que Minecraft le daría a esa escalera según sus vecinas. */
+    public int esquina(int x, int y, int z, int corte) {
+        int lado = (corte - 1) % 4;
+        int otro = vecino(x, y, z, lado);
+        if (cruza(otro, corte) && vecino(x, y, z, ((otro - 1) % 4 + 2) % 4) != corte) {
+            return (otro - 1) % 4 == (lado + 3) % 4 ? AFUERA_IZQUIERDA : AFUERA_DERECHA;
+        }
+        otro = vecino(x, y, z, (lado + 2) % 4);
+        if (cruza(otro, corte) && vecino(x, y, z, (otro - 1) % 4) != corte) {
+            return (otro - 1) % 4 == (lado + 3) % 4 ? ADENTRO_IZQUIERDA : ADENTRO_DERECHA;
+        }
+        return RECTA;
+    }
+
+    private int vecino(int x, int y, int z, int lado) {
+        return corte(x + DX[lado], y, z + DZ[lado], en(x + DX[lado], y, z + DZ[lado]));
+    }
+
+    private static boolean cruza(int otro, int corte) {
+        return otro > 0 && otro > 4 == corte > 4 && (otro - corte) % 2 != 0;
+    }
+
+    /** Un vidrio en un muro derecho va como panel: 1 a lo largo de x, 2 a lo largo de z, 0 si va entero. */
+    public int panel(int x, int y, int z) {
+        boolean este = hueco(en(x + 1, y, z)), oeste = hueco(en(x - 1, y, z)), norte = hueco(en(x, y, z - 1)), sur = hueco(en(x, y, z + 1));
+        return norte && sur && !este && !oeste ? 1 : este && oeste && !norte && !sur ? 2 : 0;
     }
 
     // ---------------------------------------------------------------- la isla
@@ -122,23 +218,28 @@ public final class Catedral {
     private Que adornos(int x, int ax, int y, int z, int tz) {
         // La tarima del trono, en tres niveles.
         int alto = z >= 61 ? 3 : z >= 59 ? 2 : z >= 57 ? 1 : 0;
-        if (alto > 0 && y < alto) return y == alto - 1 && (z == 57 || z == 59 || z == 61) && ax < 5 ? Que.ESCALON : y == alto - 1 ? Que.CLARO : Que.MURO;
+        if (alto > 0 && y < alto) return y == alto - 1 && (z == 57 || z == 59 || z == 61) ? Que.ESCALON : y == alto - 1 ? Que.CLARO : Que.MURO;
         if (x == 0 && z == TRONO_Z && y == TRONO_Y) return Que.TRONO;
         var luna = respaldo(x, y, z);
         if (luna != Que.NADA) return luna;
         if (ax == 4 && z == 63 && y == 3) return Que.COFRE_REY;
-        if (ax == 5 && z >= 61 && z <= 63 && y == 3) return Que.VELA;
+        if (ax == 5 && z >= 62 && z <= 64 && y == 3) return Que.VELA;
         // Los cuatro pedestales, en las esquinas del crucero.
         if (y == 0 && ax == 5 && (z == 41 || z == 50)) return ofrenda((x > 0 ? 1 : 0) + (z == 50 ? 2 : 0));
         if (y == 0 && ax == 21 && z == 49) return Que.GENERADOR;
         if (y == 0 && ax == 21 && z == 41) return Que.COFRE;
         // El coro: dos filas de asientos mirando al centro.
         if (z >= 13 && z <= 35 && vano(z) != 0) {
-            if (ax == 6 && y <= 2) return y == 2 ? (z % 2 == 0 ? Que.RESPALDO : Que.AIRE) : Que.RESPALDO;
+            if (ax == 6 && y <= 2) return y == 2 ? Que.LOSA_ROBLE : Que.RESPALDO;
             if (ax == 5 && y == 0) return x > 0 ? Que.BANCO_ESTE : Que.BANCO_OESTE;
         }
         var lampara = lampara(x, y, z);
         if (lampara != Que.NADA) return lampara;
+        // Una cornisa bajo los ventanales, y basa y capitel en cada pilar.
+        if (ax == 6 && z >= 8 && z <= 56 && tz > 7) {
+            if (y == 17 || y == 7 && vano(z) >= 3) return Que.CORNISA;
+            if (y == 0 && vano(z) >= 3) return Que.ZOCALO;
+        }
         // Los nervios de la bóveda.
         if (ax < 7 && z >= 8 && z < 38 && vano(z) == 4 && !arco(ax + 1, y + 1, 7, ALTO) && y > ALTO) return Que.CLARO;
         if (y == 0 && (ax == 3 && z >= 10 && z <= 34 && z % 8 == 2 || ax == 17 && (z == 43 || z == 47))) return Que.CABALLERO;
@@ -160,7 +261,7 @@ public final class Catedral {
         if (central) dz = Math.abs(z - CRUCE);
         int cuerda = 17, vuelta = Math.max(ax, dz), suma = ax + dz;
         if (suma == 0 && y > cuerda) return Que.CADENA;
-        if (y == cuerda && (suma == 0 || ax == 0 && dz <= 3 || dz == 0 && ax <= 3 || vuelta == 2)) return Que.HIERRO;
+        if (y == cuerda && (suma == 0 || ax == 0 && dz <= 3 || dz == 0 && ax <= 3 || vuelta == 2)) return suma == 0 ? Que.HIERRO : Que.LOSA_HIERRO;
         if (y == cuerda + 1 && (vuelta == 2 && suma >= 3 || vuelta == 3 && suma == 3 && (ax == 0 || dz == 0))) return Que.VELA;
         if (y == cuerda - 1 && suma == 0) return Que.FAROL;
         return Que.NADA;
@@ -170,6 +271,10 @@ public final class Catedral {
         if (ax == 11 && vano(z) == 0) {
             if (y > 7) return Que.CADENA;
             if (y == 7) return Que.FAROL;
+        }
+        if (ax == 9 && vano(z) >= 3 && Math.abs(z - CRUCE) > 7 && z < 57) {
+            if (y == 0) return Que.ZOCALO;
+            if (y == 7) return Que.CORNISA;
         }
         if (y == 0 && ax == 11 && z == 57) return Que.GENERADOR;
         if (y == 0 && ax == 11 && (z == 18 || z == 34)) return Que.CABALLERO;
@@ -222,7 +327,7 @@ public final class Catedral {
         double alto = base + (9.5 - u) * 1.5;
         if (u > 9.5) return Que.NADA;
         if (y <= alto && y > alto - 2.4) return Que.TEJA;
-        if (u < 1 && y > alto && y <= alto + 2) return adorno ? Que.CLARO : y <= alto + 1 ? Que.TEJA : Que.NADA;
+        if (u < 1 && y > alto && y <= alto + 2) return y > alto + 1 ? adorno ? Que.POSTE : Que.NADA : adorno ? Que.TEJA : Que.LOSA_TEJA;
         return y >= base && y <= alto ? Que.AIRE : Que.NADA;
     }
 
@@ -250,12 +355,10 @@ public final class Catedral {
         return r < 3.4 ? gajo % 2 == 0 ? Que.CELESTE : Que.MORADO : gajo % 2 == 0 ? Que.AZUL : Que.ROSADO;
     }
 
-    /** Vidrios en zigzag de azules, con chispas claras y rosadas. */
+    /** Medallones en rombo, uno sobre otro: claro al centro, rosado, celeste, y azul y morado alrededor. */
     private static Que vidrio(int u, int y) {
-        int onda = Math.floorMod(y + Math.abs(u) * 2, 7), chispa = Math.floorMod(u * 5 + y * 3, 11);
-        if (chispa == 0) return Que.NIEVE;
-        if (chispa == 4) return Que.ROSADO;
-        return onda < 2 ? Que.CELESTE : onda < 5 ? Que.AZUL : Que.MORADO;
+        int lejos = Math.abs(u) + Math.abs(Math.floorMod(y, 8) - 4);
+        return lejos == 0 ? Que.NIEVE : lejos == 1 ? Que.ROSADO : lejos == 2 ? Que.CELESTE : lejos < 5 ? Que.AZUL : Que.MORADO;
     }
 
     /** El muro alto de la nave: ventanales arriba y pilares claros hacia adentro. */
@@ -308,7 +411,7 @@ public final class Catedral {
         if (v != 4 && Math.floorMod(z, VANO) != 7) return Que.NADA;
         if (Math.abs(z - CRUCE) < 9 || z > ABSIDE - 2) return Que.NADA;
         if (ax >= 16 && ax <= 18 && y < 20 - (ax - 16) * 3) return y % 8 == 7 ? Que.CLARO : Que.MURO;
-        if (ax == 16 && v == 4 && y >= 20 && y < 25) return y == 24 ? Que.LUZ : Que.CLARO;
+        if (ax == 16 && v == 4 && y >= 20 && y < 25) return y == 24 ? Que.LUZ : y == 20 ? Que.CLARO : Que.POSTE;
         double brazo = 18 + (16 - ax) * 1.2;
         if (ax >= 9 && ax < 16 && y <= brazo + 0.6 && y > brazo - 1.6) return y > brazo - 0.5 ? Que.CLARO : Que.MURO;
         return Que.NADA;
@@ -322,8 +425,14 @@ public final class Catedral {
             // El chapitel, y un pináculo en cada esquina.
             double ancho = 5.6 * (1 - (y - torre) / 24.0);
             if (ancho > 0 && ocho <= ancho) return y - torre > 20 ? Que.LUZ : ocho > ancho - 1.3 || y == torre ? Que.TEJA : Que.AIRE;
-            if (u >= 5 && w >= 5 && y < torre + 9) return u == 5 && w == 5 || y < torre + 3 ? y == torre + 8 ? Que.LUZ : Que.CLARO : Que.NADA;
-            return d == 5 && y == torre && (u + w) % 2 == 0 ? Que.CLARO : Que.NADA;
+            if (u >= 5 && w >= 5 && y < torre + 9) return u == 5 && w == 5 || y < torre + 3 ? y == torre + 8 ? Que.LUZ : y < torre + 4 ? Que.CLARO : Que.POSTE : Que.NADA;
+            return d == 5 && y == torre ? (u + w) % 2 == 0 ? Que.CLARO : Que.LOSA_CLARA : Que.NADA;
+        }
+        if (d == 6 && menor < 5 && (z == TORRE_Z - 6 || ax == TORRE_X + 6 || y > 36)) {
+            // El marco de cada ventana, que sobresale del muro.
+            int alto = Math.floorMod(y - 13, 14), alfeizar = y < 13 ? 5 : 3;
+            if (y >= 4 && y < torre - 2 && menor <= 2 && alto == alfeizar) return Que.CORNISA;
+            if (y > 4 && y < torre - 2 && alto > alfeizar && arco(menor, alto, 2.9, 9) && !arco(menor, alto, 1.9, 9)) return Que.CLARO;
         }
         if (d == 6) return menor >= 5 && y < torre - 4 ? Que.MURO : y == torre - 1 || y == torre - 15 ? Que.CLARO : Que.NADA;
         if (d < 5) return Que.NADA;
@@ -346,9 +455,49 @@ public final class Catedral {
         return ancho > 0 && ocho <= ancho + 0.2 ? y > 73 ? Que.LUZ : Que.TEJA : Que.NADA;
     }
 
+    /** Lo que sobresale de los muros por fuera: zócalo, cornisas, marcos de ventana y el borde de los frontones. */
+    private Que molduras(int x, int y, int z) {
+        int ax = Math.abs(x), tz = Math.abs(z - CRUCE), v = vano(z);
+        if (y == 0) return (ax > 5 || z > 0) && junto(x, 0, z, 1) ? Que.ZOCALO : Que.NADA;
+        if (y == 32 && z > 1 && enTorre(ax, z) > 7 && junto(x, 32, z, -1)) return Que.CORNISA;
+        if (z == -1 && ax <= 9) {
+            double r = Math.hypot(x, y - 25), punta = 33 + (9.5 - ax) * 1.5;
+            if (r >= 5.6 && r < 6.7 || y > 33 && y <= punta && y > punta - 3.2) return Que.CLARO;
+            return y == 33 || y == 18 ? Que.CORNISA : Que.NADA;
+        }
+        if (ax == 25 && tz <= 8) {
+            double punta = 33 + (9.5 - tz) * 1.5;
+            if (y >= 6 && arco(tz, y, 5.5, 21) && !arco(tz, y, 4.5, 21)) return Que.CLARO;
+            if (y > 33 && tz <= 7 && y <= punta && y > punta - 3.2) return Que.CLARO;
+            return y == 5 && tz <= 5 ? Que.CORNISA : Que.NADA;
+        }
+        if (tz == 8 && ax >= 16 && ax <= 21) {
+            int u = Math.abs(ax - 18);
+            if (y >= 10 && arco(u, y, 2.9, 22) && !arco(u, y, 1.9, 22)) return Que.CLARO;
+            return y == 9 && u <= 2 ? Que.CORNISA : Que.NADA;
+        }
+        if (z < 8 || z > ABSIDE - 2 || tz <= 8) return Que.NADA;
+        if (ax == 9 && y >= 18 && arco(v, y, 3.4, 25) && !arco(v, y, 2.4, 25)) return Que.CLARO;
+        if (ax == 16) {
+            if (y >= 3 && arco(v, y, 2.9, 7) && !arco(v, y, 1.9, 7)) return Que.CLARO;
+            if (y == 12 || y == 2 && v <= 2) return Que.CORNISA;
+        }
+        return Que.NADA;
+    }
+
+    /** Si algún bloque de alrededor es muro, y sigue siéndolo un paso más allá. */
+    private boolean junto(int x, int y, int z, int paso) {
+        for (int n = 0; n < 9; n++) {
+            var a = base(x + n % 3 - 1, y, z + n / 3 - 1);
+            var b = base(x + n % 3 - 1, y + paso, z + n / 3 - 1);
+            if ((a == Que.MURO || a == Que.CLARO) && (b == Que.MURO || b == Que.CLARO)) return true;
+        }
+        return false;
+    }
+
     /** Faroles a los lados del camino de entrada. */
     private static Que camino(int ax, int y, int z) {
         if (ax != 4 || z > -5 || z < -19 || Math.floorMod(z, 4) != 0) return Que.NADA;
-        return y < 2 ? Que.CLARO : y == 2 ? Que.LUZ : Que.NADA;
+        return y == 0 ? Que.CLARO : y == 1 ? Que.POSTE : y == 2 ? Que.LUZ : Que.NADA;
     }
 }

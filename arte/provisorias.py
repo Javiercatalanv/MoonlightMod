@@ -250,13 +250,18 @@ for y in range(16):
         fila, corrido = y // 4, (x + (y // 4 % 2) * 4) % 8
         nocturno.putpixel((x, y), P["n" if y % 4 == 3 or corrido == 7 else "a" if y % 4 == 0 and corrido < 6 else "v" if az.random() < .09 else "m"])
 guardar("block/ladrillo_nocturno", nocturno)
-for n, (base, luz_, hondo) in {"azul": "bca", "celeste": "chb", "morado": "Vlv", "rosado": "rlV", "claro": "wwh"}.items():
-    im = Image.new("RGBA", (16, 16))
+# Vidrio tintado: cuerpo parejo y muy transparente, marco más denso y unos reflejos en diagonal
+REFLEJOS = {(2, 5), (3, 4), (4, 3), (5, 2), (2, 6), (3, 5), (4, 4), (5, 3), (6, 2), (2, 9), (3, 8), (4, 7), (5, 6), (6, 5), (7, 4), (8, 3), (9, 2), (11, 13), (12, 12), (13, 11)}
+for n, (cuerpo, marco, brillo) in {"azul": ((52, 88, 214), (38, 62, 168), (128, 164, 255)), "celeste": ((112, 190, 246), (74, 146, 214), (206, 238, 255)),
+        "morado": ((128, 78, 208), (92, 50, 164), (196, 158, 250)), "rosado": ((226, 104, 178), (178, 66, 138), (255, 186, 224)),
+        "claro": ((236, 242, 255), (176, 198, 236), (255, 255, 255))}.items():
+    im, canto = Image.new("RGBA", (16, 16), cuerpo + (118,)), Image.new("RGBA", (16, 16), marco + (0,))
     for y in range(16):
         for x in range(16):
-            plomo = x in (0, 15) or y in (0, 15)
-            im.putpixel((x, y), P["n"] if plomo else P[luz_ if (x - 5) ** 2 + (y - 5) ** 2 < 12 else hondo if x + y > 23 else base][:3] + (225,))
-    guardar(f"block/vitral_{n}", im)
+            if x in (0, 15) or y in (0, 15): im.putpixel((x, y), marco + (205 if (x in (0, 15)) != (y in (0, 15)) else 235,))
+            elif (x, y) in REFLEJOS: im.putpixel((x, y), brillo + (176,))
+            if x in (7, 8): canto.putpixel((x, y), marco + (225,))
+    guardar(f"block/vitral_{n}", im); guardar(f"block/vitral_{n}_canto", canto)
 def losa(centro, borde):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):

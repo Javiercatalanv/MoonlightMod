@@ -7,7 +7,8 @@ T = Path(__file__).parent.parent / "src/main/resources/assets/moonlight_cielo/te
 T.mkdir(parents=True, exist_ok=True)
 P = {k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for k, v in {
     "n": "0B1026", "m": "1B2450", "a": "2F3E7E", "b": "4F7FD9", "c": "7FC4F5", "h": "C9F0FF",
-    "v": "4B2A7B", "V": "8A5BD1", "l": "C9A2F2", "r": "E76FB0", "s": "FFF6D8", "w": "FFFFFF"}.items()}
+    "v": "4B2A7B", "V": "8A5BD1", "l": "C9A2F2", "r": "E76FB0", "s": "FFF6D8", "w": "FFFFFF",
+    "k": "0A0C14", "K": "151926", "q": "252C40", "Q": "38425E", "g": "E3AC2E", "G": "A06A14", "y": "FFE27A"}.items()}
 
 def caja(im, u, v, an, al, pr, color):
     """`color(cara, x, y, ancho, alto)` da letra y opacidad. Caras en el orden de Minecraft."""
@@ -127,25 +128,31 @@ sobre(luz, {(75, 12): "h", (76, 12): "w", (78, 12): "w", (79, 12): "h"})
 luna = {(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (73, 23), (74, 23)}
 for q in luna: im.putpixel(q, P["s"] + (255,)); luz.putpixel(q, P["s"] + (255,))
 im.save(T / "moon_knight.png"); luz.save(T / "moon_knight_brillo.png")
-# Rey: marfil y plata sobre azul noche, corona dorada pálida, capa con estrellas y un disco de luna detrás
-im, luz = persona("moon_king", placa("a", "m", "m", "n"), placa("w", "h", "c", "s"), "a", "s", 2)
+# Rey: placas casi negras con filos y vetas azules que brillan, corona dorada, capa con estrellas y un disco de luna detrás
+im, luz = persona("moon_king", placa("q", "K", "k", "k"), placa("Q", "q", "K", "b"), "K", "b", 2)
+def veta(puntos):
+    for q in puntos: im.putpixel(q, P["c"] + (255,)); luz.putpixel(q, P["b"] + (255,))
+# En el peto (frente: x 69..77, y 23..30), una luna creciente y dos vetas que bajan de los hombros; y en brazos, piernas y hombreras
+veta([(72, 24), (71, 25), (71, 26), (71, 27), (72, 28), (73, 29), (74, 29), (73, 24), (70, 23), (76, 24), (76, 25), (75, 26)])
+veta([(x, y) for x0, y0 in ((44, 20), (4, 20)) for x, y in ((x0 + 1, y0 + 3), (x0 + 1, y0 + 4), (x0 + 2, y0 + 5), (x0 + 2, y0 + 6), (x0 + 1, y0 + 7), (x0 + 1, y0 + 8))])
+veta([(x, 40) for x in range(71, 77)])
 for y in range(0, 10):
-    for x in range(100, 122): im.putpixel((x, y), P["s" if (x + y) % 3 else "w"] + (255,))
+    for x in range(100, 122): im.putpixel((x, y), P["y" if y % 5 == 0 else "G" if y % 5 == 4 or (x + 2 * y) % 7 == 0 else "g"] + (255,))
 for y in range(11, 16):
     for x in range(74, 81): im.putpixel((x, y), P["n"] + (255,))
-for q in ((75, 12), (76, 13), (79, 12), (78, 13)): im.putpixel(q, P["s"] + (255,)); luz.putpixel(q, P["s"] + (255,))
+for q in ((75, 12), (76, 13), (79, 12), (78, 13)): im.putpixel(q, P["h"] + (255,)); luz.putpixel(q, P["c"] + (255,))
 for lado in (0, 24):
     for y in range(24):
         for x in range(24):
             r = math.hypot(x - 11.5, y - 11.5); g = math.atan2(y - 11.5, x - 11.5)
             if 7.6 < r < 9.4 or 9.4 <= r < 11.6 and math.cos(g * 8) > .55:
-                c = "w" if r < 8.6 else "s"
-                im.putpixel((lado + x, 64 + y), P[c] + (255,)); luz.putpixel((lado + x, 64 + y), P["s" if r > 8.6 else "h"] + (255,))
+                c = "h" if r < 8.6 else "c"
+                im.putpixel((lado + x, 64 + y), P[c] + (255,)); luz.putpixel((lado + x, 64 + y), P["b" if r > 8.6 else "c"] + (255,))
 for lado in (0, 14):
     for y in range(22):
         for x in range(14):
             if y > 18 and (x * 3 + y) % 5 < y - 18: continue
             estrella = (x * 11 + y * 7) % 37 == 0
-            im.putpixel((48 + lado + x, 64 + y), P["w" if estrella else "s" if x in (0, 13) else "v" if y > 14 and (x + y) % 3 == 0 else "a" if y < 5 else "m"] + (255,))
+            im.putpixel((48 + lado + x, 64 + y), P["h" if estrella else "b" if x in (0, 13) else "a" if y > 14 and (x + y) % 3 == 0 else "K" if y < 5 else "n"] + (255,))
             if estrella: luz.putpixel((48 + lado + x, 64 + y), P["h"] + (255,))
 im.save(T / "moon_king.png"); luz.save(T / "moon_king_brillo.png")

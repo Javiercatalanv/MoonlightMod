@@ -13,7 +13,10 @@ final class VistaCastillo {
     static final Que[] todo = new Que[AX * AY * AZ];
     static final int[] COLOR = {0, 0, 0x2B2F5C, 0x86B4E8, 0x5A7FC4, 0xD6E6F7, 0x20223A, 0xE9EDF5, 0x14162B, 0xC9F0FF, 0x2F4FB8, 0x7FC4F5, 0x7A48C0, 0xE76FB0,
         0xFFFFFF, 0x303040, 0xFFF6D8, 0x9FE8FF, 0x22222C, 0x3B2747, 0x3B2747, 0x2E1D38, 0x9FC2EE, 0xFFF6D8, 0xE76FB0, 0xE76FB0, 0xE76FB0, 0xE76FB0,
-        0x8A6A3A, 0xC98A2B, 0xFFD24A, 0xFF3030, 0xFF8030, 0xFFB030};
+        0x8A6A3A, 0xC98A2B, 0xFFD24A, 0xFF3030, 0xFF8030, 0xFFB030,
+        0x86B4E8, 0x86B4E8, 0x86B4E8, 0x86B4E8, 0x20223A, 0x2E1D38, 0x22222C};
+    /** Lo que ocupa cada bloque: ocho cubitos (bit x + 2y + 4z), o un aviso para postes, losas y paneles. */
+    static final int[] FORMA = new int[AX * AY * AZ];
 
     static Que en(int x, int y, int z) {
         x += Catedral.X; y -= Catedral.Y0; z -= Catedral.Z0;
@@ -31,13 +34,84 @@ final class VistaCastillo {
             cuenta.merge(q, 1, Integer::sum);
         }
         System.out.println(cuenta);
+        var formas = new java.util.TreeMap<String, Integer>();
+        long antes = System.nanoTime();
+        for (int y = Catedral.Y0; y <= Catedral.Y1; y++) for (int z = Catedral.Z0; z <= Catedral.Z1; z++) for (int x = -Catedral.X; x <= Catedral.X; x++) {
+            var q = en(x, y, z);
+            int k = ((y - Catedral.Y0) * AZ + z - Catedral.Z0) * AX + x + Catedral.X, corte = c.corte(x, y, z, q);
+            FORMA[k] = 255;
+            if (corte > 0) {
+                int esquina = c.esquina(x, y, z, corte);
+                FORMA[k] = cubitos(corte, esquina);
+                formas.merge(q + (corte > 4 ? " de cabeza" : " escalera") + (esquina > 0 ? " en esquina" : ""), 1, Integer::sum);
+            } else if (Catedral.vidriado(q)) {
+                int p = c.panel(x, y, z);
+                FORMA[k] = p == 0 ? 255 : 256 + p;
+                formas.merge(p == 0 ? "vidrio entero" : "vidrio en panel", 1, Integer::sum);
+            } else if (q == Que.POSTE) FORMA[k] = 260;
+            else if (q == Que.VELA || q == Que.CADENA) FORMA[k] = 261;
+            else if (q == Que.LOSA_HIERRO) FORMA[k] = 0b11001100;
+            else if (q.name().startsWith("LOSA")) FORMA[k] = 0b00110011;
+            if ((q == Que.ZOCALO || q == Que.CORNISA) && corte == 0) System.out.println("moldura suelta " + x + " " + y + " " + z);
+        }
+        System.out.println(formas + " en " + (System.nanoTime() - antes) / 1_000_000 + " ms");
         caminar();
         foto("castillo_afuera", -62, 34, -58, 32, 22, 34, 0.75);
         foto("castillo_costado", 82, 40, 62, 0, 24, 28, 0.8);
         foto("castillo_frente", 0.5, 4, -44, 0.5, 26, 0, 0.9);
         foto("castillo_nave", 0.5, 2.6, 4.5, 0.5, 11, 40, 1.05);
         foto("castillo_trono", 0.5, 5, 40, 0.5, 9, 64, 1.0);
+        foto("castillo_techo", -34, 48, 6, 6, 34, 40, 0.8);
+        foto("castillo_puerta", -14, 5, -20, 2, 9, 0, 0.9);
+        foto("castillo_ventana", 27, 9, 22, 13, 8, 26, 0.9);
         foto("castillo_lateral", 11.5, 2.6, 9.5, 8, 6, 40, 1.05);
+    }
+
+    static int cubitos(int corte, int esquina) {
+        int lado = (corte - 1) % 4, llenos = 0;
+        boolean cabeza = corte > 4;
+        for (int n = 0; n < 8; n++) {
+            boolean este = (n & 1) != 0, arriba = (n & 2) != 0, sur = (n & 4) != 0;
+            if (arriba == cabeza) { llenos |= 1 << n; continue; }
+            // Hacia el respaldo, y a la izquierda de quien lo mira.
+            boolean atras = lado == 0 ? !sur : lado == 1 ? este : lado == 2 ? sur : !este;
+            boolean izquierda = lado == 0 ? !este : lado == 1 ? !sur : lado == 2 ? este : sur;
+            boolean va = switch (esquina) {
+                case Catedral.AFUERA_IZQUIERDA -> atras && izquierda;
+                case Catedral.AFUERA_DERECHA -> atras && !izquierda;
+                case Catedral.ADENTRO_IZQUIERDA -> atras || izquierda;
+                case Catedral.ADENTRO_DERECHA -> atras || !izquierda;
+                default -> atras;
+            };
+            if (va) llenos |= 1 << n;
+        }
+        return llenos;
+    }
+
+    /** Dónde entra el rayo en un bloque cortado: distancia y cara, o nada si pasa de largo. */
+    static double[] golpe(int forma, double ox, double oy, double oz, double dx, double dy, double dz) {
+        double[] mejor = null;
+        if (forma > 255) return caja(forma == 257 ? new double[] {0, 0, .44, 1, 1, .56} : forma == 258 ? new double[] {.44, 0, 0, .56, 1, 1}
+            : forma == 260 ? new double[] {.25, 0, .25, .75, 1, .75} : new double[] {.42, 0, .42, .58, 1, .58}, ox, oy, oz, dx, dy, dz);
+        for (int n = 0; n < 8; n++) if ((forma >> n & 1) != 0) {
+            double a = (n & 1) * .5, b = (n >> 1 & 1) * .5, c = (n >> 2) * .5;
+            var g = caja(new double[] {a, b, c, a + .5, b + .5, c + .5}, ox, oy, oz, dx, dy, dz);
+            if (g != null && (mejor == null || g[0] < mejor[0])) mejor = g;
+        }
+        return mejor;
+    }
+
+    static double[] caja(double[] q, double ox, double oy, double oz, double dx, double dy, double dz) {
+        double[] o = {ox, oy, oz}, d = {dx, dy, dz};
+        double entra = -1e9, sale = 1e9;
+        int cara = 0;
+        for (int e = 0; e < 3; e++) {
+            double a = (q[e] - o[e]) / d[e], b = (q[e + 3] - o[e]) / d[e];
+            if (a > b) { double t = a; a = b; b = t; }
+            if (a > entra) { entra = a; cara = e; }
+            sale = Math.min(sale, b);
+        }
+        return entra <= sale && sale > 0 ? new double[] {Math.max(0, entra), cara} : null;
     }
 
     static boolean pasa(int x, int y, int z) {
@@ -71,7 +145,7 @@ final class VistaCastillo {
                 boolean cerca = false;
                 for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) cerca |= visto.contains((long) (x + d[0] + 64) << 40 | (long) (y + 64) << 20 | z + d[1] + 64);
                 if (!cerca) System.out.println("no se alcanza " + q + " " + x + " " + y + " " + z);
-            } else if (q == Que.ESCALERA && !lleno(en(x > 0 ? x + 1 : x - 1, y, z))) System.out.println("escalera sin apoyo " + x + " " + y + " " + z);
+            } else if (q == Que.ESCALERA && FORMA[((y - Catedral.Y0) * AZ + z - Catedral.Z0) * AX + (x > 0 ? x + 1 : x - 1) + Catedral.X] != 255) System.out.println("escalera sin apoyo " + x + " " + y + " " + z);
         }
         System.out.println("recorrido: " + visto.size() + " lugares");
     }
@@ -99,7 +173,13 @@ final class VistaCastillo {
         int cara = 0;
         for (int n = 0; n < 420; n++) {
             var q = en(x, y, z);
+            double[] choca = null;
             if (lleno(q)) {
+                int forma = FORMA[((y - Catedral.Y0) * AZ + z - Catedral.Z0) * AX + x + Catedral.X];
+                choca = forma == 255 ? new double[] {t, cara} : golpe(forma, ox - x, oy - y, oz - z, dx, dy, dz);
+            }
+            if (choca != null) {
+                cara = (int) choca[1];
                 int c = COLOR[q.ordinal()];
                 boolean brilla = q == Que.LUZ || q == Que.VELA || q == Que.FAROL || q.ordinal() >= Que.AZUL.ordinal() && q.ordinal() <= Que.NIEVE.ordinal();
                 double s = brilla ? 1 : cara == 1 ? dy < 0 ? 0.95 : 0.45 : cara == 0 ? 0.78 : 0.62;
