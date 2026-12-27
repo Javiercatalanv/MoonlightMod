@@ -56,9 +56,9 @@ final class ModelosCastillo {
         raiz.getChild("body").addOrReplaceChild("peto",
             CubeListBuilder.create().texOffs(64, 18).addBox(-4.5F, -0.5F, -2.5F, 9, 8, 5), PartPose.ZERO);
         raiz.getChild("body").addOrReplaceChild("faldon",
-            CubeListBuilder.create().texOffs(92, 18).addBox(-4, 11, -2.6F, 8, 8, 0), PartPose.ZERO);
+            CubeListBuilder.create().texOffs(92, 18).addBox(-4, 11, -2.6F, 8, 8, 0.1F), PartPose.ZERO);
         raiz.getChild("body").addOrReplaceChild("faldon_atras",
-            CubeListBuilder.create().texOffs(92, 26).addBox(-4, 11, 2.6F, 8, 8, 0), PartPose.ZERO);
+            CubeListBuilder.create().texOffs(92, 26).addBox(-4, 11, 2.6F, 8, 8, 0.1F), PartPose.ZERO);
         raiz.getChild("right_arm").addOrReplaceChild("hombrera",
             CubeListBuilder.create().texOffs(64, 32).addBox(-3.5F - ancho, -3.6F, -3, 6 + ancho, 5, 6), PartPose.ZERO);
         raiz.getChild("left_arm").addOrReplaceChild("hombrera",
@@ -83,14 +83,14 @@ final class ModelosCastillo {
         var raiz = malla.getRoot();
         // La corona de cinco puntas, y detrás un disco de luna que gira despacio.
         raiz.getChild("head").addOrReplaceChild("corona", CubeListBuilder.create()
-            .texOffs(100, 0).addBox(-5, -10.5F, -5, 10, 2, 0).texOffs(100, 0).addBox(-5, -10.5F, 5, 10, 2, 0)
+            .texOffs(100, 0).addBox(-5, -10.5F, -5, 10, 2, 1).texOffs(100, 0).addBox(-5, -10.5F, 4, 10, 2, 1)
             .texOffs(100, 2).addBox(-5, -13.5F, -5.1F, 1, 5, 1).texOffs(100, 2).addBox(4, -13.5F, -5.1F, 1, 5, 1)
             .texOffs(104, 2).addBox(-0.5F, -15.5F, -5.2F, 1, 7, 1)
             .texOffs(100, 2).addBox(-5, -12.5F, 4.1F, 1, 4, 1).texOffs(100, 2).addBox(4, -12.5F, 4.1F, 1, 4, 1), PartPose.ZERO);
         raiz.getChild("head").addOrReplaceChild("disco",
-            CubeListBuilder.create().texOffs(0, 64).addBox(-12, -12, 0, 24, 24, 0), PartPose.offset(0, -7, 6.5F));
+            CubeListBuilder.create().texOffs(0, 64).addBox(-12, -12, 0, 24, 24, 0.1F), PartPose.offset(0, -7, 6.5F));
         raiz.getChild("body").addOrReplaceChild("capa",
-            CubeListBuilder.create().texOffs(48, 64).addBox(-7, 0, 0, 14, 22, 0), PartPose.offset(0, 0, 3.2F));
+            CubeListBuilder.create().texOffs(48, 64).addBox(-7, 0, 0, 14, 22, 0.1F), PartPose.offset(0, 0, 3.2F));
         return LayerDefinition.create(malla, 128, 128);
     }
 
