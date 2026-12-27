@@ -219,9 +219,16 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("execute in moonlight_cielo:mar_lunar run place feature moonlight_cielo:mar_ruina 0 64 -8"), 30);
         enMar(0, 68, 32, 0, 10, "18_arena");
         servidor((mundo, jugador) -> orden("moonlight eclipse"), 130);
-        enMar(0, 65, 36, 0, -12, "19_eclipse");
+        enMar(0, 64.1, 37, 0, -20, "19_eclipse");
         servidor((mundo, jugador) -> Islas.faroles(jugador.serverLevel(), Islas.ALTAR, true), 90);
         foto("20_eclipse_debil");
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            for (var e : mar.getEntitiesOfClass(moonlight.cielo.mar.Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
+                e.hurt(mar.damageSources().genericKill(), 100_000);
+            }
+        }, 60);
+        foto("20b_eclipse_vencido");
         // Buscar una ruina que el mundo haya puesto solo.
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();
@@ -237,6 +244,10 @@ public final class Vistas {
             if (una != null) jugador.teleportTo(mar, una.getX() + 0.5, una.getY() + 5, una.getZ() - 9.5, 0, 28);
         }, 200);
         foto("21_ruina");
+        // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
+        servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
+        servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "
+            + jugador.blockPosition().distManhattan(base.offset(14, 0, 0)) + " bloques del portal"), 10);
     }
 
     private void enMar(double x, double y, double z, float giro, float altura, String nombre) {

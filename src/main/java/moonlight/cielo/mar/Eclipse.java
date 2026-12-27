@@ -129,7 +129,7 @@ public final class Eclipse extends Monster {
         else if (debil > 0 && --debil == 0) recuperar(mundo);
 
         double giro = tickCount * (debil > 0 ? 0.008 : 0.022);
-        var destino = Vec3.atBottomCenterOf(altar).add(Math.cos(giro) * (debil > 0 ? 3 : 6), debil > 0 ? 1.2 + 0.3 * Math.sin(tickCount * 0.1) : 7.5,
+        var destino = Vec3.atBottomCenterOf(altar).add(Math.cos(giro) * (debil > 0 ? 3 : 6), debil > 0 ? 0.6 + 0.3 * Math.sin(tickCount * 0.1) : 7.5,
             Math.sin(giro) * (debil > 0 ? 3 : 6));
         setDeltaMovement(getDeltaMovement().scale(0.8).add(destino.subtract(position()).scale(0.03)));
 
@@ -147,7 +147,7 @@ public final class Eclipse extends Monster {
         entityData.set(DEBIL, true);
         barra.setColor(BossEvent.BossBarColor.WHITE);
         mundo.playSound(null, blockPosition(), Sonidos.DESCUBRIR.get(), SoundSource.HOSTILE, 4F, 0.8F);
-        for (var farol : Islas.faroles(altar)) linea(mundo, Vec3.atCenterOf(farol), position().add(0, 1.3, 0));
+        for (var farol : Islas.faroles(altar)) linea(mundo, Vec3.atCenterOf(farol), position().add(0, 2.2, 0));
     }
 
     private void recuperar(ServerLevel mundo) {
@@ -186,7 +186,7 @@ public final class Eclipse extends Monster {
                 continue;
             }
             cada.remove();
-            linea(mundo, position().add(0, 1.3, 0), marca.donde);
+            linea(mundo, position().add(0, 2.2, 0), marca.donde);
             mundo.sendParticles(ParticleTypes.EXPLOSION, marca.donde.x, marca.donde.y + 0.5, marca.donde.z, 2, 0.4, 0.2, 0.4, 0);
             mundo.playSound(null, BlockPos.containing(marca.donde), Sonidos.RAYO.get(), SoundSource.HOSTILE, 1.6F, 0.9F + random.nextFloat() * 0.2F);
             for (var persona : personas) {
@@ -223,7 +223,7 @@ public final class Eclipse extends Monster {
         var personas = cerca(64);
         if (altar != null) Islas.faroles(mundo, altar, true);
         mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE_CAE.get(), SoundSource.HOSTILE, 6F, 1F);
-        mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.3, getZ(), 300, 1, 1, 1, 0.4);
+        mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 300, 1, 1, 1, 0.4);
         // Un corazón por cada persona que peleó, aunque haya ganado un solo golpe.
         for (int n = 0; n < Math.max(1, personas.size()); n++) {
             var premio = new ItemEntity(mundo, getX(), getY() + 1, getZ(), Mar.CORAZON.get().getDefaultInstance());

@@ -9,6 +9,8 @@ import moonlight.cielo.Fragmentos;
 import moonlight.cielo.Memoria;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
+import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.criatura.MedusaEstelar;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
 import moonlight.cielo.mar.Mar;
@@ -17,7 +19,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -117,6 +121,45 @@ public final class MoonLightPrueba {
             var premios = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(40), o -> o.getItem().is(Mar.CORAZON.get()));
             ayuda.assertTrue(premios.size() == 1, "dejó " + premios.size() + " corazones");
             premios.forEach(ItemEntity::discard);
+            ayuda.succeed();
+        });
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void lasCriaturasSePortanBien(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = ayuda.absolutePos(BlockPos.ZERO).above(120);
+        for (var donde : BlockPos.betweenClosed(centro.offset(-6, -1, -6), centro.offset(6, -1, 6))) {
+            mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        }
+        mundo.setDayTime(18_000);
+        var persona = ayuda.makeMockPlayer(GameType.SURVIVAL);
+        var zorro = Criaturas.ZORRO.get().create(mundo);
+        zorro.moveTo(centro.getX(), centro.getY(), centro.getZ(), 0, 0);
+        mundo.addFreshEntity(zorro);
+        persona.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registro.FLOR_LUNAR_OBJETO.get(), 64));
+        for (int n = 0; n < 60 && !zorro.isTame(); n++) zorro.mobInteract(persona, InteractionHand.MAIN_HAND);
+        ayuda.assertTrue(zorro.isTame() && zorro.isOwnedBy(persona), "con 60 flores no se domesticó");
+        persona.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        boolean sentado = zorro.isOrderedToSit();
+        zorro.mobInteract(persona, InteractionHand.MAIN_HAND);
+        ayuda.assertTrue(zorro.isOrderedToSit() != sentado, "no obedece al sentarse");
+        MedusaEstelar.nacer(mundo, centro.above(3));
+        for (int n = 0; n < 9; n++) MedusaEstelar.nacer(mundo, centro.above(3));
+        var medusas = mundo.getEntitiesOfClass(MedusaEstelar.class, new AABB(centro).inflate(24));
+        ayuda.assertTrue(medusas.size() == 3, "nacieron " + medusas.size() + " medusas, y el máximo es 3");
+        var sombra = Criaturas.SOMBRA.get().create(mundo);
+        sombra.moveTo(centro.getX() + 3, centro.getY(), centro.getZ() + 3, 0, 0);
+        mundo.addFreshEntity(sombra);
+        ayuda.runAfterDelay(60, () -> {
+            ayuda.assertTrue(medusas.stream().allMatch(m -> m.isAlive() && m.getY() > centro.getY() - 1), "una medusa se cayó");
+            ayuda.assertTrue(sombra.isAlive(), "la sombra no aguantó la noche");
+            mundo.setDayTime(6_000);
+        });
+        ayuda.runAfterDelay(110, () -> {
+            ayuda.assertTrue(!sombra.isAlive(), "la sombra no se deshizo al amanecer");
+            zorro.discard();
+            medusas.forEach(MedusaEstelar::discard);
             ayuda.succeed();
         });
     }

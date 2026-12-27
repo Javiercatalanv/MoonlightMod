@@ -7,9 +7,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -19,7 +21,9 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Flota de noche sobre los cristales crecidos. No le hace daño a nadie, y al amanecer se apaga. */
 public final class MedusaEstelar extends PathfinderMob {
@@ -33,6 +37,13 @@ public final class MedusaEstelar extends PathfinderMob {
 
     static AttributeSupplier.Builder atributos() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.12).add(Attributes.FLYING_SPEED, 0.22);
+    }
+
+    /** En el aire y cerca de una isla, no perdida en el vacío. */
+    static boolean puedeAparecer(EntityType<MedusaEstelar> tipo, ServerLevelAccessor mundo, MobSpawnType motivo, BlockPos donde, RandomSource azar) {
+        if (MobSpawnType.isSpawner(motivo) || motivo == MobSpawnType.SPAWN_EGG) return true;
+        int suelo = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, donde.getX(), donde.getZ());
+        return suelo > mundo.getMinBuildHeight() && mundo.isEmptyBlock(donde) && Math.abs(donde.getY() - suelo) < 16;
     }
 
     /** Nace de un cristal, si no hay ya varias. */

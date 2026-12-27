@@ -31,7 +31,7 @@ public final class Criaturas {
         () -> EntityType.Builder.of(Sombra::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build("sombra"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Eclipse>> ECLIPSE = TIPOS.register("eclipse",
-        () -> EntityType.Builder.of(Eclipse::new, MobCategory.MONSTER).sized(2.6F, 2.6F).fireImmune().clientTrackingRange(12).build("eclipse"));
+        () -> EntityType.Builder.of(Eclipse::new, MobCategory.MONSTER).sized(4.4F, 4.4F).fireImmune().clientTrackingRange(12).build("eclipse"));
 
     private Criaturas() {}
 
@@ -52,6 +52,8 @@ public final class Criaturas {
     }
 
     private static void lugares(RegisterSpawnPlacementsEvent evento) {
+        evento.register(MEDUSA.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            MedusaEstelar::puedeAparecer, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         evento.register(ZORRO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         evento.register(SOMBRA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

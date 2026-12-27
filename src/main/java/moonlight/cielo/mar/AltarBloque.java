@@ -4,6 +4,7 @@ import moonlight.cielo.Registro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,8 @@ public final class AltarBloque extends Block {
                 dice = "altar_pide";
             } else if (servidor.dimension() != Mar.LLAVE) {
                 dice = "altar_aqui_no";
+            } else if (servidor.getDifficulty() == Difficulty.PEACEFUL) {
+                dice = "altar_pacifico";
             } else if (Eclipse.invocar(servidor, donde)) {
                 objeto.consume(1, quien);
                 dice = "altar_enciende";

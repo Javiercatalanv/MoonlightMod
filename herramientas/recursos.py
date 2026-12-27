@@ -228,6 +228,7 @@ T = {
     "mensaje.moonlight_cielo.portal_faltan": ("Lleva fragmentos de 3 cometas distintos. Tienes de %s", "Carry fragments from 3 different comets. You have %s"),
     "mensaje.moonlight_cielo.altar_pide": ("El altar pide un bloque lunar", "The altar asks for a lunar block"),
     "mensaje.moonlight_cielo.altar_aqui_no": ("Aquí no responde", "It does not answer here"),
+    "mensaje.moonlight_cielo.altar_pacifico": ("En dificultad pacífica no viene", "It will not come on Peaceful"),
     "mensaje.moonlight_cielo.altar_enciende": ("Las estrellas se apagan", "The stars go out"),
     "mensaje.moonlight_cielo.altar_ya_esta": ("El Eclipse ya está aquí", "The Eclipse is already here"),
     "mensaje.moonlight_cielo.eclipse_escudo": ("Nada lo toca. Enciende los faroles: %s de 4", "Nothing touches it. Light the lanterns: %s of 4"),

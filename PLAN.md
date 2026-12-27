@@ -12,13 +12,12 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Etapas 0 a 4: listas para jugar.** Compilan, pasan las pruebas, y se revisó cada pantalla en capturas de un
-Minecraft real (rama `capturas`): el cometa, la caída, el cráter, los bloques, la armadura y el observatorio.
+**Todas las etapas están escritas.** `main` lleva de la 0 a la 4 (versión 0.1). La rama `mar-de-la-luna` lleva todo:
+además las criaturas y el Mar de la Luna (versión 1.0.0-beta.1). Compilan, pasan las pruebas dentro de un servidor
+y se revisaron en capturas de un Minecraft real (rama `capturas`).
 
-**Falta jugarlas con más gente:** el hilo rojo entre dos personas, el rendimiento en un servidor, el equilibrio
-y cómo se ve con shaders.
-
-**Etapa 5:** escrita en la rama `criaturas`, para no mezclarla con la 0.1.
+**Falta jugarlas entre varias personas:** el hilo rojo entre dos, la pelea con el Eclipse, el equilibrio, el
+rendimiento en el servidor y cómo se ve con shaders. Con eso se decide qué cambia antes de la 1.0.
 
 **Cambios respecto al plan:**
 
@@ -26,11 +25,11 @@ y cómo se ve con shaders.
 - El cristal tiene tres texturas, una por edad, y suelta `esquirla_cristal`, que no estaba en el plan.
 - La distancia a camas de 96 bloques vale para quienes están conectados. Las demás camas cuentan como los
   cofres: 48 bloques.
-- El telescopio abre el observatorio, pero no acerca la vista.
-- El hilo rojo avisa el rumbo con texto. No dibuja una línea.
-- Faltan sonidos propios, la prueba con shaders (1.4) y ajustar el equilibrio jugando (3.4).
-
-**Sin empezar:** etapa 6. No partir hasta que la 0.1 se haya jugado.
+- El portal es horizontal: 12 marcos alrededor de un hueco de 3 por 3. Se usa un fragmento sobre un marco,
+  llevando de tres cometas distintos.
+- Las estrellas del Eclipse son cuatro faroles de la arena, no las constelaciones de cada jugador.
+- La recompensa es el corazón del Eclipse, uno por persona, que convierte la espada lunar en la del Eclipse.
+- La prueba con shaders (1.4) sigue pendiente.
 
 La lista exacta de texturas es `arte/lista.json`, y manda sobre las tablas de más abajo.
 

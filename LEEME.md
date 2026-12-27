@@ -32,11 +32,25 @@ En un mundo creativo con trucos:
 4. Pon un telescopio bajo cielo abierto y úsalo de noche.
 5. Compara la espada lunar con luna llena (día 0) y nueva (día 4): `/time set 14000` y `/time set 110000`.
 
+6. Criaturas: están los huevos en la pestaña MoonLight. El zorro se domestica con flores lunares.
+7. `/moonlight mar` lleva al Mar de la Luna sin portal. Al sur de la llegada, cruzando el puente, está el altar.
+
+## El Mar de la Luna
+
+1. Junta fragmentos de tres cometas distintos. El fragmento dice de cuál es.
+2. Pon 12 marcos lunares en el suelo, alrededor de un hueco de 3 por 3, sin las esquinas.
+3. Toca un marco con un fragmento en la mano y entra al portal.
+4. Usa un bloque lunar en el altar para llamar al Eclipse. Mientras haya un farol apagado nada le hace daño:
+   enciéndelos los cuatro con la mano y baja, débil, por 18 segundos.
+5. En una mesa de herrería: bloque lunar, espada lunar y corazón del Eclipse.
+
+Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.
+
 ## Comandos
 
 - `/moonlight`: en qué noche va.
 - `/moonlight hilo aceptar` y `cortar`.
-- Para administradores: `/moonlight noche <n>` y `/moonlight caida`.
+- Para administradores: `/moonlight noche <n>`, `/moonlight caida`, `/moonlight mar` y `/moonlight eclipse`.
 
 ## Ajustes
 
@@ -49,7 +63,9 @@ Lo que un cráter puede romper está en la etiqueta de bloques `crater_reemplaza
 | --- | --- |
 | `src/main/java/moonlight/cielo` | El mod |
 | `.../logica` | Cuentas que no dependen de Minecraft |
-| `.../cliente` | El cielo y la pantalla del observatorio |
+| `.../criatura` | Medusa, zorro y sombra |
+| `.../mar` | La dimensión, el portal, las ruinas y el Eclipse |
+| `.../cliente` | Los cielos, los modelos y la pantalla del observatorio |
 | `src/prueba` | Pruebas dentro de Minecraft. No van en el mod |
 | `herramientas/recursos.py` | Escribe modelos, recetas, botín, logros e idiomas |
 | `arte` | Lista de texturas, verificador y muestras |

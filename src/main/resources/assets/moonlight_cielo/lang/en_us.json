@@ -34,6 +34,7 @@
   "mensaje.moonlight_cielo.portal_faltan": "Carry fragments from 3 different comets. You have %s",
   "mensaje.moonlight_cielo.altar_pide": "The altar asks for a lunar block",
   "mensaje.moonlight_cielo.altar_aqui_no": "It does not answer here",
+  "mensaje.moonlight_cielo.altar_pacifico": "It will not come on Peaceful",
   "mensaje.moonlight_cielo.altar_enciende": "The stars go out",
   "mensaje.moonlight_cielo.altar_ya_esta": "The Eclipse is already here",
   "mensaje.moonlight_cielo.eclipse_escudo": "Nothing touches it. Light the lanterns: %s of 4",

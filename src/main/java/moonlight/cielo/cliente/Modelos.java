@@ -79,7 +79,7 @@ final class Modelos {
         var centro = malla.getRoot().addOrReplaceChild("centro", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-10, -8, -8, 20, 16, 16)
             .texOffs(72, 0).addBox(-8, -10, -8, 16, 20, 16)
-            .texOffs(136, 0).addBox(-8, -8, -10, 16, 16, 20), PartPose.offset(0, 4, 0));
+            .texOffs(136, 0).addBox(-8, -8, -10, 16, 16, 20), PartPose.offset(0, 13, 0));
         centro.addOrReplaceChild("corona", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0), PartPose.offset(0, 0, 4));
         centro.addOrReplaceChild("corona2", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0),
             PartPose.offsetAndRotation(0, 0, 5, 0, 0, Mth.PI / 4));
@@ -192,7 +192,7 @@ final class Modelos {
         @Override
         public void setupAnim(Eclipse quien, float paso, float cuanto, float edad, float giro, float altura) {
             var centro = raiz.getChild("centro");
-            float porte = (quien.debil() ? 0.62F : 1) * (1 + 0.05F * Mth.sin(edad * 0.11F));
+            float porte = (quien.debil() ? 0.8F : 1) * (1 + 0.05F * Mth.sin(edad * 0.11F));
             for (var nombre : new String[] {"corona", "corona2"}) {
                 var corona = centro.getChild(nombre);
                 corona.zRot = edad * (nombre.equals("corona") ? 0.012F : -0.009F);
@@ -211,6 +211,11 @@ final class Modelos {
         @Override
         public ResourceLocation getTextureLocation(Eclipse quien) {
             return TEXTURA;
+        }
+
+        @Override
+        protected void scale(Eclipse quien, com.mojang.blaze3d.vertex.PoseStack pose, float parcial) {
+            pose.scale(3.2F, 3.2F, 3.2F);
         }
 
         @Override
