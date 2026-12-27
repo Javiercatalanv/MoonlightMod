@@ -6,6 +6,7 @@ import moonlight.cielo.logica.Luna;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -17,7 +18,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /** Lo que solo existe en el juego de cada persona. Un servidor dedicado nunca carga esta clase. */
 @Mod(value = MoonLightCielo.ID, dist = Dist.CLIENT)
 public final class ClienteMoonLight {
-    public ClienteMoonLight(ModContainer mod) {
+    public ClienteMoonLight(IEventBus bus, ModContainer mod) {
+        Modelos.registrar(bus);
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);
     }
 

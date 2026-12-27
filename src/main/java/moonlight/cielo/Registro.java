@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import moonlight.cielo.criatura.Criaturas;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -126,6 +127,7 @@ public final class Registro {
     }
 
     static void registrar(IEventBus bus) {
+        Criaturas.registrar(bus, OBJETOS);
         BLOQUES.register(bus);
         MATERIALES.register(bus);
         OBJETOS.register(bus);

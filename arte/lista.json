@@ -29,6 +29,9 @@
     "environment/cometa_nucleo": {"tamano":[64,64],"tipo":"luz"},
     "environment/cometa_estela": {"tamano":[256,64],"tipo":"luz"},
     "environment/estrella": {"tamano":[32,32],"tipo":"luz"},
+    "entity/medusa_estelar": {"tamano":[64,64],"tipo":"libre"},
+    "entity/zorro_lunar": {"tamano":[64,64],"tipo":"libre"},
+    "entity/sombra": {"tamano":[64,64],"tipo":"libre"},
     "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
   }
 }

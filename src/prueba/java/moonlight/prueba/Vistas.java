@@ -8,6 +8,7 @@ import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Red;
 import moonlight.cielo.Registro;
 import moonlight.cielo.TelescopioBloque;
+import moonlight.cielo.criatura.Criaturas;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -20,7 +21,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -46,7 +49,7 @@ public final class Vistas {
     private final Minecraft juego = Minecraft.getInstance();
     private boolean empezo;
     private int espera = 40;
-    private BlockPos base;
+    private static BlockPos base;
 
     public Vistas() {
         if (System.getProperty("moonlight.vistas") != null) NeoForge.EVENT_BUS.addListener(this::tick);
@@ -171,8 +174,30 @@ public final class Vistas {
         }, 40);
         mirar(0, 0, 0, -110, -40);
         foto("12_constelacion_propia");
-        servidor((mundo, jugador) -> moonlight.cielo.Cometa.lanzar(mundo, jugador), 45);
-        foto("13_fragmento_cayendo");
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().clearContent();
+            orden("time set 14000");
+            poner(mundo, Criaturas.MEDUSA.get(), -1.6, 1.2, 4, 160);
+            poner(mundo, Criaturas.MEDUSA.get(), -2.8, 2.4, 6, 200);
+            poner(mundo, Criaturas.ZORRO.get(), 0.3, 0, 3, 135);
+            var sentado = poner(mundo, Criaturas.ZORRO.get(), 1.4, 0, 3.4, 200);
+            sentado.tame(jugador);
+            sentado.setInSittingPose(true);
+            poner(mundo, Criaturas.SOMBRA.get(), 2.9, 0, 4, 170);
+            for (int n = -4; n <= 4; n += 2) mundo.setBlockAndUpdate(base.offset(n, -1, 1), Blocks.SEA_LANTERN.defaultBlockState());
+        }, 20);
+        mirar(0, 0, 0, 0, 8);
+        foto("13_criaturas");
+    }
+
+    private static <T extends Mob> T poner(ServerLevel mundo, EntityType<T> tipo, double x, double y, double z, float giro) {
+        var criatura = tipo.create(mundo);
+        criatura.setNoAi(true);
+        criatura.moveTo(base.getX() + 0.5 + x, base.getY() + y, base.getZ() + 0.5 + z, giro, 0);
+        criatura.setYBodyRot(giro);
+        criatura.setYHeadRot(giro);
+        mundo.addFreshEntity(criatura);
+        return criatura;
     }
 
     private void cielo(String nombre, int noche, int hora) {

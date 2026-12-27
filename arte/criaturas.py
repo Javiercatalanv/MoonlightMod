@@ -1,0 +1,73 @@
+"""Pinta las texturas de las criaturas sobre el despliegue de sus modelos (cliente/Modelos.java).
+Uso: python3 arte/criaturas.py. Pisa las tres."""
+from pathlib import Path
+from PIL import Image
+
+T = Path(__file__).parent.parent / "src/main/resources/assets/moonlight_cielo/textures/entity"
+T.mkdir(parents=True, exist_ok=True)
+P = {k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for k, v in {
+    "n": "0B1026", "m": "1B2450", "a": "2F3E7E", "b": "4F7FD9", "c": "7FC4F5", "h": "C9F0FF",
+    "v": "4B2A7B", "V": "8A5BD1", "l": "C9A2F2", "r": "E76FB0", "s": "FFF6D8", "w": "FFFFFF"}.items()}
+
+def caja(im, u, v, an, al, pr, color):
+    """`color(cara, x, y, ancho, alto)` da letra y opacidad. Caras en el orden de Minecraft."""
+    caras = {"arriba": (u + pr, v, an, pr), "abajo": (u + pr + an, v, an, pr), "derecha": (u, v + pr, pr, al),
+        "frente": (u + pr, v + pr, an, al), "izquierda": (u + pr + an, v + pr, pr, al), "atras": (u + 2 * pr + an, v + pr, an, al)}
+    for cara, (x0, y0, w, h) in caras.items():
+        for y in range(h):
+            for x in range(w):
+                c, o = color(cara, x, y, w, h)
+                im.putpixel((x0 + x, y0 + y), P[c] + (o,))
+
+# Medusa: campana translúcida con estrellas adentro y borde claro
+im = Image.new("RGBA", (64, 64))
+def campana(cara, x, y, w, h):
+    if cara == "abajo": return "V", 90
+    if cara != "arriba" and y == h - 1: return ("h" if x % 3 else "w"), 235
+    if (x * 7 + y * 11 + len(cara) * 3) % 23 == 0: return "s", 255
+    if cara == "arriba": return ("c" if (x + y) % 3 else "h"), 170
+    return ("l" if y < 1 else "c" if y < 3 else "b"), 160
+caja(im, 0, 0, 12, 6, 12, campana)
+caja(im, 0, 18, 8, 2, 8, lambda cara, x, y, w, h: (("w" if (x * 5 + y * 3) % 17 == 0 else "l"), 190))
+caja(im, 32, 18, 6, 6, 6, lambda cara, x, y, w, h: ("r" if 1 < x < 4 and 1 < y < 4 else "l" if 0 < x < 5 and 0 < y < 5 else "V", 235))
+for n in range(8):
+    for y in range(10):
+        for cara in (0, 2):
+            for x in range(2):
+                if x == 1 and (y + n) % 3 == 0 and y > 3: continue
+                im.putpixel((n * 8 + cara + x, 32 + y), P["lcVb"[(n + y // 3) % 4]] + (230 - y * 17,))
+im.save(T / "medusa_estelar.png")
+
+# Zorro: blanco azulado, puntas oscuras, una luna en la frente
+im = Image.new("RGBA", (64, 64))
+def pelo(oscuro=0):
+    def f(cara, x, y, w, h):
+        if cara == "abajo": return "w", 255
+        if cara == "arriba": return ("b" if x in (w // 2 - 1, w // 2) else "c" if (x + y) % 4 == 0 else "h"), 255
+        return ("a" if y >= h - oscuro else "h" if y < h // 2 else "w") if (x * 3 + y * 5) % 11 else "c", 255
+    return f
+caja(im, 0, 0, 8, 6, 6, pelo())
+caja(im, 28, 0, 4, 3, 3, lambda cara, x, y, w, h: ("n" if cara == "frente" and y == 0 and x in (1, 2) else "w", 255))
+for u in (42, 50): caja(im, u, 0, 3, 4, 1, lambda cara, x, y, w, h: (("m" if y < 2 else "l" if cara == "frente" and x == 1 else "b"), 255))
+for x, y, c in ((7, 9, "n"), (12, 9, "n"), (7, 8, "b"), (12, 8, "b"), (9, 7, "s"), (10, 7, "s"), (9, 6, "s")): im.putpixel((x, y), P[c] + (255,))
+caja(im, 0, 12, 6, 6, 12, pelo())
+def cola(cara, x, y, w, h):
+    if cara == "atras": return "w", 255
+    if cara == "frente": return "c", 255
+    lejos = {"arriba": h - 1 - y, "abajo": h - 1 - y, "derecha": w - 1 - x, "izquierda": x}[cara]
+    lejos = 9 - lejos if cara in ("arriba", "abajo") else lejos
+    return ("h" if lejos < 4 else "c" if lejos < 6 else "b" if lejos < 8 else "V"), 255
+caja(im, 0, 30, 5, 5, 10, cola)
+caja(im, 36, 12, 2, 6, 2, lambda cara, x, y, w, h: ("h" if y < 2 else "b" if y < 4 else "m", 255))
+im.save(T / "zorro_lunar.png")
+
+# Sombra: noche con forma de persona; solo se le ven los ojos y unas estrellas
+im = Image.new("RGBA", (64, 64))
+def noche(cara, x, y, w, h):
+    k = (x * 13 + y * 7 + len(cara) * 5) % 29
+    return ("c" if k == 0 else "V" if k == 7 else "v" if y >= h - 2 and (x + y) % 2 else "m" if (x + 2 * y) % 5 == 0 else "n"), 255
+caja(im, 0, 0, 8, 8, 8, noche)
+for x in (9, 10, 13, 14): im.putpixel((x, 12), P["r"] + (255,)); im.putpixel((x, 11), P["n"] + (255,))
+for x in (10, 13): im.putpixel((x, 12), P["w"] + (255,))
+caja(im, 16, 16, 8, 12, 4, noche); caja(im, 40, 16, 4, 12, 4, noche); caja(im, 0, 16, 4, 12, 4, noche)
+im.save(T / "sombra.png")

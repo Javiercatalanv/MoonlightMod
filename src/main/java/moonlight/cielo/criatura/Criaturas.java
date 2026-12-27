@@ -1,0 +1,55 @@
+package moonlight.cielo.criatura;
+
+import moonlight.cielo.MoonLightCielo;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Las criaturas del cometa y dónde aparecen. */
+public final class Criaturas {
+    private static final DeferredRegister<EntityType<?>> TIPOS =
+        DeferredRegister.create(Registries.ENTITY_TYPE, MoonLightCielo.ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MedusaEstelar>> MEDUSA = TIPOS.register("medusa_estelar",
+        () -> EntityType.Builder.of(MedusaEstelar::new, MobCategory.AMBIENT).sized(0.8F, 1.1F).clientTrackingRange(8)
+            .build("medusa_estelar"));
+    public static final DeferredHolder<EntityType<?>, EntityType<ZorroLunar>> ZORRO = TIPOS.register("zorro_lunar",
+        () -> EntityType.Builder.of(ZorroLunar::new, MobCategory.CREATURE).sized(0.7F, 0.8F).clientTrackingRange(10)
+            .build("zorro_lunar"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Sombra>> SOMBRA = TIPOS.register("sombra",
+        () -> EntityType.Builder.of(Sombra::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build("sombra"));
+
+    private Criaturas() {}
+
+    public static void registrar(IEventBus bus, DeferredRegister.Items objetos) {
+        TIPOS.register(bus);
+        objetos.register("huevo_medusa_estelar", () -> new DeferredSpawnEggItem(MEDUSA, 0x7FC4F5, 0xC9A2F2, new Item.Properties()));
+        objetos.register("huevo_zorro_lunar", () -> new DeferredSpawnEggItem(ZORRO, 0xC9F0FF, 0x4F7FD9, new Item.Properties()));
+        objetos.register("huevo_sombra", () -> new DeferredSpawnEggItem(SOMBRA, 0x0B1026, 0xE76FB0, new Item.Properties()));
+        bus.addListener(Criaturas::atributos);
+        bus.addListener(Criaturas::lugares);
+    }
+
+    private static void atributos(EntityAttributeCreationEvent evento) {
+        evento.put(MEDUSA.get(), MedusaEstelar.atributos().build());
+        evento.put(ZORRO.get(), ZorroLunar.atributos().build());
+        evento.put(SOMBRA.get(), Sombra.atributos().build());
+    }
+
+    private static void lugares(RegisterSpawnPlacementsEvent evento) {
+        evento.register(ZORRO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        evento.register(SOMBRA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            Sombra::puedeAparecer, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+}

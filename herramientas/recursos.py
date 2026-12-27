@@ -63,6 +63,18 @@ tabla("cristal_cometa", bolsa({"type": mc("alternatives"), "children": [
     {**cosa("esquirla_cristal", cuantos(1, 2)), "conditions": [edad(1)]},
     cosa("esquirla_cristal")]}))
 
+# Criaturas: botín, huevos y dónde aparecen
+def suelta(n, *bolsas): pon(D / f"loot_table/entities/{n}.json", {"type": mc("entity"), "pools": list(bolsas), "random_sequence": m(f"entities/{n}")})
+saqueo = {"function": mc("enchanted_count_increase"), "enchantment": mc("looting"), "count": {"type": mc("uniform"), "min": 0, "max": 1}}
+suelta("medusa_estelar", bolsa(cosa("esquirla_cristal", cuantos(0, 2), saqueo)))
+suelta("sombra", bolsa(cosa("fragmento_cometa", cuantos(0, 2), saqueo)))
+suelta("zorro_lunar")
+for n in ("medusa_estelar", "zorro_lunar", "sombra"): pon(A / f"models/item/huevo_{n}.json", {"parent": mc("item/template_spawn_egg")})
+def aparece(n, biomas, peso, menos, mas): pon(D / f"neoforge/biome_modifier/{n}.json", {"type": "neoforge:add_spawns", "biomes": biomas,
+    "spawners": {"type": m(n), "weight": peso, "minCount": menos, "maxCount": mas}})
+aparece("zorro_lunar", "#minecraft:is_forest", 5, 1, 2)
+aparece("sombra", "#minecraft:is_overworld", 60, 1, 2)
+
 # Recetas
 def item(n): return {"item": n if ":" in n else m(n)}
 def forma(n, dibujo, clave, categoria="misc", cuantas=1):
@@ -122,6 +134,12 @@ T = {
     "item.moonlight_cielo.pechera_lunar": ("Pechera lunar", "Lunar Chestplate"),
     "item.moonlight_cielo.pantalones_lunares": ("Pantalones lunares", "Lunar Leggings"),
     "item.moonlight_cielo.botas_lunares": ("Botas lunares", "Lunar Boots"),
+    "entity.moonlight_cielo.medusa_estelar": ("Medusa estelar", "Star Jellyfish"),
+    "entity.moonlight_cielo.zorro_lunar": ("Zorro lunar", "Moon Fox"),
+    "entity.moonlight_cielo.sombra": ("Sombra", "Shade"),
+    "item.moonlight_cielo.huevo_medusa_estelar": ("Huevo de medusa estelar", "Star Jellyfish Spawn Egg"),
+    "item.moonlight_cielo.huevo_zorro_lunar": ("Huevo de zorro lunar", "Moon Fox Spawn Egg"),
+    "item.moonlight_cielo.huevo_sombra": ("Huevo de sombra", "Shade Spawn Egg"),
     "detalle.moonlight_cielo.luna": ("La luna suma %s%% de fuerza y velocidad", "The moon adds %s%% strength and speed"),
     "detalle.moonlight_cielo.armadura": ("Completa, la luna quita %s%% del daño", "Full set: the moon removes %s%% of damage"),
     "mensaje.moonlight_cielo.noche": ("Noche %s de %s del cometa", "Comet night %s of %s"),
