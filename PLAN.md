@@ -12,9 +12,8 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Todas las etapas están escritas.** `main` lleva de la 0 a la 4 (versión 0.1). La rama `mar-de-la-luna` lleva todo:
-además las criaturas y el Mar de la Luna (versión 1.0.0-beta.1). Compilan, pasan las pruebas dentro de un servidor
-y se revisaron en capturas de un Minecraft real (rama `capturas`).
+**Todas las etapas están escritas y juntas en `main`** (versión 1.0.0-beta.1). Compilan, pasan las pruebas dentro de
+un servidor y se revisaron en capturas de un Minecraft real (rama `capturas`).
 
 **Falta jugarlas entre varias personas:** el hilo rojo entre dos, la pelea con el Eclipse, el equilibrio, el
 rendimiento en el servidor y cómo se ve con shaders. Con eso se decide qué cambia antes de la 1.0.

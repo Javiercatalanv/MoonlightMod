@@ -1,5 +1,5 @@
 name: Vistas
-# Abre Minecraft en GitHub y toma capturas del mod. Quedan en la rama "capturas", que se reemplaza cada vez.
+# Abre Minecraft en GitHub y toma capturas del mod. Quedan, junto al mod armado, en la rama "capturas", que se reemplaza cada vez.
 on:
   push:
     branches: [vistas]
@@ -26,10 +26,12 @@ jobs:
           set -o pipefail
           timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain runVistas 2>&1 | tee /tmp/vistas.txt | tail -150
           ls build/vistas/screenshots/*.png
+          ./gradlew --console=plain --quiet jar
       - name: Guardar capturas
         if: always()
         run: |
           mkdir /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
+          cp build/libs/*.jar /tmp/c/ 2>/dev/null || true
           tail -400 /tmp/vistas.txt > /tmp/c/registro.txt
           cd /tmp/c && git init -q -b capturas && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Capturas de ${GITHUB_SHA::7}"
