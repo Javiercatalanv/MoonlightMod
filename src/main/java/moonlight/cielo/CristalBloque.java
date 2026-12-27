@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -50,7 +51,8 @@ public final class CristalBloque extends Block {
 
     @Override
     protected void randomTick(BlockState estado, ServerLevel mundo, BlockPos donde, RandomSource azar) {
-        if (estado.getValue(EDAD) == 2 && azar.nextInt(20) == 0 && Ciclo.esNoche(mundo.getDayTime())) MedusaEstelar.nacer(mundo, donde);
+        if (estado.getValue(EDAD) == 2 && azar.nextInt(20) == 0
+            && (mundo.dimension() != Level.OVERWORLD || Ciclo.esNoche(mundo.getDayTime()))) MedusaEstelar.nacer(mundo, donde);
         if (estado.getValue(EDAD) < 2 && azar.nextInt(4) == 0 && Ciclo.esNoche(mundo.getDayTime())
             && mundo.getBlockState(donde.below()).is(Registro.ROCA_COMETA.get())) {
             mundo.setBlock(donde, estado.setValue(EDAD, estado.getValue(EDAD) + 1), Block.UPDATE_ALL);

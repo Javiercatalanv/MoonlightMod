@@ -32,6 +32,20 @@
     "entity/medusa_estelar": {"tamano":[64,64],"tipo":"libre"},
     "entity/zorro_lunar": {"tamano":[64,64],"tipo":"libre"},
     "entity/sombra": {"tamano":[64,64],"tipo":"libre"},
+    "entity/eclipse": {"tamano":[256,128],"tipo":"libre"},
+    "environment/luna_grande": {"tamano":[128,128],"tipo":"luz"},
+    "block/piedra_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/polvo_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/ladrillo_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/marco_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/marco_lunar_arriba": {"tamano":[16,16],"tipo":"opaca"},
+    "block/portal_lunar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/altar_eclipse": {"tamano":[16,16],"tipo":"opaca"},
+    "block/altar_eclipse_arriba": {"tamano":[16,16],"tipo":"opaca"},
+    "block/farol_estelar": {"tamano":[16,16],"tipo":"opaca"},
+    "block/farol_estelar_apagado": {"tamano":[16,16],"tipo":"opaca"},
+    "item/corazon_eclipse": {"tamano":[16,16],"tipo":"recorte"},
+    "item/espada_eclipse": {"tamano":[16,16],"tipo":"recorte"},
     "gui/observatorio": {"tamano":[256,256],"tipo":"libre"}
   }
 }

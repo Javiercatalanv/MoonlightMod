@@ -4,6 +4,9 @@
     "moonlight_cielo:mineral_cometa",
     "moonlight_cielo:bloque_lunar",
     "moonlight_cielo:cristal_cometa",
-    "moonlight_cielo:telescopio"
+    "moonlight_cielo:telescopio",
+    "moonlight_cielo:piedra_lunar",
+    "moonlight_cielo:ladrillo_lunar",
+    "moonlight_cielo:marco_lunar"
   ]
 }

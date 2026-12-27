@@ -2,6 +2,7 @@ package moonlight.cielo;
 
 import java.util.List;
 import moonlight.cielo.cliente.CieloCliente;
+import moonlight.cielo.cliente.HiloCliente;
 import moonlight.cielo.cliente.Pantallas;
 import moonlight.cielo.logica.Constelacion;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -77,14 +78,28 @@ public final class Red {
         }
     }
 
+    /** Dónde está la otra punta del hilo. */
+    public record Hilo(int quien, double x, double y, double z) implements CustomPacketPayload {
+        public static final Type<Hilo> TIPO = new Type<>(MoonLightCielo.id("hilo"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Hilo> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Hilo::quien, ByteBufCodecs.DOUBLE, Hilo::x, ByteBufCodecs.DOUBLE, Hilo::y, ByteBufCodecs.DOUBLE, Hilo::z,
+            Hilo::new);
+
+        @Override
+        public Type<Hilo> type() {
+            return TIPO;
+        }
+    }
+
     private Red() {}
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("1");
+        var red = evento.registrar("2");
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));
+        red.playToClient(Hilo.TIPO, Hilo.CODEC, (dato, contexto) -> HiloCliente.recibir(dato));
         red.playToServer(Elegir.TIPO, Elegir.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer jugador) Observatorio.elegir(jugador, dato.cual());
         });

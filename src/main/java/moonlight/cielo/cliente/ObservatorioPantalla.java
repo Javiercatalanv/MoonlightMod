@@ -69,6 +69,10 @@ final class ObservatorioPantalla extends Screen {
             mostrada = -1;
             rebuildWidgets();
         }).bounds(x0 + 148, y0 + 96, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("pantalla.moonlight_cielo.acercar"), b -> {
+            onClose();
+            Mirada.empezar();
+        }).bounds(x0 + 148, y0 + 144, 90, 20).build());
         if (mostrada != -1) return;
         addRenderableWidget(Button.builder(Component.translatable("pantalla.moonlight_cielo.borrar"), b -> dibujo.clear())
             .bounds(x0 + 148, y0 + 120, 44, 20).build());

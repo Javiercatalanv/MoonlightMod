@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "rlr",
+    "rcr",
+    "rlr"
+  ],
+  "key": {
+    "r": {
+      "item": "moonlight_cielo:roca_cometa"
+    },
+    "l": {
+      "item": "moonlight_cielo:lingote_lunar"
+    },
+    "c": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:marco_lunar",
+    "count": 4
+  }
+}

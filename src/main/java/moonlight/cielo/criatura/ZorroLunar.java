@@ -1,6 +1,7 @@
 package moonlight.cielo.criatura;
 
 import moonlight.cielo.Registro;
+import moonlight.cielo.Sonidos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -112,7 +113,7 @@ public final class ZorroLunar extends TamableAnimal {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isTame() ? SoundEvents.FOX_SLEEP : SoundEvents.FOX_AMBIENT;
+        return isTame() ? SoundEvents.FOX_SLEEP : Sonidos.ZORRO.get();
     }
 
     @Override

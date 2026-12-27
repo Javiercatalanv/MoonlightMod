@@ -91,6 +91,11 @@ public final class Estela {
         }
     }
 
+    /** Un punto de luz en cualquier parte del cielo. Rumbo 0 es el sur y 90 el este. */
+    public static void astro(float rumbo, float altura, float radio, float a, int color, Salida salida) {
+        new Estela(rumbo, altura, 0).punto(0, 0, radio, a, color, salida);
+    }
+
     /** Desvío a los lados y cuánto se adelanta cada trozo, en grados. */
     private static final float[][] TROZOS = {{-26, 15}, {-11, 24}, {3, 19}, {15, 27}, {29, 13}};
 

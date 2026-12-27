@@ -2,8 +2,12 @@ package moonlight.cielo;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import moonlight.cielo.logica.Ciclo;
+import moonlight.cielo.mar.Eclipse;
+import moonlight.cielo.mar.Islas;
+import moonlight.cielo.mar.Mar;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -36,6 +40,21 @@ public final class Comandos {
                 var jugador = contexto.getSource().getPlayerOrException();
                 Cometa.lanzar(contexto.getSource().getServer().overworld(), jugador);
                 return 1;
+            }))
+            .then(Commands.literal("mar").requires(quien -> quien.hasPermission(2)).executes(contexto -> {
+                var jugador = contexto.getSource().getPlayerOrException();
+                var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);
+                if (mar == null) return 0;
+                if (jugador.level().dimension() == Level.OVERWORLD) jugador.setData(Registro.REGRESO, jugador.blockPosition());
+                Islas.preparar(mar);
+                jugador.teleportTo(mar, 0.5, 64.1, 5.5, 0, 0);
+                return 1;
+            }))
+            .then(Commands.literal("eclipse").requires(quien -> quien.hasPermission(2)).executes(contexto -> {
+                var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);
+                if (mar == null) return 0;
+                Islas.preparar(mar);
+                return Eclipse.invocar(mar, Islas.ALTAR) ? 1 : 0;
             }))
             .then(Commands.literal("hilo")
                 .then(Commands.literal("aceptar").executes(c -> HiloRojo.aceptar(c.getSource().getPlayerOrException()) ? 1 : 0))

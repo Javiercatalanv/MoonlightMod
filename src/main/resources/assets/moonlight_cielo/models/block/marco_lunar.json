@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "moonlight_cielo:block/marco_lunar",
+    "end": "moonlight_cielo:block/marco_lunar_arriba"
+  }
+}

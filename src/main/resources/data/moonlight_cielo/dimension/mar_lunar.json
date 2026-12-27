@@ -1,0 +1,11 @@
+{
+  "type": "moonlight_cielo:mar_lunar",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "moonlight_cielo:mar_lunar",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "moonlight_cielo:mar_lunar"
+    }
+  }
+}

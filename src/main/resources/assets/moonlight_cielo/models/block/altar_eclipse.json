@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "moonlight_cielo:block/altar_eclipse",
+    "end": "moonlight_cielo:block/altar_eclipse_arriba"
+  }
+}

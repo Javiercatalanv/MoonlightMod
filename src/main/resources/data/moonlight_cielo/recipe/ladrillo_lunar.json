@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "moonlight_cielo:piedra_lunar"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:ladrillo_lunar",
+    "count": 4
+  }
+}

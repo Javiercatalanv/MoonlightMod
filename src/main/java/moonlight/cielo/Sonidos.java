@@ -1,0 +1,29 @@
+package moonlight.cielo;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Los sonidos propios. Se hacen con `arte/sonidos.py`. */
+public final class Sonidos {
+    static final DeferredRegister<SoundEvent> TODOS = DeferredRegister.create(Registries.SOUND_EVENT, MoonLightCielo.ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAIDA = sonido("caida");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DESCUBRIR = sonido("descubrir");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HILO = sonido("hilo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAROL = sonido("farol");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA = sonido("medusa");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ZORRO = sonido("zorro");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOMBRA = sonido("sombra");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL = sonido("portal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE = sonido("eclipse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAYO = sonido("rayo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_CAE = sonido("eclipse_cae");
+
+    private Sonidos() {}
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sonido(String nombre) {
+        return TODOS.register(nombre, id -> SoundEvent.createVariableRangeEvent(id));
+    }
+}

@@ -45,6 +45,23 @@ public final class CieloCliente {
         dibujos = List.of();
     }
 
+    /** Se suma el color tal cual, sin transparencia: el juego recorta la muy tenue y deja un borde. */
+    static void sumarLuz() {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE,
+            GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    static void dejarDeSumar() {
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
     static void dibujar(RenderLevelStageEvent evento) {
         var mundo = Minecraft.getInstance().level;
         if (mundo == null || estado == null || mundo.dimension() != Level.OVERWORLD
@@ -63,13 +80,7 @@ public final class CieloCliente {
         float segundos = (mundo.getGameTime() % 240_000 + parcial) / 20F;
         var matriz = evento.getModelViewMatrix();
 
-        RenderSystem.enableBlend();
-        // Se suma el color tal cual, sin transparencia: el juego recorta la muy tenue y deja un borde.
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE,
-            GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+        sumarLuz();
         pintar(ESTELA, matriz, salida -> Estela.cola(avance, hora, quiebre, segundos, luz, salida));
         pintar(NUCLEO, matriz, salida -> Estela.nucleo(avance, hora, quiebre, segundos, luz, salida));
         pintar(ESTRELLA, matriz, salida -> {
@@ -78,13 +89,10 @@ public final class CieloCliente {
                 Estela.estrellas(dibujos.get(n), n, luz, false, salida);
             }
         });
-        RenderSystem.enableCull();
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
+        dejarDeSumar();
     }
 
-    private static void pintar(ResourceLocation textura, Matrix4f matriz, Consumer<Estela.Salida> forma) {
+    static void pintar(ResourceLocation textura, Matrix4f matriz, Consumer<Estela.Salida> forma) {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, textura);
         BufferBuilder trazo = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);

@@ -1,6 +1,7 @@
 package moonlight.cielo.criatura;
 
 import moonlight.cielo.MoonLightCielo;
+import moonlight.cielo.mar.Eclipse;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -29,6 +30,9 @@ public final class Criaturas {
     public static final DeferredHolder<EntityType<?>, EntityType<Sombra>> SOMBRA = TIPOS.register("sombra",
         () -> EntityType.Builder.of(Sombra::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8).build("sombra"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Eclipse>> ECLIPSE = TIPOS.register("eclipse",
+        () -> EntityType.Builder.of(Eclipse::new, MobCategory.MONSTER).sized(2.6F, 2.6F).fireImmune().clientTrackingRange(12).build("eclipse"));
+
     private Criaturas() {}
 
     public static void registrar(IEventBus bus, DeferredRegister.Items objetos) {
@@ -44,6 +48,7 @@ public final class Criaturas {
         evento.put(MEDUSA.get(), MedusaEstelar.atributos().build());
         evento.put(ZORRO.get(), ZorroLunar.atributos().build());
         evento.put(SOMBRA.get(), Sombra.atributos().build());
+        evento.put(ECLIPSE.get(), Eclipse.atributos().build());
     }
 
     private static void lugares(RegisterSpawnPlacementsEvent evento) {

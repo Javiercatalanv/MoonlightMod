@@ -1,5 +1,6 @@
 package moonlight.cielo.criatura;
 
+import moonlight.cielo.Sonidos;
 import moonlight.cielo.logica.Ciclo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
-/** Solo sale en luna nueva y bajo el cielo. Es rápida pero frágil, y se deshace al amanecer. */
+/** Solo sale en luna nueva y bajo el cielo, salvo en el Mar de la Luna. Es rápida pero frágil, y se deshace al amanecer. */
 public final class Sombra extends Monster {
     private static final int LUNA_NUEVA = 4;
 
@@ -39,7 +40,7 @@ public final class Sombra extends Monster {
     }
 
     static boolean puedeAparecer(EntityType<Sombra> tipo, ServerLevelAccessor mundo, MobSpawnType motivo, BlockPos donde, RandomSource azar) {
-        return mundo.getMoonPhase() == LUNA_NUEVA && mundo.canSeeSky(donde) && checkMonsterSpawnRules(tipo, mundo, motivo, donde, azar);
+        return (mundo.getLevel().dimension() != Level.OVERWORLD || mundo.getMoonPhase() == LUNA_NUEVA) && mundo.canSeeSky(donde) && checkMonsterSpawnRules(tipo, mundo, motivo, donde, azar);
     }
 
     @Override
@@ -66,7 +67,7 @@ public final class Sombra extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_AMBIENT;
+        return Sonidos.SOMBRA.get();
     }
 
     @Override

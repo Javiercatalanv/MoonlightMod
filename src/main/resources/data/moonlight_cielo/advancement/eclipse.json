@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:mar",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:corazon_eclipse"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.eclipse"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.eclipse.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:corazon_eclipse"
+          }
+        ]
+      }
+    }
+  }
+}

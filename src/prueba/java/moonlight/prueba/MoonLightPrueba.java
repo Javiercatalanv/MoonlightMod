@@ -1,18 +1,26 @@
 package moonlight.prueba;
 
 import java.util.List;
+import java.util.TreeSet;
 import java.util.UUID;
 import moonlight.cielo.Crater;
 import moonlight.cielo.CristalBloque;
+import moonlight.cielo.Fragmentos;
 import moonlight.cielo.Memoria;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
+import moonlight.cielo.mar.Eclipse;
+import moonlight.cielo.mar.Islas;
+import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -32,6 +40,8 @@ public final class MoonLightPrueba {
         var construido = suelo.offset(1, 0, 1);
         mundo.setBlockAndUpdate(construido, Blocks.OAK_PLANKS.defaultBlockState());
         Crater.abrir(mundo, suelo, RandomSource.create(7));
+        ayuda.assertTrue(Memoria.de(mundo.getServer()).cometaDe(suelo.below(2)) >= 1, "el cráter no recuerda su cometa");
+        ayuda.assertTrue(Memoria.de(mundo.getServer()).cometaDe(suelo.offset(40, 0, 0)) == 0, "un lugar cualquiera no es de un cometa");
         ayuda.assertTrue(mundo.getBlockState(construido).is(Blocks.OAK_PLANKS), "rompió algo construido");
         ayuda.assertTrue(mundo.getBlockState(suelo).isAir(), "no abrió el cráter");
         int rocas = 0, minerales = 0, cristales = 0;
@@ -67,16 +77,60 @@ public final class MoonLightPrueba {
         ayuda.succeed();
     }
 
+    @GameTest(template = "vacio")
+    public static void elPortalPideTresCometas(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = ayuda.absolutePos(BlockPos.ZERO).above(40);
+        BlockPos pieza = centro.offset(2, 0, 0);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            if (Math.abs(x) == 2 ^ Math.abs(z) == 2) mundo.setBlockAndUpdate(centro.offset(x, 0, z), Mar.MARCO.get().defaultBlockState());
+        }
+        var persona = ayuda.makeMockPlayer(GameType.SURVIVAL);
+        persona.getInventory().add(Fragmentos.de(1, 5));
+        persona.getInventory().add(Fragmentos.de(2, 1));
+        persona.getInventory().add(Fragmentos.de(0, 9));
+        ayuda.assertTrue("portal_faltan".equals(Mar.encender(mundo, pieza, persona)), "se abrió con dos cometas");
+        persona.getInventory().add(Fragmentos.de(7, 1));
+        ayuda.assertTrue(Mar.encender(mundo, pieza, persona) == null, "no se abrió con tres cometas");
+        ayuda.assertTrue(mundo.getBlockState(centro).is(Mar.PORTAL.get()), "no hay portal");
+        ayuda.assertTrue(Fragmentos.distintos(persona.getInventory()).equals(new TreeSet<>(List.of(1))), "no gastó uno de cada cometa");
+        mundo.setBlockAndUpdate(pieza, Blocks.AIR.defaultBlockState());
+        ayuda.assertTrue(!mundo.getBlockState(centro.offset(1, 0, 0)).is(Mar.PORTAL.get()), "sin marco, el portal debe apagarse");
+        ayuda.succeed();
+    }
+
+    @GameTest(template = "vacio", timeoutTicks = 200)
+    public static void alEclipseSoloLoHierenLasEstrellas(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var altar = ayuda.absolutePos(BlockPos.ZERO).above(80);
+        ayuda.assertTrue(Eclipse.invocar(mundo, altar), "no apareció");
+        ayuda.assertTrue(!Eclipse.invocar(mundo, altar), "aparecieron dos");
+        ayuda.assertTrue(Islas.encendidos(mundo, altar) == 0, "no apagó las estrellas");
+        var eclipse = mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(40)).getFirst();
+        ayuda.assertTrue(!eclipse.hurt(mundo.damageSources().generic(), 10), "lo hirieron con las estrellas apagadas");
+        Islas.faroles(mundo, altar, true);
+        ayuda.runAfterDelay(20, () -> {
+            ayuda.assertTrue(eclipse.debil(), "no se debilitó");
+            ayuda.assertTrue(eclipse.hurt(mundo.damageSources().generic(), 10), "débil, debe recibir daño");
+            eclipse.invulnerableTime = 0;
+            eclipse.hurt(mundo.damageSources().generic(), 100_000);
+            var premios = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(40), o -> o.getItem().is(Mar.CORAZON.get()));
+            ayuda.assertTrue(premios.size() == 1, "dejó " + premios.size() + " corazones");
+            premios.forEach(ItemEntity::discard);
+            ayuda.succeed();
+        });
+    }
+
     /** Un error en un JSON no detiene el juego: solo desaparece la receta. Por eso se cuentan. */
     @GameTest(template = "vacio")
     public static void lasRecetasYElBotinCargan(GameTestHelper ayuda) {
         var servidor = ayuda.getLevel().getServer();
         long recetas = servidor.getRecipeManager().getRecipes().stream()
             .filter(receta -> receta.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(recetas == 14, "cargaron " + recetas + " recetas de 14");
+        ayuda.assertTrue(recetas == 17, "cargaron " + recetas + " recetas de 17");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(logros == 5, "cargaron " + logros + " logros de 5");
+        ayuda.assertTrue(logros == 7, "cargaron " + logros + " logros de 7");
         var crecido = Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(CristalBloque.EDAD, 2);
         var suelta = net.minecraft.world.level.block.Block.getDrops(crecido, ayuda.getLevel(), ayuda.absolutePos(BlockPos.ZERO), null);
         ayuda.assertTrue(suelta.stream().anyMatch(o -> o.is(Registro.ESQUIRLA_CRISTAL.get())), "el cristal crecido no suelta esquirlas");

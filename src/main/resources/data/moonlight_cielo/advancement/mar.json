@@ -1,0 +1,23 @@
+{
+  "parent": "moonlight_cielo:raiz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:marco_lunar"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.mar"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.mar.texto"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "logra": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "moonlight_cielo:mar_lunar"
+      }
+    }
+  }
+}

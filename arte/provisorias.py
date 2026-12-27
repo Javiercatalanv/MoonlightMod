@@ -140,6 +140,78 @@ def estrella(u, v):
     return np.exp(-(r / .24) ** 2) * 1.4 + (np.exp(-np.abs(x) / .05) + np.exp(-np.abs(y) / .05)) * np.clip(1 - r, 0, 1) ** 2 * .6
 luz("environment/estrella", 32, 32, estrella)
 
+# Mar de la Luna
+guardar("block/piedra_lunar", ruido(21, "abchc", (.40, .56, .66, .74)))
+guardar("block/polvo_lunar", ruido(22, "chhws", (.30, .48, .62, .76)))
+ladrillo = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        fila, corrido = y // 4, (x + (y // 4 % 2) * 4) % 8
+        ladrillo.putpixel((x, y), P["a" if y % 4 == 3 or corrido == 7 else "h" if y % 4 == 0 else "b" if corrido > 4 and y % 4 == 2 else "c"])
+guardar("block/ladrillo_lunar", ladrillo)
+def marco(arriba):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            o = min(x, y, 15 - x, 15 - y)
+            c = "n" if o == 0 else "v" if o == 1 else "V" if o == 2 and (x + y) % 2 else "m"
+            r = math.hypot(x - 7.5, y - 7.5)
+            if arriba and 3 < r < 4.6: c = "c"
+            if arriba and r < 2.2: c = "h" if r < 1.2 else "b"
+            if not arriba and 6 <= y <= 9 and 3 <= x <= 12: c = "c" if y in (7, 8) and x % 3 else "b"
+            im.putpixel((x, y), P[c])
+    return im
+guardar("block/marco_lunar", marco(False)); guardar("block/marco_lunar_arriba", marco(True))
+portal = ruido(31, "mbchw", (.38, .55, .68, .80)); guardar("block/portal_lunar", portal)
+def altar(arriba):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5); o = min(x, y, 15 - x, 15 - y)
+            c = "n" if o == 0 else "v" if o == 1 else "m" if (x * 5 + y * 3) % 7 else "a"
+            if arriba and 4.2 < r < 5.8: c = "s" if (x + y) % 3 else "w"
+            if arriba and r <= 4.2: c = "n"
+            if not arriba and y in (3, 12) and 2 <= x <= 13: c = "V"
+            if not arriba and 5 <= y <= 10 and abs(x - 7.5) < 3 - abs(y - 7.5) * .6: c = "r" if abs(x - 7.5) < 1 else "V"
+            im.putpixel((x, y), P[c])
+    return im
+guardar("block/altar_eclipse", altar(False)); guardar("block/altar_eclipse_arriba", altar(True))
+def farol(luz):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            dx, dy = abs(x - 7.5), abs(y - 7.5); o = min(x, y, 15 - x, 15 - y); estrella = dx * dy < 3.2 and max(dx, dy) < 6
+            if o == 0: c = "n"
+            elif estrella: c = ("w" if dx + dy < 4 else "s") if luz else "a"
+            else: c = ("c" if dx + dy < 8 else "b") if luz else "m" if (x + y) % 2 else "n"
+            im.putpixel((x, y), P[c])
+    return im
+guardar("block/farol_estelar", farol(True)); guardar("block/farol_estelar_apagado", farol(False))
+corazon = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        r = math.hypot(x - 7.5, y - 7.5); g = math.atan2(y - 7.5, x - 7.5)
+        c = "n" if r < 4 else "w" if r < 5 else "s" if r < 5.8 else ("r" if math.cos(g * 8) > .2 else None) if r < 7.4 else None
+        if math.hypot(x - 6, y - 6) < 1.2: c = "v"
+        if c: corazon.putpixel((x, y), P[c])
+guardar("item/corazon_eclipse", corazon)
+ee = Image.open(T / "item/espada_lunar.png").convert("RGBA")
+cambio = {P["w"]: P["s"], P["h"]: P["r"], P["c"]: P["V"], P["b"]: P["v"], P["a"]: P["m"]}
+for y in range(16):
+    for x in range(16): ee.putpixel((x, y), cambio.get(ee.getpixel((x, y)), ee.getpixel((x, y))))
+guardar("item/espada_eclipse", ee)
+def luna(u, v):
+    x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); R = .62
+    crateres = [(-.2, -.22, .17), (.18, .1, .22), (-.1, .32, .12), (.3, -.28, .1), (-.38, .08, .09), (.02, -.42, .08), (.36, .34, .08), (-.32, .34, .07)]
+    cara = np.full_like(r, .82)
+    for cx, cy, cr in crateres:
+        d = np.hypot(x - cx, y - cy) / cr; cara -= .20 * np.clip(1.15 - d, 0, 1) ** .5 * (d < 1.15); cara += .10 * np.exp(-((d - 1.1) / .14) ** 2)
+    cara *= .72 + .28 * np.sqrt(np.clip(1 - (r / R) ** 2, 0, 1))
+    disco = np.clip((R - r) * 70, 0, 1)
+    halo = np.clip((1 - r) / (1 - R), 0, 1) ** 2.4 * .42
+    return cara * disco + halo * (1 - disco)
+luz("environment/luna_grande", 128, 128, luna)
+
 gui = Image.new("RGBA", (256, 256))
 azar = random.Random(5)
 for y in range(184):

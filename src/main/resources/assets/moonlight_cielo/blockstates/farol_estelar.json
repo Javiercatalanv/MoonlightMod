@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "moonlight_cielo:block/farol_estelar"
+    },
+    "lit=false": {
+      "model": "moonlight_cielo:block/farol_estelar_apagado"
+    }
+  }
+}

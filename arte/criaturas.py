@@ -1,5 +1,5 @@
 """Pinta las texturas de las criaturas sobre el despliegue de sus modelos (cliente/Modelos.java).
-Uso: python3 arte/criaturas.py. Pisa las tres."""
+Uso: python3 arte/criaturas.py. Pisa las cuatro."""
 from pathlib import Path
 from PIL import Image
 
@@ -71,3 +71,26 @@ for x in (9, 10, 13, 14): im.putpixel((x, 12), P["r"] + (255,)); im.putpixel((x,
 for x in (10, 13): im.putpixel((x, 12), P["w"] + (255,))
 caja(im, 16, 16, 8, 12, 4, noche); caja(im, 40, 16, 4, 12, 4, noche); caja(im, 0, 16, 4, 12, 4, noche)
 im.save(T / "sombra.png")
+
+# Eclipse: una bola negra con un ojo, y la corona de luz detrás
+import math
+im = Image.new("RGBA", (256, 128))
+def negro(cara, x, y, w, h):
+    k = (x * 17 + y * 31 + len(cara) * 7) % 41
+    return ("V" if k == 0 else "v" if k in (5, 19) or min(x, y, w - 1 - x, h - 1 - y) == 0 else "m" if (x + 3 * y) % 7 == 0 else "n"), 255
+caja(im, 0, 0, 20, 16, 16, negro); caja(im, 72, 0, 16, 20, 16, negro); caja(im, 136, 0, 16, 16, 20, negro)
+for y in range(16):   # el ojo, en el frente de la caja que más sobresale
+    for x in range(16):
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        if dx / 6.5 + (dy / 3.6) ** 1.4 < 1:
+            c = "n" if dx < 1 and dy < 3 else "s" if dx < 2.6 else "r" if dx < 4.6 else "V"
+            im.putpixel((136 + 20 + x, 20 + y), P[c] + (255,))
+for lado in (0, 48):
+    for y in range(48):
+        for x in range(48):
+            dx, dy = x - 23.5, y - 23.5; r = math.hypot(dx, dy); g = math.atan2(dy, dx)
+            punta = 16 + 4 * abs(math.cos(g * 4)) ** 3 + 3 * abs(math.cos(g * 7 + 1)) ** 5
+            if r > punta: continue
+            k = (r - 9) / (punta - 9); c = "w" if k < .25 else "s" if k < .5 else "r" if k < .75 else "V"
+            im.putpixel((lado + x, 40 + y), P[c] + (int(255 * min(1, 1.25 - k * .8)),))
+im.save(T / "eclipse.png")

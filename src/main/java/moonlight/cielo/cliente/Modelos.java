@@ -5,6 +5,7 @@ import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.criatura.MedusaEstelar;
 import moonlight.cielo.criatura.Sombra;
 import moonlight.cielo.criatura.ZorroLunar;
+import moonlight.cielo.mar.Eclipse;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -29,6 +30,7 @@ final class Modelos {
     private static final ModelLayerLocation MEDUSA = capa("medusa_estelar");
     private static final ModelLayerLocation ZORRO = capa("zorro_lunar");
     private static final ModelLayerLocation SOMBRA = capa("sombra");
+    private static final ModelLayerLocation ECLIPSE = capa("eclipse");
     private static final int TENTACULOS = 8;
 
     private Modelos() {}
@@ -37,11 +39,13 @@ final class Modelos {
         bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions evento) -> {
             evento.registerLayerDefinition(MEDUSA, Modelos::medusa);
             evento.registerLayerDefinition(ZORRO, Modelos::zorro);
+            evento.registerLayerDefinition(ECLIPSE, Modelos::eclipse);
             evento.registerLayerDefinition(SOMBRA, () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0), 64, 64));
         });
         bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> {
             evento.registerEntityRenderer(Criaturas.MEDUSA.get(), DibujoMedusa::new);
             evento.registerEntityRenderer(Criaturas.ZORRO.get(), DibujoZorro::new);
+            evento.registerEntityRenderer(Criaturas.ECLIPSE.get(), DibujoEclipse::new);
             evento.registerEntityRenderer(Criaturas.SOMBRA.get(), DibujoSombra::new);
         });
     }
@@ -67,6 +71,19 @@ final class Modelos {
                 PartPose.offsetAndRotation((float) Math.sin(giro) * 4.5F, 0, (float) Math.cos(giro) * 4.5F, 0, (float) giro, 0));
         }
         return LayerDefinition.create(malla, 64, 64);
+    }
+
+    private static LayerDefinition eclipse() {
+        var malla = new MeshDefinition();
+        // Tres cajas cruzadas hacen una bola; la corona va detrás, siempre de cara a quien mira.
+        var centro = malla.getRoot().addOrReplaceChild("centro", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-10, -8, -8, 20, 16, 16)
+            .texOffs(72, 0).addBox(-8, -10, -8, 16, 20, 16)
+            .texOffs(136, 0).addBox(-8, -8, -10, 16, 16, 20), PartPose.offset(0, 4, 0));
+        centro.addOrReplaceChild("corona", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0), PartPose.offset(0, 0, 4));
+        centro.addOrReplaceChild("corona2", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0),
+            PartPose.offsetAndRotation(0, 0, 5, 0, 0, Mth.PI / 4));
+        return LayerDefinition.create(malla, 256, 128);
     }
 
     private static LayerDefinition zorro() {
@@ -156,6 +173,49 @@ final class Modelos {
                 float fase = n == 0 || n == 3 ? 0 : Mth.PI;
                 raiz.getChild("pata" + n).xRot = Mth.cos(paso * 0.6662F + fase) * 1.2F * cuanto;
             }
+        }
+    }
+
+    private static final class ModeloEclipse extends HierarchicalModel<Eclipse> {
+        private final ModelPart raiz;
+
+        ModeloEclipse(ModelPart raiz) {
+            super(RenderType::entityTranslucentEmissive);
+            this.raiz = raiz;
+        }
+
+        @Override
+        public ModelPart root() {
+            return raiz;
+        }
+
+        @Override
+        public void setupAnim(Eclipse quien, float paso, float cuanto, float edad, float giro, float altura) {
+            var centro = raiz.getChild("centro");
+            float porte = (quien.debil() ? 0.62F : 1) * (1 + 0.05F * Mth.sin(edad * 0.11F));
+            for (var nombre : new String[] {"corona", "corona2"}) {
+                var corona = centro.getChild(nombre);
+                corona.zRot = edad * (nombre.equals("corona") ? 0.012F : -0.009F);
+                corona.xScale = corona.yScale = porte;
+            }
+        }
+    }
+
+    private static final class DibujoEclipse extends MobRenderer<Eclipse, ModeloEclipse> {
+        private static final ResourceLocation TEXTURA = textura("eclipse");
+
+        DibujoEclipse(EntityRendererProvider.Context contexto) {
+            super(contexto, new ModeloEclipse(contexto.bakeLayer(ECLIPSE)), 0);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Eclipse quien) {
+            return TEXTURA;
+        }
+
+        @Override
+        protected int getBlockLightLevel(Eclipse quien, BlockPos donde) {
+            return 15;
         }
     }
 

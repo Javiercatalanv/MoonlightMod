@@ -1,0 +1,68 @@
+{
+  "caida": {
+    "subtitle": "subtitulo.moonlight_cielo.caida",
+    "sounds": [
+      "moonlight_cielo:caida"
+    ]
+  },
+  "descubrir": {
+    "subtitle": "subtitulo.moonlight_cielo.descubrir",
+    "sounds": [
+      "moonlight_cielo:descubrir"
+    ]
+  },
+  "hilo": {
+    "subtitle": "subtitulo.moonlight_cielo.hilo",
+    "sounds": [
+      "moonlight_cielo:hilo"
+    ]
+  },
+  "farol": {
+    "subtitle": "subtitulo.moonlight_cielo.farol",
+    "sounds": [
+      "moonlight_cielo:farol"
+    ]
+  },
+  "medusa": {
+    "subtitle": "subtitulo.moonlight_cielo.medusa",
+    "sounds": [
+      "moonlight_cielo:medusa"
+    ]
+  },
+  "zorro": {
+    "subtitle": "subtitulo.moonlight_cielo.zorro",
+    "sounds": [
+      "moonlight_cielo:zorro"
+    ]
+  },
+  "sombra": {
+    "subtitle": "subtitulo.moonlight_cielo.sombra",
+    "sounds": [
+      "moonlight_cielo:sombra"
+    ]
+  },
+  "portal": {
+    "subtitle": "subtitulo.moonlight_cielo.portal",
+    "sounds": [
+      "moonlight_cielo:portal"
+    ]
+  },
+  "eclipse": {
+    "subtitle": "subtitulo.moonlight_cielo.eclipse",
+    "sounds": [
+      "moonlight_cielo:eclipse"
+    ]
+  },
+  "rayo": {
+    "subtitle": "subtitulo.moonlight_cielo.rayo",
+    "sounds": [
+      "moonlight_cielo:rayo"
+    ]
+  },
+  "eclipse_cae": {
+    "subtitle": "subtitulo.moonlight_cielo.eclipse_cae",
+    "sounds": [
+      "moonlight_cielo:eclipse_cae"
+    ]
+  }
+}

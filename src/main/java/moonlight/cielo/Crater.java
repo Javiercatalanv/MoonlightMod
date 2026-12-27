@@ -9,7 +9,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,6 +73,7 @@ public final class Crater {
     }
 
     public static void abrir(ServerLevel mundo, BlockPos suelo, RandomSource azar) {
+        Memoria.de(mundo.getServer()).abrio(suelo);
         int radio = 3 + azar.nextInt(2);
         var centro = suelo.above();
         var aire = Blocks.AIR.defaultBlockState();
@@ -128,7 +128,7 @@ public final class Crater {
     /** Cuando no hay dónde abrir uno: el fragmento queda en el suelo y no rompe nada. */
     static void soltar(ServerLevel mundo, BlockPos suelo) {
         var objeto = new ItemEntity(mundo, suelo.getX() + 0.5, suelo.getY() + 1.2, suelo.getZ() + 0.5,
-            new ItemStack(Registro.FRAGMENTO_COMETA.get(), 3));
+            Fragmentos.de(Memoria.de(mundo.getServer()).numero(), 3));
         objeto.setGlowingTag(true);
         mundo.addFreshEntity(objeto);
     }

@@ -1,13 +1,18 @@
 package moonlight.cielo;
 
+import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.mar.Mar;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
@@ -34,20 +39,28 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Todo lo que el mod agrega al juego. Un nombre publicado no se cambia nunca. */
 public final class Registro {
-    private static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(MoonLightCielo.ID);
-    private static final DeferredRegister.Items OBJETOS = DeferredRegister.createItems(MoonLightCielo.ID);
+    public static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(MoonLightCielo.ID);
+    public static final DeferredRegister.Items OBJETOS = DeferredRegister.createItems(MoonLightCielo.ID);
     private static final DeferredRegister<ArmorMaterial> MATERIALES =
         DeferredRegister.create(Registries.ARMOR_MATERIAL, MoonLightCielo.ID);
     private static final DeferredRegister<CreativeModeTab> PESTANAS =
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MoonLightCielo.ID);
     private static final DeferredRegister<AttachmentType<?>> ADJUNTOS =
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MoonLightCielo.ID);
+
+    private static final DeferredRegister.DataComponents DATOS =
+        DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MoonLightCielo.ID);
+
+    /** De qué cometa vino un fragmento: 1 el primero que cayó en el mundo. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMETA =
+        DATOS.registerComponentType("cometa", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     public static final DeferredBlock<Block> ROCA_COMETA = BLOQUES.registerSimpleBlock("roca_cometa",
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).requiresCorrectToolForDrops().strength(2.5F, 6F)
@@ -112,6 +125,10 @@ public final class Registro {
     public static final Supplier<AttachmentType<Observador>> OBSERVADOR = ADJUNTOS.register("observador",
         () -> AttachmentType.builder(() -> Observador.NUEVO).serialize(Observador.CODEC).copyOnDeath().build());
 
+    /** El portal por el que cada persona entró al Mar de la Luna. */
+    public static final Supplier<AttachmentType<BlockPos>> REGRESO = ADJUNTOS.register("regreso",
+        () -> AttachmentType.builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).copyOnDeath().build());
+
     static {
         PESTANAS.register("todo", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.moonlight_cielo"))
@@ -127,7 +144,10 @@ public final class Registro {
     }
 
     static void registrar(IEventBus bus) {
+        Mar.registrar(bus);
         Criaturas.registrar(bus, OBJETOS);
+        DATOS.register(bus);
+        Sonidos.TODOS.register(bus);
         BLOQUES.register(bus);
         MATERIALES.register(bus);
         OBJETOS.register(bus);

@@ -9,6 +9,8 @@ import moonlight.cielo.Red;
 import moonlight.cielo.Registro;
 import moonlight.cielo.TelescopioBloque;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.mar.Islas;
+import moonlight.cielo.mar.Mar;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -175,6 +177,11 @@ public final class Vistas {
         }, 40);
         mirar(0, 0, 0, -110, -40);
         foto("12_constelacion_propia");
+        cliente(moonlight.cielo.cliente.Mirada::empezar, 30);
+        foto("12b_de_cerca");
+        mirar(0, 0, 0, 0, 5);
+        cliente(() -> moonlight.cielo.cliente.HiloCliente.recibir(new Red.Hilo(-1, base.getX() + 3, base.getY(), base.getZ() + 14)), 4);
+        foto("12c_hilo");
         servidor((mundo, jugador) -> {
             jugador.getInventory().clearContent();
             orden("time set 14000");
@@ -189,6 +196,56 @@ public final class Vistas {
         }, 20);
         mirar(0, 0, 0, 0, 8);
         foto("13_criaturas");
+
+        // El portal, usado como lo usaría alguien, y el viaje de verdad.
+        servidor((mundo, jugador) -> {
+            for (var criatura : mundo.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(40))) criatura.discard();
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+                if (Math.abs(x) == 2 ^ Math.abs(z) == 2) mundo.setBlockAndUpdate(base.offset(14 + x, 0, z), Mar.MARCO.get().defaultBlockState());
+            }
+            jugador.setItemInHand(InteractionHand.MAIN_HAND, moonlight.cielo.Fragmentos.de(1, 4));
+            jugador.getInventory().setItem(1, moonlight.cielo.Fragmentos.de(2, 4));
+            jugador.getInventory().setItem(2, moonlight.cielo.Fragmentos.de(3, 4));
+        }, 20);
+        mirar(14, 0, -5, 0, 30);
+        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+            Vec3.atCenterOf(base.offset(14, 0, -2)), Direction.UP, base.offset(14, 0, -2), false)), 40);
+        foto("14_portal");
+        servidor((mundo, jugador) -> jugador.teleportTo(mundo, base.getX() + 14.5, base.getY() + 0.2, base.getZ() + 0.5, 0, 0), 500);
+        cliente(() -> System.out.println("DIMENSION " + juego.level.dimension().location()), 1);
+        foto("15_llegada");
+        enMar(0, 100, -40, 0, 22, "16_islas");
+        enMar(60, 110, 60, 130, 25, "17_islas_lejos");
+        servidor((mundo, jugador) -> orden("execute in moonlight_cielo:mar_lunar run place feature moonlight_cielo:mar_ruina 0 64 -8"), 30);
+        enMar(0, 68, 32, 0, 10, "18_arena");
+        servidor((mundo, jugador) -> orden("moonlight eclipse"), 130);
+        enMar(0, 65, 36, 0, -12, "19_eclipse");
+        servidor((mundo, jugador) -> Islas.faroles(jugador.serverLevel(), Islas.ALTAR, true), 90);
+        foto("20_eclipse_debil");
+        // Buscar una ruina que el mundo haya puesto solo.
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            int ruinas = 0;
+            BlockPos una = null;
+            for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
+                for (var donde : mar.getChunk(x, z).getBlockEntities().keySet()) {
+                    ruinas++;
+                    una = donde;
+                }
+            }
+            System.out.println("RUINAS " + ruinas + " en 441 trozos");
+            if (una != null) jugador.teleportTo(mar, una.getX() + 0.5, una.getY() + 5, una.getZ() - 9.5, 0, 28);
+        }, 200);
+        foto("21_ruina");
+    }
+
+    private void enMar(double x, double y, double z, float giro, float altura, String nombre) {
+        servidor((mundo, jugador) -> {
+            jugador.getAbilities().flying = true;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(mundo.getServer().getLevel(Mar.LLAVE), x + 0.5, y, z + 0.5, giro, altura);
+        }, 160);
+        foto(nombre);
     }
 
     private static <T extends Mob> T poner(ServerLevel mundo, EntityType<T> tipo, double x, double y, double z, float giro) {

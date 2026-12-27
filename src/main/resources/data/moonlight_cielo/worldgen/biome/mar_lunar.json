@@ -1,0 +1,63 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "carvers": {},
+  "spawn_costs": {},
+  "effects": {
+    "fog_color": 2760792,
+    "sky_color": 725030,
+    "water_color": 5210073,
+    "water_fog_color": 1778768,
+    "particle": {
+      "options": {
+        "type": "minecraft:end_rod"
+      },
+      "probability": 0.0004
+    }
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "moonlight_cielo:medusa_estelar",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "moonlight_cielo:sombra",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "features": [
+    [],
+    [],
+    [
+      "moonlight_cielo:mar_ruina"
+    ],
+    [],
+    [],
+    [],
+    [
+      "moonlight_cielo:mar_mineral"
+    ],
+    [],
+    [],
+    [
+      "moonlight_cielo:mar_flores",
+      "moonlight_cielo:mar_cristales"
+    ],
+    []
+  ]
+}

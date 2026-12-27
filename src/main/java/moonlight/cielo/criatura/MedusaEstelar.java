@@ -1,5 +1,6 @@
 package moonlight.cielo.criatura;
 
+import moonlight.cielo.Sonidos;
 import moonlight.cielo.logica.Ciclo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -78,8 +79,13 @@ public final class MedusaEstelar extends PathfinderMob {
     protected void checkFallDamage(double y, boolean suelo, BlockState estado, BlockPos donde) {}
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 200;
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return Sonidos.MEDUSA.get();
     }
 
     @Override
