@@ -214,7 +214,8 @@ public final class MoonLightPrueba {
     }
 
     /** De punta a punta: el rey cae en tres rondas, y para que vuelva hay que llenar los pedestales y vencer a la guardia. */
-    @GameTest(template = "vacio", timeoutTicks = 900)
+    // El plazo es largo porque aquí los ticks corren mucho más rápido que la carga de los trozos.
+    @GameTest(template = "vacio", timeoutTicks = 30_000)
     public static void elMoonKingVuelveConOfrendas(GameTestHelper ayuda) {
         var mundo = ayuda.getLevel();
         var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
@@ -235,7 +236,7 @@ public final class MoonLightPrueba {
             int cual = ronda;
             // Mientras llama a sus soldados no recibe daño: se espera a que termine, no una hora fija.
             pasos.thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 0 && rey.fase() == cual && rey.accion() != MoonKing.LLAMADA,
-                "el rey no salió de la fase " + rey.fase())).thenExecute(() -> {
+                "el rey no salió de la fase " + rey.fase() + ", con " + rey.tickCount + " ticks de vida")).thenExecute(() -> {
                 rey.invulnerableTime = 0;
                 rey.hurt(mundo.damageSources().generic(), 100_000);
                 float queda = rey.getHealth() / rey.getMaxHealth();
