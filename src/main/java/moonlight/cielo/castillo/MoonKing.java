@@ -21,6 +21,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * El dueño del castillo. Pelea cuerpo a cuerpo y cada tanto se detiene a preparar un golpe mayor,
@@ -53,10 +55,23 @@ public final class MoonKing extends Monster {
     public static final int GOLPE = 3;
     public static final int RAYO = 4;
     public static final int LLAMADA = 5;
+    // El paso por la sombra, en orden. Lo lleva `PasoSombra`.
+    public static final int HUNDIRSE = 6;
+    public static final int OCULTO = 7;
+    public static final int EMERGER = 8;
+    public static final int LUNA = 9;
+    public static final int DISPARO = 10;
+    public static final int EMBOSCADA = 11;
+    public static final int RECUPERA = 12;
+    /** A qué altura sobre sus pies se dibuja la luna que dispara el rayo. */
+    public static final double ALTO_LUNA = 4.6;
 
     private static final EntityDataAccessor<Integer> ACCION = SynchedEntityData.defineId(MoonKing.class, EntityDataSerializers.INT);
-    /** Cuánto avisa cada golpe antes de salir. */
-    private static final int[] PREPARA = {0, 20, 16, 24, 22, 40};
+    /** Hasta dónde llega el rayo, contado desde sus pies. */
+    private static final EntityDataAccessor<Vector3f> RAYO_HASTA = SynchedEntityData.defineId(MoonKing.class, EntityDataSerializers.VECTOR3);
+    /** Cuánto dura cada acción, en ticks. En los golpes, es lo que avisa antes de salir. */
+    static final int[] PREPARA = {0, 20, 16, 24, 22, 40, 14, 10, 10, 12, 8, 7, 12};
+    private static final int ENTRE_SOMBRAS = 140;
     private static final int[] DESCANSA = {75, 58, 42};
     private static final float[] LIMITES = {0.6F, 0.25F, 0};
     private static final int LEJOS_DEL_TRONO = 36;
@@ -70,6 +85,10 @@ public final class MoonKing extends Monster {
     private int reloj;
     private int descanso = 60;
     private int solo;
+    private final PasoSombra sombra = new PasoSombra(this);
+    private int sinSombra = 80;
+    /** Cuándo empezó la acción de ahora, para animarla. */
+    private int desde;
     private boolean sinPiso;
     private Vec3 rumbo = Vec3.ZERO;
     private Vec3 marca = Vec3.ZERO;
@@ -136,6 +155,61 @@ public final class MoonKing extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(ACCION, NADA);
+        datos.define(RAYO_HASTA, new Vector3f());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> cual) {
+        super.onSyncedDataUpdated(cual);
+        if (ACCION.equals(cual)) desde = tickCount;
+    }
+
+    /** Cuánto lleva de la acción de ahora, de 0 a 1. */
+    public float avance(float parcial) {
+        return Mth.clamp((tickCount - desde + parcial) / Math.max(1, PREPARA[accion()]), 0, 1);
+    }
+
+    public Vec3 rayoHasta() {
+        return new Vec3(entityData.get(RAYO_HASTA));
+    }
+
+    void apuntarRayo(Vec3 hasta) {
+        entityData.set(RAYO_HASTA, hasta.toVector3f());
+    }
+
+    void accion(int que) {
+        entityData.set(ACCION, que);
+    }
+
+    /** Dentro de la sombra no se le puede tocar, ni él a nadie. */
+    public boolean enSombra() {
+        return accion() >= HUNDIRSE && accion() <= EMERGER;
+    }
+
+    /** Lo hunde en su sombra. `lejos`: true sale con el rayo, false con la emboscada, null lo decide el azar. */
+    public void hundirse(ServerPlayer presa, Boolean lejos) {
+        sombra.empezar(presa, lejos);
+    }
+
+    /** A quién buscar al salir: cualquiera de los que pelean, para que nadie se confíe. */
+    ServerPlayer presa() {
+        var personas = cerca(48).stream().filter(LivingEntity::canBeSeenAsEnemy).toList();
+        return personas.isEmpty() ? null : personas.get(random.nextInt(personas.size()));
+    }
+
+    boolean enSuCastillo(Vec3 donde) {
+        return trono == null || donde.closerThan(Vec3.atCenterOf(trono), LEJOS_DEL_TRONO - 4);
+    }
+
+    void descansar() {
+        accion(NADA);
+        descanso = DESCANSA[fase];
+        sinSombra = ENTRE_SOMBRAS;
+    }
+
+    void girar(Vec3 hacia) {
+        setYRot((float) (Mth.atan2(hacia.z, hacia.x) * Mth.RAD_TO_DEG) - 90);
+        yBodyRot = yHeadRot = getYRot();
     }
 
     public int accion() {
@@ -146,7 +220,7 @@ public final class MoonKing extends Monster {
         return fase;
     }
 
-    private List<ServerPlayer> cerca(double radio) {
+    List<ServerPlayer> cerca(double radio) {
         var centro = trono == null ? position() : Vec3.atCenterOf(trono);
         return ((ServerLevel) level()).getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(centro, radio));
     }
@@ -173,7 +247,10 @@ public final class MoonKing extends Monster {
         tajoVuela(mundo, personas);
         ondaCrece(mundo, personas);
         embestir(mundo, personas);
-        if (accion() != NADA) {
+        sinSombra--;
+        if (accion() >= HUNDIRSE) {
+            sombra.tick(mundo);
+        } else if (accion() != NADA) {
             preparar(mundo);
         } else if (--descanso <= 0 && getTarget() != null && embiste == 0) {
             elegir(getTarget());
@@ -188,6 +265,13 @@ public final class MoonKing extends Monster {
     private void elegir(LivingEntity a) {
         double lejos = distanceTo(a);
         boolean arriba = a.getY() > getY() + 3.5;
+        if (sinSombra <= 0 && onGround() && random.nextInt(100) < (arriba || lejos > 18 ? 65 : 35 + fase * 8)) {
+            var presa = presa();
+            if (presa != null) {
+                hundirse(presa, null);
+                return;
+            }
+        }
         if (arriba || lejos > 18) empezar(RAYO);
         else if (lejos < 5) empezar(random.nextInt(3) == 0 ? TAJO : GOLPE);
         else empezar(random.nextBoolean() ? EMBESTIDA : TAJO);
@@ -209,10 +293,7 @@ public final class MoonKing extends Monster {
     private void preparar(ServerLevel mundo) {
         getNavigation().stop();
         setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
-        if (rumbo.lengthSqr() > 0) {
-            setYRot((float) (Mth.atan2(rumbo.z, rumbo.x) * Mth.RAD_TO_DEG) - 90);
-            yBodyRot = yHeadRot = getYRot();
-        }
+        if (rumbo.lengthSqr() > 0) girar(rumbo);
         int que = accion();
         if (reloj % 3 == 0) {
             switch (que) {
@@ -353,8 +434,29 @@ public final class MoonKing extends Monster {
     @Override
     public boolean hurt(DamageSource origen, float cuanto) {
         if (origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) sinPiso = true;
-        else if (accion() == LLAMADA || origen.getEntity() instanceof MoonKnight) return false;
+        else if (accion() == LLAMADA || enSombra() || origen.getEntity() instanceof MoonKnight) return false;
         return super.hurt(origen, cuanto);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !enSombra() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !enSombra() && super.isPushable();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!enSombra()) super.pushEntities();
+    }
+
+    /** El golpe simple no se mezcla con los de la sombra. */
+    @Override
+    public boolean doHurtTarget(Entity a) {
+        return accion() < HUNDIRSE && super.doHurtTarget(a);
     }
 
     @Override

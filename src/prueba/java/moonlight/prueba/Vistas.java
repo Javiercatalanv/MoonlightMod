@@ -3,6 +3,7 @@ package moonlight.prueba;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import moonlight.cielo.Crater;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Red;
@@ -47,7 +48,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @Mod(value = "moonlight_prueba", dist = Dist.CLIENT)
 public final class Vistas {
     /** Un paso, y cuántos ticks se espera después. */
-    private record Paso(Runnable hacer, int espera) {}
+    private record Paso(BooleanSupplier cuando, Runnable hacer, int espera) {}
+    private int intentos;
 
     private final Queue<Paso> pasos = new ArrayDeque<>();
     private final Minecraft juego = Minecraft.getInstance();
@@ -71,6 +73,9 @@ public final class Vistas {
             return;
         }
         if (juego.player == null || juego.level == null || juego.getSingleplayerServer() == null || espera-- > 0) return;
+        if (!pasos.isEmpty() && !pasos.peek().cuando.getAsBoolean() && intentos++ < 400) return;
+        if (intentos >= 400) System.out.println("VISTA: nunca se dio la condición");
+        intentos = 0;
         var paso = pasos.poll();
         if (paso == null) {
             juego.stop();
@@ -342,6 +347,21 @@ public final class Vistas {
             }
         }, 10);
         enCastillo(0, 1, 41, 0, 1, 46, 40, "32_moon_king_cerca");
+        // La sombra, en cámara lenta para alcanzar a verla.
+        enCastillo(0, 0, 41, 0, 1, 46, 20, "32b_antes");
+        servidor((mundo, jugador) -> orden("tick rate 4"), 4);
+        hundir(true);
+        fotoRey(moonlight.cielo.castillo.MoonKing.HUNDIRSE, 0.55, "39_se_hunde");
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 0);
+        fotoRey(moonlight.cielo.castillo.MoonKing.EMERGER, 0.4, "40_emerge");
+        fotoRey(moonlight.cielo.castillo.MoonKing.LUNA, 0.6, "41_luna");
+        fotoRey(moonlight.cielo.castillo.MoonKing.DISPARO, 0.35, "42_rayo");
+        fotoRey(moonlight.cielo.castillo.MoonKing.NADA, 0, "43_despues");
+        hundir(false);
+        fotoRey(moonlight.cielo.castillo.MoonKing.EMBOSCADA, 0.4, "44_emboscada");
+        fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, "45_tajo");
+        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 10);
         servidor((mundo, jugador) -> {
             jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
             jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_REY.get().getDefaultInstance());
@@ -372,6 +392,34 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
         servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "
             + jugador.blockPosition().distManhattan(base.offset(14, 0, 0)) + " bloques del portal"), 10);
+    }
+
+    /** Una foto justo cuando el rey va en cierta parte de una acción, mirándolo de lado. */
+    private void fotoRey(int accion, double va, String nombre) {
+        pasos.add(new Paso(() -> {
+            var rey = rey();
+            if (rey == null) return false;
+            juego.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rey.position().add(0, 2, 0));
+            return rey.accion() == accion && rey.avance(0) >= va;
+        }, () -> Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre)), 0));
+    }
+
+    private moonlight.cielo.castillo.MoonKing rey() {
+        var hay = juego.level.getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, juego.player.getBoundingBox().inflate(60));
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    private void hundir(boolean lejos) {
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            var zona = jugador.getBoundingBox().inflate(60);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, zona).forEach(moonlight.cielo.castillo.MoonKing::discard);
+            var rey = moonlight.cielo.castillo.MoonKing.invocar(mar, castillo.lugar(0, 3, 63));
+            var pie = castillo.lugar(0, 0, 47);
+            rey.moveTo(pie.getX() + 0.5, pie.getY(), pie.getZ() + 0.5, castillo.haciaAdentro() + 180, 0);
+            rey.hundirse(jugador, lejos);
+        }, 0);
     }
 
     /** De pie en un lugar del plano, mirando a otro. */
@@ -433,7 +481,7 @@ public final class Vistas {
     }
 
     private void cliente(Runnable hacer, int espera) {
-        pasos.add(new Paso(hacer, espera));
+        pasos.add(new Paso(() -> true, hacer, espera));
     }
 
     private interface EnServidor {
@@ -441,7 +489,7 @@ public final class Vistas {
     }
 
     private void servidor(EnServidor hacer, int espera) {
-        pasos.add(new Paso(() -> {
+        pasos.add(new Paso(() -> true, () -> {
             var servidor = juego.getSingleplayerServer();
             servidor.execute(() -> hacer.hacer(servidor.overworld(), servidor.getPlayerList().getPlayers().getFirst()));
         }, espera));

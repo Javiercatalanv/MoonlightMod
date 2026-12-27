@@ -156,3 +156,28 @@ for lado in (0, 14):
             im.putpixel((48 + lado + x, 64 + y), P["h" if estrella else "b" if x in (0, 13) else "a" if y > 14 and (x + y) % 3 == 0 else "K" if y < 5 else "n"] + (255,))
             if estrella: luz.putpixel((48 + lado + x, 64 + y), P["h"] + (255,))
 im.save(T / "moon_king.png"); luz.save(T / "moon_king_brillo.png")
+
+# Lo que acompaña al rey cuando pasa por la sombra: el charco, la luna que carga y el rayo
+def mezcla(a, b, k): return tuple(round(p + (q - p) * k) for p, q in zip(P[a], P[b]))
+im = Image.new("RGBA", (32, 32))
+for y in range(32):
+    for x in range(32):
+        dx, dy = x - 15.5, y - 15.5; g = math.atan2(dy, dx); r = math.hypot(dx, dy) / (12.6 + 1.6 * math.sin(g * 5) + 1.2 * math.sin(g * 3 + 1))
+        if r < 1: im.putpixel((x, y), (P["b"] if r > .9 else P["m"] if r > .74 else P["k"]) + (235 if r < .9 else 200,))
+im.save(T / "moon_king_charco.png")
+im = Image.new("RGBA", (32, 32))
+for y in range(32):
+    for x in range(32):
+        dx, dy = x - 15.5, y - 15.5; r = math.hypot(dx, dy); g = math.atan2(dy, dx)
+        creciente = r < 9.2 and math.hypot(dx - 3.6, dy + 1.6) > 7.4
+        if creciente: im.putpixel((x, y), (P["w"] if r < 8.2 else P["h"]) + (255,))
+        elif 11.6 < r < 12.8: im.putpixel((x, y), P["c"] + (230,))
+        elif 12.8 <= r < 15.6 and math.cos(g * 8) > .93: im.putpixel((x, y), P["h"] + (220,))
+        elif r < 15.5: im.putpixel((x, y), P["b"] + (int(95 * (1 - r / 15.5) + 12),))
+im.save(T / "moon_king_luna.png")
+im = Image.new("RGBA", (16, 16))
+for y in range(16):
+    r = abs(y - 7.5) / 8
+    c, o = (P["w"], 255) if r < .25 else (P["h"], 235) if r < .45 else (P["c"], 170) if r < .7 else (P["b"], 80)
+    for x in range(16): im.putpixel((x, y), c + (o,))
+im.save(T / "moon_king_rayo.png")

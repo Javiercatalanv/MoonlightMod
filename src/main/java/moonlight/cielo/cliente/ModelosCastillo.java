@@ -1,6 +1,7 @@
 package moonlight.cielo.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.castillo.MoonKing;
 import moonlight.cielo.castillo.MoonKnight;
@@ -14,14 +15,19 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -134,6 +140,17 @@ final class ModelosCastillo {
                     leftArm.xRot = -2.9F;
                 }
                 case MoonKing.RAYO -> leftArm.xRot = -2.6F;
+                case MoonKing.LUNA -> {
+                    leftArm.xRot = -3.0F;
+                    leftArm.zRot = -0.25F;
+                    head.xRot = -0.35F;
+                }
+                case MoonKing.DISPARO -> leftArm.xRot = -1.6F;
+                case MoonKing.EMBOSCADA -> {
+                    rightArm.xRot = -2.7F;
+                    rightArm.yRot = 0.5F;
+                    body.yRot = 0.4F;
+                }
                 case MoonKing.LLAMADA -> {
                     rightArm.zRot = 1.5F;
                     leftArm.zRot = -1.5F;
@@ -180,10 +197,90 @@ final class ModelosCastillo {
 
     private static final class DibujoRey extends HumanoidMobRenderer<MoonKing, ModeloRey> {
         private static final ResourceLocation TEXTURA = textura("moon_king");
+        private static final ResourceLocation CHARCO = textura("moon_king_charco");
+        private static final ResourceLocation LUNA = textura("moon_king_luna");
+        private static final ResourceLocation RAYO = textura("moon_king_rayo");
+        /** Más que su alto con corona y disco, para que no asome nada. */
+        private static final double HONDO = 4.2;
 
         DibujoRey(EntityRendererProvider.Context contexto) {
             super(contexto, new ModeloRey(contexto.bakeLayer(REY)), 0.8F);
             addLayer(new Brillo<>(this, "moon_king_brillo"));
+        }
+
+        /** Cuánto lo tapa el suelo: se dibuja más abajo, y el piso hace de máscara. */
+        private static double hundido(MoonKing quien, float parcial) {
+            float va = quien.avance(parcial);
+            return switch (quien.accion()) {
+                case MoonKing.HUNDIRSE -> HONDO * va * va;
+                case MoonKing.EMERGER -> HONDO * (1 - va) * (1 - va);
+                default -> 0;
+            };
+        }
+
+        @Override
+        public Vec3 getRenderOffset(MoonKing quien, float parcial) {
+            return new Vec3(0, -hundido(quien, parcial), 0);
+        }
+
+        @Override
+        protected float getShadowRadius(MoonKing quien) {
+            return quien.enSombra() ? 0 : super.getShadowRadius(quien);
+        }
+
+        /** El rayo se ve aunque el rey quede fuera de la pantalla. */
+        @Override
+        public boolean shouldRender(MoonKing quien, Frustum vista, double x, double y, double z) {
+            return quien.accion() == MoonKing.LUNA || quien.accion() == MoonKing.DISPARO || super.shouldRender(quien, vista, x, y, z);
+        }
+
+        @Override
+        public void render(MoonKing quien, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
+            if (quien.accion() == MoonKing.OCULTO) return;
+            super.render(quien, giro, parcial, pose, pinceles, luz);
+            float va = quien.avance(parcial);
+            switch (quien.accion()) {
+                case MoonKing.HUNDIRSE, MoonKing.EMERGER -> {
+                    float radio = 1.9F * Math.min(1, Math.min(va * 4, (1 - va) * 4));
+                    pose.pushPose();
+                    pose.translate(0, hundido(quien, parcial) + 0.03, 0);
+                    pose.mulPose(Axis.YP.rotationDegrees((quien.tickCount + parcial) * 4));
+                    cuadro(pose, pinceles, CHARCO, new Vec3(radio, 0, 0), new Vec3(0, 0, radio), Vec3.ZERO, 1);
+                    pose.popPose();
+                }
+                case MoonKing.LUNA -> luna(pose, pinceles, 1.15F * (1 - (1 - va) * (1 - va)), Math.min(1, va * 3));
+                case MoonKing.DISPARO -> {
+                    luna(pose, pinceles, 1.15F + 0.25F * (1 - va), 1 - va * va);
+                    var desde = new Vec3(0, MoonKing.ALTO_LUNA, 0);
+                    var medio = quien.rayoHasta().subtract(desde).scale(0.5);
+                    if (medio.lengthSqr() < 0.01) return;
+                    // Dos láminas cruzadas, a lo largo del rayo.
+                    var lado = medio.cross(Math.abs(medio.normalize().y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+                    double ancho = 0.55 * (1 - va * va);
+                    cuadro(pose, pinceles, RAYO, medio, lado.scale(ancho), desde.add(medio), 1);
+                    cuadro(pose, pinceles, RAYO, medio, medio.normalize().cross(lado).scale(ancho), desde.add(medio), 1);
+                }
+                default -> {}
+            }
+        }
+
+        private void luna(PoseStack pose, MultiBufferSource pinceles, float radio, float fuerza) {
+            pose.pushPose();
+            pose.translate(0, MoonKing.ALTO_LUNA, 0);
+            pose.mulPose(entityRenderDispatcher.cameraOrientation());
+            cuadro(pose, pinceles, LUNA, new Vec3(radio, 0, 0), new Vec3(0, -radio, 0), Vec3.ZERO, fuerza);
+            pose.popPose();
+        }
+
+        /** Un cuadro que brilla solo: `u` y `v` van del centro a sus bordes. */
+        private static void cuadro(PoseStack pose, MultiBufferSource pinceles, ResourceLocation textura, Vec3 u, Vec3 v, Vec3 centro, float fuerza) {
+            var pincel = pinceles.getBuffer(RenderType.entityTranslucentEmissive(textura));
+            for (int n = 0; n < 4; n++) {
+                int a = n == 0 || n == 3 ? -1 : 1, b = n < 2 ? -1 : 1;
+                var punto = centro.add(u.scale(a)).add(v.scale(b));
+                pincel.addVertex(pose.last(), (float) punto.x, (float) punto.y, (float) punto.z).setColor(1, 1, 1, Mth.clamp(fuerza, 0, 1))
+                    .setUv((a + 1) / 2F, (b + 1) / 2F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+            }
         }
 
         @Override

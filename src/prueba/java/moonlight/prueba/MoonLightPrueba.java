@@ -270,6 +270,48 @@ public final class MoonLightPrueba {
         }).thenSucceed();
     }
 
+    /** El paso por la sombra, con las dos salidas y una persona de verdad. Va en su propia tanda: a la otra prueba del rey le estorba que haya gente. */
+    @SuppressWarnings("removal")
+    @GameTest(template = "vacio", batch = "sombra", timeoutTicks = 30_000)
+    public static void elMoonKingSaleDeSuSombra(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
+        int trozoX = trono.getX() >> 4, trozoZ = trono.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, true);
+        for (var donde : BlockPos.betweenClosed(trono.offset(-22, -1, -22), trono.offset(22, -1, 22))) mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        var persona = ayuda.makeMockServerPlayerInLevel();
+        persona.setGameMode(GameType.SURVIVAL);
+        persona.teleportTo(mundo, trono.getX() + 0.5, trono.getY(), trono.getZ() - 9.5, 0, 0);
+        var rey = MoonKing.invocar(mundo, trono);
+        // Quien recién llega no recibe daño por 60 ticks.
+        var pasos = ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 5 && persona.tickCount > 70, "todavía no despiertan"));
+        for (boolean lejos : new boolean[] {true, false, true, false}) {
+            String cual = lejos ? "rayo: " : "emboscada: ";
+            pasos.thenWaitUntil(() -> ayuda.assertTrue(rey.accion() == MoonKing.NADA, "sigue en " + rey.accion())).thenExecute(() -> {
+                rey.hundirse(persona, lejos);
+            }).thenWaitUntil(() -> ayuda.assertTrue(rey.accion() == MoonKing.OCULTO, "no se ocultó")).thenExecute(() -> {
+                ayuda.assertTrue(!rey.isPickable() && !rey.isPushable(), cual + "oculto se puede tocar");
+                ayuda.assertTrue(!rey.hurt(mundo.damageSources().generic(), 10), cual + "oculto recibió daño");
+                persona.setHealth(20);
+            }).thenWaitUntil(() -> ayuda.assertTrue(rey.accion() == MoonKing.EMERGER, "no emergió")).thenExecute(() -> {
+                double hay = rey.distanceTo(persona);
+                ayuda.assertTrue(lejos ? hay > 8.5 && hay < 18.5 : hay < 2.8, cual + "salió a " + hay);
+                ayuda.assertTrue(mundo.noCollision(rey), cual + "salió atascado");
+                persona.setHealth(20);
+                persona.invulnerableTime = 0;
+            }).thenWaitUntil(() -> ayuda.assertTrue(rey.accion() == (lejos ? MoonKing.LUNA : MoonKing.EMBOSCADA), "no avisó")).thenExecute(() -> {
+                ayuda.assertTrue(persona.getHealth() == 20, cual + "pegó sin avisar");
+                ayuda.assertTrue(rey.isPickable(), cual + "ya afuera, sigue intocable");
+            }).thenWaitUntil(() -> ayuda.assertTrue(rey.accion() == MoonKing.NADA, "no se recuperó")).thenExecute(() ->
+                ayuda.assertTrue(persona.getHealth() < 20 && persona.isAlive(), cual + "no golpeó: quedó con " + persona.getHealth()));
+        }
+        pasos.thenExecute(() -> {
+            rey.discard();
+            mundo.getServer().getPlayerList().remove(persona);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
+        }).thenSucceed();
+    }
+
     @GameTest(template = "vacio")
     public static void elEquipoPegaLoPrometido(GameTestHelper ayuda) {
         var espada = Mar.ESPADA_ECLIPSE.get().getDefaultInstance();
