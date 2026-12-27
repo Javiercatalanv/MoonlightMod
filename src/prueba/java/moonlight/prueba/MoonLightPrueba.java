@@ -107,6 +107,9 @@ public final class MoonLightPrueba {
     public static void alEclipseSoloLoHierenLasEstrellas(GameTestHelper ayuda) {
         var mundo = ayuda.getLevel();
         var altar = ayuda.absolutePos(BlockPos.ZERO).above(80);
+        // El Eclipse da vueltas y sale del trozo de la prueba: sin esto se quedaría congelado.
+        int trozoX = altar.getX() >> 4, trozoZ = altar.getZ() >> 4;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, true);
         ayuda.assertTrue(Eclipse.invocar(mundo, altar), "no apareció");
         ayuda.assertTrue(!Eclipse.invocar(mundo, altar), "aparecieron dos");
         ayuda.assertTrue(Islas.encendidos(mundo, altar) == 0, "no apagó las estrellas");
@@ -134,6 +137,7 @@ public final class MoonLightPrueba {
             var premios = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(40), o -> o.getItem().is(Mar.CORAZON.get()));
             ayuda.assertTrue(premios.size() == 1, "dejó " + premios.size() + " corazones");
             premios.forEach(ItemEntity::discard);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
             ayuda.succeed();
         });
     }
