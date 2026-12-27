@@ -351,15 +351,20 @@ public final class Vistas {
         enCastillo(0, 0, 41, 0, 1, 46, 20, "32b_antes");
         servidor((mundo, jugador) -> orden("tick rate 4"), 4);
         hundir(true);
-        fotoRey(moonlight.cielo.castillo.MoonKing.HUNDIRSE, 0.55, "39_se_hunde");
-        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 0);
-        fotoRey(moonlight.cielo.castillo.MoonKing.EMERGER, 0.4, "40_emerge");
-        fotoRey(moonlight.cielo.castillo.MoonKing.LUNA, 0.6, "41_luna");
-        fotoRey(moonlight.cielo.castillo.MoonKing.DISPARO, 0.35, "42_rayo");
-        fotoRey(moonlight.cielo.castillo.MoonKing.NADA, 0, "43_despues");
+        fotoRey(moonlight.cielo.castillo.MoonKing.HUNDIRSE, 0.55, 0, "39_se_hunde");
+        cliente(() -> juego.options.fov().set(36), 0);
+        fotoRey(moonlight.cielo.castillo.MoonKing.EMERGER, 0.45, 0, "40_emerge");
+        fotoRey(moonlight.cielo.castillo.MoonKing.LUNA, 0.5, 0, "41_luna");
+        cliente(() -> {
+            juego.options.fov().set(70);
+            juego.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }, 0);
+        fotoRey(moonlight.cielo.castillo.MoonKing.DISPARO, 0.4, 32, "42_rayo");
+        fotoRey(moonlight.cielo.castillo.MoonKing.NADA, 0, 0, "43_despues");
+        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         hundir(false);
-        fotoRey(moonlight.cielo.castillo.MoonKing.EMBOSCADA, 0.4, "44_emboscada");
-        fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, "45_tajo");
+        fotoRey(moonlight.cielo.castillo.MoonKing.EMBOSCADA, 0.4, 0, "44_emboscada");
+        fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, 0, "45_tajo");
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         servidor((mundo, jugador) -> orden("tick rate 20"), 10);
         servidor((mundo, jugador) -> {
@@ -395,11 +400,12 @@ public final class Vistas {
     }
 
     /** Una foto justo cuando el rey va en cierta parte de una acción, mirándolo de lado. */
-    private void fotoRey(int accion, double va, String nombre) {
+    private void fotoRey(int accion, double va, float corrido, String nombre) {
         pasos.add(new Paso(() -> {
             var rey = rey();
             if (rey == null) return false;
-            juego.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rey.position().add(0, 2, 0));
+            juego.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rey.position().add(0, 2.4, 0));
+            juego.player.setYRot(juego.player.getYRot() + corrido);
             return rey.accion() == accion && rey.avance(0) >= va;
         }, () -> Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre)), 0));
     }

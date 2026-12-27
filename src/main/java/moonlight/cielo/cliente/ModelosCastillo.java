@@ -248,9 +248,9 @@ final class ModelosCastillo {
                     cuadro(pose, pinceles, CHARCO, new Vec3(radio, 0, 0), new Vec3(0, 0, radio), Vec3.ZERO, 1);
                     pose.popPose();
                 }
-                case MoonKing.LUNA -> luna(pose, pinceles, 1.15F * (1 - (1 - va) * (1 - va)), Math.min(1, va * 3));
+                case MoonKing.LUNA -> luna(pose, pinceles, 1.4F * (1 - (1 - va) * (1 - va)), Math.min(1, va * 3));
                 case MoonKing.DISPARO -> {
-                    luna(pose, pinceles, 1.15F + 0.25F * (1 - va), 1 - va * va);
+                    luna(pose, pinceles, 1.4F + 0.3F * (1 - va), 1 - va * va);
                     var desde = new Vec3(0, MoonKing.ALTO_LUNA, 0);
                     var medio = quien.rayoHasta().subtract(desde).scale(0.5);
                     if (medio.lengthSqr() < 0.01) return;

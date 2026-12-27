@@ -24,7 +24,8 @@ final class PasoSombra {
     /** Con cuánta anticipación se mueve estando oculto, para que nadie lo vea deslizarse. */
     private static final int COLOCARSE = 6;
     /** En los últimos ticks del aviso ya no sigue a nadie: ese es el margen para esquivar. */
-    private static final int FIJA = 3;
+    private static final int FIJA_RAYO = 5;
+    private static final int FIJA_TAJO = 3;
     private static final int FILO = 3;
     private static final double ALCANCE_RAYO = 40;
 
@@ -93,7 +94,7 @@ final class PasoSombra {
                 if (reloj <= 0) pasar(MoonKing.RECUPERA);
             }
             case MoonKing.EMBOSCADA -> {
-                if (reloj > FIJA) encarar();
+                if (reloj > FIJA_TAJO) encarar();
                 if (reloj <= 0) {
                     pasar(MoonKing.RECUPERA);
                     filo = FILO;
@@ -182,7 +183,7 @@ final class PasoSombra {
 
     private void cargar(ServerLevel mundo) {
         var luna = luna();
-        if (reloj > FIJA && presa != null) {
+        if (reloj > FIJA_RAYO && presa != null) {
             encarar();
             mira = presa.getBoundingBox().getCenter().subtract(luna).normalize();
         }

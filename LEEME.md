@@ -66,6 +66,10 @@ Están separados por unos 400 bloques. Algunas ruinas guardan un mapa, y `/moonl
 Adentro hay Moon Knights con espada y con arco, y al fondo el trono: tocarlo despierta al Moon King. Deja un alma por
 persona. En la mesa de herrería, bloque lunar, pieza de selenita y alma dan la armadura del rey.
 
+Entre sus golpes, el rey a veces se hunde en su sombra (`castillo/PasoSombra.java`). Ahí nada lo toca. Sale en otro lado, y el
+azar decide mitad y mitad: lejos, con una luna sobre la cabeza que dispara un rayo (los pilares lo tapan), o detrás de alguien,
+con un tajo hacia adelante.
+
 Para que vuelva: los cuatro pedestales del crucero piden un corazón del Eclipse, un cristal del Eclipse, una insignia lunar
 y una selenita. Llenos, se toca el trono y hay que vencer dos oleadas de su guardia.
 
