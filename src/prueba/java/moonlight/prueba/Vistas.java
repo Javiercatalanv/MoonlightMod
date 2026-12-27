@@ -77,7 +77,7 @@ public final class Vistas {
     }
 
     private void abrirMundo() {
-        var ajustes = new LevelSettings("vistas", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+        var ajustes = new LevelSettings("vistas", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(),
             WorldDataConfiguration.DEFAULT);
         juego.createWorldOpenFlows().createFreshLevel("vistas", ajustes, new WorldOptions(20261227L, false, false),
             WorldPresets::createNormalWorldDimensions, juego.screen);
@@ -88,6 +88,7 @@ public final class Vistas {
             orden("gamerule doDaylightCycle false");
             orden("gamerule doWeatherCycle false");
             orden("weather clear");
+            orden("gamerule doMobSpawning false");
             base = jugador.blockPosition();
             // Un lugar parejo: el terreno del mundo no es lo que se mira aquí.
             for (var donde : BlockPos.betweenClosed(base.offset(-24, -8, -24), base.offset(24, 24, 24))) {
