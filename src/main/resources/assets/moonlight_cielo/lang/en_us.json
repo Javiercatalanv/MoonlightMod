@@ -38,6 +38,8 @@
   "mensaje.moonlight_cielo.altar_enciende": "The stars go out",
   "mensaje.moonlight_cielo.altar_ya_esta": "The Eclipse is already here",
   "mensaje.moonlight_cielo.eclipse_escudo": "Nothing touches it. Light the lanterns: %s of 4",
+  "mensaje.moonlight_cielo.eclipse_fase1": "The Eclipse rages: jump the wave",
+  "mensaje.moonlight_cielo.eclipse_fase2": "The Eclipse will not yield: final phase",
   "mensaje.moonlight_cielo.eclipse_vencido": "The Eclipse has fallen. The stars shine again.",
   "entity.moonlight_cielo.medusa_estelar": "Star Jellyfish",
   "entity.moonlight_cielo.zorro_lunar": "Moon Fox",

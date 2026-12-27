@@ -113,11 +113,24 @@ public final class MoonLightPrueba {
         var eclipse = mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(40)).getFirst();
         ayuda.assertTrue(!eclipse.hurt(mundo.damageSources().generic(), 10), "lo hirieron con las estrellas apagadas");
         Islas.faroles(mundo, altar, true);
-        ayuda.runAfterDelay(20, () -> {
-            ayuda.assertTrue(eclipse.debil(), "no se debilitó");
-            ayuda.assertTrue(eclipse.hurt(mundo.damageSources().generic(), 10), "débil, debe recibir daño");
-            eclipse.invulnerableTime = 0;
-            eclipse.hurt(mundo.damageSources().generic(), 100_000);
+        // Un golpe enorme por ronda: cada uno debe cerrar una fase, y solo el tercero lo vence.
+        for (int ronda = 0; ronda < 3; ronda++) {
+            int cual = ronda;
+            ayuda.runAfterDelay(20 + ronda * 40, () -> {
+                ayuda.assertTrue(eclipse.debil(), "no se debilitó en la ronda " + cual);
+                eclipse.invulnerableTime = 0;
+                ayuda.assertTrue(eclipse.hurt(mundo.damageSources().generic(), 100_000), "débil, debe recibir daño");
+                float queda = eclipse.getHealth() / eclipse.getMaxHealth();
+                ayuda.assertTrue(Math.abs(queda - (2 - cual) / 3F) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
+            });
+            if (ronda < 2) {
+                ayuda.runAfterDelay(40 + ronda * 40, () -> {
+                    ayuda.assertTrue(!eclipse.debil() && Islas.encendidos(mundo, altar) == 0, "al cambiar de fase debe apagar todo");
+                    Islas.faroles(mundo, altar, true);
+                });
+            }
+        }
+        ayuda.runAfterDelay(110, () -> {
             var premios = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(40), o -> o.getItem().is(Mar.CORAZON.get()));
             ayuda.assertTrue(premios.size() == 1, "dejó " + premios.size() + " corazones");
             premios.forEach(ItemEntity::discard);

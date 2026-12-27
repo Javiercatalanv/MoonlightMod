@@ -41,7 +41,9 @@ En un mundo creativo con trucos:
 2. Pon 12 marcos lunares en el suelo, alrededor de un hueco de 3 por 3, sin las esquinas.
 3. Toca un marco con un fragmento en la mano y entra al portal.
 4. Usa un bloque lunar en el altar para llamar al Eclipse. Mientras haya un farol apagado nada le hace daño:
-   enciéndelos los cuatro con la mano y baja, débil, por 18 segundos.
+   enciéndelos los cuatro con la mano y baja, débil, entre 13 y 10 segundos.
+   Tiene tres fases y no se puede saltar ninguna. Desde la segunda, los faroles se vuelven a apagar si se demoran
+   y sale una onda por el suelo que se esquiva saltando.
 5. En una mesa de herrería: bloque lunar, espada lunar y corazón del Eclipse.
 
 Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.

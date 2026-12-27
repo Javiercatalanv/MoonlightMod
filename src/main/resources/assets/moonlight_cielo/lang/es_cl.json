@@ -38,6 +38,8 @@
   "mensaje.moonlight_cielo.altar_enciende": "Las estrellas se apagan",
   "mensaje.moonlight_cielo.altar_ya_esta": "El Eclipse ya está aquí",
   "mensaje.moonlight_cielo.eclipse_escudo": "Nada lo toca. Enciende los faroles: %s de 4",
+  "mensaje.moonlight_cielo.eclipse_fase1": "El Eclipse se enfurece: salta la onda",
+  "mensaje.moonlight_cielo.eclipse_fase2": "El Eclipse no se rinde: es la última fase",
   "mensaje.moonlight_cielo.eclipse_vencido": "El Eclipse cayó. Las estrellas vuelven a encenderse.",
   "entity.moonlight_cielo.medusa_estelar": "Medusa estelar",
   "entity.moonlight_cielo.zorro_lunar": "Zorro lunar",

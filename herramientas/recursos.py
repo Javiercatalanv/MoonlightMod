@@ -232,6 +232,8 @@ T = {
     "mensaje.moonlight_cielo.altar_enciende": ("Las estrellas se apagan", "The stars go out"),
     "mensaje.moonlight_cielo.altar_ya_esta": ("El Eclipse ya está aquí", "The Eclipse is already here"),
     "mensaje.moonlight_cielo.eclipse_escudo": ("Nada lo toca. Enciende los faroles: %s de 4", "Nothing touches it. Light the lanterns: %s of 4"),
+    "mensaje.moonlight_cielo.eclipse_fase1": ("El Eclipse se enfurece: salta la onda", "The Eclipse rages: jump the wave"),
+    "mensaje.moonlight_cielo.eclipse_fase2": ("El Eclipse no se rinde: es la última fase", "The Eclipse will not yield: final phase"),
     "mensaje.moonlight_cielo.eclipse_vencido": ("El Eclipse cayó. Las estrellas vuelven a encenderse.", "The Eclipse has fallen. The stars shine again."),
     "entity.moonlight_cielo.medusa_estelar": ("Medusa estelar", "Star Jellyfish"),
     "entity.moonlight_cielo.zorro_lunar": ("Zorro lunar", "Moon Fox"),

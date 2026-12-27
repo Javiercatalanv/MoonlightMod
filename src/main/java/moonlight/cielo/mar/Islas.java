@@ -102,6 +102,21 @@ public final class Islas {
         return cuantos;
     }
 
+    /** Apaga uno al azar de los encendidos y dice cuál. */
+    static BlockPos apagarUno(ServerLevel mundo, BlockPos altar, RandomSource azar) {
+        var todos = faroles(altar);
+        int desde = azar.nextInt(todos.length);
+        for (int n = 0; n < todos.length; n++) {
+            var farol = todos[(desde + n) % todos.length];
+            var estado = mundo.getBlockState(farol);
+            if (estado.is(Mar.FAROL.get()) && estado.getValue(BlockStateProperties.LIT)) {
+                mundo.setBlock(farol, estado.setValue(BlockStateProperties.LIT, false), Block.UPDATE_ALL);
+                return farol;
+            }
+        }
+        return null;
+    }
+
     public static void faroles(ServerLevel mundo, BlockPos altar, boolean luz) {
         for (var farol : faroles(altar)) {
             var estado = mundo.getBlockState(farol);
