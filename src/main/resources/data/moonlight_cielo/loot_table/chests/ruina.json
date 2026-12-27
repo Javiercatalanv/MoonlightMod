@@ -210,6 +210,38 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "functions": [
+            {
+              "function": "minecraft:exploration_map",
+              "destination": "moonlight_cielo:en_mapas",
+              "decoration": "minecraft:mansion",
+              "zoom": 2,
+              "search_radius": 50,
+              "skip_existing_chunks": false
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "item.moonlight_cielo.mapa_castillo"
+              },
+              "target": "item_name"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

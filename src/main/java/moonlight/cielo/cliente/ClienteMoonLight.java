@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class ClienteMoonLight {
     public ClienteMoonLight(IEventBus bus, ModContainer mod) {
         Modelos.registrar(bus);
+        ModelosCastillo.registrar(bus);
         bus.addListener((RegisterDimensionSpecialEffectsEvent evento) -> evento.register(CieloMar.CUAL, new CieloMar()));
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);
         NeoForge.EVENT_BUS.register(Mirada.class);
@@ -67,6 +68,9 @@ public final class ClienteMoonLight {
                 .withStyle(ChatFormatting.AQUA));
         } else if (evento.getItemStack().is(EquipoLunar.SELENITA)) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.selenita", Math.round(Luna.MAXIMO_ARMADURA * 100)).withStyle(ChatFormatting.AQUA));
+            if (evento.getItemStack().is(EquipoLunar.REY)) {
+                evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.reinar").withStyle(ChatFormatting.GOLD));
+            }
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.planear").withStyle(ChatFormatting.LIGHT_PURPLE));
         } else if (evento.getItemStack().is(EquipoLunar.ARMADURA)) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.armadura", Math.round(Luna.proteccion(brillo) * 100))

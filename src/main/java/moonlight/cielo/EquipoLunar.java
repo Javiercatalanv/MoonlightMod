@@ -21,6 +21,7 @@ public final class EquipoLunar {
     public static final TagKey<Item> HERRAMIENTAS = TagKey.create(Registries.ITEM, MoonLightCielo.id("herramientas_lunares"));
     public static final TagKey<Item> ARMADURA = TagKey.create(Registries.ITEM, MoonLightCielo.id("armadura_lunar"));
     public static final TagKey<Item> SELENITA = TagKey.create(Registries.ITEM, MoonLightCielo.id("armadura_selenita"));
+    public static final TagKey<Item> REY = TagKey.create(Registries.ITEM, MoonLightCielo.id("armadura_rey"));
     private static final EquipmentSlot[] PARTES = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     /** Las que siempre rinden como en luna llena. */
@@ -49,6 +50,15 @@ public final class EquipoLunar {
         }
         if (completa(evento.getEntity(), SELENITA)) evento.setAmount(evento.getAmount() * (1 - Luna.MAXIMO_ARMADURA));
         else if (completa(evento.getEntity(), ARMADURA)) evento.setAmount(evento.getAmount() * (1 - Luna.proteccion(brillo)));
+    }
+
+    /** La armadura del rey completa da velocidad y fuerza mientras se lleva puesta. */
+    @SubscribeEvent
+    static void reinar(PlayerTickEvent.Post evento) {
+        var persona = evento.getEntity();
+        if (persona.level().isClientSide || persona.tickCount % 20 != 0 || !completa(persona, REY)) return;
+        persona.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 50, 0, true, false, true));
+        persona.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 50, 0, true, false, true));
     }
 
     /** Con la selenita completa, agacharse en el aire es planear. */

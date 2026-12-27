@@ -1,0 +1,27 @@
+{
+  "parent": "moonlight_cielo:castillo",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:alma_rey"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.rey"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.rey.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:alma_rey"
+          }
+        ]
+      }
+    }
+  }
+}

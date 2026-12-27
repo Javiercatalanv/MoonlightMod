@@ -11,12 +11,20 @@ import moonlight.cielo.Memoria;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.VigiaBloque;
+import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.castillo.MoonKing;
+import moonlight.cielo.castillo.MoonKnight;
+import moonlight.cielo.castillo.PedestalBloque;
+import moonlight.cielo.castillo.Ritual;
+import moonlight.cielo.castillo.TronoBloque;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.criatura.MedusaEstelar;
+import moonlight.cielo.mar.AltarBloque;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +35,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -138,6 +148,7 @@ public final class MoonLightPrueba {
         ayuda.runAfterDelay(110, () -> {
             var premios = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(40), o -> o.getItem().is(Mar.CORAZON.get()));
             ayuda.assertTrue(premios.size() == 1, "dejó " + premios.size() + " corazones");
+            ayuda.assertTrue(mundo.getBlockState(altar).getValue(AltarBloque.VENCIDO), "el altar no recuerda que lo vencieron");
             premios.forEach(ItemEntity::discard);
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
             ayuda.succeed();
@@ -202,16 +213,83 @@ public final class MoonLightPrueba {
         });
     }
 
+    /** De punta a punta: el rey cae en tres rondas, y para que vuelva hay que llenar los pedestales y vencer a la guardia. */
+    @GameTest(template = "vacio", timeoutTicks = 900)
+    public static void elMoonKingVuelveConOfrendas(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
+        int trozoX = trono.getX() >> 4, trozoZ = trono.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, true);
+        for (var donde : BlockPos.betweenClosed(trono.offset(-12, -1, -24), trono.offset(12, -1, 8))) {
+            mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        }
+        mundo.setBlockAndUpdate(trono, Castillos.TRONO.get().defaultBlockState());
+        for (int n = 0; n < 4; n++) {
+            mundo.setBlockAndUpdate(trono.offset(n % 2 == 0 ? -5 : 5, 0, n < 2 ? -13 : -20),
+                Castillos.PEDESTAL.get().defaultBlockState().setValue(PedestalBloque.PIDE, n));
+        }
+        var rey = MoonKing.invocar(mundo, trono);
+        float[] quedan = {0.6F, 0.25F, 0};
+        for (int ronda = 0; ronda < 3; ronda++) {
+            int cual = ronda;
+            ayuda.runAfterDelay(10 + ronda * 60, () -> {
+                rey.invulnerableTime = 0;
+                rey.hurt(mundo.damageSources().generic(), 100_000);
+                float queda = rey.getHealth() / rey.getMaxHealth();
+                ayuda.assertTrue(Math.abs(queda - quedan[cual]) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
+            });
+        }
+        ayuda.runAfterDelay(160, () -> {
+            var zona = new AABB(trono).inflate(40);
+            var almas = mundo.getEntitiesOfClass(ItemEntity.class, zona, o -> o.getItem().is(Castillos.ALMA.get()));
+            ayuda.assertTrue(almas.size() == 1, "dejó " + almas.size() + " almas");
+            ayuda.assertTrue(mundo.getBlockState(trono).getValue(TronoBloque.VENCIDO), "el trono no recuerda que lo vencieron");
+            ayuda.assertTrue(!mundo.getEntitiesOfClass(MoonKnight.class, zona).isEmpty(), "no llamó a sus soldados");
+            mundo.getEntitiesOfClass(MoonKnight.class, zona).forEach(MoonKnight::discard);
+            almas.forEach(ItemEntity::discard);
+            // Las ofrendas, una por una, con la mano.
+            var persona = ayuda.makeMockPlayer(GameType.SURVIVAL);
+            for (int n = 0; n < 4; n++) {
+                var donde = trono.offset(n % 2 == 0 ? -5 : 5, 0, n < 2 ? -13 : -20);
+                persona.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PedestalBloque.ofrenda(n)));
+                mundo.getBlockState(donde).useItemOn(persona.getMainHandItem(), mundo, persona, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(donde), Direction.UP, donde, false));
+                ayuda.assertTrue(mundo.getBlockState(donde).getValue(PedestalBloque.LLENO) && persona.getMainHandItem().isEmpty(), "no aceptó la ofrenda " + n);
+            }
+            Ritual.guardia(mundo, trono, java.util.stream.IntStream.range(0, 4).mapToObj(n -> trono.offset(n % 2 == 0 ? -5 : 5, 0, n < 2 ? -13 : -20)).toList());
+        });
+        // Sin nadie cerca la guardia se retira, y las ofrendas quedan.
+        ayuda.runAfterDelay(460, () -> {
+            ayuda.assertTrue(!Ritual.hay(trono), "la guardia sigue esperando a nadie");
+            ayuda.assertTrue(mundo.getBlockState(trono.offset(5, 0, -13)).getValue(PedestalBloque.LLENO), "se perdieron las ofrendas");
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
+            ayuda.succeed();
+        });
+    }
+
+    @GameTest(template = "vacio")
+    public static void elEquipoPegaLoPrometido(GameTestHelper ayuda) {
+        var espada = Mar.ESPADA_ECLIPSE.get().getDefaultInstance();
+        double[] suma = {1};
+        espada.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (atributo, cambio) -> {
+            if (atributo.is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) suma[0] += cambio.amount();
+        });
+        double total = suma[0] * (1 + moonlight.cielo.logica.Luna.mejora(moonlight.cielo.EquipoLunar.brillo(espada, ayuda.getLevel())));
+        ayuda.assertTrue(Math.abs(total - 12) < 0.01, "la espada del Eclipse hace " + total);
+        ayuda.assertTrue(Registro.PECHERA_REY.get().getDefaultInstance().is(moonlight.cielo.EquipoLunar.REY), "la pechera no cuenta como del rey");
+        ayuda.succeed();
+    }
+
     /** Un error en un JSON no detiene el juego: solo desaparece la receta. Por eso se cuentan. */
     @GameTest(template = "vacio")
     public static void lasRecetasYElBotinCargan(GameTestHelper ayuda) {
         var servidor = ayuda.getLevel().getServer();
         long recetas = servidor.getRecipeManager().getRecipes().stream()
             .filter(receta -> receta.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(recetas == 22, "cargaron " + recetas + " recetas de 22");
+        ayuda.assertTrue(recetas == 28, "cargaron " + recetas + " recetas de 28");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(logros == 9, "cargaron " + logros + " logros de 9");
+        ayuda.assertTrue(logros == 12, "cargaron " + logros + " logros de 12");
         var crecido = Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(CristalBloque.EDAD, 2);
         var suelta = net.minecraft.world.level.block.Block.getDrops(crecido, ayuda.getLevel(), ayuda.absolutePos(BlockPos.ZERO), null);
         ayuda.assertTrue(suelta.stream().anyMatch(o -> o.is(Registro.ESQUIRLA_CRISTAL.get())), "el cristal crecido no suelta esquirlas");

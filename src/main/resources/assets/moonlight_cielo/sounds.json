@@ -1,4 +1,16 @@
 {
+  "rey": {
+    "subtitle": "subtitulo.moonlight_cielo.rey",
+    "sounds": [
+      "moonlight_cielo:rey"
+    ]
+  },
+  "tajo": {
+    "subtitle": "subtitulo.moonlight_cielo.tajo",
+    "sounds": [
+      "moonlight_cielo:tajo"
+    ]
+  },
   "grieta": {
     "subtitle": "subtitulo.moonlight_cielo.grieta",
     "sounds": [

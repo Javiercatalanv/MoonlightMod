@@ -8,6 +8,8 @@ import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Red;
 import moonlight.cielo.Registro;
 import moonlight.cielo.TelescopioBloque;
+import moonlight.cielo.castillo.CastilloPieza;
+import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.mar.Islas;
 import moonlight.cielo.mar.Mar;
@@ -52,6 +54,7 @@ public final class Vistas {
     private boolean empezo;
     private int espera = 40;
     private static BlockPos base;
+    private static CastilloPieza castillo;
 
     public Vistas() {
         if (System.getProperty("moonlight.vistas") != null) NeoForge.EVENT_BUS.addListener(this::tick);
@@ -271,10 +274,104 @@ public final class Vistas {
             if (una != null) jugador.teleportTo(mar, una.getX() + 0.5, una.getY() + 5, una.getZ() - 9.5, 0, 28);
         }, 200);
         foto("21_ruina");
+        // El ritual del Eclipse, con cristales puestos a mano.
+        servidor((mundo, jugador) -> {
+            for (var lado : Direction.Plane.HORIZONTAL) {
+                mundo.getServer().getLevel(Mar.LLAVE).setBlockAndUpdate(Islas.ALTAR.relative(lado, 4), Mar.CRISTAL_ECLIPSE.get().defaultBlockState());
+            }
+            jugador.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }, 5);
+        enMar(0, 64.1, 40, 0, -8, "22_cristales");
+        servidor((mundo, jugador) -> {
+            jugador.teleportTo(jugador.serverLevel(), 0.5, 64.1, 47.5, 0, 30);
+            System.out.println("ALTAR VENCIDO " + jugador.serverLevel().getBlockState(Islas.ALTAR));
+        }, 30);
+        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+            Vec3.atCenterOf(Islas.ALTAR), Direction.NORTH, Islas.ALTAR, false)), 5);
+        servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.1, 37.5, 0, -14), 78);
+        foto("23_ritual");
+        servidor((mundo, jugador) -> {}, 140);
+        servidor((mundo, jugador) -> {
+            for (var e : jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.mar.Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
+                System.out.println("VOLVIO EL ECLIPSE");
+                e.discard();
+            }
+        }, 10);
+        // El castillo, donde el mundo lo haya puesto.
+        servidor((mundo, jugador) -> {
+            long antes = System.nanoTime();
+            castillo = Castillos.cercano(jugador.serverLevel(), Islas.ALTAR);
+            System.out.println("CASTILLO " + (castillo == null ? "no hay" : castillo.lugar(0, 0, 0)) + " en " + (System.nanoTime() - antes) / 1_000_000 + " ms");
+        }, 20);
+        enCastillo(-46, 34, -52, 34, 8, 20, 400, "24_castillo");
+        enCastillo(0, 3, -26, 0, 24, 2, 100, "25_fachada");
+        enCastillo(66, 34, 74, 0, 20, 30, 200, "26_costado");
+        enCastillo(0, 2, 4, 0, 9, 40, 100, "27_nave");
+        enCastillo(0, 4, 38, 0, 7, 64, 60, "28_trono");
+        enCastillo(11, 1, 9, 9, 4, 30, 60, "29_lateral");
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            var zona = new net.minecraft.world.phys.AABB(castillo.lugar(0, 0, 31)).inflate(70);
+            System.out.println("SOLDADOS " + mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).size());
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+            for (int n = -1; n <= 1; n++) {
+                var soldado = Criaturas.CABALLERO.get().create(mar);
+                soldado.armar(n == 1);
+                soldado.setNoAi(true);
+                var pie = castillo.lugar(n * 2, 0, 20);
+                soldado.moveTo(pie.getX() + 0.5, pie.getY(), pie.getZ() + 0.5, castillo.haciaAdentro() + 180, 0);
+                soldado.setYBodyRot(castillo.haciaAdentro() + 180);
+                soldado.setYHeadRot(castillo.haciaAdentro() + 180);
+                mar.addFreshEntity(soldado);
+            }
+        }, 20);
+        enCastillo(0, 0, 16, 0, 1, 20, 40, "30_moon_knights");
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            jugador.setGameMode(GameType.CREATIVE);
+            moonlight.cielo.castillo.MoonKing.invocar(mar, castillo.lugar(0, 3, 63));
+        }, 5);
+        enCastillo(0, 1, 53, 0, 3, 60, 12, "31_moon_king");
+        servidor((mundo, jugador) -> {
+            for (var rey : jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60))) {
+                rey.setNoAi(true);
+                var pie = castillo.lugar(0, 0, 46);
+                rey.moveTo(pie.getX() + 0.5, pie.getY(), pie.getZ() + 0.5, castillo.haciaAdentro() + 150, 0);
+                rey.setYBodyRot(castillo.haciaAdentro() + 150);
+                rey.setYHeadRot(castillo.haciaAdentro() + 165);
+            }
+        }, 10);
+        enCastillo(0, 1, 41, 0, 1, 46, 40, "32_moon_king_cerca");
+        servidor((mundo, jugador) -> {
+            jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
+            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_REY.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_REY.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_REY.get().getDefaultInstance());
+            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_REY.get().getDefaultInstance());
+            jugador.setItemInHand(InteractionHand.MAIN_HAND, Mar.ESPADA_ECLIPSE.get().getDefaultInstance());
+        }, 20);
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 20);
+        enCastillo(0, 0, 30, 0, 1, 10, 30, "33_armadura_rey");
+        servidor((mundo, jugador) -> System.out.println("EFECTOS " + jugador.getActiveEffects()), 5);
+        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 5);
         // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
         servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
         servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "
             + jugador.blockPosition().distManhattan(base.offset(14, 0, 0)) + " bloques del portal"), 10);
+    }
+
+    /** De pie en un lugar del plano, mirando a otro. */
+    private void enCastillo(double x, double y, double z, double hx, double hy, double hz, int espera, String nombre) {
+        servidor((mundo, jugador) -> {
+            var aqui = Vec3.atBottomCenterOf(castillo.lugar((int) x, (int) y, (int) z));
+            var alla = Vec3.atCenterOf(castillo.lugar((int) hx, (int) hy, (int) hz)).subtract(aqui.add(0, 1.62, 0));
+            float giro = (float) Math.toDegrees(Math.atan2(alla.z, alla.x)) - 90;
+            float altura = (float) -Math.toDegrees(Math.atan2(alla.y, Math.hypot(alla.x, alla.z)));
+            jugador.getAbilities().flying = true;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(mundo.getServer().getLevel(Mar.LLAVE), aqui.x, aqui.y, aqui.z, giro, altura);
+        }, espera);
+        foto(nombre);
     }
 
     private void enMar(double x, double y, double z, float giro, float altura, String nombre) {

@@ -3,6 +3,10 @@
     "moonlight_cielo:casco_selenita",
     "moonlight_cielo:pechera_selenita",
     "moonlight_cielo:pantalones_selenita",
-    "moonlight_cielo:botas_selenita"
+    "moonlight_cielo:botas_selenita",
+    "moonlight_cielo:casco_rey",
+    "moonlight_cielo:pechera_rey",
+    "moonlight_cielo:pantalones_rey",
+    "moonlight_cielo:botas_rey"
   ]
 }

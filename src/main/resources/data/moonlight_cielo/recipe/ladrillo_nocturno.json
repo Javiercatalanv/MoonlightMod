@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "lll",
+    "lrl",
+    "lll"
+  ],
+  "key": {
+    "l": {
+      "item": "moonlight_cielo:ladrillo_lunar"
+    },
+    "r": {
+      "item": "moonlight_cielo:roca_cometa"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:ladrillo_nocturno",
+    "count": 8
+  }
+}

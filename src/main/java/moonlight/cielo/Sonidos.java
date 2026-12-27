@@ -23,6 +23,9 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> RAYO = sonido("rayo");
     public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_CAE = sonido("eclipse_cae");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> REY = sonido("rey");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TAJO = sonido("tajo");
+
     private Sonidos() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> sonido(String nombre) {

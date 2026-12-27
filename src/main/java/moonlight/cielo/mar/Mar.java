@@ -70,6 +70,11 @@ public final class Mar {
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().noOcclusion().strength(0.2F).randomTicks()
             .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.DESTROY).lightLevel(estado -> 3 * estado.getValue(ArbustoBloque.EDAD)));
 
+    public static final DeferredBlock<CristalEclipseBloque> CRISTAL_ECLIPSE = Registro.BLOQUES.registerBlock("cristal_eclipse", CristalEclipseBloque::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noOcclusion().strength(1.5F, 6F).sound(SoundType.AMETHYST)
+            .lightLevel(estado -> 11));
+
+    public static final DeferredItem<BlockItem> CRISTAL_ECLIPSE_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(CRISTAL_ECLIPSE);
     public static final DeferredItem<BlockItem> MINERAL_SELENITA_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(MINERAL_SELENITA);
     public static final DeferredItem<BlockItem> ARBUSTO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(ARBUSTO);
     public static final DeferredItem<Item> SELENITA = Registro.OBJETOS.registerSimpleItem("selenita", new Item.Properties().rarity(Rarity.RARE));
@@ -88,8 +93,8 @@ public final class Mar {
     public static final DeferredItem<Item> CORAZON = Registro.OBJETOS.registerSimpleItem("corazon_eclipse",
         new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
-    /** Para ella siempre hay luna llena. */
-    private static final Tier ECLIPSE = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2400, 9F, 4.5F, 20,
+    /** Con la espada, 10 de daño: siempre con luna llena, llega a 12. */
+    public static final Tier ECLIPSE = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2400, 9F, 6F, 20,
         () -> Ingredient.of(Registro.LINGOTE_LUNAR.get()));
     public static final DeferredItem<SwordItem> ESPADA_ECLIPSE = Registro.OBJETOS.registerItem("espada_eclipse",
         p -> new SwordItem(ECLIPSE, p.rarity(Rarity.EPIC).fireResistant().attributes(SwordItem.createAttributes(ECLIPSE, 3, -2.4F))));

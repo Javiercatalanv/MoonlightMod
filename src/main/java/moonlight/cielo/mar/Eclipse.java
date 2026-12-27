@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -88,9 +89,13 @@ public final class Eclipse extends Monster {
             .add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.FOLLOW_RANGE, 48);
     }
 
+    static boolean hay(ServerLevel mundo, BlockPos altar) {
+        return !mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(64)).isEmpty();
+    }
+
     /** Falso si ya hay uno peleando ahí. */
     public static boolean invocar(ServerLevel mundo, BlockPos altar) {
-        if (!mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(64)).isEmpty()) return false;
+        if (hay(mundo, altar)) return false;
         var eclipse = Criaturas.ECLIPSE.get().create(mundo);
         if (eclipse == null) return false;
         Islas.arena(mundo, altar);
@@ -318,7 +323,11 @@ public final class Eclipse extends Monster {
         super.die(origen);
         if (!(level() instanceof ServerLevel mundo)) return;
         var personas = cerca(64);
-        if (altar != null) Islas.faroles(mundo, altar, true);
+        if (altar != null) {
+            Islas.faroles(mundo, altar, true);
+            var estado = mundo.getBlockState(altar);
+            if (estado.is(Mar.ALTAR.get())) mundo.setBlock(altar, estado.setValue(AltarBloque.VENCIDO, true), Block.UPDATE_ALL);
+        }
         mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE_CAE.get(), SoundSource.HOSTILE, 6F, 1F);
         mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 300, 1, 1, 1, 0.4);
         // Un corazón por cada persona que peleó, aunque haya ganado un solo golpe.

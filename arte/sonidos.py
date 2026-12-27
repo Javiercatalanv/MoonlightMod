@@ -59,3 +59,8 @@ x = t(7); coro = sum(np.sin(2 * np.pi * f * x + 1.5 * np.sin(x * (2 + i * .3))) 
 todo = eco(suma((0, sube * 1.3), (0, trizas * 2), (2.4, golpe), (2.4, vidrio(0, 90, 1.6) * 1.5), (2.7, coro * 2)))
 guarda("grieta", np.tanh(todo / np.abs(todo).max() * 4.5), .98)  # comprimido: debe oírse sobre cualquier cosa
 x = t(1.1); guarda("vigia", eco(baja(260, 1500, 1.1) * np.exp(-x * 2.6) * .7 + ruido(1.1, (5000, 700)) * np.exp(-x * 4)), .85)
+
+# El rey: un cuerno hondo con campana. El tajo: aire cortado
+x = t(3.2); cuerno = sum(a * np.sin(2 * np.pi * 73.4 * k * x + .6 * np.sin(x * 5)) for k, a in ((1, 1), (2, .7), (3, .5), (4, .28), (5, .16))) * np.clip(x / .25, 0, 1) * np.exp(-np.clip(x - 1.2, 0, None) * 1.8)
+guarda("rey", eco(suma((0, cuerno), (.1, nota(293.7, 2.6, 1.6, ((1, .5), (2.76, .35), (5.4, .2), (8.9, .1)))))), .95)
+x = t(.7); guarda("tajo", eco(ruido(.7, (6000, 900)) * np.sin(np.pi * x / .7) ** 2 + .4 * baja(1400, 240, .7) * np.exp(-x * 5)), .85)

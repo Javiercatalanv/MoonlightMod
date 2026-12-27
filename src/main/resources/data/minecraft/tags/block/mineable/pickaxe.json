@@ -9,6 +9,8 @@
     "moonlight_cielo:ladrillo_lunar",
     "moonlight_cielo:marco_lunar",
     "moonlight_cielo:vigia_estelar",
-    "moonlight_cielo:mineral_selenita"
+    "moonlight_cielo:mineral_selenita",
+    "moonlight_cielo:ladrillo_nocturno",
+    "moonlight_cielo:cristal_eclipse"
   ]
 }

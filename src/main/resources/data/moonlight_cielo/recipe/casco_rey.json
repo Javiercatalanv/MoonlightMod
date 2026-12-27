@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "moonlight_cielo:bloque_lunar"
+  },
+  "base": {
+    "item": "moonlight_cielo:casco_selenita"
+  },
+  "addition": {
+    "item": "moonlight_cielo:alma_rey"
+  },
+  "result": {
+    "id": "moonlight_cielo:casco_rey",
+    "count": 1
+  }
+}

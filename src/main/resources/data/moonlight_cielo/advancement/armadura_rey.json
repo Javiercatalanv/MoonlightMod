@@ -1,0 +1,36 @@
+{
+  "parent": "moonlight_cielo:rey",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:pechera_rey"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.armadura_rey"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.armadura_rey.texto"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "tiene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:casco_rey"
+          },
+          {
+            "items": "moonlight_cielo:pechera_rey"
+          },
+          {
+            "items": "moonlight_cielo:pantalones_rey"
+          },
+          {
+            "items": "moonlight_cielo:botas_rey"
+          }
+        ]
+      }
+    }
+  }
+}

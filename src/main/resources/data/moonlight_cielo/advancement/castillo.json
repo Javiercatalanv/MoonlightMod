@@ -1,0 +1,33 @@
+{
+  "parent": "moonlight_cielo:mar",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:ladrillo_nocturno"
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.castillo"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.castillo.texto"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "logra": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "moonlight_cielo:castillo"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

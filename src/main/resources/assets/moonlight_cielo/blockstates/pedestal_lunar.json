@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lleno=true": {
+      "model": "moonlight_cielo:block/pedestal_lunar_lleno"
+    },
+    "lleno=false": {
+      "model": "moonlight_cielo:block/pedestal_lunar"
+    }
+  }
+}

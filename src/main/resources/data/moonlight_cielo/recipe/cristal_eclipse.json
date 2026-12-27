@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ese",
+    "efe",
+    "rrr"
+  ],
+  "key": {
+    "e": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    "s": {
+      "item": "moonlight_cielo:selenita"
+    },
+    "f": {
+      "item": "moonlight_cielo:fragmento_cometa"
+    },
+    "r": {
+      "item": "moonlight_cielo:roca_cometa"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:cristal_eclipse",
+    "count": 1
+  }
+}

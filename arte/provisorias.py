@@ -243,6 +243,55 @@ def tenir(de, a):
 for de, a in (("casco_lunar", "casco"), ("pechera_lunar", "pechera"), ("pantalones_lunares", "pantalones"), ("botas_lunares", "botas")): tenir(f"item/{de}", f"item/{a}_selenita")
 for n in (1, 2): tenir(f"models/armor/lunar_layer_{n}", f"models/armor/selenita_layer_{n}")
 
+# Castillo
+nocturno = Image.new("RGBA", (16, 16)); az = random.Random(9)
+for y in range(16):
+    for x in range(16):
+        fila, corrido = y // 4, (x + (y // 4 % 2) * 4) % 8
+        nocturno.putpixel((x, y), P["n" if y % 4 == 3 or corrido == 7 else "a" if y % 4 == 0 and corrido < 6 else "v" if az.random() < .09 else "m"])
+guardar("block/ladrillo_nocturno", nocturno)
+def losa(centro, borde):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            o = min(x, y, 15 - x, 15 - y); r = math.hypot(x - 7.5, y - 7.5)
+            im.putpixel((x, y), P["a" if o == 0 else borde if o < 3 else "b" if o == 3 else centro if r < 3.6 else "c" if (x + y) % 6 else "h"])
+    return im
+guardar("block/pedestal_lunar", losa("m", "h")); guardar("block/pedestal_lunar_lleno", losa("w", "s")); guardar("block/pedestal_lunar_lado", losa("a", "c"))
+trono = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        grande, chica = math.hypot(x - 7.5, y - 7.5), math.hypot(x - 10, y - 6)
+        trono.putpixel((x, y), P["n" if min(x, y, 15 - x, 15 - y) == 0 else "s" if grande < 5.4 and chica > 4.2 else "a" if (x * 3 + y) % 7 == 0 else "m"])
+guardar("block/trono_lunar", trono)
+mapa("block/cristal_eclipse", ["nnnnnnnnnnnnnnnn"] + ["n" + "".join("rVlrvVrs"[(x * 2 + y * 3 + (x * y) % 3) % 8] for x in range(14)) + "n" for y in range(14)] + ["nnnnnnnnnnnnnnnn"])
+mapa("item/insignia_lunar", dibujo("  nnnnnnnn", " nbccccccbn", " ncmmmmmmcn", " ncmmssmmcn", " ncmsnmmmcn", " ncmsnmmmcn", " ncmmssmmcn", " nbcmmmmcbn", "  nbcmmcbn", "   nbccbn", "    nbbn", "     nn"))
+alma = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        r = math.hypot(x - 7.5, (y - 9) * 1.0); cola = abs(x - 7.5 - 1.6 * math.sin(y * .8)) < max(0, (y - 0) * .42) and y < 8
+        c = "w" if r < 2 else "s" if r < 3.2 else "h" if r < 4.4 else "c" if r < 5.4 else "n" if r < 6.4 else None
+        if cola and r >= 4.4: c = "h" if (x + y) % 3 == 0 else "c"
+        if c: alma.putpixel((x, y), P[c])
+guardar("item/alma_rey", alma)
+mandoble = Image.new("RGBA", (32, 32))
+for i in range(23):
+    for d in range(-3, 4):
+        x, y = 8 + i + (d + 1) // 2, 23 - i + d // 2
+        ancho = 3 if i < 18 else 21 - i
+        if abs(d) <= ancho and 0 <= x < 32 and 0 <= y < 32: mandoble.putpixel((x, y), P["n" if abs(d) == ancho else "w" if d < 0 else "s" if d == 0 else "c"])
+for i in range(8):
+    for d, c in ((0, "V"), (1, "v")):
+        if 0 <= 8 - i and 24 + i + d < 32: mandoble.putpixel((8 - i, 23 + i + d), P[c])
+for a in range(-7, 8):   # la guarda, una luna abierta hacia la hoja
+    x, y = 8 + a + abs(a) // 3, 23 + a - abs(a) // 3
+    for k in (0, 1):
+        if 0 <= x + k < 32 and 0 <= y < 32: mandoble.putpixel((x + k, y), P["s" if k == 0 else "b"])
+guardar("item/mandoble_rey", mandoble)
+tonos = {P["w"]: P["w"], P["h"]: P["s"], P["c"]: P["b"], P["b"]: P["a"], P["a"]: P["m"], P["m"]: P["n"]}
+for de, a in (("casco_lunar", "casco"), ("pechera_lunar", "pechera"), ("pantalones_lunares", "pantalones"), ("botas_lunares", "botas")): tenir(f"item/{de}", f"item/{a}_rey")
+for n in (1, 2): tenir(f"models/armor/lunar_layer_{n}", f"models/armor/rey_layer_{n}")
+
 def luna(u, v):
     x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y); R = .62
     crateres = [(-.2, -.22, .17), (.18, .1, .22), (-.1, .32, .12), (.3, -.28, .1), (-.38, .08, .09), (.02, -.42, .08), (.36, .34, .08), (-.32, .34, .07)]

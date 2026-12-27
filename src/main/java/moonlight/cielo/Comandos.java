@@ -1,6 +1,7 @@
 package moonlight.cielo;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
@@ -55,6 +56,18 @@ public final class Comandos {
                 if (mar == null) return 0;
                 Islas.preparar(mar);
                 return Eclipse.invocar(mar, Islas.ALTAR) ? 1 : 0;
+            }))
+            .then(Commands.literal("castillo").requires(quien -> quien.hasPermission(2)).executes(contexto -> {
+                var jugador = contexto.getSource().getPlayerOrException();
+                var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);
+                if (mar == null) return 0;
+                if (jugador.level().dimension() == Level.OVERWORLD) jugador.setData(Registro.REGRESO, jugador.blockPosition());
+                var desde = jugador.level() == mar ? jugador.blockPosition() : Islas.ALTAR;
+                var castillo = Castillos.cercano(mar, desde);
+                if (castillo == null) return 0;
+                var entrada = castillo.lugar(0, 0, -14);
+                jugador.teleportTo(mar, entrada.getX() + 0.5, entrada.getY(), entrada.getZ() + 0.5, castillo.haciaAdentro(), 0);
+                return 1;
             }))
             .then(Commands.literal("hilo")
                 .then(Commands.literal("aceptar").executes(c -> HiloRojo.aceptar(c.getSource().getPlayerOrException()) ? 1 : 0))

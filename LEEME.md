@@ -55,13 +55,29 @@ de cristal: cada disparo gasta una y caben 8. Agachado se ponen todas de una vez
 Solo ahí hay fruta estelar, que hace saltar alto, caer lento y domestica a un zorro a la primera, y selenita: en
 una mesa de herrería, lingote lunar, pieza de armadura lunar y selenita.
 
+### Que vuelva el Eclipse
+
+La primera vez basta el bloque lunar. Después de vencerlo hay que poner **cuatro cristales del Eclipse** a cuatro bloques
+del altar, uno por lado, y tocar el altar.
+
+### Los castillos
+
+Están separados por unos 400 bloques. Algunas ruinas guardan un mapa, y `/moonlight castillo` lleva al más cercano.
+Adentro hay Moon Knights con espada y con arco, y al fondo el trono: tocarlo despierta al Moon King. Deja un alma por
+persona. En la mesa de herrería, bloque lunar, pieza de selenita y alma dan la armadura del rey.
+
+Para que vuelva: los cuatro pedestales del crucero piden un corazón del Eclipse, un cristal del Eclipse, una insignia lunar
+y una selenita. Llenos, se toca el trono y hay que vencer dos oleadas de su guardia.
+
+El plano está en `logica/Catedral.java`. Se mira sin Minecraft con `java -cp /tmp/logica VistaCastillo`.
+
 Caer al vacío no mata: devuelve a la isla de llegada con un poco de daño.
 
 ## Comandos
 
 - `/moonlight`: en qué noche va.
 - `/moonlight hilo aceptar` y `cortar`.
-- Para administradores: `/moonlight noche <n>`, `/moonlight caida`, `/moonlight mar` y `/moonlight eclipse`.
+- Para administradores: `/moonlight noche <n>`, `/moonlight caida`, `/moonlight mar`, `/moonlight eclipse` y `/moonlight castillo`.
 
 ## Ajustes
 
@@ -75,6 +91,7 @@ Lo que un cráter puede romper está en la etiqueta de bloques `crater_reemplaza
 | `src/main/java/moonlight/cielo` | El mod |
 | `.../logica` | Cuentas que no dependen de Minecraft |
 | `.../criatura` | Medusa, zorro y sombra |
+| `.../castillo` | Los castillos, los Moon Knights, el Moon King y los rituales |
 | `.../mar` | La dimensión, el portal, las ruinas y el Eclipse |
 | `.../cliente` | Los cielos, los modelos y la pantalla del observatorio |
 | `src/prueba` | Pruebas dentro de Minecraft. No van en el mod |

@@ -12,7 +12,7 @@ fragmentos caen al mundo. No tiene conexión con Aurora.
 
 ## Estado
 
-**Todas las etapas están escritas y juntas en `main`** (versión 1.0.0-beta.3). Compilan, pasan las pruebas dentro de
+**Todas las etapas están escritas y juntas en `main`** (versión 1.0.0-beta.4). Compilan, pasan las pruebas dentro de
 un servidor y se revisaron en capturas de un Minecraft real (rama `capturas`).
 
 **Falta jugarlas entre varias personas:** el hilo rojo entre dos, la pelea con el Eclipse, el equilibrio, el
@@ -30,6 +30,7 @@ rendimiento en el servidor y cómo se ve con shaders. Con eso se decide qué cam
 - La recompensa es el corazón del Eclipse, uno por persona, que convierte la espada lunar en la del Eclipse.
 - Se sumaron por pedido del grupo: la grieta por la que entra el cometa, el vigía estelar, la fruta estelar y la
   selenita con su armadura.
+- También por pedido del grupo: castillos con Moon Knights y el Moon King, su armadura, y rituales para que vuelvan los jefes.
 - La prueba con shaders (1.4) sigue pendiente.
 
 La lista exacta de texturas es `arte/lista.json`, y manda sobre las tablas de más abajo.

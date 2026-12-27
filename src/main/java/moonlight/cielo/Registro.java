@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
@@ -141,6 +142,17 @@ public final class Registro {
         armadura("pantalones_selenita", ARMADURA_SELENITA, ArmorItem.Type.LEGGINGS, 40);
     public static final DeferredItem<ArmorItem> BOTAS_SELENITA = armadura("botas_selenita", ARMADURA_SELENITA, ArmorItem.Type.BOOTS, 40);
 
+    public static final Holder<ArmorMaterial> ARMADURA_REY = MATERIALES.register("rey", () -> new ArmorMaterial(
+        new EnumMap<>(Map.of(ArmorItem.Type.BOOTS, 4, ArmorItem.Type.LEGGINGS, 7, ArmorItem.Type.CHESTPLATE, 9,
+            ArmorItem.Type.HELMET, 4, ArmorItem.Type.BODY, 14)),
+        22, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Mar.SELENITA.get()),
+        List.of(new ArmorMaterial.Layer(MoonLightCielo.id("rey"))), 4F, 0.1F));
+
+    public static final DeferredItem<ArmorItem> CASCO_REY = armadura("casco_rey", ARMADURA_REY, ArmorItem.Type.HELMET, 48);
+    public static final DeferredItem<ArmorItem> PECHERA_REY = armadura("pechera_rey", ARMADURA_REY, ArmorItem.Type.CHESTPLATE, 48);
+    public static final DeferredItem<ArmorItem> PANTALONES_REY = armadura("pantalones_rey", ARMADURA_REY, ArmorItem.Type.LEGGINGS, 48);
+    public static final DeferredItem<ArmorItem> BOTAS_REY = armadura("botas_rey", ARMADURA_REY, ArmorItem.Type.BOOTS, 48);
+
     public static final Supplier<AttachmentType<Observador>> OBSERVADOR = ADJUNTOS.register("observador",
         () -> AttachmentType.builder(() -> Observador.NUEVO).serialize(Observador.CODEC).copyOnDeath().build());
 
@@ -152,7 +164,8 @@ public final class Registro {
         PESTANAS.register("todo", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.moonlight_cielo"))
             .icon(() -> FRAGMENTO_COMETA.get().getDefaultInstance())
-            .displayItems((datos, salida) -> OBJETOS.getEntries().forEach(objeto -> salida.accept(objeto.get())))
+            .displayItems((datos, salida) -> OBJETOS.getEntries().stream().filter(objeto -> objeto != Castillos.MANDOBLE)
+                .forEach(objeto -> salida.accept(objeto.get())))
             .build());
     }
 
@@ -168,6 +181,7 @@ public final class Registro {
 
     static void registrar(IEventBus bus) {
         Mar.registrar(bus);
+        Castillos.registrar(bus);
         Criaturas.registrar(bus, OBJETOS);
         DATOS.register(bus);
         Sonidos.TODOS.register(bus);
