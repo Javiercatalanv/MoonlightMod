@@ -230,16 +230,19 @@ public final class MoonLightPrueba {
         }
         var rey = MoonKing.invocar(mundo, trono);
         float[] quedan = {0.6F, 0.25F, 0};
+        var pasos = ayuda.startSequence();
         for (int ronda = 0; ronda < 3; ronda++) {
             int cual = ronda;
-            ayuda.runAfterDelay(10 + ronda * 60, () -> {
+            // Mientras llama a sus soldados no recibe daño: se espera a que termine, no una hora fija.
+            pasos.thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 0 && rey.fase() == cual && rey.accion() != MoonKing.LLAMADA,
+                "el rey no salió de la fase " + rey.fase())).thenExecute(() -> {
                 rey.invulnerableTime = 0;
                 rey.hurt(mundo.damageSources().generic(), 100_000);
                 float queda = rey.getHealth() / rey.getMaxHealth();
                 ayuda.assertTrue(Math.abs(queda - quedan[cual]) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
             });
         }
-        ayuda.runAfterDelay(160, () -> {
+        pasos.thenIdle(30).thenExecute(() -> {
             var zona = new AABB(trono).inflate(40);
             var almas = mundo.getEntitiesOfClass(ItemEntity.class, zona, o -> o.getItem().is(Castillos.ALMA.get()));
             ayuda.assertTrue(almas.size() == 1, "dejó " + almas.size() + " almas");
@@ -259,12 +262,11 @@ public final class MoonLightPrueba {
             Ritual.guardia(mundo, trono, java.util.stream.IntStream.range(0, 4).mapToObj(n -> trono.offset(n % 2 == 0 ? -5 : 5, 0, n < 2 ? -13 : -20)).toList());
         });
         // Sin nadie cerca la guardia se retira, y las ofrendas quedan.
-        ayuda.runAfterDelay(460, () -> {
+        pasos.thenIdle(300).thenExecute(() -> {
             ayuda.assertTrue(!Ritual.hay(trono), "la guardia sigue esperando a nadie");
             ayuda.assertTrue(mundo.getBlockState(trono.offset(5, 0, -13)).getValue(PedestalBloque.LLENO), "se perdieron las ofrendas");
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
-            ayuda.succeed();
-        });
+        }).thenSucceed();
     }
 
     @GameTest(template = "vacio")

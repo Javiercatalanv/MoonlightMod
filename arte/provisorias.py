@@ -254,7 +254,7 @@ for n, (base, luz_, hondo) in {"azul": "bca", "celeste": "chb", "morado": "Vlv",
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            plomo = x in (0, 15) or y in (0, 15) or abs(x - y) == 0 and 4 < x < 11
+            plomo = x in (0, 15) or y in (0, 15)
             im.putpixel((x, y), P["n"] if plomo else P[luz_ if (x - 5) ** 2 + (y - 5) ** 2 < 12 else hondo if x + y > 23 else base][:3] + (225,))
     guardar(f"block/vitral_{n}", im)
 def losa(centro, borde):
