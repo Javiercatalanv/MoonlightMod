@@ -120,7 +120,7 @@ armadura("models/armor/lunar_layer_2", [(16, 16, 8, 12, 4, 7, 12), (0, 16, 4, 12
 def luz(nombre, alto, ancho, alfa):
     y, x = np.mgrid[0:alto, 0:ancho]
     a = np.clip(alfa((x + .5) / ancho, (y + .5) / alto), 0, 1)
-    im = np.full((alto, ancho, 4), 255, np.uint8); im[..., 3] = (a * 255).astype(np.uint8)
+    im = np.full((alto, ancho, 4), 255, np.uint8); im[..., :3] = (a * 255).astype(np.uint8)[..., None]
     guardar(nombre, Image.fromarray(im, "RGBA"))
 def nucleo(u, v):
     x, y = u * 2 - 1, v * 2 - 1; r = np.hypot(x, y)

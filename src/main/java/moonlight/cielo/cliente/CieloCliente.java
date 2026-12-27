@@ -64,8 +64,9 @@ public final class CieloCliente {
         var matriz = evento.getModelViewMatrix();
 
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
-            GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        // Se suma el color tal cual, sin transparencia: el juego recorta la muy tenue y deja un borde.
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE,
+            GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -87,7 +88,7 @@ public final class CieloCliente {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, textura);
         BufferBuilder trazo = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        forma.accept((x, y, z, u, v, r, g, b, a) -> trazo.addVertex(matriz, x, y, z).setUv(u, v).setColor(r, g, b, a));
+        forma.accept((x, y, z, u, v, r, g, b, a) -> trazo.addVertex(matriz, x, y, z).setUv(u, v).setColor(r * a, g * a, b * a, 1F));
         // Vacío devuelve nada: pasa cuando nadie ha dibujado.
         var hecho = trazo.build();
         if (hecho != null) BufferUploader.drawWithShader(hecho);

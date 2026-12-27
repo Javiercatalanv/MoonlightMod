@@ -19,15 +19,15 @@ for nombre, pide in lista["texturas"].items():
         fallas.append(f"{nombre}: mide {im.size[0]}x{im.size[1]} y debe medir {pide['tamano'][0]}x{pide['tamano'][1]}"); continue
     puntos = [im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)]
     if not any(p[3] for p in puntos): fallas.append(f"{nombre}: está vacía")
-    if pide["tipo"] == "opaca" and any(p[3] < 255 for p in puntos): fallas.append(f"{nombre}: un bloque completo no lleva transparencia")
+    if pide["tipo"] in ("opaca", "luz") and any(p[3] < 255 for p in puntos): fallas.append(f"{nombre}: no lleva transparencia")
     if pide["tipo"] == "recorte":
         if any(0 < p[3] < 255 for p in puntos): fallas.append(f"{nombre}: tiene semitransparencias")
         if all(p[3] for p in puntos): fallas.append(f"{nombre}: le falta el fondo transparente")
     if pide["tipo"] in ("opaca", "recorte", "libre"):
         fuera = {p[:3] for p in puntos if p[3]} - paleta - (rojos if pide.get("rojos") else set())
         if fuera: fallas.append(f"{nombre}: {len(fuera)} colores fuera de la paleta, como #%02X%02X%02X" % sorted(fuera)[0])
-    if pide["tipo"] == "luz" and any(im.getpixel((x, y))[3] > 40 for x in (0, im.width - 1) for y in (0, im.height - 1)):
-        fallas.append(f"{nombre}: las esquinas deben ser transparentes")
+    if pide["tipo"] == "luz" and any(max(im.getpixel((x, y))[:3]) > 40 for x in (0, im.width - 1) for y in (0, im.height - 1)):
+        fallas.append(f"{nombre}: las esquinas deben ser casi negras")
 sobran = {str(p.relative_to(base).with_suffix("")).replace("\\", "/") for p in base.rglob("*.png")} - set(lista["texturas"])
 fallas += [f"{s}: no está en la lista" for s in sorted(sobran)]
 
