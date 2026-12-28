@@ -22,6 +22,22 @@ Sin Minecraft:
     java -cp /tmp/logica PruebaLogica       # ciclo, luna y constelaciones
     java -cp /tmp/logica Vista              # dibuja el cometa en arte/muestras
 
+## Que se actualice solo
+
+Cada persona pone una sola vez `moonlight-actualizador.jar` en su carpeta `mods` (sirve con cualquier launcher que abra NeoForge 1.21.1) y nada más: si falta MoonLight, lo instala.
+Se baja siempre de `https://github.com/Javiercatalanv/MoonlightMod/releases/latest/download/moonlight-actualizador.jar`.
+
+Al abrir Minecraft, si hay una versión publicada más nueva, sale una ventana con el botón **Actualizar**. En un servidor no pregunta: se actualiza al reiniciar.
+Sin internet, o si algo falla, el juego abre con la versión que haya. La anterior queda guardada en `moonlight-anterior`.
+
+Para publicar una versión:
+
+1. Subir `mod_version` en `gradle.properties` y contar qué trae en `NOVEDADES.md`, bajo `## <versión>`.
+2. Empujar a la rama `publicar` (`git push origin main:publicar`), o en GitHub: Actions > Publicar > Run workflow.
+
+Se compila, se prueba y recién ahí les aparece a todos. Lo que solo está en `main` no le llega a nadie.
+El código está en `src/actualizador`.
+
 ## Verlo en el juego
 
 En un mundo creativo con trucos:
