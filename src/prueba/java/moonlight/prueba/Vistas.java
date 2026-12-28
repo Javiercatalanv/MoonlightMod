@@ -416,370 +416,80 @@ public final class Vistas {
             WorldPresets::createNormalWorldDimensions, juego.screen);
     }
 
-    private void preparar() {
-        servidor((mundo, jugador) -> {
-            orden("gamerule doDaylightCycle false");
-            orden("gamerule doWeatherCycle false");
-            orden("weather clear");
-            orden("gamerule doMobSpawning false");
-            base = jugador.blockPosition();
-            // Un lugar parejo: el terreno del mundo no es lo que se mira aquí.
-            for (var donde : BlockPos.betweenClosed(base.offset(-24, -8, -24), base.offset(24, 24, 24))) {
-                int alto = donde.getY() - base.getY();
-                mundo.setBlock(donde, (alto >= 0 ? Blocks.AIR : alto == -1 ? Blocks.GRASS_BLOCK : alto > -4 ? Blocks.DIRT : Blocks.STONE)
-                    .defaultBlockState(), 2);
-            }
-        }, 60);
-        cielo("0a_triza", 1, 13400 + 34);
-        cielo("0b_estalla", 1, 13400 + 52);
-        cielo("0c_sale", 1, 13400 + 84);
-        cielo("0c_sale_2", 1, 13400 + 190);
-        cielo("0d_abierta", 1, 13400 + 600);
-        cielo("1_noche_1", 1, 16000);
-        cielo("2_noche_4", 4, 16000);
-        cielo("3_noche_8", 8, 14300);
-        cielo("4_se_parte", 8, 16800);
-
-        // Un fragmento que cae: el vuelo, el golpe y lo que queda. Sin cráter, para no estropear lo que sigue.
-        mirar(-10, 4, -20, -32, -22);
-        servidor((mundo, jugador) -> Cometa.lanzarA(mundo, base.offset(0, -1, -4), false), 25);
-        for (int n = 0; n < 4; n++) foto("4b_meteorito_" + n);
-        mirar(-10, 4, -20, -32, 12);
-        servidor((mundo, jugador) -> Cometa.lanzarA(mundo, base.offset(0, -1, -4), false), 62);
-        for (int n = 0; n < 3; n++) foto("4c_golpe_" + n);
-        servidor((mundo, jugador) -> orden("kill @e[type=item]"), 5);
-
-        servidor((mundo, jugador) -> {
-            Crater.abrir(mundo, base.offset(0, -1, 10), RandomSource.create(5));
-            orden("time set 13500");
-        }, 60);
-        mirar(0, 5, 0, 0, 28);
-        foto("5_crater_noche");
-        servidor((mundo, jugador) -> {
-            for (var donde : BlockPos.betweenClosed(base.offset(-6, -8, 4), base.offset(6, 2, 16))) {
-                var estado = mundo.getBlockState(donde);
-                if (estado.is(Registro.CRISTAL_COMETA.get())) {
-                    mundo.setBlock(donde, estado.setValue(moonlight.cielo.CristalBloque.EDAD, 1 + Math.floorMod(donde.getX(), 2)), 2);
-                }
-            }
-            orden("time set 6000");
-        }, 40);
-        mirar(0, 5, 0, 0, 38);
-        foto("6_crater_dia");
-
-        servidor((mundo, jugador) -> {
-            var fila = new net.minecraft.world.level.block.Block[] {Registro.ROCA_COMETA.get(), Registro.MINERAL_COMETA.get(),
-                Registro.BLOQUE_LUNAR.get()};
-            for (int n = 0; n < fila.length; n++) {
-                mundo.setBlockAndUpdate(base.offset(-12 + n, 0, 0), fila[n].defaultBlockState());
-                mundo.setBlockAndUpdate(base.offset(-12 + n, 1, 0), fila[n].defaultBlockState());
-            }
-            mundo.setBlockAndUpdate(base.offset(-9, 0, 0), Registro.FLOR_LUNAR.get().defaultBlockState());
-            for (int e = 0; e < 3; e++) {
-                mundo.setBlockAndUpdate(base.offset(-8 + e, -1, 0), Registro.ROCA_COMETA.get().defaultBlockState());
-                mundo.setBlockAndUpdate(base.offset(-8 + e, 0, 0),
-                    Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(moonlight.cielo.CristalBloque.EDAD, e));
-            }
-            mundo.setBlockAndUpdate(base.offset(-6, 0, -2), Registro.VIGIA.get().defaultBlockState().setValue(moonlight.cielo.VigiaBloque.CARGA, 8));
-            mundo.setBlockAndUpdate(base.offset(-9, 0, -2), Mar.MINERAL_SELENITA.get().defaultBlockState());
-            for (int e = 0; e < 3; e++) {
-                mundo.setBlockAndUpdate(base.offset(-11 + e, -1, -1), Mar.POLVO.get().defaultBlockState());
-                mundo.setBlockAndUpdate(base.offset(-11 + e, 0, -1), Mar.ARBUSTO.get().defaultBlockState().setValue(moonlight.cielo.mar.ArbustoBloque.EDAD, e));
-            }
-            mundo.setBlockAndUpdate(base.offset(-4, 0, 0),
-                Registro.TELESCOPIO.get().defaultBlockState().setValue(TelescopioBloque.HACIA, Direction.WEST));
-        }, 20);
-        mirar(-8, 1, -5, 0, 20);
-        foto("7_bloques");
-
-        servidor((mundo, jugador) -> {
-            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_LUNAR.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_LUNAR.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_LUNARES.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_LUNARES.get().getDefaultInstance());
-            int lugar = 0;
-            for (var objeto : BuiltInRegistries.ITEM) {
-                var nombre = BuiltInRegistries.ITEM.getKey(objeto);
-                if (nombre.getNamespace().equals(MoonLightCielo.ID)) jugador.getInventory().setItem(lugar++, objeto.getDefaultInstance());
-            }
-            jugador.setItemInHand(InteractionHand.MAIN_HAND, Registro.ESPADA_LUNAR.get().getDefaultInstance());
-        }, 20);
-        mirar(-8, 0, -8, 180, 5);
-        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 20);
-        foto("8_armadura_frente");
-        servidor((mundo, jugador) -> {
-            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_SELENITA.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_SELENITA.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_SELENITA.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_SELENITA.get().getDefaultInstance());
-        }, 20);
-        foto("8b_selenita");
-        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 20);
-        foto("9_armadura_espalda");
-        cliente(() -> {
-            juego.options.setCameraType(CameraType.FIRST_PERSON);
-            juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player));
-        }, 20);
-        foto("10_inventario");
-        cliente(() -> juego.setScreen(null), 5);
-
-        // El telescopio de verdad: se usa como lo usaría alguien, y el servidor responde.
-        servidor((mundo, jugador) -> orden("time set 16000"), 20);
-        mirar(-4, 0, -2, 0, 30);
-        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
-            Vec3.atCenterOf(base.offset(-4, 0, 0)), Direction.NORTH, base.offset(-4, 0, 0), false)), 40);
-        foto("11_observatorio");
-        cliente(() -> {
-            PacketDistributor.sendToServer(new Red.Dibujar(List.of(648, 1300, 1340, 2080, 2600, 3300, 3340, 2700)));
-            juego.setScreen(null);
-        }, 40);
-        mirar(0, 0, 0, -110, -40);
-        foto("12_constelacion_propia");
-        cliente(moonlight.cielo.cliente.Mirada::empezar, 30);
-        foto("12b_de_cerca");
-        mirar(0, 0, 0, 0, 5);
-        cliente(() -> moonlight.cielo.cliente.HiloCliente.recibir(new Red.Hilo(-1, base.getX() + 3, base.getY(), base.getZ() + 14)), 4);
-        foto("12c_hilo");
-        servidor((mundo, jugador) -> {
-            jugador.getInventory().clearContent();
-            orden("time set 14000");
-            poner(mundo, Criaturas.MEDUSA.get(), -1.6, 1.2, 4, 160);
-            poner(mundo, Criaturas.MEDUSA.get(), -2.8, 2.4, 6, 200);
-            poner(mundo, Criaturas.ZORRO.get(), 0.3, 0, 3, 135);
-            var sentado = poner(mundo, Criaturas.ZORRO.get(), 1.4, 0, 3.4, 200);
-            sentado.tame(jugador);
-            sentado.setInSittingPose(true);
-            poner(mundo, Criaturas.SOMBRA.get(), 2.9, 0, 4, 170);
-            for (int n = -4; n <= 4; n += 2) mundo.setBlockAndUpdate(base.offset(n, -1, 1), Blocks.SEA_LANTERN.defaultBlockState());
-        }, 20);
-        mirar(0, 0, 0, 0, 8);
-        foto("13_criaturas");
-
-        // El portal, usado como lo usaría alguien, y el viaje de verdad.
-        servidor((mundo, jugador) -> {
-            for (var criatura : mundo.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(40))) criatura.discard();
-            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-                if (Math.abs(x) == 2 ^ Math.abs(z) == 2) mundo.setBlockAndUpdate(base.offset(14 + x, 0, z), Mar.MARCO.get().defaultBlockState());
-            }
-            jugador.setItemInHand(InteractionHand.MAIN_HAND, moonlight.cielo.Fragmentos.de(1, 4));
-            jugador.getInventory().setItem(1, moonlight.cielo.Fragmentos.de(2, 4));
-            jugador.getInventory().setItem(2, moonlight.cielo.Fragmentos.de(3, 4));
-        }, 20);
-        mirar(14, 0, -5, 0, 30);
-        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
-            Vec3.atCenterOf(base.offset(14, 0, -2)), Direction.UP, base.offset(14, 0, -2), false)), 40);
-        foto("14_portal");
-        servidor((mundo, jugador) -> jugador.teleportTo(mundo, base.getX() + 14.5, base.getY() + 0.2, base.getZ() + 0.5, 0, 0), 500);
-        cliente(() -> System.out.println("DIMENSION " + juego.level.dimension().location()), 1);
-        foto("15_llegada");
-        enMar(0, 100, -40, 0, 22, "16_islas");
-        enMar(60, 110, 60, 130, 25, "17_islas_lejos");
-        servidor((mundo, jugador) -> orden("execute in moonlight_cielo:mar_lunar run place feature moonlight_cielo:mar_ruina 0 64 -8"), 30);
-        enMar(0, 68, 32, 0, 10, "18_arena");
-        servidor((mundo, jugador) -> orden("moonlight eclipse"), 130);
-        enMar(0, 64.1, 37, 0, -20, "19_eclipse");
-        servidor((mundo, jugador) -> Islas.faroles(jugador.serverLevel(), Islas.ALTAR, true), 90);
-        foto("20_eclipse_debil");
-        servidor((mundo, jugador) -> Eclipse.adelantar(jugador.serverLevel(), Islas.ALTAR, 1), 110);
-        enMar(0, 64.1, 34, 0, -14, "20c_eclipse_partido");
-        servidor((mundo, jugador) -> Islas.faroles(jugador.serverLevel(), Islas.ALTAR, true), 90);
-        foto("20d_partido_debil");
-        servidor((mundo, jugador) -> Eclipse.adelantar(jugador.serverLevel(), Islas.ALTAR, 2), 30);
-        // Sol y luna, hasta pillar cada ataque propio.
-        for (int n = 0; n < 16; n++) {
-            servidor((mundo, jugador) -> {
-                for (var e : jugador.serverLevel().getEntitiesOfClass(Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
-                    System.out.println("ASTRO " + e.forma() + " ataque " + e.ataque());
-                }
-            }, 14);
-            foto(String.format("20e_astros_%02d", n));
-        }
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            for (var e : mar.getEntitiesOfClass(moonlight.cielo.mar.Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
-                e.hurt(mar.damageSources().genericKill(), 100_000);
-            }
-        }, 60);
-        foto("20b_eclipse_vencido");
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            int[] hay = new int[2];
-            for (var donde : BlockPos.betweenClosed(-80, 4, -80, 80, 120, 80)) {
-                var estado = mar.getBlockState(donde);
-                if (estado.is(Mar.ARBUSTO.get())) hay[0]++;
-                if (estado.is(Mar.MINERAL_SELENITA.get())) hay[1]++;
-            }
-            System.out.println("EN 100 TROZOS: " + hay[0] + " arbustos y " + hay[1] + " de selenita");
-        }, 60);
-        // Buscar una ruina que el mundo haya puesto solo.
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            int ruinas = 0;
-            BlockPos una = null;
-            for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
-                for (var donde : mar.getChunk(x, z).getBlockEntities().keySet()) {
-                    ruinas++;
-                    una = donde;
-                }
-            }
-            System.out.println("RUINAS " + ruinas + " en 441 trozos");
-            if (una != null) jugador.teleportTo(mar, una.getX() + 0.5, una.getY() + 5, una.getZ() - 9.5, 0, 28);
-        }, 200);
-        foto("21_ruina");
-        // El ritual del Eclipse, con cristales puestos a mano.
-        servidor((mundo, jugador) -> {
-            for (var lado : Direction.Plane.HORIZONTAL) {
-                mundo.getServer().getLevel(Mar.LLAVE).setBlockAndUpdate(Islas.ALTAR.relative(lado, 4), Mar.CRISTAL_ECLIPSE.get().defaultBlockState());
-            }
-            jugador.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
-        }, 5);
-        enMar(0, 64.1, 40, 0, -8, "22_cristales");
-        servidor((mundo, jugador) -> {
-            jugador.teleportTo(jugador.serverLevel(), 0.5, 64.1, 47.5, 0, 30);
-            System.out.println("ALTAR VENCIDO " + jugador.serverLevel().getBlockState(Islas.ALTAR));
-        }, 30);
-        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
-            Vec3.atCenterOf(Islas.ALTAR), Direction.NORTH, Islas.ALTAR, false)), 5);
-        servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.1, 37.5, 0, -14), 78);
-        foto("23_ritual");
-        servidor((mundo, jugador) -> {}, 140);
-        servidor((mundo, jugador) -> {
-            for (var e : jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.mar.Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
-                System.out.println("VOLVIO EL ECLIPSE");
-                e.discard();
-            }
-        }, 10);
-        // El castillo, donde el mundo lo haya puesto.
-        servidor((mundo, jugador) -> {
-            long antes = System.nanoTime();
-            castillo = Castillos.cercano(jugador.serverLevel(), Islas.ALTAR);
-            System.out.println("CASTILLO " + (castillo == null ? "no hay" : castillo.lugar(0, 0, 0)) + " en " + (System.nanoTime() - antes) / 1_000_000 + " ms");
-        }, 20);
-        enCastillo(-46, 34, -52, 34, 8, 20, 400, "24_castillo");
-        enCastillo(0, 3, -26, 0, 24, 2, 100, "25_fachada");
-        enCastillo(66, 34, 74, 0, 20, 30, 200, "26_costado");
-        enCastillo(0, 2, 4, 0, 9, 40, 100, "27_nave");
-        enCastillo(0, 4, 38, 0, 7, 64, 60, "28_trono");
-        enCastillo(11, 1, 9, 9, 4, 30, 60, "29_lateral");
-        cliente(() -> juego.options.hideGui = true, 0);
-        enCastillo(-3, 2, -14, 1, 4, -5, 60, "60_centinelas");
-        enCastillo(-12, 1, 45, -22, 2, 45, 60, "61_biblioteca");
-        enCastillo(11, 2, 45, 20, 0, 45, 60, "62_panteon");
-        enCastillo(0, 6, 12, 0, 0, 24, 60, "63_piso_y_pendones");
-        cliente(() -> juego.options.hideGui = false, 0);
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            var zona = new net.minecraft.world.phys.AABB(castillo.lugar(0, 0, 31)).inflate(70);
-            System.out.println("SOLDADOS " + mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).size());
-            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
-            for (int n = -1; n <= 1; n++) {
-                var soldado = Criaturas.CABALLERO.get().create(mar);
-                soldado.armar(n == 1);
-                soldado.setNoAi(true);
-                var pie = castillo.lugar(n * 2, 0, 20);
-                soldado.moveTo(pie.getX() + 0.5, pie.getY(), pie.getZ() + 0.5, castillo.haciaAdentro() + 180, 0);
-                soldado.setYBodyRot(castillo.haciaAdentro() + 180);
-                soldado.setYHeadRot(castillo.haciaAdentro() + 180);
-                mar.addFreshEntity(soldado);
-            }
-        }, 20);
-        enCastillo(0, 0, 16, 0, 1, 20, 40, "30_moon_knights");
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            jugador.setGameMode(GameType.CREATIVE);
-            moonlight.cielo.castillo.MoonKing.invocar(mar, castillo.lugar(0, 3, 63));
-        }, 5);
-        enCastillo(0, 1, 53, 0, 3, 60, 12, "31_moon_king");
-        servidor((mundo, jugador) -> {
-            for (var rey : jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60))) {
-                rey.setNoAi(true);
-                var pie = castillo.lugar(0, 0, 46);
-                rey.moveTo(pie.getX() + 0.5, pie.getY(), pie.getZ() + 0.5, castillo.haciaAdentro() + 150, 0);
-                rey.setYBodyRot(castillo.haciaAdentro() + 150);
-                rey.setYHeadRot(castillo.haciaAdentro() + 165);
-            }
-        }, 10);
-        enCastillo(0, 1, 41, 0, 1, 46, 40, "32_moon_king_cerca");
-        // La sombra, en cámara lenta para alcanzar a verla.
-        enCastillo(0, 0, 41, 0, 1, 46, 20, "32b_antes");
-        servidor((mundo, jugador) -> orden("tick rate 4"), 4);
-        hundir(true);
-        fotoRey(moonlight.cielo.castillo.MoonKing.HUNDIRSE, 0.55, 0, "39_se_hunde");
-        cliente(() -> juego.options.fov().set(36), 0);
-        fotoRey(moonlight.cielo.castillo.MoonKing.EMERGER, 0.45, 0, "40_emerge");
-        fotoRey(moonlight.cielo.castillo.MoonKing.LUNA, 0.5, 0, "41_luna");
-        cliente(() -> {
-            juego.options.fov().set(70);
-            juego.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        }, 0);
-        fotoRey(moonlight.cielo.castillo.MoonKing.DISPARO, 0.4, 32, "42_rayo");
-        fotoRey(moonlight.cielo.castillo.MoonKing.NADA, 0, 0, "43_despues");
-        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
-        hundir(false);
-        fotoRey(moonlight.cielo.castillo.MoonKing.EMBOSCADA, 0.4, 0, "44_emboscada");
-        fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, 0, "45_tajo");
-        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
-        servidor((mundo, jugador) -> orden("tick rate 20"), 10);
-        armaduras();
-        palacio();
-        sombras();
-        video();
-        servidor((mundo, jugador) -> {
-            jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
-            jugador.setItemSlot(EquipmentSlot.HEAD, Registro.CASCO_REY.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.CHEST, Registro.PECHERA_REY.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.LEGS, Registro.PANTALONES_REY.get().getDefaultInstance());
-            jugador.setItemSlot(EquipmentSlot.FEET, Registro.BOTAS_REY.get().getDefaultInstance());
-            jugador.setItemInHand(InteractionHand.MAIN_HAND, Mar.ESPADA_ECLIPSE.get().getDefaultInstance());
-        }, 20);
-        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 20);
-        enCastillo(0, 0, 30, 0, 1, 10, 30, "33_armadura_rey");
-        servidor((mundo, jugador) -> System.out.println("EFECTOS " + jugador.getActiveEffects()), 5);
-        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 5);
-        // Los vidrios: abajo los del mod, arriba los de Minecraft, para compararlos.
-        servidor((mundo, jugador) -> {
-            var suyos = new net.minecraft.world.level.block.Block[] {Blocks.BLUE_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS,
-                Blocks.MAGENTA_STAINED_GLASS, Blocks.WHITE_STAINED_GLASS};
-            for (int n = 0; n < 5; n++) for (int y = 0; y < 4; y++) {
-                var bloque = y < 2 ? moonlight.cielo.castillo.Castillos.VITRALES.get(n).get() : suyos[n];
-                jugador.serverLevel().setBlockAndUpdate(castillo.lugar(n - 2, y, 12), bloque.defaultBlockState());
-            }
-        }, 20);
-        enCastillo(0, 0, 7, 0, 1, 12, 30, "34_vidrios");
-        enCastillo(-13, 1, -13, 0, 10, 0, 60, "35_portada");
-        enCastillo(26, 8, 20, 14, 7, 27, 60, "36_ventanas");
-        enCastillo(-30, 47, 12, 8, 36, 40, 100, "37_techo");
-        enCastillo(0, 9, 24, 7, 17, 44, 60, "38_arcos");
-        // El libro: el atril del castillo, y cada nivel de sus páginas.
-        // Se saca el atril, como en un castillo de una versión anterior: tiene que aparecer solo.
-        servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.atril(), Blocks.AIR.defaultBlockState()), 3);
-        servidor((mundo, jugador) -> System.out.println("ATRIL SACADO " + jugador.serverLevel().getBlockState(castillo.atril()).isAir()), 120);
-        enCastillo(-15, 0, 43, -20, 0, 45, 60, "46_atril");
-        servidor((mundo, jugador) -> {
-            jugador.getInventory().add(new net.minecraft.world.item.ItemStack(moonlight.cielo.libro.Libro.HOJA.get(), 9));
-            jugador.getInventory().add(moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
-            System.out.println("ATRIL " + jugador.serverLevel().getBlockState(castillo.atril()));
-            for (int n = 0; n < 9; n++) moonlight.cielo.libro.Libro.agregar(jugador, castillo.atril());
-        }, 8);
-        foto("47_hoja_nueva");
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(9)), 3);
-        foto("48_tapa");
-        cliente(() -> {}, 20);
-        libro(null, null, "49_indice");
-        libro(Entrada.Seccion.CRIATURAS, null, "50_criaturas");
-        libro(Entrada.Seccion.HISTORIA, Entrada.HISTORIA_4, "51_historia");
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16)), 20);
-        libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KING, "52_moon_king");
-        libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KNIGHT, "53_moon_knight");
-        libro(Entrada.Seccion.CRIATURAS, Entrada.ECLIPSE, "54_eclipse");
-        libro(Entrada.Seccion.CRIATURAS, Entrada.SOMBRA_REY, "55_sombra_rey");
-        libro(Entrada.Seccion.EQUIPO, Entrada.ARMADURA_REY, "56_armadura");
-        cliente(() -> juego.setScreen(null), 5);
-        // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
-        servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 0.5, 64.3, 0.5, 0, 0), 300);
-        servidor((mundo, jugador) -> System.out.println("VUELTA " + jugador.level().dimension().location() + " a "
-            + jugador.blockPosition().distManhattan(base.offset(14, 0, 0)) + " bloques del portal"), 10);
+    private static moonlight.cielo.mar.Eclipse jefe;
+    private static moonlight.cielo.castillo.MoonKing rey;
+    private static void di(String que) { System.out.println("SONDA " + que); }
+    private static void estado(String cuando, ServerPlayer j) {
+        var mar = j.getServer().getLevel(Mar.LLAVE);
+        di(cuando + ": reloj " + mar.getGameTime() + ", eclipse tick " + jefe.tickCount + " quitado " + jefe.getRemovalReason() + " vida " + jefe.getHealth() + "/" + jefe.getMaxHealth()
+            + " | rey tick " + rey.tickCount + " quitado " + rey.getRemovalReason() + " vida " + rey.getHealth() + "/" + rey.getMaxHealth());
     }
+
+    private void preparar() {
+        servidor((mundo, j) -> {
+            j.setGameMode(GameType.CREATIVE);
+            var prueba = moonlight.cielo.criatura.Criaturas.REY.get().create(mundo);
+            for (double v : new double[] {1000, 1024, 1200, 1800, 3600}) {
+                prueba.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(v);
+                di("vida pedida " + v + " queda " + prueba.getMaxHealth());
+            }
+            var mar = j.getServer().getLevel(Mar.LLAVE);
+            Islas.preparar(mar);
+            j.teleportTo(mar, 0.5, 64.1, 34.5, 0, 0);
+        }, 100);
+        servidor((mundo, j) -> {
+            var mar = j.getServer().getLevel(Mar.LLAVE);
+            Eclipse.invocar(mar, Islas.ALTAR);
+            jefe = mar.getEntitiesOfClass(Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64)).getFirst();
+            var trono = new BlockPos(0, 64, 26);
+            mar.setBlockAndUpdate(trono, moonlight.cielo.castillo.Castillos.TRONO.get().defaultBlockState());
+            rey = moonlight.cielo.castillo.MoonKing.invocar(mar, trono);
+        }, 60);
+        servidor((mundo, j) -> {
+            jefe.setHealth(jefe.getMaxHealth() * 0.8F);
+            rey.setHealth(rey.getMaxHealth() * 0.8F);
+            estado("antes de salir", j);
+            var s = j.getServer().overworld();
+            j.teleportTo(s, s.getSharedSpawnPos().getX() + .5, 150, s.getSharedSpawnPos().getZ() + .5, 0, 0);
+            j.getAbilities().flying = true;
+            j.onUpdateAbilities();
+        }, 200);
+        servidor((mundo, j) -> estado("200 ticks afuera", j), 300);
+        servidor((mundo, j) -> estado("500 ticks afuera", j), 500);
+        servidor((mundo, j) -> estado("1000 ticks afuera", j), 700);
+        servidor((mundo, j) -> {
+            estado("1700 ticks afuera", j);
+            j.teleportTo(j.getServer().getLevel(Mar.LLAVE), 0.5, 64.1, 34.5, 0, 0);
+        }, 100);
+        servidor((mundo, j) -> {
+            var mar = j.getServer().getLevel(Mar.LLAVE);
+            estado("de vuelta", j);
+            for (var e : mar.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(80)))
+                di("de vuelta hay " + e.getType() + " vida " + e.getHealth() + "/" + e.getMaxHealth() + " es la misma " + (e == jefe || e == rey));
+            // Qué tan alto llega el terreno.
+            for (int[] c : new int[][] {{0, 0}, {2048, 2048}, {4096, 0}, {0, 4096}, {-3000, 3000}, {8192, 8192}}) {
+                int alto = 0, castillos = 0;
+                long t = System.nanoTime();
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+                    var trozo = mar.getChunk((c[0] >> 4) + x, (c[1] >> 4) + z);
+                    if (!trozo.getAllStarts().isEmpty()) castillos++;
+                    for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++)
+                        alto = Math.max(alto, trozo.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, a, b));
+                }
+                di("terreno en " + c[0] + "," + c[1] + ": llega a y=" + alto + ", castillos " + castillos + ", " + (System.nanoTime() - t) / 1_000_000 + " ms");
+            }
+            long t = System.nanoTime();
+            int n = 0;
+            for (var d : BlockPos.betweenClosed(new BlockPos(2048 - 30, 179, 2048 - 30), new BlockPos(2048 + 30, 180, 2048 + 30))) {
+                if (Math.hypot(d.getX() - 2048, d.getZ() - 2048) > 30) continue;
+                mar.setBlock(d, Mar.LADRILLO.get().defaultBlockState(), 18);
+                n++;
+            }
+            di("arena de prueba: " + n + " bloques en " + (System.nanoTime() - t) / 1_000_000 + " ms");
+        }, 60);
+        foto("sonda");
+    }
+
 
     private void libro(Entrada.Seccion seccion, Entrada entrada, String nombre) {
         cliente(() -> {
