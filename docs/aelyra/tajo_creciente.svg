@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 640" font-family="sans-serif" font-size="14">
+<rect width="840" height="640" fill="#F4F6FF"/>
+<circle cx="420" cy="440" r="88" fill="none" stroke="#C3CBE8" stroke-dasharray="3 4"/>
+<text x="424" y="524" fill="#5A6590">4</text>
+<circle cx="420" cy="440" r="176" fill="none" stroke="#C3CBE8" stroke-dasharray="3 4"/>
+<text x="424" y="612" fill="#5A6590">8</text>
+<circle cx="420" cy="440" r="264" fill="none" stroke="#C3CBE8" stroke-dasharray="3 4"/>
+<text x="686" y="468" fill="#5A6590">12</text>
+<circle cx="420" cy="440" r="352" fill="none" stroke="#C3CBE8" stroke-dasharray="3 4"/>
+<text x="773" y="479" fill="#5A6590">16</text>
+<path d="M390.3 425.5L103.6 285.7A352.0 352.0 0 0 1 233.5 141.5L402.5 412.0A33.0 33.0 0 0 0 390.3 425.5Z" fill="#4F7FD9" fill-opacity=".35" stroke="#2F3E7E" stroke-width="2"/>
+<text x="240" y="278" text-anchor="middle" fill="#0B1026">daño</text>
+<path d="M410.9 408.3L323.0 101.6A352.0 352.0 0 0 1 517.0 101.6L429.1 408.3A33.0 33.0 0 0 0 410.9 408.3Z" fill="#4F7FD9" fill-opacity=".35" stroke="#2F3E7E" stroke-width="2"/>
+<text x="420" y="198" text-anchor="middle" fill="#0B1026">daño</text>
+<path d="M437.5 412.0L606.5 141.5A352.0 352.0 0 0 1 736.4 285.7L449.7 425.5A33.0 33.0 0 0 0 437.5 412.0Z" fill="#4F7FD9" fill-opacity=".35" stroke="#2F3E7E" stroke-width="2"/>
+<text x="600" y="278" text-anchor="middle" fill="#0B1026">daño</text>
+<text x="304" y="179" text-anchor="middle" fill="#1C6B3A" font-weight="bold">hueco</text>
+<text x="536" y="179" text-anchor="middle" fill="#1C6B3A" font-weight="bold">hueco</text>
+<path d="M420 440L420 57" stroke="#B0353B" stroke-width="2"/><path d="M414 67L420 57L426 67" fill="none" stroke="#B0353B" stroke-width="2"/>
+<text x="430" y="65" fill="#B0353B">rumbo, fijo desde el tick 0</text>
+<circle cx="420" cy="440" r="13.2" fill="#8A5BD1"/><text x="420" y="474" text-anchor="middle" fill="#0B1026">Aelyra</text>
+<circle cx="491.6" cy="279.2" r="6.6" fill="#1C6B3A"/>
+<text x="420" y="600" text-anchor="middle" fill="#0B1026">Aviso 24 ticks, golpe 8, recuperación 28. Arcos de 32° en -48°, 0° y 48°; huecos de 16°. De 1,5 a 16 bloques.</text>
+<text x="420" y="622" text-anchor="middle" fill="#5A6590">Cada círculo son 4 bloques. El punto verde es una persona a escala, dentro de un hueco.</text>
+</svg>
