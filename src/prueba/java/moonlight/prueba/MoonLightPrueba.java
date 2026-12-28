@@ -272,6 +272,40 @@ public final class MoonLightPrueba {
         }).thenSucceed();
     }
 
+    /** Un alma por cada persona que le pegó: al inventario, o reservada en el suelo si no le cabe. Quien solo miró no recibe. */
+    @SuppressWarnings("removal")
+    @GameTest(template = "vacio", batch = "almas", timeoutTicks = 30_000)
+    public static void cadaAtacanteRecibeSuAlma(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
+        int trozoX = trono.getX() >> 4, trozoZ = trono.getZ() >> 4;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, true);
+        for (var donde : BlockPos.betweenClosed(trono.offset(-12, -1, -12), trono.offset(12, -1, 12))) mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        mundo.setBlockAndUpdate(trono, Castillos.TRONO.get().defaultBlockState());
+        var pega = ayuda.makeMockServerPlayerInLevel();
+        var llena = ayuda.makeMockServerPlayerInLevel();
+        var mira = ayuda.makeMockServerPlayerInLevel();
+        for (var persona : List.of(pega, llena, mira)) persona.teleportTo(mundo, trono.getX() + 0.5, trono.getY(), trono.getZ() - 8.5, 0, 0);
+        for (int n = 0; n < llena.getInventory().items.size(); n++) llena.getInventory().items.set(n, new ItemStack(Blocks.STONE, 64));
+        var rey = MoonKing.invocar(mundo, trono);
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 5, "no despierta")).thenExecute(() -> {
+            for (var persona : List.of(pega, llena)) {
+                rey.invulnerableTime = 0;
+                ayuda.assertTrue(rey.hurt(mundo.damageSources().playerAttack(persona), 10), "no recibió el golpe");
+            }
+            rey.invulnerableTime = 0;
+            rey.hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE);
+            ayuda.assertTrue(rey.isDeadOrDying(), "no murió");
+            int suya = pega.getInventory().countItem(Castillos.ALMA.get()), ajena = mira.getInventory().countItem(Castillos.ALMA.get());
+            var suelo = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(trono).inflate(12), o -> o.getItem().is(Castillos.ALMA.get()));
+            ayuda.assertTrue(suya == 1 && ajena == 0 && suelo.size() == 1, "almas: quien pegó " + suya + ", quien miró " + ajena + ", en el suelo " + suelo.size());
+            ayuda.assertTrue(mundo.getBlockState(trono).getValue(TronoBloque.VENCIDO), "el trono no quedó vencido");
+            suelo.forEach(ItemEntity::discard);
+            for (var persona : List.of(pega, llena, mira)) mundo.getServer().getPlayerList().remove(persona);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
+        }).thenSucceed();
+    }
+
     /** El libro llega solo, cada hoja abre un capítulo a todos los que están junto al atril, y al final se completa. */
     @SuppressWarnings("removal")
     @GameTest(template = "vacio", batch = "libro", timeoutTicks = 2000)

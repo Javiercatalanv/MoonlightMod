@@ -187,7 +187,7 @@ public final class CastilloPieza extends StructurePiece {
             case HIERRO -> Castillos.HIERRO_LUNAR.get().defaultBlockState();
             case LUZ -> Registro.BLOQUE_LUNAR.get().defaultBlockState();
             case CADENA -> Blocks.CHAIN.defaultBlockState();
-            case VELA -> Castillos.CANDELABRO_LUNAR.defaultBlockState();
+            case VELA -> Castillos.CANDELABRO_LUNAR.get().defaultBlockState();
             case FAROL -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
             case RESPALDO -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
             case BANCO_ESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);

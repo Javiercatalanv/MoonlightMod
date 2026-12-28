@@ -130,6 +130,85 @@ public final class Vistas {
         pasos.add(new Paso(() -> rey() != null && rey().accion() == moonlight.cielo.castillo.MoonKing.NADA, () -> {}, despues));
     }
 
+    private static java.util.function.BooleanSupplier con(java.util.function.Supplier<moonlight.cielo.castillo.MoonKing> cual,
+        java.util.function.Predicate<moonlight.cielo.castillo.MoonKing> como) {
+        return () -> cual.get() != null && como.test(cual.get());
+    }
+
+    private void fotoCuando(BooleanSupplier cuando, String nombre) {
+        pasos.add(new Paso(cuando, () -> Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(),
+            texto -> System.out.println("VISTA " + nombre)), 0));
+    }
+
+    /** Lo del palacio: el rey se levanta y la guardia saluda, los avisos de cada golpe, y cómo cae. */
+    private void palacio() {
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            var zona = jugador.getBoundingBox().inflate(70);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, zona).forEach(moonlight.cielo.castillo.MoonKing::discard);
+            jugador.setGameMode(GameType.CREATIVE);
+            for (int lado = -1; lado <= 1; lado += 2) {
+                var soldado = Criaturas.CABALLERO.get().create(mar);
+                soldado.armar(false);
+                var puesto = Vec3.atBottomCenterOf(castillo.lugar(lado * 3, 0, 55));
+                soldado.moveTo(puesto.x, puesto.y, puesto.z, castillo.haciaAdentro(), 0);
+                mar.addFreshEntity(soldado);
+            }
+        }, 5);
+        enCastillo(0, 1, 51, 0, 4, 61, 30, "64_antes_del_rey");
+        servidor((mundo, jugador) -> orden("tick rate 3"), 3);
+        servidor((mundo, jugador) -> moonlight.cielo.castillo.MoonKing.invocar(jugador.serverLevel(), castillo.lugar(0, 3, 63)), 0);
+        fotoCuando(con(this::rey, rey -> rey.tickCount >= 8), "65_despierta");
+        fotoCuando(con(this::rey, rey -> rey.tickCount >= 30), "66_de_pie");
+        servidor((mundo, jugador) -> {
+            orden("tick rate 20");
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1024);
+            jugador.setHealth(1024);
+            var aqui = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 44));
+            jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, 0, 0);
+        }, 2);
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 0);
+        for (var cual : List.of(new Object[] {moonlight.cielo.castillo.MoonKing.EMBESTIDA, "67_embestida"},
+            new Object[] {moonlight.cielo.castillo.MoonKing.TAJO, "68_tajo"}, new Object[] {moonlight.cielo.castillo.MoonKing.EMBOSCADA, "69_emboscada"})) {
+            fotoRey((int) cual[0], 0.6, 24, (String) cual[1]);
+        }
+        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
+        servidor((mundo, jugador) -> {
+            jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20);
+            jugador.setGameMode(GameType.CREATIVE);
+            var mar = jugador.serverLevel();
+            for (var rey : mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(70))) {
+                var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 3, 60));
+                rey.moveTo(pie.x, pie.y, pie.z, castillo.haciaAdentro() + 180, 0);
+            }
+        }, 2);
+        enCastillo(0, 1, 52, 0, 3, 61, 12, "70_vivo");
+        servidor((mundo, jugador) -> {
+            orden("tick rate 3");
+            jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(70))
+                .forEach(rey -> rey.hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE));
+        }, 0);
+        pasos.add(new Paso(con(this::rey, rey -> rey.deathTime >= 1), () -> {}, 0));
+        fotoRey(moonlight.cielo.castillo.MoonKing.NADA, 0, 0, "71_cae");
+        fotoCuando(con(this::rey, rey -> rey.deathTime >= 13), "72_de_rodillas");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 40);
+        enCastillo(0, 2, 54, 0, 4, 63, 20, "73_trono_vencido");
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            mar.setBlockAndUpdate(castillo.lugar(0, 3, 63), mar.getBlockState(castillo.lugar(0, 3, 63)).setValue(moonlight.cielo.castillo.TronoBloque.VENCIDO, false));
+            var fila = new net.minecraft.world.level.block.Block[] {moonlight.cielo.castillo.Castillos.MARMOL_SELENITA.get(), moonlight.cielo.castillo.Castillos.LUNAR_CINCELADO.get(),
+                moonlight.cielo.castillo.Castillos.OBSIDIANA_REAL.get(), moonlight.cielo.castillo.Castillos.HIERRO_LUNAR.get(), moonlight.cielo.castillo.Castillos.CRISTAL_CELESTIAL.get(),
+                moonlight.cielo.castillo.Castillos.BALDOSA_CEREMONIAL.get(), moonlight.cielo.castillo.Castillos.NOCTURNO_ENVEJECIDO.get()};
+            for (int n = 0; n < fila.length; n++) for (int y = 0; y < 2; y++) mar.setBlockAndUpdate(castillo.lugar(n - 3, y, 47), fila[n].defaultBlockState());
+        }, 20);
+        enCastillo(0, 0, 42, 0, 1, 47, 30, "74_bloques");
+        servidor((mundo, jugador) -> {
+            for (int n = -3; n <= 3; n++) for (int y = 0; y < 2; y++) jugador.serverLevel().setBlockAndUpdate(castillo.lugar(n, y, 47), Blocks.AIR.defaultBlockState());
+        }, 5);
+    }
+
     private void video() {
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();
@@ -189,8 +268,8 @@ public final class Vistas {
             return;
         }
         if (juego.player == null || juego.level == null || juego.getSingleplayerServer() == null || espera-- > 0) return;
-        if (!pasos.isEmpty() && !pasos.peek().cuando.getAsBoolean() && intentos++ < 400) return;
-        if (intentos >= 400) System.out.println("VISTA: nunca se dio la condición");
+        if (!pasos.isEmpty() && !pasos.peek().cuando.getAsBoolean() && intentos++ < 1500) return;
+        if (intentos >= 1500) System.out.println("VISTA: nunca se dio la condición");
         intentos = 0;
         var paso = pasos.poll();
         if (paso == null) {
@@ -430,6 +509,10 @@ public final class Vistas {
         enCastillo(0, 2, 4, 0, 9, 40, 100, "27_nave");
         enCastillo(0, 4, 38, 0, 7, 64, 60, "28_trono");
         enCastillo(11, 1, 9, 9, 4, 30, 60, "29_lateral");
+        enCastillo(0, 2, -17, 0, 3, -5, 60, "60_centinelas");
+        enCastillo(-12, 1, 45, -22, 2, 45, 60, "61_biblioteca");
+        enCastillo(11, 2, 45, 20, 0, 45, 60, "62_panteon");
+        enCastillo(0, 6, 12, 0, 0, 24, 60, "63_piso_y_pendones");
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();
             var zona = new net.minecraft.world.phys.AABB(castillo.lugar(0, 0, 31)).inflate(70);
@@ -483,6 +566,7 @@ public final class Vistas {
         fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, 0, "45_tajo");
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         servidor((mundo, jugador) -> orden("tick rate 20"), 10);
+        palacio();
         video();
         servidor((mundo, jugador) -> {
             jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
