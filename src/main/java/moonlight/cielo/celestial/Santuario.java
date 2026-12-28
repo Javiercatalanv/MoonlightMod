@@ -126,7 +126,11 @@ public final class Santuario {
         /** Verdadero cuando terminó. */
         boolean avanzar() {
             int hasta = Math.min(PlanoSantuario.CELDAS, va + POR_TICK);
-            for (; va < hasta; va++) poner(PlanoSantuario.celda(va));
+            for (; va < hasta; va++) {
+                var pieza = PlanoSantuario.celda(va);
+                // Las esquinas son de las ruinas: vaciarlas aquí obligaría a ponerlas de nuevo cada vez.
+                if (Math.hypot(pieza.x(), pieza.z()) <= PlanoSantuario.RADIO + 4) poner(pieza);
+            }
             if (va < PlanoSantuario.CELDAS) return false;
             PlanoSantuario.ruinas().forEach(this::poner);
             return true;
