@@ -114,11 +114,11 @@ public final class Santuario {
      * para reparar y para poner al día un santuario hecho con una versión anterior del plano o de la paleta.
      */
     static final class Obra {
-        private static final int POR_TICK = 60_000;
+        /** Lo que puede ocupar de cada tick, que dura 50 ms. La primera vez hay que poner unos 50.000 bloques. */
+        private static final long POR_TICK = 12_000_000;
         private final ServerLevel mundo;
-        private int va;
-        private int puestos;
-        private boolean listo, cargado;
+        private int va, puestos, ticks;
+        private boolean cargado, sinApuro = true;
         private long peor;
 
         Obra(ServerLevel mundo) {
@@ -131,27 +131,32 @@ public final class Santuario {
                 for (int x = -ALCANCE; x <= ALCANCE; x++) for (int z = -ALCANCE; z <= ALCANCE; z++) if (!mundo.hasChunk(x, z)) return false;
                 cargado = true;
             }
+            var ruinas = PlanoSantuario.ruinas();
+            int hasta = PlanoSantuario.CELDAS + ruinas.size();
+            if (va == hasta) return true;
             long empezo = System.nanoTime();
-            int hasta = Math.min(PlanoSantuario.CELDAS, va + POR_TICK);
-            for (; va < hasta; va++) {
-                var pieza = PlanoSantuario.celda(va);
-                // Las esquinas son de las ruinas: vaciarlas aquí obligaría a ponerlas de nuevo cada vez.
-                if (Math.hypot(pieza.x(), pieza.z()) <= PlanoSantuario.RADIO + 4) poner(pieza);
-            }
-            boolean termino = va == PlanoSantuario.CELDAS;
-            if (termino && !listo) {
-                listo = true;
-                PlanoSantuario.ruinas().forEach(this::poner);
-                com.mojang.logging.LogUtils.getLogger().info("Santuario Celestial: {} bloques puestos o reparados; el paso mas largo tardo {} ms", puestos, Math.max(peor, System.nanoTime() - empezo) / 1_000_000);
+            ticks++;
+            while (va < hasta && (!sinApuro || va % 256 != 0 || System.nanoTime() - empezo < POR_TICK)) {
+                if (va >= PlanoSantuario.CELDAS) poner(ruinas.get(va - PlanoSantuario.CELDAS));
+                else {
+                    var pieza = PlanoSantuario.celda(va);
+                    // Las esquinas son de las ruinas: vaciarlas aquí obligaría a ponerlas de nuevo cada vez.
+                    if (Math.hypot(pieza.x(), pieza.z()) <= PlanoSantuario.RADIO + 4) poner(pieza);
+                }
+                va++;
             }
             peor = Math.max(peor, System.nanoTime() - empezo);
-            return termino;
+            if (va < hasta) return false;
+            com.mojang.logging.LogUtils.getLogger().info("Santuario Celestial: {} bloques puestos o reparados en {} ticks; el mas largo tardo {} ms",
+                puestos, ticks, peor / 1_000_000);
+            return true;
         }
 
         /** De una vez, aunque se detenga un momento. */
         void terminar() {
             cargado = true;
-            while (!avanzar()) {}
+            sinApuro = false;
+            avanzar();
         }
 
         int puestos() {
