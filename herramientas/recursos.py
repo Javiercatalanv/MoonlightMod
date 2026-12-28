@@ -222,6 +222,26 @@ rasgo("mar_selenita", mc("ore"), {"size": 4, "discard_chance_on_air_exposure": 0
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 80}}})
 rasgo("mar_ruina", m("ruina"), {}, cada(26), *en_suelo)
 
+# El Santuario Celestial. PROVISORIO: el altar y las coronas se ven con texturas de Minecraft hasta que llegue su arte
+for n, arriba in (("", "chiseled_quartz_block_top"), ("_abierto", "respawn_anchor_top")):
+    pon(A / f"models/block/altar_celestial{n}.json", {"parent": mc("block/cube_bottom_top"), "textures": {"side": mc("block/chiseled_quartz_block"),
+        "top": mc(f"block/{arriba}"), "bottom": mc("block/gold_block")}})
+pon(A / "blockstates/altar_celestial.json", {"variants": {f"abierto={si}": {"model": m("block/altar_celestial" + ("_abierto" if si == "true" else ""))} for si in ("true", "false")}})
+pon(A / "models/item/altar_celestial.json", {"parent": m("block/altar_celestial")})
+for n, textura in (("corona_dormida", "chainmail_helmet"), ("corona_eclipse_eterno", "golden_helmet")):
+    pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": mc(f"item/{textura}")}})
+# Su dimensión parte vacía: todo lo que hay lo pone `celestial.Santuario`
+pon(D / "dimension_type/santuario_lunar.json", {"ambient_light": .3, "bed_works": False, "coordinate_scale": 1.0, "effects": m("santuario_lunar"), "fixed_time": 18000,
+    "has_ceiling": False, "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 256,
+    "min_y": 0, "monster_spawn_block_light_limit": 0, "monster_spawn_light_level": 0, "natural": False, "piglin_safe": False,
+    "respawn_anchor_works": False, "ultrawarm": False})
+pon(D / "dimension/santuario_lunar.json", {"type": m("santuario_lunar"), "generator": {"type": mc("flat"), "settings": {
+    "biome": m("santuario_lunar"), "features": False, "lakes": False, "layers": [], "structure_overrides": []}}})
+pon(D / "worldgen/biome/santuario_lunar.json", {"has_precipitation": False, "temperature": .5, "downfall": 0.0, "carvers": {}, "spawn_costs": {},
+    "effects": {"fog_color": 0x5A5C92, "sky_color": 0x0B1026, "water_color": 0x4F7FD9, "water_fog_color": 0x1B2450},
+    "spawners": {k: [] for k in ("ambient", "axolotls", "creature", "misc", "monster", "underground_water_creature", "water_ambient", "water_creature")},
+    "features": []})
+
 # Botín
 def bolsa(entrada, *condiciones):
     p = {"rolls": 1, "entries": [entrada]}
@@ -233,7 +253,7 @@ def cosa(n, *funciones): return {"type": mc("item"), "name": m(n), **({"function
 def cuantos(a, b): return {"function": mc("set_count"), "count": {"type": mc("uniform"), "min": a, "max": b}}
 fortuna = {"function": mc("apply_bonus"), "enchantment": mc("fortune"), "formula": mc("ore_drops")}
 seda = {"condition": mc("match_tool"), "predicate": {"predicates": {mc("enchantments"): [{"enchantments": mc("silk_touch"), "levels": {"min": 1}}]}}}
-for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio", "piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "ladrillo_nocturno", "cristal_eclipse"): tabla(n, bolsa(cosa(n), sobrevive))
+for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio", "piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "ladrillo_nocturno", "cristal_eclipse", "altar_celestial"): tabla(n, bolsa(cosa(n), sobrevive))
 PIEZAS_PALACIO = [*PALACIO, *(b+"_escalera" for b in GRADAS)]
 for n in PIEZAS_PALACIO: tabla(n, bolsa(cosa(n), sobrevive))
 tabla("mineral_cometa", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_cometa"), "conditions": [seda]},
@@ -326,6 +346,9 @@ for b in LADRILLOS:
     forma(f"{b}_muro", ["###", "###"], {"#": b}, "building", 6)
     for f, cuantas in (("escalera", 1), ("losa", 2), ("muro", 1)):
         pon(D / f"recipe/{b}_{f}_cortado.json", {"type": mc("stonecutting"), "ingredient": item(b), "result": {"id": m(f"{b}_{f}"), "count": cuantas}})
+# El corazón del Eclipse se gasta en la corona. El alma del rey, que la despierta, no
+forma("corona_dormida", ["s s", "lcl", "bbb"], {"s": "selenita", "l": "lingote_lunar", "c": "corazon_eclipse", "b": "bloque_lunar"})
+forma("altar_celestial", ["gcg", "lbl", "lll"], {"g": mc("gold_ingot"), "c": "cristal_eclipse", "b": "bloque_lunar", "l": "ladrillo_lunar"})
 forma("cristal_eclipse", ["ese", "efe", "rrr"], {"e": "esquirla_cristal", "s": "selenita", "f": "fragmento_cometa", "r": "roca_cometa"})
 forma("ladrillo_nocturno", ["lll", "lrl", "lll"], {"l": "ladrillo_lunar", "r": "roca_cometa"}, "building", 8)
 for n, de in zip(REY, SELENITA): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item(de),
@@ -337,7 +360,7 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
 
 # Etiquetas
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse", "altar_celestial")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
     for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
@@ -439,6 +462,38 @@ T = {
     "mensaje.moonlight_cielo.rey_fase2": ("El Moon King pelea sin guardarse nada", "The Moon King holds nothing back"),
     "mensaje.moonlight_cielo.rey_vencido": ("El Moon King cayó. Su alma quedó atrás.", "The Moon King has fallen. His soul remains."),
     "entity.moonlight_cielo.aelyra": ("Aelyra", "Aelyra"),
+    "block.moonlight_cielo.altar_celestial": ("Altar Celestial", "Celestial Altar"),
+    "item.moonlight_cielo.corona_dormida": ("Corona Dormida", "Dormant Crown"),
+    "item.moonlight_cielo.corona_eclipse_eterno": ("Corona del Eclipse Eterno", "Crown of the Eternal Eclipse"),
+    "detalle.moonlight_cielo.corona_dormida": ("Llévala a un Altar Celestial junto con el alma del Moon King", "Bring it to a Celestial Altar along with the Moon King's soul"),
+    "detalle.moonlight_cielo.corona_eclipse_eterno": ("Abre el Santuario Celestial. No se gasta", "Opens the Celestial Sanctuary. It is never consumed"),
+    "titulo.moonlight_cielo.santuario": ("Santuario Celestial", "Celestial Sanctuary"),
+    "titulo.moonlight_cielo.aelyra": ("Aelyra", "Aelyra"),
+    "titulo.moonlight_cielo.victoria": ("La luz se inclina", "The Light Yields"),
+    "mensaje.moonlight_cielo.altar_celestial_aqui_no": ("Este altar solo responde en el Mar de la Luna", "This altar only answers in the Lunar Sea"),
+    "mensaje.moonlight_cielo.altar_celestial_pide": ("El altar espera una corona", "The altar awaits a crown"),
+    "mensaje.moonlight_cielo.corona_pide_alma": ("La corona sigue dormida: trae contigo el alma del Moon King", "The crown still sleeps: bring the Moon King's soul with you"),
+    "mensaje.moonlight_cielo.corona_despierta": ("La corona despertó, y el alma sigue contigo", "The crown has awakened, and the soul stays with you"),
+    "mensaje.moonlight_cielo.santuario_abriendo": ("El paso se está abriendo…", "The passage is opening…"),
+    "mensaje.moonlight_cielo.santuario_abierto": ("El paso está abierto: toca el altar para entrar", "The passage is open: touch the altar to enter"),
+    "mensaje.moonlight_cielo.santuario_entra": ("Usa la corona en el altar, frente al trono, para llamar a Aelyra. Tócalo sin ella para volver", "Use the crown on the altar before the throne to call Aelyra. Touch it without the crown to return"),
+    "mensaje.moonlight_cielo.santuario_no_entra": ("Ahora no puedes entrar", "You cannot enter right now"),
+    "mensaje.moonlight_cielo.santuario_peleando": ("La pelea ya empezó: nadie más puede entrar", "The fight has begun: no one else may enter"),
+    "mensaje.moonlight_cielo.santuario_caido": ("Caíste en esta pelea. Espera a que termine", "You fell in this fight. Wait for it to end"),
+    "mensaje.moonlight_cielo.santuario_vencida": ("Aelyra ya cayó. El santuario se cerrará pronto", "Aelyra has already fallen. The sanctuary will close soon"),
+    "mensaje.moonlight_cielo.santuario_ocupado": ("El santuario ya está abierto desde otro lugar", "The sanctuary is already open from elsewhere"),
+    "mensaje.moonlight_cielo.santuario_no_abierto": ("El santuario no está abierto", "The sanctuary is not open"),
+    "mensaje.moonlight_cielo.santuario_no_existe": ("Falta la dimensión del santuario", "The sanctuary dimension is missing"),
+    "mensaje.moonlight_cielo.santuario_vacio": ("No hay nadie adentro que pueda pelear", "There is no one inside who can fight"),
+    "mensaje.moonlight_cielo.santuario_no_hay_salida": ("No hay salida hasta que esto termine", "There is no way out until this ends"),
+    "mensaje.moonlight_cielo.santuario_vuelve": ("Toca el altar para volver. El santuario se cierra en 3 minutos", "Touch the altar to return. The sanctuary closes in 3 minutes"),
+    "mensaje.moonlight_cielo.santuario_cayo": ("%s cayó", "%s has fallen"),
+    "mensaje.moonlight_cielo.santuario_estado": ("Santuario: %s. Participantes: %s, caídos: %s, objetos por devolver: %s", "Sanctuary: %s. Participants: %s, fallen: %s, items to return: %s"),
+    "mensaje.moonlight_cielo.santuario_cerrado": ("El santuario quedó cerrado", "The sanctuary is closed"),
+    "mensaje.moonlight_cielo.santuario_construido": ("Listo: se pusieron o repararon %s bloques", "Done: %s blocks placed or repaired"),
+    "mensaje.moonlight_cielo.santuario_ver_creativo": ("Para mirarlo sin abrirlo hay que estar en creativo o de espectador", "To look around without opening it, switch to Creative or Spectator"),
+    "mensaje.moonlight_cielo.santuario_protegido": ("El santuario está protegido", "The sanctuary is protected"),
+    "mensaje.moonlight_cielo.santuario_desprotegido": ("El santuario se puede modificar hasta que se reinicie el servidor. Al abrirse se repara", "The sanctuary can be modified until the server restarts. Opening it repairs it"),
     "mensaje.moonlight_cielo.aelyra_fase1": ("Aelyra despliega más luz", "Aelyra unfolds more light"),
     "mensaje.moonlight_cielo.aelyra_fase2": ("Aelyra se alza en todo su esplendor", "Aelyra rises in full splendor"),
     "mensaje.moonlight_cielo.aelyra_fase3": ("La luz de Aelyra empieza a quebrarse", "Aelyra's light begins to break"),

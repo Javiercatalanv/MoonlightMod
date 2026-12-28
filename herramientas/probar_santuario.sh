@@ -1,0 +1,34 @@
+#!/bin/bash
+# Crea un mundo con la beta 15 publicada, lo abre con este mod, pasa por todo el ciclo del santuario, cierra el servidor a
+# media pelea y lo vuelve a abrir. El servidor de las pruebas de Minecraft no sirve para esto: no carga dimensiones de mods.
+set -e
+cd "$(dirname "$0")/.."
+aqui=$PWD
+juego=$aqui/build/santuario
+rm -rf "$juego" /tmp/moonlight_viejo
+mkdir -p "$juego"
+echo 'eula=true' > "$juego/eula.txt"
+printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\nserver-port=25599\nsync-chunk-writes=false\n' > "$juego/server.properties"
+
+echo '== un mundo de la beta 15'
+git fetch -q --depth 1 origin refs/tags/v1.0.0-beta.15:refs/tags/v1.0.0-beta.15 2>/dev/null || true
+git worktree prune
+git worktree add -f /tmp/moonlight_viejo v1.0.0-beta.15 > /dev/null
+mkdir -p /tmp/moonlight_viejo/run
+ln -s "$juego" /tmp/moonlight_viejo/run/servidor
+(
+    for n in $(seq 300); do sleep 1; grep -q 'Done (' "$juego/logs/latest.log" 2>/dev/null && break; done
+    sleep 3
+    echo stop
+    sleep 20
+) | (cd /tmp/moonlight_viejo && timeout 400 ./gradlew --console=plain runServer > /tmp/viejo.txt 2>&1) || { tail -60 /tmp/viejo.txt; exit 1; }
+git worktree remove --force /tmp/moonlight_viejo
+test -f "$juego/world/level.dat"
+grep -q 'All dimensions are saved' "$juego/logs/latest.log"
+
+for vuelta in 1 2; do
+    echo "== vuelta $vuelta"
+    MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 || true
+    grep 'SANTUARIO' /tmp/santuario.txt || true
+    grep -q "SANTUARIO vuelta $vuelta completa" /tmp/santuario.txt || { echo "SANTUARIO failed at la vuelta $vuelta"; tail -120 /tmp/santuario.txt; exit 1; }
+done

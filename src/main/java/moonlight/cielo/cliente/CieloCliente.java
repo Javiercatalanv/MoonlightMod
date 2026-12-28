@@ -49,7 +49,7 @@ public final class CieloCliente {
     }
 
     /** Se suma el color tal cual, sin transparencia: el juego recorta la muy tenue y deja un borde. */
-    static void sumarLuz() {
+    public static void sumarLuz() {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE,
             GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
@@ -58,7 +58,7 @@ public final class CieloCliente {
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
-    static void dejarDeSumar() {
+    public static void dejarDeSumar() {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
@@ -143,7 +143,7 @@ public final class CieloCliente {
         return s < Estela.SE_ROMPE ? 0.18F * s / Estela.SE_ROMPE : (float) Math.exp(-(s - Estela.SE_ROMPE) * 1.1);
     }
 
-    static void pintar(ResourceLocation textura, Matrix4f matriz, Consumer<Estela.Salida> forma) {
+    public static void pintar(ResourceLocation textura, Matrix4f matriz, Consumer<Estela.Salida> forma) {
         pintar(textura, matriz, null, forma);
     }
 

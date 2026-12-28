@@ -1,0 +1,115 @@
+package moonlight.cielo.celestial;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Lo que el mundo recuerda del santuario. Va en su propio archivo, aparte de `Memoria`: los mundos de antes parten sin él. */
+public final class MemoriaCelestial extends SavedData {
+    private static final String ARCHIVO = "moonlight_cielo_celestial";
+
+    public enum Estado { DORMIDO, ABRIENDO, ABIERTO, PELEA, VICTORIA }
+
+    /** Algo que espera aparecer junto a un altar. `de` es la única persona que puede tomarlo, o nulo si es de cualquiera. */
+    record Pendiente(GlobalPos altar, UUID de, ItemStack que, int experiencia) {}
+
+    Estado estado = Estado.DORMIDO;
+    /** El altar de afuera por el que se abrió. Se conserva después de cerrar, para saber a dónde mandar a los rezagados. */
+    GlobalPos altar;
+    UUID portador;
+    final Set<UUID> participantes = new LinkedHashSet<>();
+    /** Quienes murieron en esta pelea: no vuelven a ella. */
+    final Set<UUID> caidos = new LinkedHashSet<>();
+    /** Cuántas veces ha vencido cada persona. De aquí saldrán los premios, cuando existan. */
+    final Map<UUID, Integer> victorias = new HashMap<>();
+    final List<Pendiente> pendientes = new ArrayList<>();
+
+    static MemoriaCelestial de(MinecraftServer servidor) {
+        return servidor.overworld().getDataStorage().computeIfAbsent(new Factory<>(MemoriaCelestial::new, MemoriaCelestial::leer), ARCHIVO);
+    }
+
+    /** Escribe ya al disco: aquí hay cosas de la gente, y no se puede esperar al guardado de cada cinco minutos. */
+    void asegurar(MinecraftServer servidor) {
+        setDirty();
+        servidor.overworld().getDataStorage().save();
+    }
+
+    private static ListTag ids(Iterable<UUID> cuales) {
+        var lista = new ListTag();
+        cuales.forEach(id -> lista.add(NbtUtils.createUUID(id)));
+        return lista;
+    }
+
+    private static CompoundTag lugar(GlobalPos donde) {
+        var datos = new CompoundTag();
+        datos.putString("mundo", donde.dimension().location().toString());
+        datos.putLong("lugar", donde.pos().asLong());
+        return datos;
+    }
+
+    private static GlobalPos lugar(CompoundTag datos) {
+        var mundo = ResourceLocation.tryParse(datos.getString("mundo"));
+        return mundo == null ? null : GlobalPos.of(ResourceKey.create(Registries.DIMENSION, mundo), BlockPos.of(datos.getLong("lugar")));
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag datos, HolderLookup.Provider registros) {
+        datos.putString("estado", estado.name());
+        if (altar != null) datos.put("altar", lugar(altar));
+        if (portador != null) datos.putUUID("portador", portador);
+        datos.put("participantes", ids(participantes));
+        datos.put("caidos", ids(caidos));
+        var ganadas = new CompoundTag();
+        victorias.forEach((quien, cuantas) -> ganadas.putInt(quien.toString(), cuantas));
+        datos.put("victorias", ganadas);
+        var esperan = new ListTag();
+        for (var p : pendientes) {
+            var uno = lugar(p.altar);
+            if (p.de != null) uno.putUUID("de", p.de);
+            uno.put("que", p.que.saveOptional(registros));
+            uno.putInt("experiencia", p.experiencia);
+            esperan.add(uno);
+        }
+        datos.put("pendientes", esperan);
+        return datos;
+    }
+
+    static MemoriaCelestial leer(CompoundTag datos, HolderLookup.Provider registros) {
+        var memoria = new MemoriaCelestial();
+        try {
+            memoria.estado = Estado.valueOf(datos.getString("estado"));
+        } catch (IllegalArgumentException desconocido) {
+            memoria.estado = Estado.DORMIDO;
+        }
+        if (datos.contains("altar")) memoria.altar = lugar(datos.getCompound("altar"));
+        if (datos.hasUUID("portador")) memoria.portador = datos.getUUID("portador");
+        for (var id : datos.getList("participantes", Tag.TAG_INT_ARRAY)) memoria.participantes.add(NbtUtils.loadUUID(id));
+        for (var id : datos.getList("caidos", Tag.TAG_INT_ARRAY)) memoria.caidos.add(NbtUtils.loadUUID(id));
+        var ganadas = datos.getCompound("victorias");
+        for (var quien : ganadas.getAllKeys()) memoria.victorias.put(UUID.fromString(quien), ganadas.getInt(quien));
+        for (var cada : datos.getList("pendientes", Tag.TAG_COMPOUND)) {
+            var uno = (CompoundTag) cada;
+            var altar = lugar(uno);
+            if (altar != null) memoria.pendientes.add(new Pendiente(altar, uno.hasUUID("de") ? uno.getUUID("de") : null,
+                ItemStack.parseOptional(registros, uno.getCompound("que")), uno.getInt("experiencia")));
+        }
+        return memoria;
+    }
+}

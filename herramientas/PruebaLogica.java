@@ -7,6 +7,7 @@ import moonlight.cielo.logica.Estela;
 import moonlight.cielo.logica.Luna;
 import moonlight.cielo.logica.Meteorito;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.PlanoSantuario;
 import moonlight.cielo.logica.celestial.Tajo;
 
 /** Lo que se puede comprobar sin Minecraft. Uso: ver LEEME. */
@@ -150,6 +151,34 @@ final class PruebaLogica {
             }
             hechas++;
         }
+        // El santuario: las medidas pedidas, el camino libre y siempre el mismo.
+        int ancho = 0, techo = 0;
+        for (int x = -60; x <= 60; x++) if (PlanoSantuario.que(x, -1, 0) != PlanoSantuario.Que.AIRE) ancho++;
+        que(ancho == 101, "la arena mide " + ancho);
+        for (int n = 0; n < PlanoSantuario.PILARES; n++) {
+            var p = PlanoSantuario.pilar(n);
+            for (techo = 0; PlanoSantuario.que(p[0], techo, p[1]) != PlanoSantuario.Que.AIRE; techo++) {}
+            que(techo == 28, "el pilar " + n + " mide " + techo);
+            que(Math.hypot(p[0], p[1]) + 4.3 < 50, "el pilar " + n + " cabe en la arena");
+        }
+        for (int n = 0; n < PlanoSantuario.OBELISCOS; n++) for (var cara : PlanoSantuario.sellos(n))
+            que(PlanoSantuario.que(cara[0], cara[1], cara[2]) == PlanoSantuario.Que.SELLO, "las caras del obelisco " + n);
+        que(PlanoSantuario.que(PlanoSantuario.ALTAR[0], PlanoSantuario.ALTAR[1], PlanoSantuario.ALTAR[2]) == PlanoSantuario.Que.ALTAR, "el altar está en su lugar");
+        for (int x = -50; x <= 50; x++) for (int z = -50; z <= 50; z++) {
+            double r = Math.hypot(x, z);
+            if (r <= 50 && PlanoSantuario.que(x, -1, z) == PlanoSantuario.Que.AIRE) throw new AssertionError("hoyo en el piso en " + x + ", " + z);
+            // Donde pelea Aelyra solo estorban los obeliscos y el altar.
+            if (r <= 34 && Math.abs(Math.abs(x) - 25) > 2 && Math.hypot(x, z + 32) > 3) for (int y = 0; y < 6; y++)
+                if (PlanoSantuario.que(x, y, z) != PlanoSantuario.Que.AIRE) throw new AssertionError("estorba algo en " + x + ", " + y + ", " + z);
+        }
+        long huella = 7;
+        for (int n = 0; n < PlanoSantuario.CELDAS; n++) huella = huella * 31 + PlanoSantuario.celda(n).hashCode() % 1_000_003;
+        for (var pieza : PlanoSantuario.ruinas()) {
+            huella = huella * 31 + pieza.x() * 7L + pieza.y() * 131L + pieza.z() * 1009L + pieza.que().ordinal();
+            if (Math.hypot(pieza.x(), pieza.z()) < 56 || Math.hypot(pieza.x(), pieza.z()) > 98) throw new AssertionError("una ruina quedó en " + pieza);
+        }
+        hechas += 2;
+        System.out.println("santuario: " + PlanoSantuario.ruinas().size() + " bloques de ruinas");
         que(!Tajo.golpea(28, 0, Tajo.ALTO + 0.1, 8, 0) && Tajo.golpea(28, 0, 1.2, 8, 0), "saltar no lo esquiva, y no llega a otro piso");
         for (var accion : Accion.values()) que(Accion.de(accion.numero) == accion, "cada acción vuelve de su número");
         que(Accion.de(99) == Accion.REPOSO, "un número desconocido es reposo");

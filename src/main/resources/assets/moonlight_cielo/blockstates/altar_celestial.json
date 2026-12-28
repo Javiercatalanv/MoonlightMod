@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "abierto=true": {
+      "model": "moonlight_cielo:block/altar_celestial_abierto"
+    },
+    "abierto=false": {
+      "model": "moonlight_cielo:block/altar_celestial"
+    }
+  }
+}

@@ -1,0 +1,460 @@
+package moonlight.cielo.celestial;
+
+import java.util.List;
+import java.util.UUID;
+import moonlight.cielo.celestial.MemoriaCelestial.Estado;
+import moonlight.cielo.celestial.MemoriaCelestial.Pendiente;
+import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.mar.Mar;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Las reglas del santuario: quién lo abre, quién entra, y qué pasa al morir, al irse, al ganar, al perder y al cerrarse el
+ * servidor. Hay uno solo, y lo que importa queda en `MemoriaCelestial`. La pelea misma la lleva `Encuentro`.
+ *
+ * DORMIDO → ABRIENDO (se arma) → ABIERTO (se entra) → PELEA → VICTORIA → DORMIDO. Una derrota va directo a DORMIDO.
+ */
+public final class Acceso {
+    /** Cuánto espera abierto sin nadie adentro, y cuánto como máximo antes de invocar. */
+    static final int SIN_NADIE = 20 * 60, MAXIMO_ABIERTO = 20 * 60 * 10;
+    static final int CELEBRAN = 20 * 60 * 3;
+    /** Sin nadie en pie se pierde en 10 segundos; si alguien vivo se desconectó, se le espera un minuto. */
+    static final int SOLOS = 200, ESPERA_DESCONECTADOS = 20 * 60;
+    private static final TicketType<ChunkPos> ENTREGA = TicketType.create("moonlight_altar", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    private static Santuario.Obra obra;
+    private static int tiempo, vacio;
+    /** Tras un cierre a medias, se espera a leer lo que quedó en el piso para devolverlo. */
+    private static boolean recuperando;
+
+    private Acceso() {}
+
+    public static Estado estado(MinecraftServer servidor) {
+        return MemoriaCelestial.de(servidor).estado;
+    }
+
+    /** Cuántas veces ha vencido esa persona a Aelyra en el santuario. */
+    public static int victorias(MinecraftServer servidor, UUID quien) {
+        return MemoriaCelestial.de(servidor).victorias.getOrDefault(quien, 0);
+    }
+
+    private static Component dice(String clave, Object... datos) {
+        return Component.translatable("mensaje.moonlight_cielo." + clave, datos).withStyle(ChatFormatting.LIGHT_PURPLE);
+    }
+
+    // ------------------------------------------------------------- tocar un altar
+
+    static Component tocar(ServerPlayer quien, BlockPos donde, ItemStack objeto) {
+        if (quien.isSpectator()) return null;
+        if (quien.level().dimension() == Santuario.LLAVE) return adentro(quien, objeto);
+        // Entrar se puede desde el altar que abrió, esté donde esté.
+        var memoria = MemoriaCelestial.de(quien.getServer());
+        boolean este = GlobalPos.of(quien.level().dimension(), donde).equals(memoria.altar) && memoria.estado != Estado.DORMIDO;
+        if (!este && quien.level().dimension() != Mar.LLAVE) return dice("altar_celestial_aqui_no");
+        if (objeto.is(Celestial.CORONA_DORMIDA.get())) return despertar(quien, donde);
+        if (este) {
+            return switch (memoria.estado) {
+                case ABIERTO -> entrar(quien) ? null : dice("santuario_no_entra");
+                case ABRIENDO -> dice("santuario_abriendo");
+                case VICTORIA -> dice("santuario_vencida");
+                default -> dice(memoria.caidos.contains(quien.getUUID()) ? "santuario_caido" : "santuario_peleando");
+            };
+        }
+        if (!objeto.is(Celestial.CORONA.get())) return dice("altar_celestial_pide");
+        var falla = abrir(quien.serverLevel(), donde, quien);
+        return dice(falla == null ? "santuario_abriendo" : falla);
+    }
+
+    /** El alma se muestra, no se gasta. */
+    private static Component despertar(ServerPlayer quien, BlockPos altar) {
+        if (!quien.getInventory().contains(objeto -> objeto.is(Castillos.ALMA.get()))) return dice("corona_pide_alma");
+        quien.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Celestial.CORONA.get().getDefaultInstance());
+        Escena.despiertaCorona(quien.serverLevel(), altar);
+        return dice("corona_despierta");
+    }
+
+    private static Component adentro(ServerPlayer quien, ItemStack objeto) {
+        switch (estado(quien.getServer())) {
+            case ABIERTO -> {
+                if (objeto.is(Celestial.CORONA.get())) {
+                    var falla = invocar(quien.getServer());
+                    return falla == null ? null : dice(falla);
+                }
+            }
+            case PELEA -> {
+                return dice("santuario_no_hay_salida");
+            }
+            default -> {}
+        }
+        salir(quien);
+        return null;
+    }
+
+    // ------------------------------------------------------------- abrir, entrar, invocar
+
+    /** Empieza a abrir el paso. Nada si se pudo; si no, por qué. */
+    static String abrir(ServerLevel mundo, BlockPos altar, ServerPlayer portador) {
+        var servidor = mundo.getServer();
+        var memoria = MemoriaCelestial.de(servidor);
+        var santuario = Santuario.mundo(servidor);
+        if (santuario == null) return "santuario_no_existe";
+        if (memoria.estado != Estado.DORMIDO || recuperando || Encuentro.actual() != null) return "santuario_ocupado";
+        if (mundo.getDifficulty() == Difficulty.PEACEFUL) return "altar_pacifico";
+        memoria.estado = Estado.ABRIENDO;
+        memoria.altar = GlobalPos.of(mundo.dimension(), altar.immutable());
+        memoria.portador = portador == null ? null : portador.getUUID();
+        memoria.participantes.clear();
+        memoria.caidos.clear();
+        memoria.asegurar(servidor);
+        tiempo = vacio = 0;
+        Santuario.cargar(santuario, true);
+        obra = new Santuario.Obra(santuario);
+        Escena.empiezaAAbrir(mundo, altar);
+        return null;
+    }
+
+    static boolean entrar(ServerPlayer quien) {
+        var servidor = quien.getServer();
+        if (estado(servidor) != Estado.ABIERTO || !quien.isAlive() || quien.level().dimension() == Santuario.LLAVE) return false;
+        var mundo = Santuario.mundo(servidor);
+        var llega = Santuario.llegada(adentro(mundo).size());
+        quien.setData(Celestial.REGRESO, Regreso.de(quien));
+        quien.stopRiding();
+        quien.resetFallDistance();
+        quien.teleportTo(mundo, llega.x, llega.y, llega.z, 180, 0);
+        Escena.entra(quien);
+        quien.displayClientMessage(dice("santuario_entra"), false);
+        return true;
+    }
+
+    /** Los que entraron por el altar. Quien vino a mirar en creativo o de espectador no cuenta. */
+    private static List<ServerPlayer> adentro(ServerLevel mundo) {
+        return mundo.getPlayers(quien -> quien.hasData(Celestial.REGRESO));
+    }
+
+    /** Llama a Aelyra. Pelean todos los que estén adentro en este momento, y nadie más. */
+    static String invocar(MinecraftServer servidor) {
+        var memoria = MemoriaCelestial.de(servidor);
+        var mundo = Santuario.mundo(servidor);
+        if (mundo == null || memoria.estado != Estado.ABIERTO) return "santuario_no_abierto";
+        if (mundo.getDifficulty() == Difficulty.PEACEFUL) return "altar_pacifico";
+        memoria.participantes.clear();
+        memoria.caidos.clear();
+        for (var quien : adentro(mundo)) if (quien.isAlive() && !quien.isSpectator()) memoria.participantes.add(quien.getUUID());
+        if (memoria.participantes.isEmpty()) return "santuario_vacio";
+        var pelea = Encuentro.empezar(mundo, Santuario.centro(), new Lugar(mundo));
+        if (pelea == null) {
+            memoria.participantes.clear();
+            return "aelyra_ya_esta";
+        }
+        pelea.jefa().aparecer();
+        memoria.estado = Estado.PELEA;
+        memoria.asegurar(servidor);
+        Escena.invoca(mundo);
+        return null;
+    }
+
+    /** El santuario visto desde la pelea. */
+    private record Lugar(ServerLevel mundo) implements Recinto {
+        private MemoriaCelestial memoria() {
+            return MemoriaCelestial.de(mundo.getServer());
+        }
+
+        @Override
+        public double alcance() {
+            return 90;
+        }
+
+        /** El tajo llega a 16: con esto no sale de la plataforma. */
+        @Override
+        public double correa() {
+            return 34;
+        }
+
+        @Override
+        public boolean cuenta(ServerPlayer quien) {
+            return enPie(memoria(), quien.getUUID());
+        }
+
+        @Override
+        public int paciencia() {
+            var lista = mundo.getServer().getPlayerList();
+            return memoria().participantes.stream().anyMatch(id -> enPie(memoria(), id) && lista.getPlayer(id) == null) ? ESPERA_DESCONECTADOS : SOLOS;
+        }
+
+        @Override
+        public void cerrar(boolean gano) {
+            termino(mundo, gano);
+        }
+    }
+
+    private static boolean enPie(MemoriaCelestial memoria, UUID quien) {
+        return memoria.participantes.contains(quien) && !memoria.caidos.contains(quien);
+    }
+
+    // ------------------------------------------------------------- terminar
+
+    private static void termino(ServerLevel mundo, boolean gano) {
+        var memoria = MemoriaCelestial.de(mundo.getServer());
+        if (memoria.estado != Estado.PELEA) return;
+        if (!gano) {
+            Escena.derrota(mundo);
+            cerrar(mundo.getServer());
+            return;
+        }
+        // Todos los que pelearon, también quien cayó o se desconectó.
+        memoria.participantes.forEach(quien -> memoria.victorias.merge(quien, 1, Integer::sum));
+        memoria.estado = Estado.VICTORIA;
+        memoria.asegurar(mundo.getServer());
+        tiempo = 0;
+        Escena.vence(mundo);
+        for (var quien : mundo.players()) quien.displayClientMessage(dice("santuario_vuelve"), false);
+    }
+
+    /** Devuelve a todos, manda al altar lo que quedó en el piso y lo deja dormido. Sirve en cualquier estado. */
+    static void cerrar(MinecraftServer servidor) {
+        var memoria = MemoriaCelestial.de(servidor);
+        if (memoria.estado == Estado.DORMIDO) return;
+        // Primero el estado: si la pelea sigue, terminarla vuelve a pasar por aquí y ya no encuentra nada que hacer.
+        memoria.estado = Estado.DORMIDO;
+        var mundo = Santuario.mundo(servidor);
+        var pelea = Encuentro.actual();
+        if (pelea != null && pelea.en(mundo)) pelea.terminar();
+        barrer(mundo, memoria);
+        for (var quien : adentro(mundo)) if (quien.isAlive()) salir(quien);
+        memoria.participantes.clear();
+        memoria.caidos.clear();
+        apagarAltar(servidor, memoria);
+        obra = null;
+        Santuario.cargar(mundo, false);
+        memoria.asegurar(servidor);
+    }
+
+    private static void apagarAltar(MinecraftServer servidor, MemoriaCelestial memoria) {
+        marcarAltar(servidor, memoria, false);
+        var donde = memoria.altar == null ? null : servidor.getLevel(memoria.altar.dimension());
+        if (donde != null) Escena.seCierra(donde, memoria.altar.pos());
+    }
+
+    private static void marcarAltar(MinecraftServer servidor, MemoriaCelestial memoria, boolean abierto) {
+        var mundo = memoria.altar == null ? null : servidor.getLevel(memoria.altar.dimension());
+        if (mundo == null) return;
+        var estado = mundo.getBlockState(memoria.altar.pos());
+        if (estado.is(Celestial.ALTAR.get())) mundo.setBlock(memoria.altar.pos(), estado.setValue(AltarCelestialBloque.ABIERTO, abierto), Block.UPDATE_ALL);
+    }
+
+    /** Vuelve a donde estaba antes de entrar. */
+    static void salir(ServerPlayer quien) {
+        if (!quien.hasData(Celestial.REGRESO)) {
+            alAltar(quien);
+            return;
+        }
+        quien.getData(Celestial.REGRESO).devolver(quien);
+        quien.removeData(Celestial.REGRESO);
+    }
+
+    /** Para quien apareció adentro sin haber entrado: junto al último altar, o donde nace todo el mundo. */
+    private static void alAltar(ServerPlayer quien) {
+        var servidor = quien.getServer();
+        var altar = MemoriaCelestial.de(servidor).altar;
+        var mundo = altar == null ? null : servidor.getLevel(altar.dimension());
+        quien.resetFallDistance();
+        if (mundo != null) {
+            var a = Vec3.atBottomCenterOf(altar.pos().above());
+            quien.teleportTo(mundo, a.x, a.y, a.z, quien.getYRot(), 0);
+            return;
+        }
+        var nace = Vec3.atBottomCenterOf(servidor.overworld().getSharedSpawnPos());
+        quien.teleportTo(servidor.overworld(), nace.x, nace.y, nace.z, quien.getYRot(), 0);
+    }
+
+    // ------------------------------------------------------------- las cosas de la gente
+
+    private static void barrer(ServerLevel mundo, MemoriaCelestial memoria) {
+        if (memoria.altar == null) return;
+        for (var objeto : mundo.getEntitiesOfClass(ItemEntity.class, Santuario.zona())) {
+            memoria.pendientes.add(new Pendiente(memoria.altar, null, objeto.getItem().copy(), 0));
+            objeto.discard();
+        }
+    }
+
+    /** Lo guardado aparece sobre su altar cuando esa zona está cargada y avanzando. Hasta entonces sigue en la memoria. */
+    private static void entregar(MinecraftServer servidor, MemoriaCelestial memoria) {
+        var primero = memoria.pendientes.getFirst().altar();
+        var mundo = servidor.getLevel(primero.dimension());
+        var donde = mundo == null ? servidor.overworld().getSharedSpawnPos() : primero.pos();
+        if (mundo == null) mundo = servidor.overworld();
+        var trozo = new ChunkPos(donde);
+        mundo.getChunkSource().addRegionTicket(ENTREGA, trozo, 3, trozo);
+        if (!mundo.isPositionEntityTicking(donde) || !mundo.areEntitiesLoaded(trozo.toLong())) return;
+        var van = memoria.pendientes.stream().filter(p -> p.altar().equals(primero)).toList();
+        memoria.pendientes.removeAll(van);
+        for (var p : van) {
+            if (p.experiencia() > 0) ExperienceOrb.award(mundo, Vec3.atCenterOf(donde).add(0, 1, 0), p.experiencia());
+            if (p.que().isEmpty()) continue;
+            var objeto = new ItemEntity(mundo, donde.getX() + 0.5, donde.getY() + 1.15, donde.getZ() + 0.5, p.que(), 0, 0, 0);
+            // Flota sobre el altar y no desaparece: esperará lo que haga falta.
+            objeto.setNoGravity(true);
+            objeto.setUnlimitedLifetime();
+            objeto.setGlowingTag(true);
+            if (p.de() != null) objeto.setTarget(p.de());
+            mundo.addFreshEntity(objeto);
+        }
+        Escena.devuelve(mundo, donde);
+        memoria.asegurar(servidor);
+    }
+
+    @SubscribeEvent
+    static void murio(LivingDeathEvent evento) {
+        if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE) return;
+        var memoria = MemoriaCelestial.de(quien.getServer());
+        Escena.cae(quien);
+        if (memoria.estado != Estado.PELEA || !memoria.participantes.contains(quien.getUUID())) return;
+        memoria.caidos.add(quien.getUUID());
+        memoria.setDirty();
+        for (var otro : quien.serverLevel().players()) if (otro != quien) otro.displayClientMessage(dice("santuario_cayo", quien.getDisplayName()), true);
+    }
+
+    /** Al final, para que otros mods alcancen a hacer lo suyo con lo que suelta. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void solto(LivingDropsEvent evento) {
+        if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE) return;
+        var memoria = MemoriaCelestial.de(quien.getServer());
+        if (memoria.altar == null) return;
+        for (var objeto : evento.getDrops()) memoria.pendientes.add(new Pendiente(memoria.altar, quien.getUUID(), objeto.getItem().copy(), 0));
+        evento.getDrops().clear();
+        memoria.asegurar(quien.getServer());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void soltoExperiencia(LivingExperienceDropEvent evento) {
+        if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE || evento.getDroppedExperience() <= 0) return;
+        var memoria = MemoriaCelestial.de(quien.getServer());
+        if (memoria.altar == null) return;
+        memoria.pendientes.add(new Pendiente(memoria.altar, quien.getUUID(), ItemStack.EMPTY, evento.getDroppedExperience()));
+        evento.setDroppedExperience(0);
+        memoria.asegurar(quien.getServer());
+    }
+
+    // ------------------------------------------------------------- el tiempo
+
+    @SubscribeEvent
+    static void tick(ServerTickEvent.Post evento) {
+        var servidor = evento.getServer();
+        var mundo = Santuario.mundo(servidor);
+        if (mundo == null) return;
+        var memoria = MemoriaCelestial.de(servidor);
+        if (recuperando) recuperar(mundo, memoria);
+        else avanzar(servidor, mundo, memoria);
+        if (!mundo.players().isEmpty()) vigilar(servidor, mundo, memoria);
+        if (!memoria.pendientes.isEmpty() && servidor.getTickCount() % 10 == 0) entregar(servidor, memoria);
+    }
+
+    private static void avanzar(MinecraftServer servidor, ServerLevel mundo, MemoriaCelestial memoria) {
+        if (memoria.estado == Estado.DORMIDO) return;
+        tiempo++;
+        if (memoria.estado == Estado.ABRIENDO || memoria.estado == Estado.ABIERTO) {
+            var afuera = servidor.getLevel(memoria.altar.dimension());
+            if (afuera != null && afuera.isLoaded(memoria.altar.pos())) Escena.altarAbierto(afuera, memoria.altar.pos(), memoria.estado == Estado.ABIERTO, tiempo);
+        }
+        switch (memoria.estado) {
+            case ABRIENDO -> {
+                if (obra == null) obra = new Santuario.Obra(mundo);
+                if (!obra.avanzar()) return;
+                obra = null;
+                tiempo = 0;
+                memoria.estado = Estado.ABIERTO;
+                memoria.setDirty();
+                marcarAltar(servidor, memoria, true);
+                var afuera = servidor.getLevel(memoria.altar.dimension());
+                if (afuera == null) return;
+                Escena.seAbre(afuera, memoria.altar.pos());
+                for (var quien : afuera.players()) {
+                    if (quien.position().closerThan(Vec3.atCenterOf(memoria.altar.pos()), 24)) quien.displayClientMessage(dice("santuario_abierto"), true);
+                }
+            }
+            case ABIERTO -> {
+                vacio = adentro(mundo).isEmpty() ? vacio + 1 : 0;
+                if (vacio > SIN_NADIE || tiempo > MAXIMO_ABIERTO) cerrar(servidor);
+            }
+            case VICTORIA -> {
+                if (tiempo > CELEBRAN || adentro(mundo).isEmpty()) cerrar(servidor);
+            }
+            // La pelea lleva su propia cuenta. Si ya no existe sin haber avisado, no se queda esperando.
+            case PELEA -> {
+                if (Encuentro.actual() == null || !Encuentro.actual().en(mundo)) termino(mundo, false);
+            }
+            default -> {}
+        }
+    }
+
+    /** Nadie se cae, y nadie está adentro si no le corresponde. */
+    private static void vigilar(MinecraftServer servidor, ServerLevel mundo, MemoriaCelestial memoria) {
+        for (var quien : List.copyOf(mundo.players())) {
+            if (!quien.isAlive() || quien.isSpectator()) continue;
+            boolean entro = quien.hasData(Celestial.REGRESO);
+            boolean puede = quien.isCreative() && !entro || entro && switch (memoria.estado) {
+                case ABIERTO, VICTORIA -> true;
+                case PELEA -> enPie(memoria, quien.getUUID());
+                default -> false;
+            };
+            if (puede) Santuario.contener(quien);
+            else salir(quien);
+        }
+    }
+
+    // ------------------------------------------------------------- el servidor
+
+    /** Una pelea no sobrevive a un cierre: se parte dormido, y lo que quedó en el piso se devuelve. */
+    @SubscribeEvent
+    static void partio(ServerStartedEvent evento) {
+        var servidor = evento.getServer();
+        var mundo = Santuario.mundo(servidor);
+        var memoria = MemoriaCelestial.de(servidor);
+        if (mundo == null || memoria.estado == Estado.DORMIDO) return;
+        memoria.estado = Estado.DORMIDO;
+        memoria.participantes.clear();
+        memoria.caidos.clear();
+        marcarAltar(servidor, memoria, false);
+        memoria.asegurar(servidor);
+        recuperando = true;
+        Santuario.cargar(mundo, true);
+    }
+
+    private static void recuperar(ServerLevel mundo, MemoriaCelestial memoria) {
+        if (!Santuario.leido(mundo)) return;
+        barrer(mundo, memoria);
+        memoria.asegurar(mundo.getServer());
+        Santuario.cargar(mundo, false);
+        recuperando = false;
+    }
+
+    @SubscribeEvent
+    static void cerro(ServerStoppedEvent evento) {
+        obra = null;
+        recuperando = false;
+        tiempo = vacio = 0;
+    }
+}

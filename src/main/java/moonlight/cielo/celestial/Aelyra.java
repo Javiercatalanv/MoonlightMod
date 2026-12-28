@@ -38,8 +38,6 @@ public final class Aelyra extends Monster {
     private static final int DESCANSO = 24;
     /** Se acerca hasta aquí, y ataca desde un poco más lejos. */
     private static final double CERCA = 6, ALCANCE = 13;
-    /** Para que ningún ataque caiga fuera de la zona de pelea. */
-    static final double LEJOS_DEL_CENTRO = 14;
     private static final float DANO_TAJO = 12;
 
     Encuentro encuentro;
@@ -110,6 +108,11 @@ public final class Aelyra extends Monster {
         if (accion == Accion.TAJO_CRECIENTE) playSound(Sonidos.DESENVAINAR.get(), 3, 0.8F);
     }
 
+    /** Entra en escena: por un momento no hace nada ni se la puede herir. */
+    void aparecer() {
+        empezar(Accion.APARICION, 0);
+    }
+
     void vida(float cuanta) {
         vida = cuanta;
     }
@@ -172,7 +175,9 @@ public final class Aelyra extends Monster {
         var destino = presa.position();
         // Persigue sin alejarse del centro.
         var afuera = destino.subtract(centro).multiply(1, 0, 1);
-        if (afuera.length() > LEJOS_DEL_CENTRO) destino = centro.add(afuera.normalize().scale(LEJOS_DEL_CENTRO));
+        // Así ningún ataque cae fuera de la zona de pelea.
+        double correa = encuentro.correa();
+        if (afuera.length() > correa) destino = centro.add(afuera.normalize().scale(correa));
         if (lejos > CERCA && position().distanceToSqr(destino) > 1) getNavigation().moveTo(destino.x, destino.y, destino.z, 1);
         else getNavigation().stop();
         if (--descanso <= 0 && lejos <= ALCANCE && Math.abs(presa.getY() - getY()) <= Tajo.ALTO) {
@@ -212,7 +217,7 @@ public final class Aelyra extends Monster {
             sinPiso = true;
             return super.hurt(origen, cuanto);
         }
-        if (accion() == Accion.CAMBIO_FASE || origen.is(DamageTypes.IN_WALL) || origen.getEntity() == this) return false;
+        if (accion() == Accion.CAMBIO_FASE || accion() == Accion.APARICION || origen.is(DamageTypes.IN_WALL) || origen.getEntity() == this) return false;
         boolean dolio = super.hurt(origen, cuanto * VIDA_INTERNA / vida);
         if (dolio && encuentro != null && origen.getEntity() instanceof ServerPlayer jugador) encuentro.participa(jugador);
         return dolio;

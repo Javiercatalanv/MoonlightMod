@@ -34,6 +34,8 @@ jobs:
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft
         run: ./gradlew --console=plain runPrueba
+      - name: El santuario, en un servidor con un mundo de la beta 15
+        run: bash herramientas/probar_santuario.sh
       - uses: actions/upload-artifact@v4
         with:
           name: moonlight-cielo

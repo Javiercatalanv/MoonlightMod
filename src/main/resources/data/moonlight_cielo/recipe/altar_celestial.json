@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "gcg",
+    "lbl",
+    "lll"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "c": {
+      "item": "moonlight_cielo:cristal_eclipse"
+    },
+    "b": {
+      "item": "moonlight_cielo:bloque_lunar"
+    },
+    "l": {
+      "item": "moonlight_cielo:ladrillo_lunar"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:altar_celestial",
+    "count": 1
+  }
+}

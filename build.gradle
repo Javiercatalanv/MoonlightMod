@@ -66,6 +66,14 @@ neoForge {
             gameDirectory = file('build/vistas')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
+        // Un servidor de verdad, con la dimensión del santuario. Lo usa herramientas/probar_santuario.sh.
+        santuario {
+            server()
+            sourceSet = sourceSets.prueba
+            loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
+            systemProperty 'moonlight.santuario', 'si'
+            gameDirectory = file('build/santuario')
+        }
         // Lo usa herramientas/probar_actualizador.sh.
         pelado {
             client()

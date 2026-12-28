@@ -31,11 +31,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * nadie aunque la dimensión entera haya dejado de avanzar. Hay una sola a la vez, y no sobrevive a un reinicio.
  */
 public final class Encuentro {
-    private static final double RADIO = 40;
-    /** Cuánto espera sin nadie antes de darla por perdida. */
-    private static final int SOLOS = 200;
-    /** Cuánto se quedan en la arena después de vencerla. */
-    private static final int CELEBRAN = 200;
     private static Encuentro actual;
 
     private final ServerLevel mundo;
@@ -44,13 +39,11 @@ public final class Encuentro {
     private final ServerBossEvent barra;
     private final Set<UUID> participantes = new LinkedHashSet<>();
     private int solos;
-    /** Nula cuando la pelea es en cualquier parte. */
-    private ArenaTemporal arena;
-    /** De dónde vino la primera persona: ahí aparece lo que quede botado. */
-    private Regreso salida;
+    private final Recinto recinto;
     private int vencida = -1;
 
-    private Encuentro(ServerLevel mundo, Vec3 centro, Aelyra jefa) {
+    private Encuentro(ServerLevel mundo, Vec3 centro, Aelyra jefa, Recinto recinto) {
+        this.recinto = recinto;
         this.mundo = mundo;
         this.centro = centro;
         this.jefa = jefa;
@@ -64,12 +57,16 @@ public final class Encuentro {
 
     /** Aparece ahí, mirando a quien tenga más cerca. Nada si ya hay una pelea, si no cabe o si el mundo está en pacífico. */
     public static Encuentro empezar(ServerLevel mundo, Vec3 donde) {
+        return empezar(mundo, donde, Recinto.LIBRE);
+    }
+
+    static Encuentro empezar(ServerLevel mundo, Vec3 donde, Recinto recinto) {
         if (actual != null || mundo.getDifficulty() == Difficulty.PEACEFUL) return null;
         var jefa = Celestial.AELYRA.get().create(mundo);
         if (jefa == null) return null;
         jefa.moveTo(donde.x, donde.y, donde.z, 0, 0);
         if (!mundo.noCollision(jefa)) return null;
-        var encuentro = new Encuentro(mundo, donde, jefa);
+        var encuentro = new Encuentro(mundo, donde, jefa, recinto);
         var cerca = encuentro.masCerca(donde);
         if (cerca != null) jefa.setYRot((float) Tajo.rumbo(cerca.getX() - donde.x, cerca.getZ() - donde.z));
         jefa.yBodyRot = jefa.yHeadRot = jefa.getYRot();
@@ -96,21 +93,13 @@ public final class Encuentro {
             persona.teleportTo(mundo, llega.x, llega.y, llega.z, (float) Tajo.rumbo(arena.medio().x - llega.x, arena.medio().z - llega.z), 0);
             persona.resetFallDistance();
         }
-        var encuentro = empezar(mundo, arena.medio());
+        arena.salida(salida);
+        var encuentro = empezar(mundo, arena.medio(), arena);
         if (encuentro == null) {
-            personas.forEach(Encuentro::devolver);
-            arena.borrar(salida);
-            return null;
+            personas.forEach(ArenaTemporal::devolver);
+            arena.borrar();
         }
-        encuentro.arena = arena;
-        encuentro.salida = salida;
         return encuentro;
-    }
-
-    private static void devolver(ServerPlayer quien) {
-        if (!quien.hasData(Celestial.REGRESO) || !quien.isAlive()) return;
-        quien.getData(Celestial.REGRESO).devolver(quien);
-        quien.removeData(Celestial.REGRESO);
     }
 
     /** Delante de esa persona, donde haya piso y quepa. Nulo si no hay dónde. */
@@ -137,7 +126,7 @@ public final class Encuentro {
 
     /** Quienes están peleando: vivos, cerca y sin ser espectadores. */
     public List<ServerPlayer> presentes() {
-        return mundo.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(centro, RADIO));
+        return mundo.getPlayers(p -> p.isAlive() && !p.isSpectator() && recinto.cuenta(p) && p.position().closerThan(centro, recinto.alcance()));
     }
 
     ServerPlayer masCerca(Vec3 de) {
@@ -146,6 +135,14 @@ public final class Encuentro {
             if (mejor == null || persona.distanceToSqr(de) < mejor.distanceToSqr(de)) mejor = persona;
         }
         return mejor;
+    }
+
+    double correa() {
+        return recinto.correa();
+    }
+
+    boolean en(ServerLevel cual) {
+        return cual == mundo;
     }
 
     void participa(ServerPlayer quien) {
@@ -180,11 +177,12 @@ public final class Encuentro {
         if (evento.getServer().getTickCount() % 10 != 0) return;
         // Quien se desconectó y volvió cuando la pelea ya no estaba, o el servidor se cerró con gente adentro.
         for (var persona : List.copyOf(evento.getServer().getPlayerList().getPlayers())) {
-            if (!persona.hasData(Celestial.REGRESO) || !persona.isAlive()) continue;
-            boolean sigue = actual != null && actual.arena != null && actual.arena.cerca(persona);
+            // En el santuario esto lo ve `Acceso`.
+            if (!persona.hasData(Celestial.REGRESO) || !persona.isAlive() || persona.level().dimension() == Santuario.LLAVE) continue;
+            boolean sigue = actual != null && actual.recinto instanceof ArenaTemporal arena && arena.cerca(persona);
             if (sigue) continue;
             // Si ya se fue por su cuenta a otro lado, se deja donde está.
-            if (persona.level().dimension() == Mar.LLAVE && persona.position().closerThan(Vec3.atCenterOf(ArenaTemporal.LUGAR), 250)) devolver(persona);
+            if (persona.level().dimension() == Mar.LLAVE && persona.position().closerThan(Vec3.atCenterOf(ArenaTemporal.LUGAR), 250)) ArenaTemporal.devolver(persona);
             else persona.removeData(Celestial.REGRESO);
         }
     }
@@ -192,8 +190,8 @@ public final class Encuentro {
     /** En la arena no aparece nada más. */
     @SubscribeEvent
     static void aparece(MobSpawnEvent.PositionCheck evento) {
-        if (actual == null || actual.arena == null || !actual.arena.es(evento.getLevel().getLevel())) return;
-        if (actual.arena.contiene(new Vec3(evento.getX(), evento.getY(), evento.getZ()))) evento.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+        if (actual == null || !(actual.recinto instanceof ArenaTemporal arena) || !arena.es(evento.getLevel().getLevel())) return;
+        if (arena.contiene(new Vec3(evento.getX(), evento.getY(), evento.getZ()))) evento.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
     @SubscribeEvent
@@ -202,25 +200,22 @@ public final class Encuentro {
     }
 
     private void avanzar() {
-        if (arena != null) {
-            presentes().forEach(arena::contener);
-            if (mundo.getServer().getTickCount() % 100 == 0) arena.cuidarObjetos();
-        }
+        recinto.cuidar();
         if (vencida >= 0) {
-            if (--vencida < 0) limpiar();
+            if (--vencida < 0) limpiar(true);
             return;
         }
         if (jefa.isRemoved()) {
             boolean gano = jefa.isDeadOrDying();
             avisar(gano ? "aelyra_vencida" : "aelyra_se_va");
             barra.removeAllPlayers();
-            if (gano && arena != null) vencida = CELEBRAN;
-            else limpiar();
+            if (gano && recinto.celebran() > 0) vencida = recinto.celebran();
+            else limpiar(gano);
             return;
         }
         var personas = presentes();
         solos = personas.isEmpty() ? solos + 1 : 0;
-        if (mundo.getDifficulty() == Difficulty.PEACEFUL || solos > SOLOS) {
+        if (mundo.getDifficulty() == Difficulty.PEACEFUL || solos > recinto.paciencia()) {
             terminar();
             return;
         }
@@ -235,17 +230,13 @@ public final class Encuentro {
     public void terminar() {
         if (actual != this) return;
         avisar("aelyra_se_va");
-        limpiar();
+        limpiar(false);
     }
 
-    private void limpiar() {
+    private void limpiar(boolean gano) {
         barra.removeAllPlayers();
         if (!jefa.isRemoved()) jefa.discard();
         actual = null;
-        if (arena == null) return;
-        for (var persona : List.copyOf(mundo.players())) if (arena.cerca(persona)) devolver(persona);
-        // Quien haya llegado de otra forma no puede quedarse sin piso.
-        boolean alguien = mundo.players().stream().anyMatch(p -> p.isAlive() && arena.cerca(p) && arena.contiene(p.position()));
-        if (!alguien) arena.borrar(salida);
+        recinto.cerrar(gano);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "moonlight_cielo:santuario_lunar",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "moonlight_cielo:santuario_lunar",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

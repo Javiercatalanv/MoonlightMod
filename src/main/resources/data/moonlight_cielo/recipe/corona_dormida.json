@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "s s",
+    "lcl",
+    "bbb"
+  ],
+  "key": {
+    "s": {
+      "item": "moonlight_cielo:selenita"
+    },
+    "l": {
+      "item": "moonlight_cielo:lingote_lunar"
+    },
+    "c": {
+      "item": "moonlight_cielo:corazon_eclipse"
+    },
+    "b": {
+      "item": "moonlight_cielo:bloque_lunar"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:corona_dormida",
+    "count": 1
+  }
+}

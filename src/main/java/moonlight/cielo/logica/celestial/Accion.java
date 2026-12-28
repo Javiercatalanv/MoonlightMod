@@ -6,6 +6,7 @@ package moonlight.cielo.logica.celestial;
  */
 public enum Accion {
     REPOSO(0, 0, 0, 0),
+    APARICION(1, 60, 0, 0),
     TAJO_CRECIENTE(2, 24, 8, 28),
     CAMBIO_FASE(3, 40, 0, 0),
     CAIDA(4, 50, 0, 0);

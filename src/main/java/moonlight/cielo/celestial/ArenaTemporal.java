@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * Un disco de mármol en el aire para probar la pelea. Se arma al empezar y se borra al terminar: el santuario de verdad
  * llega en el hito 2. Solo se arma donde no hay nada, así que borrarlo nunca se lleva algo ajeno.
  */
-final class ArenaTemporal {
+final class ArenaTemporal implements Recinto {
     /** Muy por encima de las islas, que llegan cerca de y = 106, y lejos de la llegada. */
     static final BlockPos LUGAR = new BlockPos(2048, 180, 2048);
     static final int RADIO = 30;
@@ -33,6 +33,9 @@ final class ArenaTemporal {
 
     private final ServerLevel mundo;
     final BlockPos centro;
+    /** De dónde vino la primera persona: ahí aparece lo que quede botado. */
+    private Regreso salida;
+    private int tiempo;
 
     private ArenaTemporal(ServerLevel mundo, BlockPos centro) {
         this.mundo = mundo;
@@ -109,8 +112,37 @@ final class ArenaTemporal {
         else mundo.getChunkSource().removeRegionTicket(CARGADO, trozo, 6, trozo);
     }
 
+    void salida(Regreso donde) {
+        salida = donde;
+    }
+
+    @Override
+    public int celebran() {
+        return 200;
+    }
+
+    @Override
+    public void cuidar() {
+        for (var quien : List.copyOf(mundo.players())) if (quien.isAlive() && !quien.isSpectator() && quien.hasData(Celestial.REGRESO) && cerca(quien)) contener(quien);
+        // Que las cosas de quien murió no desaparezcan mientras los demás siguen peleando.
+        if (++tiempo % 100 == 0) botados().forEach(ItemEntity::setUnlimitedLifetime);
+    }
+
+    @Override
+    public void cerrar(boolean gano) {
+        for (var quien : List.copyOf(mundo.players())) if (cerca(quien)) devolver(quien);
+        // Quien haya llegado de otra forma no puede quedarse sin piso.
+        if (mundo.players().stream().noneMatch(p -> p.isAlive() && cerca(p) && contiene(p.position()))) borrar();
+    }
+
+    static void devolver(ServerPlayer quien) {
+        if (!quien.hasData(Celestial.REGRESO) || !quien.isAlive()) return;
+        quien.getData(Celestial.REGRESO).devolver(quien);
+        quien.removeData(Celestial.REGRESO);
+    }
+
     /** La borra entera. Lo que haya quedado botado, como las cosas de quien murió, aparece en `salida`. */
-    void borrar(Regreso salida) {
+    void borrar() {
         var destino = salida == null ? null : mundo.getServer().getLevel(salida.mundo());
         for (var objeto : botados()) {
             if (destino != null) {
@@ -126,11 +158,6 @@ final class ArenaTemporal {
 
     private List<ItemEntity> botados() {
         return mundo.getEntitiesOfClass(ItemEntity.class, new AABB(centro).inflate(RADIO + 4, ARRIBA + 10, RADIO + 4));
-    }
-
-    /** Que las cosas de quien murió no desaparezcan mientras los demás siguen peleando. */
-    void cuidarObjetos() {
-        botados().forEach(ItemEntity::setUnlimitedLifetime);
     }
 
     Vec3 medio() {
