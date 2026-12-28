@@ -54,7 +54,10 @@ public final class Acceso {
     static final int CELEBRAN = 20 * 60 * 3;
     /** Sin nadie en pie se pierde en 10 segundos. */
     static final int SOLOS = 200;
-    /** Lo que tiene cada persona para volver si se desconecta o se va. Después abandonó: no vuelve a entrar ni se le cuenta la victoria. */
+    /**
+     * Lo que puede estar afuera cada persona en toda una pelea, sumando todas las veces que se desconecte o se vaya. Después
+     * abandonó: no vuelve a entrar ni se le cuenta la victoria. La vida de Aelyra no cambia por eso.
+     */
     static final int MARGEN = 20 * 60;
     private static final TicketType<ChunkPos> ENTREGA = TicketType.create("moonlight_altar", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
 
@@ -62,8 +65,10 @@ public final class Acceso {
     private static int tiempo, vacio;
     /** Tras un cierre a medias, se espera a leer lo que quedó en el piso para devolverlo. */
     private static boolean recuperando;
-    /** Cuántos ticks lleva afuera cada participante en pie. */
-    private static final Map<UUID, Integer> ausentes = new HashMap<>();
+    /** Cuántos ticks lleva afuera cada participante en esta pelea, en total. Solo vuelve a cero en un encuentro nuevo. */
+    private static final Map<UUID, Integer> gastado = new HashMap<>();
+    /** Quienes están afuera ahora mismo y todavía pueden volver. */
+    private static final Set<UUID> ausentes = new HashSet<>();
     /** A quienes se les acabó el margen en esta pelea. */
     private static final Set<UUID> abandonaron = new HashSet<>();
 
@@ -76,6 +81,11 @@ public final class Acceso {
     /** Cuántas veces ha vencido esa persona a Aelyra en el santuario. */
     public static int victorias(MinecraftServer servidor, UUID quien) {
         return MemoriaCelestial.de(servidor).victorias.getOrDefault(quien, 0);
+    }
+
+    /** Cuántos ticks le quedan a esa persona para estar afuera en esta pelea. */
+    public static int margen(UUID quien) {
+        return Math.max(0, MARGEN - gastado.getOrDefault(quien, 0));
     }
 
     private static Component dice(String clave, Object... datos) {
@@ -151,8 +161,6 @@ public final class Acceso {
         memoria.estado = Estado.ABRIENDO;
         memoria.altar = GlobalPos.of(mundo.dimension(), altar.immutable());
         memoria.portador = portador == null ? null : portador.getUUID();
-        ausentes.clear();
-        abandonaron.clear();
         memoria.participantes.clear();
         memoria.caidos.clear();
         memoria.asegurar(servidor);
@@ -203,6 +211,9 @@ public final class Acceso {
             memoria.participantes.clear();
             return "aelyra_ya_esta";
         }
+        gastado.clear();
+        ausentes.clear();
+        abandonaron.clear();
         pelea.jefa().aparecer();
         memoria.estado = Estado.PELEA;
         memoria.asegurar(servidor);
@@ -259,9 +270,8 @@ public final class Acceso {
         }
         // También quien cayó peleando. A quien está desconectado se le cuenta si alcanza a volver.
         for (var quien : memoria.participantes) {
-            int lleva = ausentes.getOrDefault(quien, 0);
-            if (lleva == 0) memoria.victorias.merge(quien, 1, Integer::sum);
-            else if (mundo.getServer().getPlayerList().getPlayer(quien) == null) memoria.porVolver.put(quien, MARGEN - lleva);
+            if (!ausentes.contains(quien)) memoria.victorias.merge(quien, 1, Integer::sum);
+            else if (mundo.getServer().getPlayerList().getPlayer(quien) == null) memoria.porVolver.put(quien, margen(quien));
         }
         ausentes.clear();
         memoria.estado = Estado.VICTORIA;
@@ -506,10 +516,12 @@ public final class Acceso {
         for (var id : List.copyOf(memoria.participantes)) {
             var quien = servidor.getPlayerList().getPlayer(id);
             if (memoria.caidos.contains(id) || quien != null && quien.level() == mundo) {
-                ausentes.remove(id);
+                boolean volvio = ausentes.remove(id) && !memoria.caidos.contains(id);
+                if (volvio) quien.displayClientMessage(dice("santuario_margen", (margen(id) + 19) / 20), false);
                 continue;
             }
-            if (ausentes.merge(id, 1, Integer::sum) <= MARGEN) continue;
+            ausentes.add(id);
+            if (gastado.merge(id, 1, Integer::sum) <= MARGEN) continue;
             ausentes.remove(id);
             memoria.participantes.remove(id);
             abandonaron.add(id);
@@ -587,6 +599,7 @@ public final class Acceso {
         obra = null;
         recuperando = false;
         tiempo = vacio = 0;
+        gastado.clear();
         ausentes.clear();
         abandonaron.clear();
     }

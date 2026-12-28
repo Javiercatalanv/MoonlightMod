@@ -57,7 +57,30 @@ public final class SantuarioPrueba {
     private final MinecraftServer servidor;
     private final ServerLevel mar, santuario;
     private final ArrayDeque<Paso> pasos = new ArrayDeque<>();
+    private final java.util.Map<UUID, EmbeddedChannel> canales = new java.util.HashMap<>();
+    private float antes;
     private ServerPlayer ana, beto, caro;
+
+    /** El número que se le mostró en el último mensaje de esa clase, o -1. */
+    private int leido(ServerPlayer quien, String clave) {
+        int numero = -1;
+        for (var enviado : canales.get(quien.getUUID()).outboundMessages()) {
+            if (enviado instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat
+                && chat.content().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents texto
+                && texto.getKey().equals("mensaje.moonlight_cielo." + clave)) numero = texto.getArgs().length == 0 ? 0 : ((Number) texto.getArgs()[0]).intValue();
+        }
+        return numero;
+    }
+
+    /** Cuánto le quita a Aelyra un golpe de 60. */
+    private float golpe() {
+        var jefa = Encuentro.actual().jefa();
+        jefa.invulnerableTime = 0;
+        float vida = jefa.getHealth();
+        jefa.hurt(santuario.damageSources().playerAttack(ana), 60);
+        return vida - jefa.getHealth();
+    }
+
     private long desde = System.nanoTime();
     private int marca;
     /** El de las ruinas más cercanas a la llegada: el mismo en las dos vueltas. */
@@ -174,7 +197,7 @@ public final class SantuarioPrueba {
         var datos = CommonListenerCookie.createInitial(quien, false);
         var persona = new ServerPlayer(servidor, servidor.overworld(), quien, datos.clientInformation());
         var conexion = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(conexion);
+        canales.put(quien.getId(), new EmbeddedChannel(conexion));
         NetworkRegistry.configureMockConnection(conexion);
         servidor.getPlayerList().placeNewPlayer(conexion, persona, datos);
         persona.setGameMode(GameType.SURVIVAL);
@@ -391,9 +414,34 @@ public final class SantuarioPrueba {
         despues("quien se fue puede volver en el margen", 400, () -> {
             tocar(beto, altar);
             que(adentro(beto), "volvió a entrar");
+            antes = golpe();
         });
-        despues("quien no vuelve en un minuto abandonó", 900, () -> {
+        despues("sabe cuánto le queda", 5, () -> {
+            que(Math.abs(Acceso.margen(beto.getUUID()) - 800) < 20, "le quedan " + Acceso.margen(beto.getUUID()) + " ticks");
+            que(Math.abs(leido(beto, "santuario_margen") - 40) <= 1, "se le dijo " + leido(beto, "santuario_margen"));
+        });
+        despues("vuelve a los 35 segundos", 295, () -> {
+            caro = persona("Caro");
+            caro.hasChangedDimension();
+        });
+        despues("el margen no se renueva", 100, () -> {
+            que(adentro(caro) && es(Estado.PELEA), "sigue en la pelea");
+            que(Math.abs(Acceso.margen(caro.getUUID()) - 500) < 20, "adentro no corre: le quedan " + Acceso.margen(caro.getUUID()) + " ticks");
+            que(Math.abs(leido(caro, "santuario_margen") - 25) <= 1, "se le dijo " + leido(caro, "santuario_margen"));
+            servidor.getPlayerList().remove(caro);
+        });
+        despues("vuelve otra vez", 300, () -> {
+            caro = persona("Caro");
+            caro.hasChangedDimension();
+        });
+        despues("quedan los que sobraron", 20, () -> {
+            que(adentro(caro) && Math.abs(Acceso.margen(caro.getUUID()) - 200) < 20, "le quedan " + Acceso.margen(caro.getUUID()) + " ticks");
+            servidor.getPlayerList().remove(caro);
+        });
+        despues("la tercera vez se le acaba", 260, () -> {
             que(es(Estado.PELEA), "los demás siguen peleando");
+            que(Acceso.margen(caro.getUUID()) == 0, "no le queda nada");
+            que(Math.abs(golpe() - antes) < 0.01, "la vida de Aelyra no cambia porque alguien abandone");
             caro = persona("Caro");
         });
         paso("vuelve afuera", () -> caro.level() == mar, () -> {
@@ -421,6 +469,7 @@ public final class SantuarioPrueba {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
             que(es(Estado.PELEA), "otra pelea");
+            que(Acceso.margen(beto.getUUID()) == 1200 && Acceso.margen(caro.getUUID()) == 1200, "en un encuentro nuevo el margen vuelve a estar completo");
         });
         despues("mueren todos", 80, () -> {
             var tridente = new net.minecraft.world.entity.projectile.ThrownTrident(santuario, ana, new ItemStack(Items.TRIDENT));
