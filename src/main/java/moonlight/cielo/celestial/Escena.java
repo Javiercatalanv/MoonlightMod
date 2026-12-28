@@ -56,13 +56,12 @@ final class Escena {
         anillo(mundo,foco,12,.55,REGRESO,ORO);
         chispas(mundo,ParticleTypes.SOUL,foco,6,.16,.12,.025);
         chispas(mundo,REGRESO,foco,9,.09,.14,.01);
-        suena(mundo,foco,Sonidos.DESCUBRIR.get(),.78F,.84F);
-        suena(mundo,foco,SoundEvents.AMETHYST_BLOCK_CHIME,.84F,1.24F);
+        suena(mundo,foco,Sonidos.ALTAR_DESPERTAR.get(),.90F,1F);
     }
 
     static void empiezaAAbrir(ServerLevel mundo, BlockPos altar) {
         var foco=Vec3.atCenterOf(altar);
-        suena(mundo,foco,SoundEvents.BEACON_ACTIVATE,.78F,.64F);
+        suena(mundo,foco,Sonidos.ALTAR_CARGA.get(),.82F,1F);
         anillo(mundo,foco.add(0,.08,0),16,1.1,LUNA,ORO);
     }
 
@@ -84,13 +83,12 @@ final class Escena {
         var foco=Vec3.atCenterOf(altar).add(0,.5,0);
         anillo(mundo,foco,16,.78,LUNA,REGRESO);
         chispas(mundo,ParticleTypes.END_ROD,foco,14,.12,.24,.039);
-        suena(mundo,foco,SoundEvents.BEACON_POWER_SELECT,.74F,.74F);
-        suena(mundo,foco,SoundEvents.AMETHYST_BLOCK_CHIME,1.1F,1.57F);
+        suena(mundo,foco,Sonidos.ALTAR_APERTURA.get(),.90F,1F);
     }
 
     static void entra(ServerPlayer quien) {
         letrero(quien, "santuario", ChatFormatting.GOLD);
-        quien.playNotifySound(SoundEvents.PORTAL_TRAVEL, SoundSource.AMBIENT, 0.25F, 1.5F);
+        quien.playNotifySound(Sonidos.ALTAR_ENTRADA.get(), SoundSource.AMBIENT, .55F, 1F);
     }
 
     static void invoca(ServerLevel mundo) {
@@ -116,7 +114,7 @@ final class Escena {
     }
 
     static void seCierra(ServerLevel mundo, BlockPos altar) {
-        suena(mundo, Vec3.atCenterOf(altar), SoundEvents.BEACON_DEACTIVATE, .72F, 0.8F);
+        suena(mundo, Vec3.atCenterOf(altar), Sonidos.ALTAR_CIERRE.get(), .64F, 1F);
     }
 
     /** Las cosas de alguien aparecieron sobre el altar. */

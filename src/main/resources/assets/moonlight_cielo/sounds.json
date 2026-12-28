@@ -206,5 +206,35 @@
     "sounds": [
       "moonlight_cielo:rey_arise"
     ]
+  },
+  "altar_despertar": {
+    "subtitle": "subtitulo.moonlight_cielo.altar_despertar",
+    "sounds": [
+      "moonlight_cielo:altar_despertar"
+    ]
+  },
+  "altar_carga": {
+    "subtitle": "subtitulo.moonlight_cielo.altar_carga",
+    "sounds": [
+      "moonlight_cielo:altar_carga"
+    ]
+  },
+  "altar_apertura": {
+    "subtitle": "subtitulo.moonlight_cielo.altar_apertura",
+    "sounds": [
+      "moonlight_cielo:altar_apertura"
+    ]
+  },
+  "altar_entrada": {
+    "subtitle": "subtitulo.moonlight_cielo.altar_entrada",
+    "sounds": [
+      "moonlight_cielo:altar_entrada"
+    ]
+  },
+  "altar_cierre": {
+    "subtitle": "subtitulo.moonlight_cielo.altar_cierre",
+    "sounds": [
+      "moonlight_cielo:altar_cierre"
+    ]
   }
 }

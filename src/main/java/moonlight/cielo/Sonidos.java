@@ -9,6 +9,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Sonidos {
     static final DeferredRegister<SoundEvent> TODOS = DeferredRegister.create(Registries.SOUND_EVENT, MoonLightCielo.ID);
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_DESPERTAR = sonido("altar_despertar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_CARGA = sonido("altar_carga");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_APERTURA = sonido("altar_apertura");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_ENTRADA = sonido("altar_entrada");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_CIERRE = sonido("altar_cierre");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> CAIDA = sonido("caida");
     public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_LEJOS = sonido("meteorito_lejos");
     public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_CERCA = sonido("meteorito_cerca");

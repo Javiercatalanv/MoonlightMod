@@ -2,8 +2,31 @@
   "base": "0b8e92b1f43539fc537af642dde52fe5c481597b",
   "requiere": "2-reliquias.json",
   "texturas": {},
-  "sonidos": {},
+  "sonidos": {
+    "altar_despertar": {
+      "es": "La corona despierta",
+      "en": "Crown awakens"
+    },
+    "altar_carga": {
+      "es": "El altar reúne energía",
+      "en": "Altar gathers energy"
+    },
+    "altar_apertura": {
+      "es": "Se abre el paso al santuario",
+      "en": "Passage to the sanctuary opens"
+    },
+    "altar_entrada": {
+      "es": "Cruzas el umbral lunar",
+      "en": "You cross the lunar threshold"
+    },
+    "altar_cierre": {
+      "es": "Se sella el altar",
+      "en": "Altar seals shut"
+    }
+  },
   "textos": {},
-  "registro": {"block_entity_type": "moonlight_cielo:vela_altar"},
-  "sonidos_reutilizados": ["Sonidos.DESCUBRIR", "minecraft:block.amethyst_block.chime", "minecraft:block.beacon.activate", "minecraft:block.beacon.power_select", "minecraft:block.beacon.deactivate"]
+  "registro": {
+    "block_entity_type": "moonlight_cielo:vela_altar"
+  },
+  "origen": "Cinco efectos originales generados con OpenAI Sound para el altar de Aelyra. Mezcla por capas, ecualización, reverberación y conversión OGG Vorbis mono a 44100 Hz."
 }

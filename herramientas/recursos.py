@@ -621,6 +621,13 @@ SONIDOS.update({
     "meteorito_intercepto": ('Se desintegra un meteorito en el aire', 'Meteorite shatters in the air'),
 })
 SONIDOS["rey_arise"] = 'Rey lunar: ¡Surjan!', 'Moon King: ARISE!'
+SONIDOS.update({
+    "altar_despertar": ('La corona despierta', 'Crown awakens'),
+    "altar_carga": ('El altar reúne energía', 'Altar gathers energy'),
+    "altar_apertura": ('Se abre el paso al santuario', 'Passage to the sanctuary opens'),
+    "altar_entrada": ('Cruzas el umbral lunar', 'You cross the lunar threshold'),
+    "altar_cierre": ('Se sella el altar', 'Altar seals shut'),
+})
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
     "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
