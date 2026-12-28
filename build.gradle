@@ -71,7 +71,7 @@ neoForge {
             client()
             sourceSet = sourceSets.pelado
             loadedMods = []
-            systemProperty 'moonlight.actualizador.desde', 'http://localhost:8123'
+            systemProperty 'moonlight.actualizador.desde', 'http://127.0.0.1:8123'
             gameDirectory = file('build/pelado')
         }
     }

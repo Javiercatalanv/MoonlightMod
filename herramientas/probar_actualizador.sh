@@ -11,14 +11,15 @@ cp "$nuevo" "$pub/download/v$version/"
 cp /tmp/viejo/viejo.zip $juego/mods/moonlight-viejo.jar
 cp build/libs/moonlight-actualizador.jar $juego/mods/
 printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_master:0.0\nlang:es_es\n' > $juego/options.txt
-python3 -m http.server 8123 --directory $pub > /tmp/web.txt 2>&1 &
+python3 -m http.server 8123 --bind 127.0.0.1 --directory $pub > /tmp/web.txt 2>&1 &
 web=$!
+curl -sSf --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/latest/download/moonlight.properties || { cat /tmp/web.txt; exit 1; }
 # setsid: para poder cerrar gradle y el juego juntos.
 setsid ./gradlew --console=plain runPelado > /tmp/pelado.txt 2>&1 &
 corre=$!
 trap 'kill $web 2>/dev/null; kill -9 -- -$corre 2>/dev/null; pkill -9 -f build/pelado 2>/dev/null; true' EXIT
 for n in $(seq 200); do ventana=$(xdotool search --name '^MoonLight$' 2>/dev/null | tail -1) && [ -n "$ventana" ] && break; sleep 2; done
-[ -n "$ventana" ] || { tail -80 /tmp/pelado.txt; echo 'La ventana no apareció'; exit 1; }
+[ -n "$ventana" ] || { cat /tmp/web.txt; grep -E 'Actualizador' /tmp/pelado.txt; echo 'La ventana no apareció'; exit 1; }
 sleep 4
 import -window root build/fotos/actualizador_1.png
 eval "$(xdotool getwindowgeometry --shell "$ventana")"
