@@ -6,6 +6,8 @@ import moonlight.cielo.logica.Constelacion;
 import moonlight.cielo.logica.Estela;
 import moonlight.cielo.logica.Luna;
 import moonlight.cielo.logica.Meteorito;
+import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Tajo;
 
 /** Lo que se puede comprobar sin Minecraft. Uso: ver LEEME. */
 final class PruebaLogica {
@@ -128,6 +130,29 @@ final class PruebaLogica {
         }
         que(Estela.faseTrozo(0,.1F)>0 && Estela.faseTrozo(4,.1F)==0, "fragmentos celestes escalonados");
         que(Estela.faseTrozo(4,1)==1, "todos los fragmentos terminan al finalizar el evento");
+        // El tajo de Aelyra: los bordes, el filo, y que de todos los lugares se pueda salir caminando.
+        for (double rumbo : new double[] {0, 37, 90, -135, 180, 359}) {
+            for (double g = -180; g < 180; g += 0.5) for (double r = 0.5; r < 18; r += 0.5) {
+                double a = Math.toRadians(rumbo + g), dx = -Math.sin(a) * r, dz = Math.cos(a) * r;
+                double falta = 99;
+                for (double arco : Tajo.ARCOS) falta = Math.min(falta, Math.abs(g - arco));
+                if (Math.abs(falta - Tajo.MEDIO) < 1e-6 || r == Tajo.DESDE || r == Tajo.HASTA) continue;
+                boolean toca = falta < Tajo.MEDIO && r > Tajo.DESDE && r < Tajo.HASTA;
+                if (Tajo.dentro(dx, dz, rumbo) != toca) throw new AssertionError("borde del tajo en " + g + "°, a " + r);
+                int golpes = 0, primero = 0;
+                for (int t = 0; t <= Accion.TAJO_CRECIENTE.dura(); t++) if (Tajo.golpea(t, dx, 0, dz, rumbo)) { golpes++; if (primero == 0) primero = t; }
+                if (golpes > 0 != toca) throw new AssertionError("el filo no calza con el aviso en " + g + "°, a " + r);
+                if (!toca) continue;
+                if (primero <= Accion.TAJO_CRECIENTE.aviso) throw new AssertionError("golpea antes de terminar el aviso");
+                // 6 ticks en reaccionar y 3 de conexión, a paso normal, por el camino más corto.
+                double caminar = r * Math.sin(Math.toRadians(Tajo.MEDIO - falta)) / (4.317 / 20);
+                if (caminar + 9 > primero) throw new AssertionError("sin escape en " + g + "°, a " + r + ": faltan " + (caminar + 9 - primero));
+            }
+            hechas++;
+        }
+        que(!Tajo.golpea(28, 0, Tajo.ALTO + 0.1, 8, 0) && Tajo.golpea(28, 0, 1.2, 8, 0), "saltar no lo esquiva, y no llega a otro piso");
+        for (var accion : Accion.values()) que(Accion.de(accion.numero) == accion, "cada acción vuelve de su número");
+        que(Accion.de(99) == Accion.REPOSO, "un número desconocido es reposo");
         System.out.println(hechas + " comprobaciones pasaron");
     }
 }

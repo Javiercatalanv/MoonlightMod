@@ -1,0 +1,31 @@
+package moonlight.cielo.logica.celestial;
+
+/**
+ * Lo que puede estar haciendo Aelyra y cuánto dura, en ticks. Servidor y cliente leen los tiempos de aquí.
+ * El número viaja por la red: no cambia nunca, y los reservados están en docs/aelyra/contrato.md.
+ */
+public enum Accion {
+    REPOSO(0, 0, 0, 0),
+    TAJO_CRECIENTE(2, 24, 8, 28),
+    CAMBIO_FASE(3, 40, 0, 0),
+    CAIDA(4, 50, 0, 0);
+
+    public final int numero, aviso, ejecuta, recupera;
+
+    Accion(int numero, int aviso, int ejecuta, int recupera) {
+        this.numero = numero;
+        this.aviso = aviso;
+        this.ejecuta = ejecuta;
+        this.recupera = recupera;
+    }
+
+    public int dura() {
+        return aviso + ejecuta + recupera;
+    }
+
+    /** Si aquí no se conoce, reposo: así un cliente nunca se cae por un número. */
+    public static Accion de(int numero) {
+        for (var accion : values()) if (accion.numero == numero) return accion;
+        return REPOSO;
+    }
+}

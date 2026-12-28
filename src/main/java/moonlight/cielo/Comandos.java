@@ -2,6 +2,7 @@ package moonlight.cielo;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.ComandosCelestiales;
 import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
@@ -76,6 +77,7 @@ public final class Comandos {
                 jugador.teleportTo(mar, entrada.getX() + 0.5, entrada.getY(), entrada.getZ() + 0.5, castillo.haciaAdentro(), 0);
                 return 1;
             }))
+            .then(ComandosCelestiales.rama())
             .then(Commands.literal("hilo")
                 .then(Commands.literal("aceptar").executes(c -> HiloRojo.aceptar(c.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("cortar").executes(c -> HiloRojo.cortar(c.getSource().getPlayerOrException()) ? 1 : 0))));

@@ -1,0 +1,175 @@
+package moonlight.cielo.celestial;
+
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import moonlight.cielo.Opciones;
+import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Tajo;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Una pelea con Aelyra, de principio a fin. Lo mueve el servidor y no la criatura: así se da cuenta de que no queda
+ * nadie aunque la dimensión entera haya dejado de avanzar. Hay una sola a la vez, y no sobrevive a un reinicio.
+ */
+public final class Encuentro {
+    private static final double RADIO = 40;
+    /** Cuánto espera sin nadie antes de darla por perdida. */
+    private static final int SOLOS = 200;
+    private static Encuentro actual;
+
+    private final ServerLevel mundo;
+    final Vec3 centro;
+    private final Aelyra jefa;
+    private final ServerBossEvent barra;
+    private final Set<UUID> participantes = new LinkedHashSet<>();
+    private int solos;
+
+    private Encuentro(ServerLevel mundo, Vec3 centro, Aelyra jefa) {
+        this.mundo = mundo;
+        this.centro = centro;
+        this.jefa = jefa;
+        barra = new ServerBossEvent(jefa.getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_20);
+    }
+
+    /** La pelea de ahora, o nada. */
+    public static Encuentro actual() {
+        return actual;
+    }
+
+    /** Aparece ahí, mirando a quien tenga más cerca. Nada si ya hay una pelea, si no cabe o si el mundo está en pacífico. */
+    public static Encuentro empezar(ServerLevel mundo, Vec3 donde) {
+        if (actual != null || mundo.getDifficulty() == Difficulty.PEACEFUL) return null;
+        var jefa = Celestial.AELYRA.get().create(mundo);
+        if (jefa == null) return null;
+        jefa.moveTo(donde.x, donde.y, donde.z, 0, 0);
+        if (!mundo.noCollision(jefa)) return null;
+        var encuentro = new Encuentro(mundo, donde, jefa);
+        var cerca = encuentro.masCerca(donde);
+        if (cerca != null) jefa.setYRot((float) Tajo.rumbo(cerca.getX() - donde.x, cerca.getZ() - donde.z));
+        jefa.yBodyRot = jefa.yHeadRot = jefa.getYRot();
+        jefa.vida(Opciones.AELYRA_VIDA.get() + Opciones.AELYRA_POR_PERSONA.get() * Math.max(0, encuentro.presentes().size() - 1));
+        jefa.encuentro = encuentro;
+        if (!mundo.addFreshEntity(jefa)) return null;
+        mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 2.2, donde.z, 200, 0.6, 1.4, 0.6, 0.2);
+        return actual = encuentro;
+    }
+
+    /** Delante de esa persona, donde haya piso y quepa. Nulo si no hay dónde. */
+    static Vec3 lugar(ServerPlayer quien) {
+        var frente = Vec3.directionFromRotation(0, quien.getYRot());
+        for (double lejos = 9; lejos >= 5; lejos -= 1) {
+            var hacia = quien.position().add(frente.scale(lejos));
+            for (int n = 0; n <= 12; n++) {
+                // 0, 1, -1, 2, -2…: el piso más parecido al suyo.
+                int alto = n % 2 == 0 ? -n / 2 : (n + 1) / 2;
+                var piso = BlockPos.containing(hacia).above(alto);
+                var forma = quien.level().getBlockState(piso.below()).getCollisionShape(quien.level(), piso.below());
+                if (forma.isEmpty()) continue;
+                var donde = new Vec3(hacia.x, piso.getY() - 1 + forma.max(net.minecraft.core.Direction.Axis.Y), hacia.z);
+                if (quien.level().noCollision(Celestial.AELYRA.get().getDimensions().makeBoundingBox(donde).deflate(0.01))) return donde;
+            }
+        }
+        return null;
+    }
+
+    public Aelyra jefa() {
+        return jefa;
+    }
+
+    /** Quienes están peleando: vivos, cerca y sin ser espectadores. */
+    public List<ServerPlayer> presentes() {
+        return mundo.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(centro, RADIO));
+    }
+
+    ServerPlayer masCerca(Vec3 de) {
+        ServerPlayer mejor = null;
+        for (var persona : presentes()) {
+            if (mejor == null || persona.distanceToSqr(de) < mejor.distanceToSqr(de)) mejor = persona;
+        }
+        return mejor;
+    }
+
+    void participa(ServerPlayer quien) {
+        participantes.add(quien.getUUID());
+    }
+
+    public Set<UUID> participantes() {
+        return Set.copyOf(participantes);
+    }
+
+    void avisar(String clave) {
+        for (var persona : presentes()) {
+            persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo." + clave).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        }
+    }
+
+    public void atacar(Accion accion) {
+        if (jefa.isAlive()) jefa.atacar(accion);
+    }
+
+    public void fase(int cual) {
+        if (jefa.isAlive()) jefa.fase(cual);
+    }
+
+    public void vida(float cuanta) {
+        jefa.vida(cuanta);
+    }
+
+    @SubscribeEvent
+    static void tick(ServerTickEvent.Post evento) {
+        if (actual != null) actual.avanzar();
+    }
+
+    @SubscribeEvent
+    static void cerro(ServerStoppedEvent evento) {
+        actual = null;
+    }
+
+    private void avanzar() {
+        if (jefa.isRemoved()) {
+            avisar(jefa.isDeadOrDying() ? "aelyra_vencida" : "aelyra_se_va");
+            limpiar();
+            return;
+        }
+        var personas = presentes();
+        solos = personas.isEmpty() ? solos + 1 : 0;
+        if (mundo.getDifficulty() == Difficulty.PEACEFUL || solos > SOLOS) {
+            terminar();
+            return;
+        }
+        barra.setProgress(Mth.clamp(jefa.getHealth() / jefa.getMaxHealth(), 0, 1));
+        // Por diferencia: así no queda la barra a quien se fue, murió o se desconectó.
+        for (var persona : List.copyOf(barra.getPlayers())) if (!personas.contains(persona)) barra.removePlayer(persona);
+        var con = new HashSet<>(barra.getPlayers());
+        for (var persona : personas) if (!con.contains(persona)) barra.addPlayer(persona);
+    }
+
+    /** La corta sin que nadie gane. Se puede llamar más de una vez. */
+    public void terminar() {
+        if (actual != this) return;
+        avisar("aelyra_se_va");
+        limpiar();
+    }
+
+    private void limpiar() {
+        barra.removeAllPlayers();
+        if (!jefa.isRemoved()) jefa.discard();
+        actual = null;
+    }
+}

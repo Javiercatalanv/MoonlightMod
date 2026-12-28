@@ -430,6 +430,8 @@ public final class Vistas {
                     .defaultBlockState(), 2);
             }
         }, 60);
+        duelo();
+        if ("aelyra".equals(System.getenv("MOONLIGHT_SOLO"))) return;
         cielo("0a_triza", 1, 13400 + 34);
         cielo("0b_estalla", 1, 13400 + 52);
         cielo("0c_sale", 1, 13400 + 84);
@@ -848,6 +850,53 @@ public final class Vistas {
         criatura.setYHeadRot(giro);
         mundo.addFreshEntity(criatura);
         return criatura;
+    }
+
+    private moonlight.cielo.celestial.Aelyra aelyra() {
+        for (var cual : juego.level.entitiesForRendering()) if (cual instanceof moonlight.cielo.celestial.Aelyra ella) return ella;
+        return null;
+    }
+
+    private void fotoTajo(int desde, String nombre) {
+        fotoCuando(() -> aelyra() != null && aelyra().accion() == moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE && aelyra().tiempo(0) >= desde, nombre);
+    }
+
+    /** El duelo con Aelyra, sobre un piso claro: el aviso y el golpe, desde arriba, de frente y con desnivel. */
+    private void duelo() {
+        servidor((mundo, jugador) -> {
+            orden("time set 6000");
+            for (var donde : BlockPos.betweenClosed(base.offset(-24, -1, -24), base.offset(24, -1, 24))) mundo.setBlock(donde, Mar.LADRILLO.get().defaultBlockState(), 2);
+        }, 20);
+        mirar(0, 0, -18, 0, 0);
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2), "moonlight aelyra probar"), 25);
+        foto("90_aelyra");
+        for (int vez = 0; vez < 2; vez++) {
+            String como = vez == 0 ? "91_frente_" : "92_arriba_";
+            if (vez == 1) {
+                servidor((mundo, jugador) -> {
+                    for (var donde : BlockPos.betweenClosed(base.offset(3, 0, -14), base.offset(9, 0, 6))) mundo.setBlock(donde, Mar.LADRILLO.get().defaultBlockState(), 2);
+                }, 5);
+                mirar(0, 21, -10, 0, 90);
+            }
+            for (int t : new int[] {2, 13, 23, 28}) {
+                if (t == 2) servidor((mundo, jugador) -> {
+                    var pelea = moonlight.cielo.celestial.Encuentro.actual();
+                    if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+                }, 0);
+                fotoTajo(t, como + t);
+            }
+            servidor((mundo, jugador) -> {}, 40);
+        }
+        mirar(0, 3, -20, 0, 12);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 14);
+        foto("93_cambia_de_fase");
+        servidor((mundo, jugador) -> orden("moonlight aelyra fin"), 20);
+        foto("94_se_fue");
+        servidor((mundo, jugador) -> {
+            for (var donde : BlockPos.betweenClosed(base.offset(-24, -1, -24), base.offset(24, 0, 24))) {
+                mundo.setBlock(donde, (donde.getY() < base.getY() ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), 2);
+            }
+        }, 20);
     }
 
     private void cielo(String nombre, int noche, int hora) {

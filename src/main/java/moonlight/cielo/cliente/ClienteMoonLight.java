@@ -5,6 +5,7 @@ import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.logica.Luna;
 import net.minecraft.ChatFormatting;
+import moonlight.cielo.cliente.celestial.DibujoAelyra;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
@@ -25,6 +26,7 @@ public final class ClienteMoonLight {
     public ClienteMoonLight(IEventBus bus, ModContainer mod) {
         Modelos.registrar(bus);
         ModelosCastillo.registrar(bus);
+        DibujoAelyra.registrar(bus);
         ModeloArmadura.registrar(bus);
         bus.addListener((RegisterDimensionSpecialEffectsEvent evento) -> evento.register(CieloMar.CUAL, new CieloMar()));
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.libro.Libro;
 import moonlight.cielo.mar.Mar;
@@ -183,6 +184,7 @@ public final class Registro {
     static void registrar(IEventBus bus) {
         Mar.registrar(bus);
         Castillos.registrar(bus);
+        Celestial.registrar(bus);
         Libro.registrar();
         Criaturas.registrar(bus, OBJETOS);
         DATOS.register(bus);
