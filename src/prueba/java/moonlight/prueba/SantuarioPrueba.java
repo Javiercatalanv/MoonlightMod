@@ -516,13 +516,17 @@ public final class SantuarioPrueba {
     }
 
     private void cuarta() {
-        paso("después del corte", () -> es(Estado.DORMIDO), () -> beto = persona("Beto"));
+        paso("después del corte", () -> es(Estado.DORMIDO), () -> {
+            mar.setChunkForced(altar.getX() >> 4, altar.getZ() >> 4, true);
+            beto = persona("Beto");
+        });
         paso("sus cosas vuelven a aparecer", () -> enAltar(Items.DIAMOND, beto) > 0, () -> {});
         despues("una sola vez", 100, () -> {
             que(enAltar(Items.DIAMOND, beto) == 11, "hay " + enAltar(Items.DIAMOND, beto) + " diamantes de 11");
             que(beto.getInventory().countItem(Items.DIAMOND) == 0, "y no los lleva también encima");
             que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella no quedó guardada");
             limpiarAltar();
+            mar.setChunkForced(altar.getX() >> 4, altar.getZ() >> 4, false);
             System.out.println("SANTUARIO vuelta 4 completa");
             servidor.halt(false);
         });
