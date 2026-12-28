@@ -423,7 +423,7 @@ public final class SantuarioPrueba {
             santuario.addFreshEntity(tridente);
             var jefa = Encuentro.actual().jefa();
             var bote = new net.minecraft.world.entity.vehicle.Boat(santuario, jefa.getX(), jefa.getY(), jefa.getZ());
-            que(!jefa.startRiding(bote, true) || !jefa.isPassenger(), "no se la puede subir a un bote");
+            que(!jefa.startRiding(bote) && !jefa.isPassenger(), "no se la puede subir a un bote");
             for (var quien : List.of(ana, beto)) matar(quien);
         });
         paso("se pierde y se cierra", () -> es(Estado.DORMIDO), () -> {
