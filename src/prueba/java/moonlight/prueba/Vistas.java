@@ -889,19 +889,16 @@ public final class Vistas {
         }, 120);
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();
-            // Donde haya isla, lo más cerca posible.
-            for (int n = 0; n < 40 && (altar[0] == null || altar[0].getY() < 40); n++) {
-                altar[0] = mar.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(n % 8 * 2 - 6, 0, 12 + n / 8 * 3));
-            }
-            System.out.println("SANTUARIO altar en " + altar[0]);
+            altar[0] = new BlockPos(0, 84, 12);
+            for (var donde : BlockPos.betweenClosed(altar[0].offset(-4, -1, -6), altar[0].offset(4, -1, 3))) mar.setBlockAndUpdate(donde, Mar.LADRILLO.get().defaultBlockState());
             mar.setBlockAndUpdate(altar[0], moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState());
             jugador.getInventory().clearContent();
             jugador.getInventory().selected = 0;
             jugador.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get()));
             jugador.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
             jugador.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.ALTAR_OBJETO.get()));
-            var a = Vec3.atBottomCenterOf(altar[0]).add(0, 0.6, -4);
-            jugador.teleportTo(mar, a.x, a.y, a.z, 0, 12);
+            var a = Vec3.atBottomCenterOf(altar[0]).add(0, 0, -4);
+            jugador.teleportTo(mar, a.x, a.y, a.z, 0, 18);
         }, 60);
         foto("100_altar_afuera");
         servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 6);
