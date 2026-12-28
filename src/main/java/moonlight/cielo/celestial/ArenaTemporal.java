@@ -84,7 +84,7 @@ final class ArenaTemporal {
         if (y < -1) return lejos <= RADIO + 5 * y + (Math.abs(x * 7 + z * 13) % 3) ? Mar.LADRILLO.get().defaultBlockState() : aire;
         if (enRueda(x, z, RADIO - 1, 12)) {
             if (y < 4) return Castillos.OBSIDIANA_REAL.get().defaultBlockState();
-            return y == 4 ? Castillos.CANDELABRO_LUNAR.get().defaultBlockState() : aire;
+            return y == 4 ? ((Block) Castillos.CANDELABRO_LUNAR.get()).defaultBlockState() : aire;
         }
         // Un borde bajo entre los pilares.
         return y == 0 && lejos > RADIO - 1 && lejos <= RADIO ? Castillos.LUNAR_LOSA.get().defaultBlockState() : aire;
