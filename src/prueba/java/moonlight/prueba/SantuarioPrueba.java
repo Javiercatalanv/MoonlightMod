@@ -175,6 +175,8 @@ public final class SantuarioPrueba {
 
     private ServerPlayer renacer(ServerPlayer quien) {
         var nuevo = servidor.getPlayerList().respawn(quien, false, Entity.RemovalReason.KILLED);
+        // Lo hace la conexión cuando es la persona quien aprieta «Reaparecer».
+        nuevo.connection.player = nuevo;
         alMar(nuevo);
         return nuevo;
     }
