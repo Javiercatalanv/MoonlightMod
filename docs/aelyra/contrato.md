@@ -3,7 +3,7 @@
 Propuesta para revisar entre Javier, Claude Code y ChatGPT **antes** de programar el hito 1. Nada de esto está en el juego.
 
 - **Base:** `main`, commit `eafbe58`, versión 1.0.0-beta.14. Minecraft 1.21.1, NeoForge 21.1.233, Java 21.
-- **Rama:** `feat/aelyra-juego`. Este hito solo agrega la carpeta `docs/aelyra/`.
+- **Rama:** `feat/aelyra-juego`. Este hito agrega la carpeta `docs/aelyra/` y corrige una prueba (sección 1). El mod queda igual.
 - **Medido** quiere decir comprobado en un Minecraft real. **Leído** quiere decir que sale del código y no se reprodujo.
 
 ## 1. Estado de la base
@@ -11,7 +11,7 @@ Propuesta para revisar entre Javier, Claude Code y ChatGPT **antes** de programa
 | Revisión | Resultado |
 | --- | --- |
 | Compilación | Bien |
-| Pruebas dentro de Minecraft | 13 de 13 |
+| Pruebas dentro de Minecraft | 13 de 13, con una que fallaba a veces (abajo) |
 | Texturas y lógica sin Minecraft | 129 texturas y 1936 comprobaciones, bien |
 | Servidor dedicado | Parte dos veces seguidas con el mismo mundo y carga el Mar de la Luna |
 | `MeteoritosCliente` y efectos del Eclipse | Están |
@@ -19,6 +19,9 @@ Propuesta para revisar entre Javier, Claude Code y ChatGPT **antes** de programa
 
 `MoonlightMod-ARISE-Roger.zip`, la base que nombra el plan, no ha llegado al repositorio ni a Claude. Hay que
 compararla con `main` antes de que ChatGPT entregue algo hecho sobre ella.
+
+`lasCriaturasSePortanBien` fallaba según dónde cayera la prueba en el mundo: ponía la sombra a 3 bloques, a veces en un trozo vecino
+que no avanza. Era un error de la prueba, no del mod. Se corrigió en esta rama, en un commit aparte: es lo único que cambia fuera de `docs/`.
 
 Falta probar: Windows, dos clientes a la vez y shaders.
 
