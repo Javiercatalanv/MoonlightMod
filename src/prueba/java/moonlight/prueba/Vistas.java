@@ -893,9 +893,9 @@ public final class Vistas {
             mar.setBlockAndUpdate(altar[0], moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState());
             jugador.getInventory().clearContent();
             jugador.getInventory().selected = 0;
-            jugador.getInventory().setItem(0, new ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get()));
-            jugador.getInventory().setItem(1, new ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
-            jugador.getInventory().setItem(2, new ItemStack(moonlight.cielo.celestial.Celestial.ALTAR_OBJETO.get()));
+            jugador.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get()));
+            jugador.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
+            jugador.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.ALTAR_OBJETO.get()));
             var a = Vec3.atBottomCenterOf(altar[0]).add(0, 0.6, -4);
             jugador.teleportTo(mar, a.x, a.y, a.z, 0, 12);
         }, 60);
