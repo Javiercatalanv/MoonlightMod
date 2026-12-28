@@ -2,6 +2,13 @@ package moonlight.cielo.castillo;
 
 import moonlight.cielo.Registro;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -38,6 +45,75 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 /** Los soldados del castillo. Con espada o con arco, y casi nunca solos. */
 public final class MoonKnight extends Monster implements RangedAttackMob {
+    /** Los que llama el rey: oscuros, salen de su sombra y se deshacen con él. */
+    private static final EntityDataAccessor<Boolean> SOMBRA = SynchedEntityData.defineId(MoonKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SALIENDO = SynchedEntityData.defineId(MoonKnight.class, EntityDataSerializers.BOOLEAN);
+    public static final int SALIR = 30;
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder datos) {
+        super.defineSynchedData(datos);
+        datos.define(SOMBRA, false);
+        datos.define(SALIENDO, false);
+    }
+
+    public boolean deSombra() {
+        return entityData.get(SOMBRA);
+    }
+
+    public boolean saliendo() {
+        return entityData.get(SALIENDO);
+    }
+
+    /** Lo que le falta para salir del suelo, de 1 a 0. */
+    public float enterrado(float parcial) {
+        return saliendo() ? net.minecraft.util.Mth.clamp(1 - (tickCount + parcial) / SALIR, 0, 1) : 0;
+    }
+
+    /** Lo vuelve un soldado de sombra, que parte bajo el suelo. */
+    public void salirDeLaSombra() {
+        entityData.set(SOMBRA, true);
+        entityData.set(SALIENDO, true);
+        xpReward = 4;
+    }
+
+    private void deshacer(ServerLevel mundo) {
+        mundo.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1, getZ(), 24, 0.3, 0.7, 0.3, 0.03);
+        mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 1, getZ(), 14, 0.3, 0.7, 0.3, 0.03);
+        discard();
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return saliendo() || super.isImmobile();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !saliendo() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !saliendo() && super.isPushable();
+    }
+
+    @Override
+    public boolean hurt(DamageSource origen, float cuanto) {
+        return (!saliendo() || origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurt(origen, cuanto);
+    }
+
+    /** Los de sombra no dejan nada: si no, bastaría con dejar vivo al rey para juntar insignias. */
+    @Override
+    protected boolean shouldDropLoot() {
+        return !deSombra() && super.shouldDropLoot();
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return deSombra() ? Component.translatable("entity.moonlight_cielo.moon_knight.sombra") : super.getTypeName();
+    }
+
     private int saludo;
     private BlockPos puesto, destino;
 
@@ -60,6 +136,14 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
     public void tick() {
         super.tick();
         if (saludo > 0) saludo--;
+        if (!deSombra() || !(level() instanceof ServerLevel mundo)) return;
+        if (saliendo()) {
+            mundo.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.1, getZ(), 3, 0.35, 0.05, 0.35, 0.01);
+            if (tickCount % 3 == 0) mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.1, getZ(), 2, 0.45, 0.05, 0.45, 0.01);
+            if (tickCount >= SALIR) entityData.set(SALIENDO, false);
+        } else if (tickCount % 20 == 0 && mundo.getEntitiesOfClass(MoonKing.class, getBoundingBox().inflate(72), LivingEntity::isAlive).isEmpty()) {
+            deshacer(mundo);
+        }
     }
 
     private boolean capitan;
@@ -139,6 +223,7 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
     @Override
     public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag datos) {
         super.addAdditionalSaveData(datos);
+        datos.putBoolean("sombra", deSombra());
         if (puesto == null) return;
         datos.putLong("puesto", puesto.asLong());
         datos.putLong("destino", destino.asLong());
@@ -175,6 +260,7 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
     @Override
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag datos) {
         super.readAdditionalSaveData(datos);
+        entityData.set(SOMBRA, datos.getBoolean("sombra"));
         if (datos.contains("puesto") && datos.contains("destino")) {
             puesto = BlockPos.of(datos.getLong("puesto"));
             destino = BlockPos.of(datos.getLong("destino"));

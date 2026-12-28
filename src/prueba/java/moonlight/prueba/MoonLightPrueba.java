@@ -239,19 +239,23 @@ public final class MoonLightPrueba {
             // Mientras llama a sus soldados no recibe daño: se espera a que termine, no una hora fija.
             pasos.thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 0 && rey.fase() == cual && rey.accion() != MoonKing.LLAMADA,
                 "el rey no salió de la fase " + rey.fase() + ", con " + rey.tickCount + " ticks de vida")).thenExecute(() -> {
+                // En cada cambio de fase salen del suelo soldados de sombra, y mientras salen no se les puede pegar.
+                var sombras = mundo.getEntitiesOfClass(MoonKnight.class, new AABB(trono).inflate(40));
+                ayuda.assertTrue(sombras.stream().allMatch(MoonKnight::deSombra) && (cual == 0 ? sombras.isEmpty() : !sombras.isEmpty() && sombras.size() <= 4),
+                    "en la fase " + cual + " había " + sombras.size() + " sombras");
+                for (var soldado : sombras) if (soldado.saliendo()) ayuda.assertTrue(!soldado.hurt(mundo.damageSources().generic(), 5), "le pegaron saliendo del suelo");
                 rey.invulnerableTime = 0;
                 rey.hurt(mundo.damageSources().generic(), 100_000);
                 float queda = rey.getHealth() / rey.getMaxHealth();
                 ayuda.assertTrue(Math.abs(queda - quedan[cual]) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
             });
         }
-        pasos.thenIdle(30).thenExecute(() -> {
+        pasos.thenIdle(45).thenExecute(() -> {
             var zona = new AABB(trono).inflate(40);
             var almas = mundo.getEntitiesOfClass(ItemEntity.class, zona, o -> o.getItem().is(Castillos.ALMA.get()));
             ayuda.assertTrue(almas.size() == 1, "dejó " + almas.size() + " almas");
             ayuda.assertTrue(mundo.getBlockState(trono).getValue(TronoBloque.VENCIDO), "el trono no recuerda que lo vencieron");
-            ayuda.assertTrue(!mundo.getEntitiesOfClass(MoonKnight.class, zona).isEmpty(), "no llamó a sus soldados");
-            mundo.getEntitiesOfClass(MoonKnight.class, zona).forEach(MoonKnight::discard);
+            ayuda.assertTrue(mundo.getEntitiesOfClass(MoonKnight.class, zona).isEmpty(), "las sombras no se deshicieron con él");
             almas.forEach(ItemEntity::discard);
             // Las ofrendas, una por una, con la mano.
             var persona = ayuda.makeMockPlayer(GameType.SURVIVAL);
@@ -269,6 +273,24 @@ public final class MoonLightPrueba {
             ayuda.assertTrue(!Ritual.hay(trono), "la guardia sigue esperando a nadie");
             ayuda.assertTrue(mundo.getBlockState(trono.offset(5, 0, -13)).getValue(PedestalBloque.LLENO), "se perdieron las ofrendas");
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
+        }).thenSucceed();
+    }
+
+    /** La tolva carga el vigía hasta llenarlo, y no le mete otra cosa. */
+    @GameTest(template = "vacio", timeoutTicks = 400)
+    public static void laTolvaCargaElVigia(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var vigia = ayuda.absolutePos(BlockPos.ZERO).above(30);
+        mundo.setBlockAndUpdate(vigia, Registro.VIGIA.get().defaultBlockState());
+        mundo.setBlockAndUpdate(vigia.above(), Blocks.HOPPER.defaultBlockState());
+        var tolva = (net.minecraft.world.level.block.entity.HopperBlockEntity) mundo.getBlockEntity(vigia.above());
+        tolva.setItem(0, new ItemStack(Blocks.STONE, 3));
+        tolva.setItem(1, new ItemStack(Registro.ESQUIRLA_CRISTAL.get(), 10));
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(mundo.getBlockState(vigia).getValue(VigiaBloque.CARGA) == VigiaBloque.MAXIMO,
+            "va en " + mundo.getBlockState(vigia).getValue(VigiaBloque.CARGA))).thenIdle(20).thenExecute(() -> {
+            ayuda.assertTrue(tolva.getItem(1).getCount() == 2 && tolva.getItem(0).getCount() == 3, "quedaron " + tolva.getItem(1) + " y " + tolva.getItem(0));
+            mundo.setBlockAndUpdate(vigia.above(), Blocks.AIR.defaultBlockState());
+            mundo.setBlockAndUpdate(vigia, Blocks.AIR.defaultBlockState());
         }).thenSucceed();
     }
 

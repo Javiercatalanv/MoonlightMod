@@ -77,7 +77,7 @@ public final class MoonKing extends Monster {
     private static final float[] LIMITES = {0.6F, 0.25F, 0};
     private static final int LEJOS_DEL_TRONO = 36;
     private static final int SOLO = 600;
-    private static final int MAXIMO_SOLDADOS = 6;
+    private static final int MAXIMO_SOLDADOS = 4;
 
     private final ServerBossEvent barra =
         new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_20);
@@ -379,17 +379,22 @@ public final class MoonKing extends Monster {
     }
 
     private void llamar(ServerLevel mundo) {
-        int hay = mundo.getEntitiesOfClass(MoonKnight.class, new AABB(blockPosition()).inflate(20)).size();
-        for (int n = hay; n < Math.min(MAXIMO_SOLDADOS, hay + 2 + fase); n++) {
+        int hay = mundo.getEntitiesOfClass(MoonKnight.class, new AABB(blockPosition()).inflate(40), MoonKnight::deSombra).size();
+        int llama = Math.min(MAXIMO_SOLDADOS - hay, 1 + fase);
+        double parte = random.nextDouble() * Math.PI * 2;
+        for (int n = 0; n < llama; n++) {
             var soldado = Criaturas.CABALLERO.get().create(mundo);
             if (soldado == null) continue;
-            double giro = random.nextDouble() * Math.PI * 2;
-            var donde = position().add(Math.cos(giro) * 2.5, 0.2, Math.sin(giro) * 2.5);
-            if (!mundo.noCollision(soldado, soldado.getDimensions(soldado.getPose()).makeBoundingBox(donde))) donde = position();
-            soldado.moveTo(donde.x, donde.y, donde.z, 0, 0);
+            // Repartidos a su alrededor, donde haya piso.
+            double giro = parte + n * Math.PI * 2 / llama;
+            var donde = sombra.suelo(mundo, position().add(Math.cos(giro) * 3.6, 0, Math.sin(giro) * 3.6), 1.5, 4);
+            if (donde == null) donde = position();
+            soldado.moveTo(donde.x, donde.y, donde.z, (float) (giro * Mth.RAD_TO_DEG) - 90, 0);
+            soldado.yBodyRot = soldado.yHeadRot = soldado.getYRot();
             soldado.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+            soldado.salirDeLaSombra();
             mundo.addFreshEntity(soldado);
-            soldado.saludar();
+            soldado.playSound(Sonidos.SOMBRA.get(), 2, 0.6F);
         }
         for (var persona : cerca(56)) {
             persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.rey_fase" + fase).withStyle(ChatFormatting.LIGHT_PURPLE), true);

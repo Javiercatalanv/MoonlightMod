@@ -87,6 +87,8 @@
     "entity/moon_knight": {"tamano":[128,128],"tipo":"definitiva"},
     "entity/moon_knight_brillo": {"tamano":[128,128],"tipo":"definitiva"},
     "entity/moon_king": {"tamano":[128,128],"tipo":"definitiva"},
+    "entity/moon_knight_sombra": {"tamano":[128,128],"tipo":"derivada"},
+    "entity/moon_knight_sombra_brillo": {"tamano":[128,128],"tipo":"derivada"},
     "entity/moon_king_charco": {"tamano":[32,32],"tipo":"libre","mas":["#0A0C14"]},
     "entity/moon_king_luna": {"tamano":[32,32],"tipo":"libre"},
     "entity/moon_king_rayo": {"tamano":[16,16],"tipo":"libre"},

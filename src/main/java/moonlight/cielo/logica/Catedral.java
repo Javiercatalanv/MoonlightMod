@@ -268,7 +268,7 @@ public final class Catedral {
         }
         // Los nervios de la bóveda.
         if (ax < 7 && z >= 8 && z < 38 && vano(z) == 4 && !arco(ax + 1, y + 1, 7, ALTO) && y > ALTO) return Que.CLARO;
-        if (y == 0 && (ax == 3 && z >= 10 && z <= 34 && z % 8 == 2 || ax == 17 && (z == 43 || z == 47))) return Que.CABALLERO;
+        if (y == 0 && ax == 3 && (z == 18 || z == 34)) return Que.CABALLERO;
         return Que.AIRE;
     }
 
@@ -302,8 +302,8 @@ public final class Catedral {
             if (y == 0) return Que.ZOCALO;
             if (y == 7) return Que.CORNISA;
         }
-        if (y == 0 && (x == 11 && z == 57 || x == -11 && z == 24)) return Que.GENERADOR;
-        if (y == 0 && ax == 11 && (z == 18 || z == 34)) return Que.CABALLERO;
+        if (y == 0 && x == 11 && z == 57) return Que.GENERADOR;
+        if (y == 0 && (x == 11 && z == 26 || x == -11 && z == 34)) return Que.CABALLERO;
         return Que.AIRE;
     }
 
@@ -315,7 +315,8 @@ public final class Catedral {
         if (hueco) return y < torre - 6 ? Que.ESCALERA : Que.AIRE;
         if (nivel == 1 && y > 13 && y < torre - 5) {
             if (ax == 12 && z == TORRE_Z) return Que.COFRE;
-            if (ax == 14 && z == 4) return Que.ARQUERO;
+            // Uno por torre, en el último piso con ventanas.
+            if (ax == 14 && z == 4 && y + 14 >= torre - 5) return Que.ARQUERO;
         }
         if (ax == 15 && z == TORRE_Z && nivel == 13) return Que.CADENA;
         if (ax == 15 && z == TORRE_Z && nivel == 12) return Que.FAROL;

@@ -20,6 +20,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** Lanza estrellas contra los fragmentos que van a caer cerca. Se carga con esquirlas de cristal. */
 public final class VigiaBloque extends Block {
@@ -48,6 +51,8 @@ public final class VigiaBloque extends Block {
         if (mundo instanceof ServerLevel servidor && servidor.dimension() == Level.OVERWORLD && !antes.is(this)) {
             Memoria.de(servidor.getServer()).vigila(donde, true);
         }
+        // Para que tolvas y tubos se enteren de que aquí ahora se puede echar algo.
+        if (!antes.is(this)) mundo.invalidateCapabilities(donde);
     }
 
     @Override
@@ -55,6 +60,7 @@ public final class VigiaBloque extends Block {
         if (mundo instanceof ServerLevel servidor && servidor.dimension() == Level.OVERWORLD && !ahora.is(this)) {
             Memoria.de(servidor.getServer()).vigila(donde, false);
         }
+        if (!ahora.is(this)) mundo.invalidateCapabilities(donde);
         super.onRemove(estado, mundo, donde, ahora, movido);
     }
 
@@ -68,8 +74,7 @@ public final class VigiaBloque extends Block {
             int pone = quien.isShiftKeyDown() ? Math.min(MAXIMO - carga, objeto.getCount()) : 1;
             objeto.consume(pone, quien);
             carga += pone;
-            mundo.setBlock(donde, estado.setValue(CARGA, carga), Block.UPDATE_ALL);
-            mundo.playSound(null, donde, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1F, 0.7F + carga * 0.1F);
+            cargar(mundo, donde, estado, carga);
         }
         if (!mundo.isClientSide) decir(quien, carga);
         return ItemInteractionResult.sidedSuccess(mundo.isClientSide);
@@ -79,6 +84,56 @@ public final class VigiaBloque extends Block {
     protected InteractionResult useWithoutItem(BlockState estado, Level mundo, BlockPos donde, Player quien, BlockHitResult golpe) {
         if (!mundo.isClientSide) decir(quien, estado.getValue(CARGA));
         return InteractionResult.sidedSuccess(mundo.isClientSide);
+    }
+
+    private static void cargar(Level mundo, BlockPos donde, BlockState estado, int carga) {
+        mundo.setBlock(donde, estado.setValue(CARGA, carga), Block.UPDATE_ALL);
+        mundo.playSound(null, donde, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1F, 0.7F + carga * 0.1F);
+    }
+
+    static void registrar(RegisterCapabilitiesEvent evento) {
+        evento.registerBlock(Capabilities.ItemHandler.BLOCK, (mundo, donde, estado, bloque, lado) -> new Boca(mundo, donde), Registro.VIGIA.get());
+    }
+
+    /** Por donde le echan esquirlas las tolvas, desde cualquier lado. Solo entra: la carga no se puede sacar. */
+    private record Boca(Level mundo, BlockPos donde) implements IItemHandler {
+        private int carga() {
+            var estado = mundo.getBlockState(donde);
+            return estado.is(Registro.VIGIA.get()) ? estado.getValue(CARGA) : MAXIMO;
+        }
+
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int cual) {
+            return new ItemStack(Registro.ESQUIRLA_CRISTAL.get(), carga());
+        }
+
+        @Override
+        public ItemStack insertItem(int cual, ItemStack objeto, boolean simula) {
+            int carga = carga(), entran = isItemValid(cual, objeto) ? Math.min(MAXIMO - carga, objeto.getCount()) : 0;
+            if (entran <= 0) return objeto;
+            if (!simula) cargar(mundo, donde, mundo.getBlockState(donde), carga + entran);
+            return objeto.copyWithCount(objeto.getCount() - entran);
+        }
+
+        @Override
+        public ItemStack extractItem(int cual, int cuantos, boolean simula) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int cual) {
+            return MAXIMO;
+        }
+
+        @Override
+        public boolean isItemValid(int cual, ItemStack objeto) {
+            return objeto.is(Registro.ESQUIRLA_CRISTAL.get());
+        }
     }
 
     private static void decir(Player quien, int carga) {

@@ -26,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -152,16 +151,11 @@ public final class Libro {
         dar(jugador);
     }
 
-    /** A los castillos que se generaron antes de que existiera el atril se les pone cuando alguien entra. */
+    /** A los castillos de versiones anteriores se les pone lo que les falta cuando alguien entra. */
     @SubscribeEvent
     static void visitar(PlayerTickEvent.Post evento) {
         if (evento.getEntity().tickCount % 100 != 0 || !(evento.getEntity().level() instanceof ServerLevel mundo) || mundo.dimension() != Mar.LLAVE) return;
         var inicio = mundo.structureManager().getStructureWithPieceAt(evento.getEntity().blockPosition(), Castillos.EN_MAPAS);
-        if (inicio.isValid() && inicio.getPieces().getFirst() instanceof CastilloPieza pieza) ponerAtril(mundo, pieza);
-    }
-
-    public static void ponerAtril(ServerLevel mundo, CastilloPieza pieza) {
-        var donde = pieza.atril();
-        if (mundo.isLoaded(donde) && mundo.getBlockState(donde).isAir()) mundo.setBlock(donde, pieza.estadoAtril(), Block.UPDATE_ALL);
+        if (inicio.isValid() && inicio.getPieces().getFirst() instanceof CastilloPieza pieza) pieza.ponerAlDia(mundo);
     }
 }

@@ -39,7 +39,7 @@ En un mundo creativo con trucos:
 ## Cuidar la casa
 
 El vigía estelar revienta en el aire los fragmentos que van a caer a menos de 64 bloques. Se carga con esquirlas
-de cristal: cada disparo gasta una y caben 8. Agachado se ponen todas de una vez.
+de cristal: cada disparo gasta una y caben 8. Agachado se ponen todas de una vez, y también las recibe de una tolva.
 
 ## El Mar de la Luna
 

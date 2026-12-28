@@ -109,6 +109,14 @@ final class ModelosCastillo {
         public void setupAnim(MoonKnight quien, float paso, float cuanto, float edad, float giro, float altura) {
             super.setupAnim(quien, paso, cuanto, edad, giro, altura);
             float saludo = quien.reverencia(edad - quien.tickCount);
+            float falta = quien.enterrado(edad - quien.tickCount);
+            if (falta > 0) {
+                // Sale encogido y se va irguiendo.
+                head.xRot = 0.8F * falta;
+                rightArm.xRot = -0.5F * falta;
+                leftArm.xRot = -0.5F * falta;
+                return;
+            }
             if (saludo > 0) {
                 head.xRot = 0.7F * saludo;
                 body.xRot = 0.4F * saludo;
@@ -199,7 +207,7 @@ final class ModelosCastillo {
     }
 
     /** Lo que brilla en la oscuridad, encima de la textura normal. */
-    private static final class Brillo<T extends LivingEntity, M extends EntityModel<T>> extends EyesLayer<T, M> {
+    private static class Brillo<T extends LivingEntity, M extends EntityModel<T>> extends EyesLayer<T, M> {
         private final RenderType tipo;
 
         Brillo(RenderLayerParent<T, M> dibujo, String nombre) {
@@ -215,20 +223,50 @@ final class ModelosCastillo {
 
     private static final class DibujoCaballero extends HumanoidMobRenderer<MoonKnight, ModeloCaballero> {
         private static final ResourceLocation TEXTURA = textura("moon_knight");
+        private static final ResourceLocation DE_SOMBRA = textura("moon_knight_sombra");
+        private static final double HONDO = 2.9;
 
         DibujoCaballero(EntityRendererProvider.Context contexto) {
             super(contexto, new ModeloCaballero(contexto.bakeLayer(CABALLERO)), 0.5F);
-            addLayer(new Brillo<>(this, "moon_knight_brillo"));
+            addLayer(new Brillo<>(this, "moon_knight_brillo") {
+                private final RenderType deSombra = RenderType.eyes(textura("moon_knight_sombra_brillo"));
+
+                @Override
+                public void render(PoseStack pose, MultiBufferSource pinceles, int luz, MoonKnight quien, float paso, float cuanto, float parcial,
+                    float edad, float giro, float altura) {
+                    if (!quien.deSombra()) super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
+                    else getParentModel().renderToBuffer(pose, pinceles.getBuffer(deSombra), LightTexture.FULL_SKY, OverlayTexture.NO_OVERLAY);
+                }
+            });
         }
 
         @Override
         public ResourceLocation getTextureLocation(MoonKnight quien) {
-            return TEXTURA;
+            return quien.deSombra() ? DE_SOMBRA : TEXTURA;
         }
 
         @Override
         public Vec3 getRenderOffset(MoonKnight quien, float parcial) {
-            return new Vec3(0, -0.38 * quien.reverencia(parcial), 0);
+            float falta = quien.enterrado(parcial);
+            return new Vec3(0, -0.38 * quien.reverencia(parcial) - HONDO * falta * falta, 0);
+        }
+
+        @Override
+        protected float getShadowRadius(MoonKnight quien) {
+            return quien.saliendo() ? 0 : super.getShadowRadius(quien);
+        }
+
+        /** Mientras sale, un charco de sombra a sus pies. */
+        @Override
+        public void render(MoonKnight quien, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
+            super.render(quien, giro, parcial, pose, pinceles, luz);
+            float falta = quien.enterrado(parcial);
+            if (falta <= 0) return;
+            float radio = 1.2F * Math.min(1, Math.min(falta * 5, (1 - falta) * 5));
+            pose.pushPose();
+            pose.translate(0, HONDO * falta * falta + 0.03, 0);
+            DibujoRey.cuadro(pose, pinceles, DibujoRey.CHARCO, new Vec3(radio, 0, 0), new Vec3(0, 0, radio), Vec3.ZERO, 1);
+            pose.popPose();
         }
 
         @Override

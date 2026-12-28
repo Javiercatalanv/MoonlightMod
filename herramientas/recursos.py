@@ -143,7 +143,8 @@ pon(A / "blockstates/pedestal_lunar.json", {"variants": {f"lleno={l}": {"model":
 pon(A / "models/item/pedestal_lunar.json", {"parent": m("block/pedestal_lunar")})
 pon(A / "models/block/trono_lunar.json", {"parent": mc("block/block"), "textures": {"t": m("block/trono_lunar"), "b": m("block/pedestal_lunar_lado"), "particle": m("block/trono_lunar")},
     "elements": [bulto([1, 0, 1], [15, 8, 15], "#b", "#b"), bulto([1, 8, 12], [15, 16, 15], "#t", "#b")]})
-pon(A / "blockstates/trono_lunar.json", {"variants": {"": {"model": m("block/trono_lunar")}}})
+pon(A / "blockstates/trono_lunar.json", {"variants": {f"facing={l}": {"model": m("block/trono_lunar"), **({"y": y} if y else {})}
+    for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
 pon(A / "models/item/trono_lunar.json", {"parent": m("block/trono_lunar")})
 pon(A / "models/block/cristal_eclipse.json", {"parent": mc("block/block"), "textures": {"t": m("block/cristal_eclipse"), "b": m("block/altar_eclipse"), "particle": m("block/cristal_eclipse")},
     "elements": [bulto([3, 0, 3], [13, 3, 13], "#b", "#b"), {**bulto([5, 4, 5], [11, 16, 11], "#t", "#t"), "rotation": {"origin": [8, 10, 8], "axis": "y", "angle": 45}}]})
@@ -421,6 +422,7 @@ T = {
     "item.moonlight_cielo.mapa_castillo": ("Mapa a un castillo de la luna", "Moon Castle Map"),
     "item.moonlight_cielo.huevo_moon_knight": ("Huevo de Moon Knight", "Moon Knight Spawn Egg"),
     "entity.moonlight_cielo.moon_knight": ("Moon Knight", "Moon Knight"),
+    "entity.moonlight_cielo.moon_knight.sombra": ("Moon Knight de sombra", "Shadow Moon Knight"),
     "entity.moonlight_cielo.moon_king": ("Moon King", "Moon King"),
     "detalle.moonlight_cielo.reinar": ("Completa, da velocidad y fuerza", "Full set: speed and strength"),
     "mensaje.moonlight_cielo.altar_cristales": ("Van %s de 4 cristales del Eclipse. Ponlos a %s bloques del altar, uno por lado", "%s of 4 Eclipse Crystals. Place one on each side, %s blocks from the altar"),
@@ -433,7 +435,7 @@ T = {
     "mensaje.moonlight_cielo.trono_guardia": ("La guardia viene por ustedes", "The guard is coming for you"),
     "mensaje.moonlight_cielo.guardia_quedan": ("Guardia, oleada %s de %s: quedan %s", "Guard, wave %s of %s: %s left"),
     "mensaje.moonlight_cielo.guardia_perdida": ("La guardia se retiró. Las ofrendas siguen en su lugar", "The guard withdrew. The offerings remain"),
-    "mensaje.moonlight_cielo.rey_fase1": ("El Moon King llama a sus soldados", "The Moon King calls his soldiers"),
+    "mensaje.moonlight_cielo.rey_fase1": ("El Moon King llama a sus sombras", "The Moon King calls his shadows"),
     "mensaje.moonlight_cielo.rey_fase2": ("El Moon King pelea sin guardarse nada", "The Moon King holds nothing back"),
     "mensaje.moonlight_cielo.rey_vencido": ("El Moon King cayó. Su alma quedó atrás.", "The Moon King has fallen. His soul remains."),
     "entity.moonlight_cielo.eclipse": ("El Eclipse", "The Eclipse"),

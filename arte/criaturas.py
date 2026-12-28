@@ -122,3 +122,15 @@ for y in range(16):
     c, o = (P["w"], 255) if r < .25 else (P["h"], 235) if r < .45 else (P["c"], 170) if r < .7 else (P["b"], 80)
     for x in range(16): im.putpixel((x, y), c + (o,))
 im.save(T / "moon_king_rayo.png")
+
+# El Moon Knight de sombra: el mismo dibujo del Moon Knight, con los colores oscuros y los brillos del rey.
+# Si alguna vez llega pintado a mano, se borra esta parte y se anota como arte definitivo.
+A_SOMBRA = {"FCFAFF": "43637B", "E8E3FB": "2C445C", "C6BFE3": "1B2C42", "A69DD0": "14233A", "8379B6": "111D31", "60569A": "0C1222", "403575": "0C1222",
+    "292262": "0A0F1C", "191549": "060914", "0A0825": "04060D", "51C9FF": "26BCCC", "A4F6FF": "C4FFFF", "417AD9": "19828B"}
+for de, a in (("moon_knight", "moon_knight_sombra"), ("moon_knight_brillo", "moon_knight_sombra_brillo")):
+    im = Image.open(T / f"{de}.png").convert("RGBA")
+    for y in range(im.height):
+        for x in range(im.width):
+            p = im.getpixel((x, y)); c = A_SOMBRA.get("%02X%02X%02X" % p[:3])
+            if p[3] and c: im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (p[3],))
+    im.save(T / f"{a}.png")

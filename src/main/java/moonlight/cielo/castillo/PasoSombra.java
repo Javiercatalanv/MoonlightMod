@@ -163,7 +163,7 @@ final class PasoSombra {
     }
 
     /** El primer piso, bajando desde un poco más arriba, donde el rey cabe parado. */
-    private Vec3 suelo(ServerLevel mundo, Vec3 cerca, double sube, double baja) {
+    Vec3 suelo(ServerLevel mundo, Vec3 cerca, double sube, double baja) {
         if (!mundo.isLoaded(BlockPos.containing(cerca)) || !rey.enSuCastillo(cerca)) return null;
         double arriba = Math.floor((cerca.y + sube) * 2) / 2;
         for (double y = arriba; y >= cerca.y - baja; y -= 0.5) {

@@ -9,9 +9,11 @@ import moonlight.cielo.logica.Catedral.Que;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
@@ -85,6 +87,46 @@ public final class CastilloPieza extends StructurePiece {
         return puerta.offset(new BlockPos(x, y, z).rotate(giro));
     }
 
+    /** Un soldado a la vez, y nunca más de dos cerca. */
+    private static void calmar(SpawnerBlockEntity generador, HolderLookup.Provider registros) {
+        var datos = new CompoundTag();
+        var quien = new CompoundTag();
+        quien.putString("id", MoonLightCielo.id("moon_knight").toString());
+        var aparece = new CompoundTag();
+        aparece.put("entity", quien);
+        datos.put("SpawnData", aparece);
+        datos.putShort("Delay", (short) 200);
+        datos.putShort("MinSpawnDelay", (short) 600);
+        datos.putShort("MaxSpawnDelay", (short) 1200);
+        datos.putShort("SpawnCount", (short) 1);
+        datos.putShort("MaxNearbyEntities", (short) 2);
+        datos.putShort("RequiredPlayerRange", (short) 14);
+        datos.putShort("SpawnRange", (short) 4);
+        generador.loadWithComponents(datos, registros);
+    }
+
+    /** Dónde han estado los generadores en todas las versiones del castillo. */
+    private static final int[][] GENERADORES = {{21, 49}, {-21, 49}, {11, 57}, {-11, 57}, {-11, 24}};
+
+    /** Pone al día un castillo generado por una versión anterior: el atril, el trono hacia la entrada y menos guardias. */
+    public void ponerAlDia(ServerLevel mundo) {
+        var atril = atril();
+        if (mundo.isLoaded(atril) && mundo.getBlockState(atril).isAir()) mundo.setBlock(atril, estadoAtril(), Block.UPDATE_ALL);
+        var trono = lugar(0, Catedral.TRONO_Y, Catedral.TRONO_Z);
+        if (mundo.isLoaded(trono)) {
+            var estado = mundo.getBlockState(trono);
+            var hacia = giro.rotate(Direction.NORTH);
+            if (estado.is(Castillos.TRONO.get()) && estado.getValue(TronoBloque.MIRA) != hacia) mundo.setBlock(trono, estado.setValue(TronoBloque.MIRA, hacia), Block.UPDATE_ALL);
+        }
+        for (var cual : GENERADORES) {
+            var donde = lugar(cual[0], 0, cual[1]);
+            if (!mundo.isLoaded(donde) || !(mundo.getBlockEntity(donde) instanceof SpawnerBlockEntity generador)) continue;
+            if (generador.saveWithoutMetadata(mundo.registryAccess()).getShort("MaxNearbyEntities") == 2) continue;
+            calmar(generador, mundo.registryAccess());
+            generador.setChanged();
+        }
+    }
+
     public BlockPos atril() {
         return lugar(Catedral.ATRIL_X, 0, Catedral.ATRIL_Z);
     }
@@ -126,7 +168,7 @@ public final class CastilloPieza extends StructurePiece {
                 Blocks.CHEST.defaultBlockState().rotate(giro));
             case GENERADOR -> {
                 mundo.setBlock(donde, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (mundo.getBlockEntity(donde) instanceof SpawnerBlockEntity generador) generador.setEntityId(Criaturas.CABALLERO.get(), azar);
+                if (mundo.getBlockEntity(donde) instanceof SpawnerBlockEntity generador) calmar(generador, mundo.registryAccess());
             }
             case CABALLERO, ARQUERO, CAPITAN -> {
                 mundo.setBlock(donde, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);

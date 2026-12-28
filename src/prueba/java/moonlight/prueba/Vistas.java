@@ -265,7 +265,14 @@ public final class Vistas {
         }, 3);
         cliente(() -> grabando = true, 22);
         pasoGrabado(true, 8);
-        pasoGrabado(false, 14);
+        pasoGrabado(false, 6);
+        servidor((mundo, jugador) -> {
+            jugador.setHealth(40);
+            var rey = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).getFirst();
+            var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 49));
+            rey.teleportTo(pie.x, pie.y, pie.z);
+            rey.hurt(mundo.damageSources().generic(), 100_000);
+        }, 88);
         cliente(() -> {
             grabando = false;
             System.out.println("VIDEO " + cuadros + " cuadros");
@@ -277,7 +284,68 @@ public final class Vistas {
         servidor((mundo, jugador) -> {
             jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20);
             jugador.setGameMode(GameType.CREATIVE);
+            limpiar(jugador);
         }, 5);
+    }
+
+    private static void limpiar(ServerPlayer jugador) {
+        var zona = jugador.getBoundingBox().inflate(70);
+        jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, zona).forEach(moonlight.cielo.castillo.MoonKing::discard);
+        jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, zona).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+    }
+
+    private moonlight.cielo.castillo.MoonKnight saliendo() {
+        var hay = juego.level.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, juego.player.getBoundingBox().inflate(40), moonlight.cielo.castillo.MoonKnight::deSombra);
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    /** El rey llama a sus sombras, y el trono mira a la entrada aunque el castillo sea de antes. */
+    private void sombras() {
+        servidor((mundo, jugador) -> {
+            limpiar(jugador);
+            jugador.setGameMode(GameType.CREATIVE);
+            var mar = jugador.serverLevel();
+            var trono = castillo.lugar(0, 3, 63);
+            System.out.println("TRONO " + mar.getBlockState(trono) + " entrada " + castillo.haciaAdentro());
+            mar.setBlockAndUpdate(trono, mar.getBlockState(trono).setValue(moonlight.cielo.castillo.TronoBloque.MIRA,
+                mar.getBlockState(trono).getValue(moonlight.cielo.castillo.TronoBloque.MIRA).getClockWise()));
+        }, 130);
+        servidor((mundo, jugador) -> System.out.println("TRONO CORREGIDO " + jugador.serverLevel().getBlockState(castillo.lugar(0, 3, 63))), 2);
+        cliente(() -> juego.options.hideGui = true, 0);
+        enCastillo(0, 4, 59, 0, 3, 63, 30, "75_trono");
+        servidor((mundo, jugador) -> {
+            var rey = moonlight.cielo.castillo.MoonKing.invocar(jugador.serverLevel(), castillo.lugar(0, 3, 63));
+            var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 47));
+            rey.teleportTo(pie.x, pie.y, pie.z);
+        }, 30);
+        enCastillo(1, 1, 39, 0, 1, 47, 20, "76_antes_de_llamar");
+        servidor((mundo, jugador) -> {
+            orden("tick rate 4");
+            jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60))
+                .forEach(rey -> rey.hurt(mundo.damageSources().generic(), 100_000));
+        }, 0);
+        fotoCuando(() -> saliendo() != null && saliendo().enterrado(0) < 0.62F, "77_salen_1");
+        fotoCuando(() -> saliendo() != null && saliendo().enterrado(0) < 0.35F, "78_salen_2");
+        fotoCuando(() -> saliendo() != null && !saliendo().saliendo(), "79_afuera");
+        servidor((mundo, jugador) -> {
+            orden("tick rate 20");
+            limpiar(jugador);
+            for (int n = -1; n <= 1; n += 2) {
+                var soldado = Criaturas.CABALLERO.get().create(jugador.serverLevel());
+                soldado.armar(false);
+                if (n > 0) soldado.salirDeLaSombra();
+                soldado.setNoAi(true);
+                var pie = Vec3.atBottomCenterOf(castillo.lugar(n, 0, 43));
+                soldado.moveTo(pie.x, pie.y, pie.z, castillo.haciaAdentro() + 180, 0);
+                soldado.setYBodyRot(castillo.haciaAdentro() + 180);
+                soldado.setYHeadRot(castillo.haciaAdentro() + 180);
+                jugador.serverLevel().addFreshEntity(soldado);
+            }
+            moonlight.cielo.castillo.MoonKing.invocar(jugador.serverLevel(), castillo.lugar(0, 3, 63));
+        }, 40);
+        enCastillo(0, 0, 39, 0, 1, 43, 20, "80_comparados");
+        cliente(() -> juego.options.hideGui = false, 0);
+        servidor((mundo, jugador) -> limpiar(jugador), 2);
     }
 
     private void tick(ClientTickEvent.Post evento) {
@@ -593,6 +661,7 @@ public final class Vistas {
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         servidor((mundo, jugador) -> orden("tick rate 20"), 10);
         palacio();
+        sombras();
         video();
         servidor((mundo, jugador) -> {
             jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.discard());
