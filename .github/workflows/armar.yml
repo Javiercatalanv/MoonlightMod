@@ -30,6 +30,10 @@ jobs:
           javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/main/java/moonlight/cielo/logica/celestial/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java
           java -cp /tmp/logica PruebaLogica
           java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
+      - name: Anillos del cielo
+        run: |
+          javac -d /tmp/orbitas src/main/java/moonlight/cielo/cliente/celestial/Orbitas.java arte/cielo/*.java
+          java -cp /tmp/orbitas PruebaOrbitas
       - name: Compilar
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft

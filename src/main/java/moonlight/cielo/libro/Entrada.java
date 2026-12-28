@@ -44,7 +44,8 @@ public enum Entrada {
     ARMADURA_REY(Seccion.EQUIPO, true, () -> Registro.PECHERA_REY),
     RITUAL_REY(Seccion.PODERES, true, () -> Castillos.PEDESTAL),
     HISTORIA_5(Seccion.HISTORIA, true, () -> Registro.HILO_ROJO),
-    HISTORIA_6(Seccion.HISTORIA, true, () -> Libro.HOJA);
+    HISTORIA_6(Seccion.HISTORIA, true, () -> Libro.HOJA),
+    GEMAS_LUNARES(Seccion.LUGARES, false, () -> Mar.SELENITA);
 
     public enum Seccion {
         INICIO(() -> Libro.LIBRO),

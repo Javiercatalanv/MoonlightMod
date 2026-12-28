@@ -56,6 +56,7 @@
     "entity/eclipse_fx_onda": {"tamano":[32,16],"tipo":"libre"},
     "entity/eclipse_fx_sol_estela": {"tamano":[64,16],"tipo":"libre","mas":["#B4471A","#F0892B","#E3AC2E","#FFE27A"]},
     "environment/luna_grande": {"tamano":[128,128],"tipo":"luz"},
+    "environment/luna_santuario": {"tamano":[512,512],"tipo":"definitiva"},
     "block/piedra_lunar": {"tamano":[16,16],"tipo":"opaca"},
     "block/polvo_lunar": {"tamano":[16,16],"tipo":"opaca"},
     "block/ladrillo_lunar": {"tamano":[16,16],"tipo":"opaca"},

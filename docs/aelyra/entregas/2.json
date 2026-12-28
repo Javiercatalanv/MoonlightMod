@@ -1,0 +1,23 @@
+{
+  "base": "66123762396fce11ee09e80895d44303d2fcf579",
+  "texturas": {
+    "environment/luna_santuario": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    }
+  },
+  "sonidos": {},
+  "textos": {
+    "libro.moonlight_cielo.gemas_lunares": {
+      "es": "Las dieciséis gemas",
+      "en": "The Sixteen Gems"
+    },
+    "libro.moonlight_cielo.gemas_lunares.texto": {
+      "es": "Antes de la guerra, Aelyra y Vaelkor se daban cita al salir la Luna. Durante ocho noches, ella hizo una promesa y él le dio una respuesta. Cada palabra se volvió una piedra.\n\nLas ocho promesas de Aelyra recorren el anillo exterior.\n\nBlanco · Verdad\nÁmbar · Justicia\nCeleste · Guía\nEscarlata · Valor\nLima · Vida\nRosa · Amor\nAmarillo · Memoria\nEsmeralda · Esperanza\n\nLas ocho respuestas de Vaelkor viajan en sentido contrario por el anillo interior.\n\nÍndigo · Secreto\nMenta · Perdón\nVioleta · Libertad\nGris perla · Refugio\nCiruela · Descanso\nVerde azulado · Duelo\nAzul · Olvido\nFucsia · Regreso\n\nEn la segunda noche, Aelyra prometió justicia. Vaelkor le pidió que dejara sitio para el perdón.\n\nEn la última, ella sostuvo una esmeralda entre las manos.\n\n«Si un día nos separa la guerra, ¿qué te quedará?», preguntó el rey.\n\n«La esperanza», dijo ella.\n\nVaelkor puso a girar la piedra fucsia.\n\n«Entonces yo prometo volver.»\n\nMira el cielo sobre el trono. Todavía cumple su palabra.",
+      "en": "Before the war, Aelyra and Vaelkor met at moonrise. For eight nights she made a promise and he gave an answer. Each word became a stone.\n\nAelyra’s eight promises travel along the outer ring.\n\nWhite · Truth\nAmber · Justice\nSky blue · Guidance\nScarlet · Courage\nLime · Life\nPink · Love\nYellow · Memory\nEmerald · Hope\n\nVaelkor’s eight answers travel the other way along the inner ring.\n\nIndigo · Secrecy\nMint · Forgiveness\nViolet · Freedom\nPearl grey · Shelter\nPlum · Rest\nTeal · Grief\nBlue · Forgetting\nFuchsia · Return\n\nOn the second night, Aelyra promised justice. Vaelkor asked her to leave room for forgiveness.\n\nOn the last night, she held an emerald in her hands.\n\n“If war ever tears us apart, what will you have left?” the king asked.\n\n“Hope,” she said.\n\nVaelkor set the fuchsia stone in motion.\n\n“Then I promise to return.”\n\nLook at the sky above the throne. He still keeps his word."
+    }
+  }
+}
