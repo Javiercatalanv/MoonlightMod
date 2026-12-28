@@ -184,8 +184,9 @@ public final class MoonLightPrueba {
         var medusas = mundo.getEntitiesOfClass(MedusaEstelar.class, new AABB(centro).inflate(24));
         ayuda.assertTrue(medusas.size() == 3, "nacieron " + medusas.size() + " medusas, y el máximo es 3");
         var sombra = Criaturas.SOMBRA.get().create(mundo);
-        sombra.moveTo(centro.getX() + 3, centro.getY(), centro.getZ() + 3, 0, 0);
-        // Quieta: si pasea se cae de la piedra y puede terminar en un trozo que no avanza.
+        // Sobre el mismo trozo de la prueba: el de al lado puede estar cargado y no avanzar.
+        sombra.moveTo(centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5, 0, 0);
+        // Quieta, para que no se vaya de ahí.
         sombra.setNoAi(true);
         mundo.addFreshEntity(sombra);
         ayuda.runAfterDelay(60, () -> {

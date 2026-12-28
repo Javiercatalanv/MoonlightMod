@@ -311,7 +311,7 @@ public final class MoonKing extends Monster {
             playSound(que == TAJO ? Sonidos.DESENVAINAR.get() : Sonidos.CARGA.get(), 2F, 1F);
             return;
         }
-        playSound(que == LLAMADA ? Sonidos.REY.get() : SoundEvents.ARMOR_EQUIP_NETHERITE.value(), que == LLAMADA ? 4 : 1.6F, que == LLAMADA ? 1 : 0.6F);
+        if (que != LLAMADA) playSound(SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.6F, 0.6F);
     }
 
     /** Quieto y avisando. Al terminar la cuenta, suelta el golpe. */
@@ -320,6 +320,8 @@ public final class MoonKing extends Monster {
         setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
         if (rumbo.lengthSqr() > 0) girar(rumbo);
         int que = accion();
+        // Una orden por transición. La fractura suena primero y luego la voz al alzar los brazos.
+        if (que == LLAMADA && reloj == PREPARA[LLAMADA] - 5) playSound(Sonidos.REY_ARISE.get(), 4F, 1F);
         if (reloj % 3 == 0) {
             switch (que) {
                 case TAJO -> {

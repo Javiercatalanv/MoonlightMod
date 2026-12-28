@@ -1,6 +1,6 @@
 # Sonido de Moonlight Mod
 
-Se revisaron los 26 efectos originales. El paquete tiene 33 eventos y 37 archivos mono. Se mantuvieron los sonidos de ambiente de la catedral y los avisos de exploración. Los sonidos y voces son síntesis original, sin grabaciones de animales. Los pasos, tajos y ladridos usan selección aleatoria de variantes. Sol usa combustión y dos impulsos breves por lanzamiento. La carga de Luna dura un segundo y el aviso de fijación se activa a ocho ticks del disparo. La señal de vulnerabilidad de Eclipse es distinta del descubrimiento de una constelación.
+Se revisaron los 26 efectos originales. El paquete tiene 34 eventos y 38 archivos mono. Se mantuvieron los sonidos de ambiente de la catedral y los avisos de exploración. ARISE procede del audio de ElevenLabs aportado por el usuario, recortado sin reverberación adicional. Los demás efectos son síntesis original, sin grabaciones de animales. Los pasos, tajos y ladridos usan selección aleatoria de variantes. Sol usa combustión y dos impulsos breves por lanzamiento. La carga de Luna dura un segundo y el aviso de fijación se activa a ocho ticks del disparo. La señal de vulnerabilidad de Eclipse es distinta del descubrimiento de una constelación.
 
 La grieta conserva la rotura a los 2,4 segundos. Al decodificar el archivo anterior había 1.971 muestras fuera del intervalo normalizado. El máximo anterior era +1,7 dBFS. Se redujeron la compresión y el nivel. Las mediciones son por archivo, sin atenuación espacial ni suma de voces del juego. Los picos son de muestra y RMS es la energía media expresada en dBFS.
 
@@ -47,3 +47,4 @@ Actualizar servidor y clientes juntos por los nuevos eventos registrados. Para p
 | vigilia | 6.13 | -5.9 | -19.9 | Conservado |
 | zorro | 0.81 | -9.9 | -22.0 | Rediseño |
 | zorro_2 | 0.81 | -9.0 | -22.0 | Nuevo |
+| rey_arise | 1.40 | -3.6 | -18.5 | Voz de invocación |

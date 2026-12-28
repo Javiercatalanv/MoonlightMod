@@ -200,5 +200,11 @@
     "sounds": [
       "moonlight_cielo:meteorito_intercepto"
     ]
+  },
+  "rey_arise": {
+    "subtitle": "subtitulo.moonlight_cielo.rey_arise",
+    "sounds": [
+      "moonlight_cielo:rey_arise"
+    ]
   }
 }
