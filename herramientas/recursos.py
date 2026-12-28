@@ -548,6 +548,7 @@ SONIDOS.update({
     "meteorito_cerca": ('Se aproxima un meteorito', 'Meteorite approaches'),
     "meteorito_intercepto": ('Se desintegra un meteorito en el aire', 'Meteorite shatters in the air'),
 })
+SONIDOS["rey_arise"] = 'Rey lunar: ¡Surjan!', 'Moon King: ARISE!'
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
     "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})

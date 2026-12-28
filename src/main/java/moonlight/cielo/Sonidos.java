@@ -46,6 +46,8 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> LUNA_FIJA = sonido("luna_fija");
     public static final DeferredHolder<SoundEvent, SoundEvent> LUNA_HAZ = sonido("luna_haz");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> REY_ARISE = sonido("rey_arise");
+
     private Sonidos() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> sonido(String nombre) {
