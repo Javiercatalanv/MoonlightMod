@@ -9,7 +9,7 @@ import moonlight.cielo.logica.celestial.PlanoSantuario.Que;
  * Usa la geometría de `Orbitas` y el plano de `PlanoSantuario`: si alguno cambia, se vuelve a correr.
  *
  *   javac -d /tmp/regreso src/main/java/moonlight/cielo/logica/celestial/PlanoSantuario.java \
- *     src/main/java/moonlight/cielo/cliente/celestial/Orbitas.java herramientas/VisibilidadRegreso.java
+ *     src/main/java/moonlight/cielo/cliente/celestial/Orbitas.java docs/aelyra/VisibilidadRegreso.java
  *   java -cp /tmp/regreso VisibilidadRegreso
  */
 public final class VisibilidadRegreso {

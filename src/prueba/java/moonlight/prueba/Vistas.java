@@ -65,6 +65,7 @@ public final class Vistas {
     public Vistas() {
         if (System.getProperty("moonlight.vistas") == null) return;
         NeoForge.EVENT_BUS.addListener(this::tick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCielo(evento));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
             if (paseando) pasear(ahora(evento.getPartialTick()));
@@ -140,7 +141,7 @@ public final class Vistas {
     }
 
     private void fotoCuando(BooleanSupplier cuando, String nombre) {
-        pasos.add(new Paso(cuando, () -> Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(),
+        pasos.add(new Paso(cuando, () -> Screenshot.grab(juego.gameDirectory, PREFIJO + nombre + ".png", juego.getMainRenderTarget(),
             texto -> System.out.println("VISTA " + nombre)), 0));
     }
 
@@ -432,6 +433,10 @@ public final class Vistas {
                     .defaultBlockState(), 2);
             }
         }, 60);
+        if ("shaders".equals(System.getenv("MOONLIGHT_SOLO"))) {
+            shaders();
+            return;
+        }
         if ("santuario".equals(System.getenv("MOONLIGHT_SOLO"))) {
             santuario();
             return;
@@ -804,7 +809,7 @@ public final class Vistas {
             juego.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rey.position().add(0, 2.4, 0));
             juego.player.setYRot(juego.player.getYRot() + corrido);
             return rey.accion() == accion && rey.avance(0) >= va;
-        }, () -> Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre)), 0));
+        }, () -> Screenshot.grab(juego.gameDirectory, PREFIJO + nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre)), 0));
     }
 
     private moonlight.cielo.castillo.MoonKing rey() {
@@ -915,6 +920,62 @@ public final class Vistas {
             new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(donde), net.minecraft.core.Direction.UP, donde, false));
     }
 
+    private static final String PREFIJO = System.getenv("MOONLIGHT_PREFIJO") == null ? "" : System.getenv("MOONLIGHT_PREFIJO");
+    /** Cuántas veces se dibuja el cielo para medirlo. */
+    private static final int MEDIR = 400;
+    private static String midiendo;
+
+    /** Cuánto le cuesta al procesador el cielo de la dimensión en que se está. No dice nada de la tarjeta gráfica. */
+    private void medirCielo(String cual) {
+        cliente(() -> midiendo = cual, 10);
+    }
+
+    private static void medirCielo(net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) {
+        if (midiendo == null || evento.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        var mundo = net.minecraft.client.Minecraft.getInstance().level;
+        var cuanto = new long[MEDIR];
+        for (int n = 0; n < MEDIR; n++) {
+            long antes = System.nanoTime();
+            mundo.effects().renderSky(mundo, evento.getRenderTick(), 0.5F, evento.getModelViewMatrix(), evento.getCamera(), evento.getProjectionMatrix(), false, () -> {});
+            cuanto[n] = System.nanoTime() - antes;
+        }
+        java.util.Arrays.sort(cuanto);
+        System.out.println("CIELO " + midiendo + ": la mitad de las veces tarda menos de " + cuanto[MEDIR / 2] / 1000 + " us; 9 de cada 10, menos de " + cuanto[MEDIR * 9 / 10] / 1000 + " us");
+        midiendo = null;
+    }
+
+    /** Lo que puede fallar con Iris: los tres cielos del mod, el aviso del tajo y las partículas. */
+    private void shaders() {
+        cliente(() -> juego.options.hideGui = true, 0);
+        cielo("cometa", 7, 17000);
+        servidor((mundo, jugador) -> {
+            jugador.getAbilities().flying = true;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(mundo.getServer().getLevel(Mar.LLAVE), 0.5, 92, 0.5, 0, -8);
+        }, 200);
+        foto("mar");
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario ver");
+        }, 200);
+        mirarSantuario(0, 0, 46, 180, -14);
+        foto("entrada");
+        medirCielo("santuario");
+        mirarSantuario(0, 0, 0, 180, -24);
+        foto("centro");
+        mirarSantuario(0, 5, -33, 180, -26);
+        foto("trono");
+        mirarSantuario(0, 0, 14, 180, 0);
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
+            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 30);
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+        }, 0);
+        fotoTajo(16, "tajo");
+        servidor((mundo, jugador) -> orden("moonlight aelyra fin"), 5);
+    }
+
     /** El santuario de punta a cabo: el altar de afuera, la llegada, la invocación, el tajo y la salida. */
     private void santuario() {
         var altar = new BlockPos[1];
@@ -951,6 +1012,7 @@ public final class Vistas {
         foto("120_cielo_desde_la_entrada");
         mirarSantuario(0, 0, 0, 180, -24);
         foto("121_cielo_desde_el_centro");
+        medirCielo("santuario");
         mirarSantuario(0, 5, -33, 180, -26);
         foto("122_cielo_desde_el_trono");
         mirarSantuario(0, 5, -36, 0, -8);
@@ -1087,7 +1149,7 @@ public final class Vistas {
     private void foto(String nombre) {
         cliente(() -> {
             boolean antes = juego.options.hideGui;
-            Screenshot.grab(juego.gameDirectory, nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre));
+            Screenshot.grab(juego.gameDirectory, PREFIJO + nombre + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + nombre));
             juego.options.hideGui = antes;
         }, 10);
     }
