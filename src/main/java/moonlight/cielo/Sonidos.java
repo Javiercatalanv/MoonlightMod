@@ -10,6 +10,9 @@ public final class Sonidos {
     static final DeferredRegister<SoundEvent> TODOS = DeferredRegister.create(Registries.SOUND_EVENT, MoonLightCielo.ID);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CAIDA = sonido("caida");
+    public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_LEJOS = sonido("meteorito_lejos");
+    public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_CERCA = sonido("meteorito_cerca");
+    public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_INTERCEPTO = sonido("meteorito_intercepto");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIETA = sonido("grieta");
     public static final DeferredHolder<SoundEvent, SoundEvent> VIGIA = sonido("vigia");
     public static final DeferredHolder<SoundEvent, SoundEvent> DESCUBRIR = sonido("descubrir");
@@ -34,6 +37,14 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> VIGILIA = sonido("vigilia");
     public static final DeferredHolder<SoundEvent, SoundEvent> PASO = sonido("paso");
     public static final DeferredHolder<SoundEvent, SoundEvent> CORO = sonido("coro");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_DEBIL = sonido("eclipse_debil");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECLIPSE_ONDA = sonido("eclipse_onda");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOL_CARGA = sonido("sol_carga");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOL_DISPARO = sonido("sol_disparo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LUNA_CARGA = sonido("luna_carga");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LUNA_FIJA = sonido("luna_fija");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LUNA_HAZ = sonido("luna_haz");
 
     private Sonidos() {}
 

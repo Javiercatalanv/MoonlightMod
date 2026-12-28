@@ -2,7 +2,6 @@ package moonlight.cielo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -121,8 +120,6 @@ public final class Crater {
             var donde = new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (mundo.isEmptyBlock(donde) && flor.canSurvive(mundo, donde)) mundo.setBlock(donde, flor, Block.UPDATE_ALL);
         }
-        mundo.sendParticles(ParticleTypes.EXPLOSION_EMITTER, centro.getX() + 0.5, centro.getY(), centro.getZ() + 0.5, 1, 0, 0, 0, 0);
-        mundo.sendParticles(ParticleTypes.END_ROD, centro.getX() + 0.5, centro.getY() + 1, centro.getZ() + 0.5, 120, 2, 1, 2, 0.25);
     }
 
     /** Cuando no hay dónde abrir uno: el fragmento queda en el suelo y no rompe nada. */

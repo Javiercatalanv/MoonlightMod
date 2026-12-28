@@ -3,6 +3,7 @@ package moonlight.cielo;
 import java.util.List;
 import moonlight.cielo.cliente.CieloCliente;
 import moonlight.cielo.cliente.HiloCliente;
+import moonlight.cielo.cliente.MeteoritosCliente;
 import moonlight.cielo.cliente.Pantallas;
 import moonlight.cielo.logica.Constelacion;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -102,15 +103,27 @@ public final class Red {
         }
     }
 
+    /** Estado visual temporal de un fragmento. El servidor conserva toda la lógica real. */
+    public record Caer(int id, int x, int y, int z, int quedan, int fase) implements CustomPacketPayload {
+        public static final Type<Caer> TIPO = new Type<>(MoonLightCielo.id("caer"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Caer> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Caer::id, ByteBufCodecs.VAR_INT, Caer::x,
+            ByteBufCodecs.VAR_INT, Caer::y, ByteBufCodecs.VAR_INT, Caer::z,
+            ByteBufCodecs.VAR_INT, Caer::quedan, ByteBufCodecs.VAR_INT, Caer::fase, Caer::new);
+        @Override
+        public Type<Caer> type() { return TIPO; }
+    }
+
     private Red() {}
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("3");
+        var red = evento.registrar("4");
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));
         red.playToClient(Leer.TIPO, Leer.CODEC, (dato, contexto) -> Pantallas.leer(dato.hojas()));
+        red.playToClient(Caer.TIPO, Caer.CODEC, (dato, contexto) -> MeteoritosCliente.recibir(dato));
         red.playToClient(Hilo.TIPO, Hilo.CODEC, (dato, contexto) -> HiloCliente.recibir(dato));
         red.playToServer(Elegir.TIPO, Elegir.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer jugador) Observatorio.elegir(jugador, dato.cual());

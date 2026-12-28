@@ -31,7 +31,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Quaternionf;
@@ -92,14 +91,11 @@ final class Modelos {
 
     private static LayerDefinition eclipse() {
         var malla = new MeshDefinition();
-        // Tres cajas cruzadas hacen una bola; la corona va detrás, siempre de cara a quien mira.
-        var centro = malla.getRoot().addOrReplaceChild("centro", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(-10, -8, -8, 20, 16, 16)
-            .texOffs(72, 0).addBox(-8, -10, -8, 16, 20, 16)
-            .texOffs(136, 0).addBox(-8, -8, -10, 16, 16, 20), PartPose.offset(0, 13, 0));
-        centro.addOrReplaceChild("corona", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0), PartPose.offset(0, 0, 4));
-        centro.addOrReplaceChild("corona2", CubeListBuilder.create().texOffs(0, 40).addBox(-24, -24, 0, 48, 48, 0),
-            PartPose.offsetAndRotation(0, 0, 5, 0, 0, Mth.PI / 4));
+        // Tres modelos independientes; el renderer conserva las esquirlas y el rayo.
+        var centro = malla.getRoot().addOrReplaceChild("centro", CubeListBuilder.create(), PartPose.offset(0, 13, 0));
+        GeometriaEclipse.eclipse(centro);
+        GeometriaEclipse.sol(centro);
+        GeometriaEclipse.luna(centro);
         // Las esquirlas del sol, tres por lado y de arriba abajo. Van donde las pone AtaqueAstro.
         for (int n = 0; n < AtaqueAstro.ESQUIRLAS; n++) {
             float porte = 16 / PORTE_ASTRO;
@@ -110,7 +106,13 @@ final class Modelos {
     }
 
     private static CubeListBuilder esquirla() {
-        return CubeListBuilder.create().texOffs(100, 40).addBox(-1.5F, -2.5F, -1.5F, 3, 5, 3).texOffs(116, 40).addBox(-0.5F, -4.5F, -0.5F, 1, 9, 1);
+        return CubeListBuilder.create()
+            .texOffs(100, 40).addBox(-1.5F, -2.5F, -1.5F, 3, 5, 3)
+            .texOffs(116, 40).addBox(-0.5F, -4.5F, -0.5F, 1, 9, 1)
+            .texOffs(124, 40).addBox(-2.5F, -1, -0.5F, 5, 2, 1)
+            .texOffs(138, 40).addBox(-0.5F, -1, -2.5F, 1, 2, 5)
+            .texOffs(152, 40).addBox(-1, -3.5F, -1, 2, 2, 2)
+            .texOffs(152, 40).addBox(-1, 1.5F, -1, 2, 2, 2);
     }
 
     private static LayerDefinition esquirlaSola() {
@@ -226,27 +228,82 @@ final class Modelos {
         public void setupAnim(Eclipse quien, float paso, float cuanto, float edad, float giro, float altura) {
             var centro = raiz.getChild("centro");
             float porte = (quien.agotado() ? 0.5F : quien.debil() ? 0.8F : 1) * (1 + 0.05F * Mth.sin(edad * 0.11F));
-            for (var nombre : new String[] {"corona", "corona2"}) {
-                var corona = centro.getChild(nombre);
-                corona.zRot = edad * (nombre.equals("corona") ? 0.012F : -0.009F);
-                corona.xScale = corona.yScale = porte;
-            }
-            // Se van las de arriba primero.
-            int quedan = quien.forma() == Eclipse.SOL ? quien.ataque() : 0;
-            float crece = quedan == AtaqueAstro.ESQUIRLAS ? Mth.clamp((quien.desdeAtaque(0) + edad - quien.tickCount) / 16, 0.05F, 1) : 1;
+            var eclipse = centro.getChild("eclipse");
+            var sol = centro.getChild("sol");
+            var luna = centro.getChild("luna");
+            int forma = quien.forma();
+            eclipse.visible = forma == Eclipse.ENTERO || forma == Eclipse.MITAD;
+            sol.visible = forma == Eclipse.SOL;
+            luna.visible = forma == Eclipse.LUNA;
+
+            float parcial = edad - quien.tickCount;
+            float cargaComun = EfectosEclipse.cargaComun(quien, parcial);
+            float impacto = EfectosEclipse.impactoComun(quien, parcial);
+            float cargaSolar = EfectosEclipse.cargaSolar(quien, parcial);
+            float cargaLunar = EfectosEclipse.cargaLunar(quien, parcial);
+            // Las órbitas se abren al preparar el rayo y se contraen al impactar.
+            var orbita1 = eclipse.getChild("orbita1");
+            var orbita2 = eclipse.getChild("orbita2");
+            orbita1.zRot = edad * 0.018F + .38F * cargaComun;
+            orbita2.zRot = 0.2618F - edad * 0.012F - .4F * cargaComun;
+            orbita1.xRot = .31416F + .28F * cargaComun;
+            orbita2.xRot = -.61087F - .20F * cargaComun;
+            escalaParte(orbita1, porte * (1 + .18F * cargaComun - .12F * impacto));
+            escalaParte(orbita2, porte * (1 + .22F * cargaComun - .10F * impacto));
+            orbita2.visible = forma != Eclipse.MITAD;
+            var fragmentos = eclipse.getChild("fragmentos");
+            fragmentos.zRot = edad * 0.01F + .15F * cargaComun;
+            escalaParte(fragmentos, porte * (1 + .17F * cargaComun));
+            var nucleo = eclipse.getChild("nucleo");
+            escalaParte(nucleo, 1 + .035F * Mth.sin(edad * .13F) + .10F * cargaComun - .06F * impacto);
+            nucleo.getChild("placa_izq").zRot = -.24435F - .22F * cargaComun;
+            nucleo.getChild("placa_der").zRot = .24435F + .22F * cargaComun;
+            // El Sol abre la estrella cuando genera proyectiles; los pares se forman de arriba abajo.
+            var rayos = sol.getChild("rayos");
+            rayos.zRot = edad * .016F + .23F * cargaSolar;
+            escalaParte(rayos, (quien.debil() ? .76F : 1F) * (1 + .03F * Mth.sin(edad * .15F) + .17F * cargaSolar));
+            var coronaSolar = sol.getChild("orbita1");
+            coronaSolar.zRot = .3927F - edad * .016F - .30F * cargaSolar;
+            escalaParte(coronaSolar, porte * (1 + .20F * cargaSolar));
+            escalaParte(sol.getChild("nucleo"), 1 + .035F * Mth.sin(edad * .18F) + .09F * Math.max(cargaComun, cargaSolar));
+
+            // La Luna concentra sus piezas hacia el foco al cargar y se abre durante el disparo.
+            var creciente = luna.getChild("creciente");
+            creciente.zRot = .07F * Mth.sin(edad * .06F) + .12F * cargaLunar;
+            creciente.yRot = -.18F * cargaLunar;
+            var satelites = luna.getChild("fragmentos");
+            satelites.zRot = -edad * .011F + .28F * cargaLunar;
+            escalaParte(satelites, porte * (1 - .14F * cargaLunar));
+            var arcoLunar = luna.getChild("orbita1");
+            arcoLunar.zRot = .1745F + .12F * Mth.sin(edad * .05F) + .22F * cargaLunar;
+            escalaParte(arcoLunar, porte * (1 + .14F * Math.max(cargaComun, cargaLunar)));
+            var foco = luna.getChild("foco");
+            escalaParte(foco, (quien.debil() ? .75F : 1F) + .42F * cargaLunar + .05F * Mth.sin(edad * .15F));
+            foco.getChild("cristal_central").yRot = .6109F + edad * .025F + .7F * cargaLunar;
+
+            int quedan = forma == Eclipse.SOL ? quien.ataque() : 0;
+            int pareja = (AtaqueAstro.ESQUIRLAS - quedan) / 2;
             for (int n = 0; n < AtaqueAstro.ESQUIRLAS; n++) {
                 var esquirla = centro.getChild("esquirla" + n);
-                esquirla.visible = n >= AtaqueAstro.ESQUIRLAS - quedan;
-                esquirla.xScale = esquirla.yScale = esquirla.zScale = crece;
-                esquirla.yRot = edad * 0.15F + n;
+                esquirla.visible = quedan > 0 && n >= AtaqueAstro.ESQUIRLAS - quedan;
+                float crece = quedan == AtaqueAstro.ESQUIRLAS
+                    ? EfectosEclipse.suave((quien.desdeAtaque(parcial) - (n / 2) * 4) / 14) : 1;
+                float tension = n / 2 == pareja ? cargaSolar : .15F;
+                escalaParte(esquirla, Math.max(.01F, crece) * (1 + .14F * tension));
+                // Mantiene la posición exacta de lanzamiento; solo cambian tamaño y orientación.
+                esquirla.yRot = edad * .13F + n + .45F * tension;
+                esquirla.zRot = (n % 2 == 0 ? -1 : 1) * .22F * (1 - tension);
             }
+        }
+
+        private static void escalaParte(ModelPart parte, float escala) {
+            parte.xScale = parte.yScale = parte.zScale = escala;
         }
     }
 
     private static final class DibujoEclipse extends MobRenderer<Eclipse, ModeloEclipse> {
         private static final ResourceLocation TEXTURA = textura("eclipse");
         private static final ResourceLocation LUNA = textura("eclipse_luna");
-        private static final ResourceLocation RAYO = textura("moon_king_rayo");
 
         DibujoEclipse(EntityRendererProvider.Context contexto) {
             super(contexto, new ModeloEclipse(contexto.bakeLayer(ECLIPSE)), 0);
@@ -261,27 +318,16 @@ final class Modelos {
             };
         }
 
-        /** El rayo se ve aunque la luna quede fuera de la pantalla. */
+        /** Las advertencias siguen visibles aunque el cuerpo quede fuera de cámara. */
         @Override
         public boolean shouldRender(Eclipse quien, Frustum vista, double x, double y, double z) {
-            return quien.forma() == Eclipse.LUNA && quien.ataque() > 0 || super.shouldRender(quien, vista, x, y, z);
+            return EfectosEclipse.activo(quien) || super.shouldRender(quien, vista, x, y, z);
         }
 
         @Override
         public void render(Eclipse quien, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
             super.render(quien, giro, parcial, pose, pinceles, luz);
-            if (quien.forma() != Eclipse.LUNA || quien.ataque() == 0 || !quien.isAlive()) return;
-            boolean carga = quien.ataque() == AtaqueAstro.CARGA;
-            float va = Mth.clamp(quien.desdeAtaque(parcial) / (carga ? AtaqueAstro.DURA_CARGA : AtaqueAstro.DURA_RAYO), 0, 1);
-            var desde = new Vec3(0, quien.getBbHeight() / 2, 0);
-            var medio = quien.rayoHasta().subtract(desde).scale(0.5);
-            if (medio.lengthSqr() < 0.01) return;
-            // Dos láminas cruzadas. Mientras apunta es apenas una línea.
-            var lado = medio.cross(Math.abs(medio.normalize().y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
-            double ancho = carga ? 0.05 + 0.07 * va : 0.7 * (1 - va * va);
-            float fuerza = carga ? 0.25F + 0.4F * va : 1;
-            ModelosCastillo.cuadro(pose, pinceles, RAYO, medio, lado.scale(ancho), desde.add(medio), fuerza);
-            ModelosCastillo.cuadro(pose, pinceles, RAYO, medio, medio.normalize().cross(lado).scale(ancho), desde.add(medio), fuerza);
+            EfectosEclipse.dibujar(quien, parcial, pose, pinceles);
         }
 
         @Override
@@ -312,6 +358,7 @@ final class Modelos {
         @Override
         public void render(EsquirlaLuz quien, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
             var rumbo = quien.getDeltaMovement();
+            EfectosEclipse.estela(quien, parcial, pose, pinceles);
             pose.pushPose();
             pose.translate(0, quien.getBbHeight() / 2, 0);
             // A lo largo de su camino, girando sobre sí misma.

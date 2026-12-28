@@ -5,6 +5,7 @@ import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.logica.Constelacion;
 import moonlight.cielo.logica.Estela;
 import moonlight.cielo.logica.Luna;
+import moonlight.cielo.logica.Meteorito;
 
 /** Lo que se puede comprobar sin Minecraft. Uso: ver LEEME. */
 final class PruebaLogica {
@@ -55,8 +56,78 @@ final class PruebaLogica {
             };
             Estela.cola(a, 16000, f, 5, 1, s);
             Estela.nucleo(a, 16000, f, 5, 1, s);
-            que(n[0] % 4 == 0 && n[0] < 4000, "cuadros completos y pocos");
+            Estela.fragmentos(16000, f, 5, 1, s);
+            que(n[0] % 4 == 0 && n[0] < 6000, "cuadros completos y pocos");
         }
+        // Entrada: la grieta abre primero, el núcleo cabe dentro y la estela
+        // no sale por detrás de la boca hasta completar la travesía.
+        que(Estela.apertura(Estela.SE_ROMPE) == 0 && Estela.apertura(Estela.ENTRA) == 1,
+            "la boca está completamente abierta antes de entrar");
+        que(Estela.atras(Estela.ENTRA) == Estela.GRIETA && Estela.atras(Estela.LLEGA) == 0,
+            "trayectoria desde la boca hasta su posición");
+        que(Estela.apertura(Estela.LLEGA) == 1 && Estela.apertura(Estela.FIN_ENTRADA) == 0,
+            "se cierra después de la travesía");
+        que(Estela.empuje(Estela.FIN_ENTRADA) == 0 && Estela.largoEntrada(Estela.FIN_ENTRADA, 0) == 16,
+            "transición al cometa habitual");
+        for (int tick = 0; tick <= Estela.FIN_GRIETA * 20; tick += 2) {
+            float t = tick / 20F, hora = Ciclo.GRIETA + tick, avance = Estela.empuje(t);
+            int[] n = {0};
+            Estela.Salida s = (x,y,z,u,v,r,g,b,a) -> {
+                n[0]++;
+                if (!Float.isFinite(x+y+z+u+v+r+g+b+a)
+                    || Math.abs(Math.sqrt(x*x+y*y+z*z)-100) > .01
+                    || !(a>=0 && a<=1 && u>=0 && u<=1 && v>=0 && v<=1))
+                    throw new AssertionError("geometría de entrada inválida");
+            };
+            Estela.vacio(t,hora,1,s); Estela.canto(t,hora,1,s);
+            Estela.ondas(t,hora,1,s); Estela.grieta(t,hora,1,s); Estela.fogonazo(t,hora,1,s);
+            if (t < Estela.FIN_ENTRADA) {
+                Estela.colaEntrada(t,avance,hora,t,1,s);
+                Estela.nucleoEntrada(t,avance,hora,t,1,true,s);
+                Estela.nucleoEntrada(t,avance,hora,t,1,false,s);
+            }
+            que(n[0]%4==0 && n[0]<4000, "cuadros completos, presupuesto de entrada");
+            que(Estela.apertura(t)>=0 && Estela.apertura(t)<=1, "apertura válida");
+            if (t >= Estela.ENTRA && t <= Estela.LLEGA) {
+                que(Estela.atras(t)+Estela.largoEntrada(t,avance)<=Estela.GRIETA+.001F,
+                    "la cola no nace por detrás de la grieta");
+                // El cuerpo del nuevo mapa ocupa hasta ~60% del semieje de su cuadro;
+                // el menor radio libre medido del mapa de la grieta es > 55% del ancho.
+                que(Estela.radioEntrada(t,avance,t)*1.14F*.60F<Estela.SEMIANCHO*.55F,
+                    "núcleo visible cabe en la boca");
+                que(Estela.radioEntrada(t,1,t)*1.14F*.60F<Estela.SEMIANCHO*.55F,
+                    "también cabe en ciclos de una noche");
+            }
+        }
+        // Trayectoria compartida (las posiciones del vigía y del impacto siguen siendo autoritativas).
+        var inicio = Meteorito.lugar(Meteorito.VUELO);
+        que(inicio.x()==49 && inicio.y()==133 && inicio.z()==77, "mismo origen del vuelo");
+        que(Meteorito.lugar(0).equals(new Meteorito.Punto(0,0,0)), "mismo destino");
+        que(Meteorito.centroImpacto(Meteorito.INTERCEPTADO).equals(Meteorito.lugar(Meteorito.INTERCEPCION)),
+            "intercepción visual exacta");
+        for(int tick=1;tick<=Meteorito.VUELO;tick++){
+            var a=Meteorito.lugar(tick-1); var b=Meteorito.lugar(tick);
+            que(b.x()>a.x() && b.y()>a.y() && b.z()>a.z(), "cae de forma continua sin retroceder");
+            int[] cuenta={0};
+            Estela.Salida m=(x,y,z,u,v,r,g,az,al)->{
+                cuenta[0]++;
+                if(!Float.isFinite(x+y+z+u+v+r+g+az+al) || u<0 || u>1 || v<0 || v>1 || al<0 || al>1)
+                    throw new AssertionError("vértice de meteorito inválido");
+            };
+            Meteorito.roca(tick,42,m); Meteorito.cola(tick,42,m); Meteorito.halo(tick,42,m);
+            que(cuenta[0]%4==0 && cuenta[0]<500, "malla de vuelo con presupuesto acotado");
+        }
+        for(int fase=1;fase<=2;fase++) for(int tick=0;tick<=Meteorito.EFECTO;tick++){
+            int[] cuenta={0};
+            Estela.Salida m=(x,y,z,u,v,r,g,b,al)->{
+                cuenta[0]++;
+                if(!Float.isFinite(x+y+z+u+v+r+g+b+al) || al<0 || al>1)throw new AssertionError("impacto inválido");
+            };
+            Meteorito.onda(fase,tick,m); Meteorito.destello(fase,tick,m); Meteorito.esquirlas(fase,tick,17,m);
+            que(cuenta[0]%4==0 && cuenta[0]<400, "impacto o intercepción visual acotados");
+        }
+        que(Estela.faseTrozo(0,.1F)>0 && Estela.faseTrozo(4,.1F)==0, "fragmentos celestes escalonados");
+        que(Estela.faseTrozo(4,1)==1, "todos los fragmentos terminan al finalizar el evento");
         System.out.println(hechas + " comprobaciones pasaron");
     }
 }

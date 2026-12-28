@@ -533,7 +533,24 @@ SONIDOS.update({'desenvainar': ('El rey desenvaina', 'King draws sword'), 'carga
 for n,(es,en) in PALACIO.items():
     T[f"block.{ID}.{n}"] = (es,en)
     if n in GRADAS: T[f"block.{ID}.{n}_escalera"] = ("Escaleras de "+es.lower(),en+" Stairs")
-pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}", "sounds": [m(n)]} for n in SONIDOS})
+SONIDOS.update({
+    "eclipse_debil": ('Eclipse queda vulnerable', 'Eclipse becomes vulnerable'),
+    "eclipse_onda": ('Eclipse libera una onda', 'Eclipse releases a shock wave'),
+    "sol_carga": ('El Sol forma esquirlas', 'Sun forms shards'),
+    "sol_disparo": ('El Sol lanza esquirlas', 'Sun launches shards'),
+    "luna_carga": ('La Luna carga su rayo', 'Moon charges its beam'),
+    "luna_fija": ('La Luna fija el objetivo', 'Moon locks on'),
+    "luna_haz": ('La Luna dispara el rayo', 'Moon fires its beam'),
+    "medusa": ('Burbujea la medusa', 'Jellyfish bubbles'),
+    "rayo": ('Estalla una descarga', 'Energy crackles'),
+    "caida": ('Impacta un meteorito', 'Meteorite impacts'),
+    "meteorito_lejos": ('Ruido de un meteorito lejano', 'Meteorite roars in the distance'),
+    "meteorito_cerca": ('Se aproxima un meteorito', 'Meteorite approaches'),
+    "meteorito_intercepto": ('Se desintegra un meteorito en el aire', 'Meteorite shatters in the air'),
+})
+VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
+pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
+    "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
 for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
 
 # Logros

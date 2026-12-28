@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
+import moonlight.cielo.Cometa;
 import moonlight.cielo.Crater;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Red;
@@ -432,11 +433,21 @@ public final class Vistas {
         cielo("0a_triza", 1, 13400 + 34);
         cielo("0b_estalla", 1, 13400 + 52);
         cielo("0c_sale", 1, 13400 + 84);
+        cielo("0c_sale_2", 1, 13400 + 190);
         cielo("0d_abierta", 1, 13400 + 600);
         cielo("1_noche_1", 1, 16000);
         cielo("2_noche_4", 4, 16000);
         cielo("3_noche_8", 8, 14300);
         cielo("4_se_parte", 8, 16800);
+
+        // Un fragmento que cae: el vuelo, el golpe y lo que queda. Sin cráter, para no estropear lo que sigue.
+        mirar(-10, 4, -20, -32, -22);
+        servidor((mundo, jugador) -> Cometa.lanzarA(mundo, base.offset(0, -1, -4), false), 25);
+        for (int n = 0; n < 4; n++) foto("4b_meteorito_" + n);
+        mirar(-10, 4, -20, -32, 12);
+        servidor((mundo, jugador) -> Cometa.lanzarA(mundo, base.offset(0, -1, -4), false), 62);
+        for (int n = 0; n < 3; n++) foto("4c_golpe_" + n);
+        servidor((mundo, jugador) -> orden("kill @e[type=item]"), 5);
 
         servidor((mundo, jugador) -> {
             Crater.abrir(mundo, base.offset(0, -1, 10), RandomSource.create(5));

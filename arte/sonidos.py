@@ -47,7 +47,7 @@ guarda("portal", eco(acorde * np.sin(np.pi * x / 3) ** 1.5 * .3 + ruido(3.0, (20
 x = t(3.4); guarda("eclipse", eco(sum(np.sin(2 * np.pi * f * x + 2 * np.sin(x * 1.7)) for f in (55, 58.3, 82.4, 110.5)) * np.sin(np.pi * x / 3.4) * .3 + ruido(3.4, 160) * .4 * np.sin(np.pi * x / 3.4)), .9)
 x = t(1.3); guarda("rayo", eco(baja(1900, 90, 1.3) * np.exp(-x * 4) + ruido(1.3, (4000, 200)) * np.exp(-x * 5)), .85)
 x = t(4.5); fin = baja(220, 30, 4.5) * np.exp(-x * .8) * .7 + ruido(4.5, (1200, 80)) * np.exp(-x * 1.1) * .6
-guarda("eclipse_cae", eco(suma((0, fin), *[(1.4 + i * .22, nota(f, 2.4, 1.8) * .3) for i, f in enumerate((392, 587, 784, 988, 1175, 1568))])), .95)
+guarda("eclipse_cae", eco(suma((0, fin), *[(1.4 + i * .22, nota(f, 2.4, 1.8) * .3) for i, f in enumerate((392, 587, 784, 988, 1175, 1568))])), .77)
 
 # La grieta: tensión que sube, vidrio que estalla con un golpe hondo, y un acorde que queda en el aire
 def vidrio(cuando, cuantos, dura):
@@ -57,12 +57,12 @@ trizas = suma(*[(k, ruido(.09, 7000) * np.exp(-t(.09) * 60) * (.35 + .1 * i)) fo
 x = t(5.5); golpe = ruido(5.5, (2600, 60)) * np.exp(-x * 1.5) * 1.2 + baja(130, 24, 5.5) * np.exp(-x * 1.1) * 1.3
 x = t(7); coro = sum(np.sin(2 * np.pi * f * x + 1.5 * np.sin(x * (2 + i * .3))) for i, f in enumerate((146.8, 220, 293.7, 440, 554.4, 880))) * np.clip(x / 1.2, 0, 1) * np.exp(-np.clip(x - 2.2, 0, None) * .75) * .17
 todo = eco(suma((0, sube * 1.3), (0, trizas * 2), (2.4, golpe), (2.4, vidrio(0, 90, 1.6) * 1.5), (2.7, coro * 2)))
-guarda("grieta", np.tanh(todo / np.abs(todo).max() * 4.5), .98)  # comprimido: debe oírse sobre cualquier cosa
+guarda("grieta", np.tanh(todo / np.abs(todo).max() * 2.2), .54)  # margen para la rotura y para la mezcla con otros efectos
 x = t(1.1); guarda("vigia", eco(baja(260, 1500, 1.1) * np.exp(-x * 2.6) * .7 + ruido(1.1, (5000, 700)) * np.exp(-x * 4)), .85)
 
 # El rey: un cuerno hondo con campana. El tajo: aire cortado
 x = t(3.2); cuerno = sum(a * np.sin(2 * np.pi * 73.4 * k * x + .6 * np.sin(x * 5)) for k, a in ((1, 1), (2, .7), (3, .5), (4, .28), (5, .16))) * np.clip(x / .25, 0, 1) * np.exp(-np.clip(x - 1.2, 0, None) * 1.8)
-guarda("rey", eco(suma((0, cuerno), (.1, nota(293.7, 2.6, 1.6, ((1, .5), (2.76, .35), (5.4, .2), (8.9, .1)))))), .95)
+guarda("rey", eco(suma((0, cuerno), (.1, nota(293.7, 2.6, 1.6, ((1, .5), (2.76, .35), (5.4, .2), (8.9, .1)))))), .76)
 x = t(.7); guarda("tajo", eco(ruido(.7, (6000, 900)) * np.sin(np.pi * x / .7) ** 2 + .4 * baja(1400, 240, .7) * np.exp(-x * 5)), .85)
 
 # Catedral. Efectos no musicales en mono para que se localicen dentro del juego.
@@ -81,3 +81,9 @@ x=t(5.7)
 guarda("vigilia",eco(suma((0,ruido(5.7,(460,115))*np.sin(np.pi*x/5.7)**2),(.82,.46*impacto(187,4,.93)))),.51)
 guarda("boveda",eco(ruido(5.7,(265,960))*np.sin(np.pi*x/5.7)**2*(.6+.4*np.sin(x*5)),((.31,.58),(.62,.36),(.97,.22))),.37)
 guarda("coro",eco((ruido(5.7,520)*.26+sum(np.sin(2*np.pi*f*x+.42*np.sin(4*x+f)) for f in (96,96.6,191.8,288.3))*.12)*np.sin(np.pi*x/5.7)**2),.39)
+
+# Sobrescribe la caída antigua y añade el sonido de aproximación y de intercepción.
+import runpy
+runpy.run_path(str(Path(__file__).with_name("meteorito_sonidos.py")))
+
+runpy.run_path(str(Path(__file__).with_name("diseno_sonoro.py")))

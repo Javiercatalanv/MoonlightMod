@@ -8,7 +8,8 @@
   "tajo": {
     "subtitle": "subtitulo.moonlight_cielo.tajo",
     "sounds": [
-      "moonlight_cielo:tajo"
+      "moonlight_cielo:tajo",
+      "moonlight_cielo:tajo_2"
     ]
   },
   "grieta": {
@@ -56,7 +57,8 @@
   "zorro": {
     "subtitle": "subtitulo.moonlight_cielo.zorro",
     "sounds": [
-      "moonlight_cielo:zorro"
+      "moonlight_cielo:zorro",
+      "moonlight_cielo:zorro_2"
     ]
   },
   "sombra": {
@@ -128,13 +130,75 @@
   "paso": {
     "subtitle": "subtitulo.moonlight_cielo.paso",
     "sounds": [
-      "moonlight_cielo:paso"
+      "moonlight_cielo:paso",
+      "moonlight_cielo:paso_2",
+      "moonlight_cielo:paso_3"
     ]
   },
   "coro": {
     "subtitle": "subtitulo.moonlight_cielo.coro",
     "sounds": [
       "moonlight_cielo:coro"
+    ]
+  },
+  "eclipse_debil": {
+    "subtitle": "subtitulo.moonlight_cielo.eclipse_debil",
+    "sounds": [
+      "moonlight_cielo:eclipse_debil"
+    ]
+  },
+  "eclipse_onda": {
+    "subtitle": "subtitulo.moonlight_cielo.eclipse_onda",
+    "sounds": [
+      "moonlight_cielo:eclipse_onda"
+    ]
+  },
+  "sol_carga": {
+    "subtitle": "subtitulo.moonlight_cielo.sol_carga",
+    "sounds": [
+      "moonlight_cielo:sol_carga"
+    ]
+  },
+  "sol_disparo": {
+    "subtitle": "subtitulo.moonlight_cielo.sol_disparo",
+    "sounds": [
+      "moonlight_cielo:sol_disparo"
+    ]
+  },
+  "luna_carga": {
+    "subtitle": "subtitulo.moonlight_cielo.luna_carga",
+    "sounds": [
+      "moonlight_cielo:luna_carga"
+    ]
+  },
+  "luna_fija": {
+    "subtitle": "subtitulo.moonlight_cielo.luna_fija",
+    "sounds": [
+      "moonlight_cielo:luna_fija"
+    ]
+  },
+  "luna_haz": {
+    "subtitle": "subtitulo.moonlight_cielo.luna_haz",
+    "sounds": [
+      "moonlight_cielo:luna_haz"
+    ]
+  },
+  "meteorito_lejos": {
+    "subtitle": "subtitulo.moonlight_cielo.meteorito_lejos",
+    "sounds": [
+      "moonlight_cielo:meteorito_lejos"
+    ]
+  },
+  "meteorito_cerca": {
+    "subtitle": "subtitulo.moonlight_cielo.meteorito_cerca",
+    "sounds": [
+      "moonlight_cielo:meteorito_cerca"
+    ]
+  },
+  "meteorito_intercepto": {
+    "subtitle": "subtitulo.moonlight_cielo.meteorito_intercepto",
+    "sounds": [
+      "moonlight_cielo:meteorito_intercepto"
     ]
   }
 }

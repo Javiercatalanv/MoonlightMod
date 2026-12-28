@@ -57,6 +57,8 @@ public final class Eclipse extends Monster {
     private static final EntityDataAccessor<Integer> ATAQUE = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.INT);
     /** Hasta dónde llega el rayo de la luna, contado desde sus pies. */
     private static final EntityDataAccessor<Vector3f> RAYO_HASTA = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.VECTOR3);
+    /** Instantánea exclusivamente visual de avisos, impactos y onda. No interviene en los golpes. */
+    private static final EntityDataAccessor<String> EFECTOS = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.STRING);
     public static final int ENTERO = 0, MITAD = 1, SOL = 2, LUNA = 3;
     /** El porte de cada forma, contra el entero. */
     private static final float[] PORTE = {1, 0.65F, 0.7F, 0.7F};
@@ -67,8 +69,9 @@ public final class Eclipse extends Monster {
     private static final int[] SOMBRAS = {3, 4, 6};
     private static final int ENTRE_ONDAS = 170;
     private static final double ALCANCE_ONDA = 17;
-    private static final int AVISO = 26;
-    private static final double GOLPE = 2.3;
+    public static final int AVISO = 26;
+    public static final int DURA_IMPACTO = 9;
+    public static final double GOLPE = 2.3;
     private static final int SOLO = 600;
 
     /** Dónde caerá un rayo y cuánto falta. */
@@ -84,6 +87,14 @@ public final class Eclipse extends Monster {
     private final ServerBossEvent barra =
         new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
     private final List<Marca> marcas = new ArrayList<>();
+    private final List<Marca> impactosVisuales = new ArrayList<>();
+    /** Las marcas positivas aún son avisos; las de cero o negativas ya impactaron. */
+    public record AvisoVisual(Vec3 donde, int falta) {}
+    private List<AvisoVisual> avisosCliente = List.of();
+    private Vec3 centroOndaCliente = Vec3.ZERO;
+    private float radioOndaCliente = -1;
+    private int efectosDesde;
+    private boolean pendienteVisual;
     private BlockPos altar;
     private int debil;
     private int fase;
@@ -157,6 +168,7 @@ public final class Eclipse extends Monster {
         datos.define(AGOTADO, false);
         datos.define(ATAQUE, 0);
         datos.define(RAYO_HASTA, new Vector3f());
+        datos.define(EFECTOS, "");
     }
 
     @Override
@@ -164,6 +176,7 @@ public final class Eclipse extends Monster {
         super.onSyncedDataUpdated(cual);
         if (FORMA.equals(cual)) refreshDimensions();
         if (ATAQUE.equals(cual)) ataqueDesde = tickCount;
+        if (EFECTOS.equals(cual) && level().isClientSide) leerEfectos();
     }
 
     @Override
@@ -212,6 +225,77 @@ public final class Eclipse extends Monster {
 
     void apuntar(Vec3 hasta) {
         entityData.set(RAYO_HASTA, hasta.toVector3f());
+    }
+
+    public List<AvisoVisual> avisosVisuales() { return avisosCliente; }
+
+    /** No se adelanta el impacto en el cliente: solo termina el aviso cuando lo confirma el servidor. */
+    public float faltaVisual(AvisoVisual aviso, float parcial) {
+        float falta = aviso.falta() - Math.max(0, tickCount - efectosDesde + parcial);
+        return aviso.falta() > 0 ? Math.max(0.01F, falta) : Math.min(0F, falta);
+    }
+
+    public Vec3 centroOndaVisual() { return centroOndaCliente; }
+
+    public float radioOndaVisual(float parcial) {
+        if (radioOndaCliente < 0) return -1;
+        return (float) Math.min(ALCANCE_ONDA, radioOndaCliente + 0.42 * Mth.clamp(tickCount - efectosDesde + parcial, 0, 2));
+    }
+
+    // Coordenadas mundiales a centésimas de bloque, en base 36 para enviar lotes compactos.
+    private static void escribirPunto(StringBuilder datos, Vec3 punto) {
+        datos.append(Long.toString(Math.round(punto.x * 100), 36)).append(',')
+            .append(Long.toString(Math.round(punto.y * 100), 36)).append(',')
+            .append(Long.toString(Math.round(punto.z * 100), 36));
+    }
+
+    private static Vec3 leerPunto(String[] campos) {
+        return new Vec3(Long.parseLong(campos[1], 36) / 100.0, Long.parseLong(campos[2], 36) / 100.0,
+            Long.parseLong(campos[3], 36) / 100.0);
+    }
+
+    private void sincronizarEfectos() {
+        if (!pendienteVisual && tickCount % 2 != 0) return;
+        pendienteVisual = false;
+        var datos = new StringBuilder();
+        if (guia && onda >= 0 && altar != null) {
+            datos.append("o,");
+            escribirPunto(datos, Vec3.atBottomCenterOf(altar));
+            datos.append(',').append(Math.round(onda * 100)).append(';');
+        }
+        // Prioridad al aviso de daño próximo. Se conserva el respaldo de partículas aun con muchos jugadores.
+        for (var lista : List.of(marcas, impactosVisuales)) {
+            for (var marca : lista) {
+                if (datos.length() > 28000) break;
+                datos.append("m,");
+                escribirPunto(datos, marca.donde);
+                datos.append(',').append(marca.falta).append(';');
+            }
+        }
+        entityData.set(EFECTOS, datos.toString());
+    }
+
+    private void leerEfectos() {
+        efectosDesde = tickCount;
+        var avisos = new ArrayList<AvisoVisual>();
+        radioOndaCliente = -1;
+        centroOndaCliente = Vec3.ZERO;
+        try {
+            for (var parte : entityData.get(EFECTOS).split(";")) {
+                if (parte.isEmpty()) continue;
+                var campos = parte.split(",");
+                if (campos.length != 5) continue;
+                var punto = leerPunto(campos);
+                int valor = Integer.parseInt(campos[4]);
+                if ("o".equals(campos[0])) {
+                    centroOndaCliente = punto;
+                    radioOndaCliente = valor / 100F;
+                } else if ("m".equals(campos[0])) avisos.add(new AvisoVisual(punto, valor));
+            }
+        } catch (NumberFormatException ignorado) {
+            // Un recurso solo visual defectuoso no debe interrumpir el combate.
+        }
+        avisosCliente = List.copyOf(avisos);
     }
 
     Vec3 centro() {
@@ -263,6 +347,7 @@ public final class Eclipse extends Monster {
         rayos(mundo, personas, otra);
         if (fase == 2 && !baja) astro.tick(mundo, personas);
         else astro.cortar();
+        sincronizarEfectos();
     }
 
     /** Lo que se lleva una sola vez por pelea. Falso si la pelea terminó. */
@@ -393,8 +478,9 @@ public final class Eclipse extends Monster {
         double antes = onda;
         onda += 0.42;
         var centro = Vec3.atBottomCenterOf(altar);
-        int puntos = 16 + (int) (onda * 5);
-        for (int n = 0; n < puntos; n++) {
+        // La onda texturada vive en el cliente; conservamos partículas de respaldo.
+        int puntos = Math.min(36, 16 + (int) (onda * 5));
+        for (int n = 0; tickCount % 2 == 0 && n < puntos; n++) {
             double giro = n * Math.PI * 2 / puntos;
             mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, centro.x + Math.cos(giro) * onda, centro.y + 0.15, centro.z + Math.sin(giro) * onda,
                 1, 0, 0.05, 0, 0);
@@ -407,18 +493,22 @@ public final class Eclipse extends Monster {
                 persona.hurtMarked = true;
             }
         }
-        if (onda > ALCANCE_ONDA) onda = -1;
+        if (onda > ALCANCE_ONDA) {
+            onda = -1;
+            pendienteVisual = true;
+        }
     }
 
     private void lanzarOnda(ServerLevel mundo) {
         onda = 0;
+        pendienteVisual = true;
         desdeOnda = 0;
-        mundo.playSound(null, altar, Sonidos.ECLIPSE.get(), SoundSource.HOSTILE, 4F, 1.5F);
+        mundo.playSound(null, altar, Sonidos.ECLIPSE_ONDA.get(), SoundSource.HOSTILE, 4F, 1F);
     }
 
     private void debilitar(ServerLevel mundo) {
         debil = TIEMPO_DEBIL[fase];
-        mundo.playSound(null, blockPosition(), Sonidos.DESCUBRIR.get(), SoundSource.HOSTILE, 4F, 0.8F);
+        mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE_DEBIL.get(), SoundSource.HOSTILE, 4F, 1F);
         for (var farol : Islas.faroles(altar)) linea(mundo, Vec3.atCenterOf(farol), centro());
     }
 
@@ -437,6 +527,7 @@ public final class Eclipse extends Monster {
     }
 
     private void rayos(ServerLevel mundo, List<ServerPlayer> personas, Eclipse otra) {
+        if (impactosVisuales.removeIf(marca -> --marca.falta <= -DURA_IMPACTO)) pendienteVisual = true;
         // Entre las dos mitades tiran tanto como el entero: se turnan. Si una ya no puede, la otra tira por ambas.
         int cada = debil > 0 ? 70 : ENTRE_RAYOS[fase];
         boolean turnos = otra != null && !otra.agotado();
@@ -457,16 +548,24 @@ public final class Eclipse extends Monster {
             var marca = todas.next();
             if (--marca.falta > 0) {
                 if (marca.falta % 4 == 0) {
-                    for (int n = 0; n < 20; n++) {
-                        double giro = n * Math.PI / 10;
-                        mundo.sendParticles(ParticleTypes.WITCH, marca.donde.x + Math.cos(giro) * GOLPE, marca.donde.y + 0.15,
+                    var particula = forma() == SOL ? ParticleTypes.FLAME : forma() == LUNA ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.WITCH;
+                    for (int n = 0; n < 12; n++) {
+                        double giro = n * Math.PI / 6;
+                        mundo.sendParticles(particula, marca.donde.x + Math.cos(giro) * GOLPE, marca.donde.y + 0.15,
                             marca.donde.z + Math.sin(giro) * GOLPE, 1, 0, 0, 0, 0);
                     }
                 }
                 continue;
             }
             todas.remove();
-            linea(mundo, centro(), marca.donde);
+            impactosVisuales.add(marca);
+            pendienteVisual = true;
+            // Respaldo breve; el haz visible tiene una textura propia en cada forma.
+            for (int n = 0; n <= 12; n++) {
+                var punto = centro().lerp(marca.donde, n / 12.0);
+                mundo.sendParticles(forma() == SOL ? ParticleTypes.FLAME : forma() == LUNA ? ParticleTypes.END_ROD : ParticleTypes.WITCH,
+                    punto.x, punto.y, punto.z, 1, 0, 0, 0, 0);
+            }
             mundo.sendParticles(ParticleTypes.EXPLOSION, marca.donde.x, marca.donde.y + 0.5, marca.donde.z, 2, 0.4, 0.2, 0.4, 0);
             mundo.playSound(null, BlockPos.containing(marca.donde), Sonidos.RAYO.get(), SoundSource.HOSTILE, 1.6F, 0.9F + random.nextFloat() * 0.2F);
             for (var persona : personas) {
@@ -480,6 +579,7 @@ public final class Eclipse extends Monster {
         double donde = persona.getX() + x, fondo = persona.getZ() + z;
         int suelo = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(donde), Mth.floor(fondo));
         marcas.add(new Marca(new Vec3(donde, Math.min(suelo, persona.getY() + 1), fondo)));
+        pendienteVisual = true;
     }
 
     private static void linea(ServerLevel mundo, Vec3 desde, Vec3 hasta) {

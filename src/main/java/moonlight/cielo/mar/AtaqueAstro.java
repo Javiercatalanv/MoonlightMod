@@ -8,7 +8,6 @@ import moonlight.cielo.criatura.Criaturas;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,9 +23,10 @@ public final class AtaqueAstro {
     private static final double[] AL_LADO = {2.9, 3.5, 2.9};
     public static final int CARGA = 1, DISPARA = 2;
     public static final int DURA_CARGA = 28, DURA_RAYO = 10;
-    private static final int FORMA_ESQUIRLAS = 28, ENTRE_PARES = 13, DESCANSO = 120;
+    public static final int FORMA_ESQUIRLAS = 28, ENTRE_PARES = 13;
+    private static final int DESCANSO = 120;
     /** En los últimos ticks ya no sigue a nadie: ese es el margen para esquivar. */
-    private static final int FIJA = 8;
+    public static final int FIJA = 8;
     private static final double ALCANCE = 44, VUELO = 0.95;
 
     private final Eclipse astro;
@@ -75,7 +75,7 @@ public final class AtaqueAstro {
         if (quedan == 0) {
             astro.ataque(ESQUIRLAS);
             reloj = FORMA_ESQUIRLAS;
-            astro.playSound(SoundEvents.BEACON_POWER_SELECT, 3, 1.5F);
+            astro.playSound(Sonidos.SOL_CARGA.get(), 3, 1F);
             return;
         }
         // Cada par puede ir a una persona distinta.
@@ -86,7 +86,7 @@ public final class AtaqueAstro {
         }
         int fila = (ESQUIRLAS - quedan) / 2;
         for (int lado = -1; lado <= 1; lado += 2) tirar(mundo, lugar(fila, lado));
-        astro.playSound(SoundEvents.TRIDENT_THROW.value(), 3, 1.3F);
+        astro.playSound(Sonidos.SOL_DISPARO.get(), 3, 1F);
         astro.ataque(quedan - 2);
         reloj = quedan > 2 ? ENTRE_PARES : DESCANSO;
     }
@@ -104,6 +104,8 @@ public final class AtaqueAstro {
         esquirla.moveTo(desde.x, desde.y - esquirla.getBbHeight() / 2, desde.z);
         esquirla.shoot(hacia.x, hacia.y, hacia.z, (float) VUELO, 0);
         mundo.addFreshEntity(esquirla);
+        mundo.sendParticles(ParticleTypes.FLAME, desde.x, desde.y, desde.z, 8, 0.16, 0.16, 0.16, 0.10);
+        mundo.sendParticles(ParticleTypes.END_ROD, desde.x, desde.y, desde.z, 3, 0.12, 0.12, 0.12, 0.08);
     }
 
     // ------------------------------------------------------------- la luna
@@ -112,6 +114,7 @@ public final class AtaqueAstro {
         var desde = astro.centro();
         switch (astro.ataque()) {
             case CARGA -> {
+                if (reloj == FIJA) astro.playSound(Sonidos.LUNA_FIJA.get(), 3, 1F);
                 if (reloj > FIJA && presa != null) {
                     var mira = presa.getBoundingBox().getCenter().subtract(desde).normalize();
                     fin = mundo.clip(new ClipContext(desde, desde.add(mira.scale(ALCANCE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, astro)).getLocation();
@@ -121,12 +124,13 @@ public final class AtaqueAstro {
                 golpeados.clear();
                 astro.ataque(DISPARA);
                 reloj = DURA_RAYO;
-                astro.playSound(Sonidos.RAYO.get(), 3.5F, 1.3F);
+                astro.playSound(Sonidos.LUNA_HAZ.get(), 3.5F, 1F);
             }
             case DISPARA -> {
                 // Se sigue moviendo mientras dispara: el rayo sale de donde esté y cae siempre en el mismo punto.
                 astro.apuntar(fin.subtract(astro.position()));
                 mundo.sendParticles(ParticleTypes.END_ROD, fin.x, fin.y, fin.z, 6, 0.15, 0.15, 0.15, 0.12);
+                mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, fin.x, fin.y, fin.z, 4, 0.18, 0.18, 0.18, 0.06);
                 for (var persona : personas) {
                     var cuerpo = persona.getBoundingBox().inflate(0.35);
                     if (golpeados.contains(persona) || !cuerpo.contains(fin) && cuerpo.clip(desde, fin).isEmpty()) continue;
@@ -145,7 +149,7 @@ public final class AtaqueAstro {
                 astro.apuntar(fin.subtract(astro.position()));
                 astro.ataque(CARGA);
                 reloj = DURA_CARGA;
-                astro.playSound(SoundEvents.BEACON_ACTIVATE, 3, 1.8F);
+                astro.playSound(Sonidos.LUNA_CARGA.get(), 3, 1F);
             }
         }
     }

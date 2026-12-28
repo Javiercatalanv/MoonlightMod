@@ -34,14 +34,18 @@ public final class ClienteMoonLight {
     @SubscribeEvent
     static void dibujar(RenderLevelStageEvent evento) {
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) CieloCliente.dibujar(evento);
-        if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) HiloCliente.dibujar(evento);
+        if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            HiloCliente.dibujar(evento);
+            MeteoritosCliente.dibujar(evento);
+        }
     }
 
     /** Un remezón corto. Respeta la opción de efectos de distorsión del juego. */
     @SubscribeEvent
     static void temblar(ViewportEvent.ComputeCameraAngles evento) {
         float parcial = (float) evento.getPartialTick();
-        float fuerza = CieloCliente.temblor(parcial) * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+        float fuerza = Math.max(CieloCliente.temblor(parcial), MeteoritosCliente.temblor(evento.getCamera(), parcial))
+            * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
         if (fuerza < 0.01F) return;
         double t = (evento.getCamera().getEntity().tickCount + parcial) * 1.9;
         evento.setPitch(evento.getPitch() + fuerza * 1.1F * (float) Math.sin(t * 1.3));
@@ -53,6 +57,8 @@ public final class ClienteMoonLight {
     static void salir(ClientPlayerNetworkEvent.LoggingOut evento) {
         CieloCliente.olvidar();
         HiloCliente.olvidar();
+        MeteoritosCliente.olvidar();
+        VisibilidadCielo.olvidar();
         Mirada.terminar();
     }
 

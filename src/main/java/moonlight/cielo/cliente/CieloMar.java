@@ -84,16 +84,25 @@ final class CieloMar extends DimensionSpecialEffects {
         }
         BufferUploader.drawWithShader(domo.buildOrThrow());
 
+        var visible = VisibilidadCielo.crear(mundo, camara);
+        if (visible == null) {
+            // El domo ya se dibujó: mantiene el fondo de la dimensión.
+            CieloCliente.dejarDeSumar();
+            return true;
+        }
         CieloCliente.sumarLuz();
-        CieloCliente.pintar(ESTRELLA, matriz, salida -> {
-            for (var e : ESTRELLAS) {
-                float titila = 0.8F + 0.2F * Mth.sin(segundos * 1.4F + e[5]);
-                Estela.astro(e[0], e[1], e[2], e[3] * titila * luz, (int) e[4], salida);
-            }
-        });
-        CieloCliente.pintar(ESTELA, matriz, salida -> Estela.cola(1, 14000, 0, segundos * 0.5F, 0.42F * luz, salida));
-        CieloCliente.pintar(LUNA, matriz, salida -> Estela.astro(-28, 30, 17, 0.12F + 0.88F * luz, 0xFFFFFF, salida));
-        CieloCliente.dejarDeSumar();
+        try {
+            CieloCliente.pintar(ESTRELLA, matriz, salida -> {
+                for (var e : ESTRELLAS) {
+                    float titila = 0.8F + 0.2F * Mth.sin(segundos * 1.4F + e[5]);
+                    Estela.astro(e[0], e[1], e[2], e[3] * titila * luz, (int) e[4], salida);
+                }
+            });
+            CieloCliente.pintar(ESTELA, matriz, visible, salida -> Estela.cola(1, 14000, 0, segundos * 0.5F, 0.42F * luz, salida));
+            CieloCliente.pintar(LUNA, matriz, salida -> Estela.astro(-28, 30, 17, 0.12F + 0.88F * luz, 0xFFFFFF, salida));
+        } finally {
+            CieloCliente.dejarDeSumar();
+        }
         return true;
     }
 }

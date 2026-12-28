@@ -16,25 +16,50 @@ final class Vista {
         var estela = ImageIO.read(new File(t + "cometa_estela.png"));
         var nucleo = ImageIO.read(new File(t + "cometa_nucleo.png"));
         var estrella = ImageIO.read(new File(t + "estrella.png"));
+        var plasma = ImageIO.read(new File(t + "cometa_entrada.png"));
         float[][] escenas = {{0, 15000, 0}, {0.45F, 15000, 0}, {1, 14000, 0}, {1, 16700, 0.55F}};
         for (int e = 0; e < escenas.length; e++) {
             fondo();
             float[] c = escenas[e];
             Estela.cola(c[0], c[1], c[2], 3, 1, new Trazo(estela));
             Estela.nucleo(c[0], c[1], c[2], 3, 1, new Trazo(nucleo));
+            Estela.fragmentos(c[1], c[2], 3, 1, new Trazo(plasma));
             guardar("arte/muestras/cometa_" + (e + 1) + ".png");
         }
-        float[] momentos = {1.6F, 2.75F, 4.6F, 30};
+        var vacio = ImageIO.read(new File(t + "grieta_vacio.png"));
+        var canto = ImageIO.read(new File(t + "grieta_canto.png"));
+        var onda = ImageIO.read(new File(t + "grieta_onda.png"));
+        float[] momentos = {1.6F, 3.3F, 5.6F, 9.5F, 15, 25};
         for (int e = 0; e < momentos.length; e++) {
-            fondo();
-            float s = momentos[e], hora = 13400 + s * 20;
-            Estela.grieta(s, 1, new Trazo(estrella));
-            Estela.fogonazo(s, 1, new Trazo(nucleo));
-            if (s > Estela.SE_ROMPE) {
-                Estela.cola(Estela.empuje(s), Estela.atras(s), hora, 0, s, 1, new Trazo(estela));
-                Estela.nucleo(Estela.empuje(s), Estela.atras(s), hora, 0, s, 1, new Trazo(nucleo));
-            }
+            entrada(momentos[e], estela, nucleo, estrella, vacio, canto, onda, plasma);
             guardar("arte/muestras/grieta_" + (e + 1) + ".png");
+        }
+        // Muestras animadas opcionales a 5 imágenes por segundo.
+        if (args.length > 0) {
+            for (int n = 0; n <= 120; n++) {
+                float s = n * .2F;
+                entrada(s, estela, nucleo, estrella, vacio, canto, onda, plasma);
+                guardar(String.format("%s/%03d.png", args[0], n));
+            }
+        }
+    }
+
+    static void entrada(float s, BufferedImage estela, BufferedImage nucleo, BufferedImage estrella,
+                        BufferedImage vacio, BufferedImage canto, BufferedImage onda, BufferedImage plasma) {
+        fondo();
+        float hora = 13400 + s * 20;
+        Estela.vacio(s, hora, 1, new Trazo(vacio));
+        Estela.grieta(s, hora, 1, new Trazo(estrella));
+        Estela.canto(s, hora, 1, new Trazo(canto));
+        Estela.ondas(s, hora, 1, new Trazo(onda));
+        Estela.fogonazo(s, hora, 1, new Trazo(nucleo));
+        if (s < Estela.FIN_ENTRADA) {
+            Estela.colaEntrada(s, Estela.empuje(s), hora, s, 1, new Trazo(estela));
+            Estela.nucleoEntrada(s, Estela.empuje(s), hora, s, 1, true, new Trazo(plasma));
+            Estela.nucleoEntrada(s, Estela.empuje(s), hora, s, 1, false, new Trazo(nucleo));
+        } else {
+            Estela.cola(0, hora, 0, s, 1, new Trazo(estela));
+            Estela.nucleo(0, hora, 0, s, 1, new Trazo(nucleo));
         }
     }
 

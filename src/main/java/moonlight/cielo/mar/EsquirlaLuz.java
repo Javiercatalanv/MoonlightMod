@@ -36,7 +36,11 @@ public final class EsquirlaLuz extends Projectile {
         setPos(position().add(paso));
         ProjectileUtil.rotateTowardsMovement(this, 1);
         if (level().isClientSide) {
-            level().addParticle(ParticleTypes.WAX_ON, getX() - paso.x * 0.5, getY() + getBbHeight() / 2 - paso.y * 0.5, getZ() - paso.z * 0.5, 0, 0, 0);
+            // Brasa ligera que acompaña la estela texturada del renderer.
+            level().addParticle(ParticleTypes.FLAME, getX() - paso.x * 0.5, getY() + getBbHeight() / 2 - paso.y * 0.5,
+                getZ() - paso.z * 0.5, 0, 0, 0);
+            if (tickCount % 2 == 0) level().addParticle(ParticleTypes.END_ROD, getX() - paso.x, getY() + getBbHeight() / 2 - paso.y,
+                getZ() - paso.z, 0, 0, 0);
         } else if (tickCount > VIDA) {
             discard();
         }
@@ -57,7 +61,9 @@ public final class EsquirlaLuz extends Projectile {
     protected void onHit(HitResult choque) {
         super.onHit(choque);
         if (!(level() instanceof ServerLevel mundo)) return;
-        mundo.sendParticles(ParticleTypes.WAX_ON, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 4);
+        var punto = choque.getLocation();
+        mundo.sendParticles(ParticleTypes.FLAME, punto.x, punto.y, punto.z, 18, 0.18, 0.18, 0.18, 0.12);
+        mundo.sendParticles(ParticleTypes.END_ROD, punto.x, punto.y, punto.z, 8, 0.12, 0.12, 0.12, 0.10);
         playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.5F, 1.4F);
         discard();
     }

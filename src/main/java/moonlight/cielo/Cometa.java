@@ -3,6 +3,7 @@ package moonlight.cielo;
 import java.util.ArrayList;
 import java.util.List;
 import moonlight.cielo.logica.Ciclo;
+import moonlight.cielo.logica.Meteorito;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,16 +22,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** El cometa del lado del servidor: lleva la cuenta de las noches y deja caer los fragmentos. */
 public final class Cometa {
-    private static final int VUELO = 70;
+    private static final int VUELO = Meteorito.VUELO;
     private static final int ATRASO = 600;
     /** El disparo sale y alcanza al fragmento, en ticks antes de tocar el suelo. */
     private static final int DISPARA = 36;
-    private static final int ALCANZA = 18;
+    private static final int ALCANZA = Meteorito.INTERCEPCION;
+    private static final double ALCANCE_VISUAL = 256;
+    private static int siguienteId;
     /** Hasta cuánto después de la hora todavía vale avisar que se rompió el cielo. */
     private static final int AVISA_GRIETA = 400;
 
     /** Un fragmento en el aire. Viene en diagonal desde donde está el cometa. */
     private static final class Fragmento {
+        final int id = ++siguienteId;
         final BlockPos destino;
         final boolean seguro;
         int quedan = VUELO;
@@ -43,7 +47,8 @@ public final class Cometa {
         }
 
         Vec3 lugar(double quedan) {
-            return Vec3.atCenterOf(destino).add(quedan * 0.7, quedan * 1.9, quedan * 1.1);
+            var p = Meteorito.lugar(quedan);
+            return Vec3.atCenterOf(destino).add(p.x(), p.y(), p.z());
         }
     }
 
@@ -130,18 +135,16 @@ public final class Cometa {
         double van = DISPARA - fragmento.quedan, total = DISPARA - ALCANZA;
         for (int paso = 0; paso < 4; paso++) {
             var lugar = desde.lerp(hasta, Math.min(1, (van + paso / 4.0) / total));
-            for (var persona : mundo.players()) {
+            for (var persona : cercanos(mundo, fragmento.destino)) {
                 mundo.sendParticles(persona, ParticleTypes.FIREWORK, true, lugar.x, lugar.y, lugar.z, 4, 0.1, 0.1, 0.1, 0.03);
                 mundo.sendParticles(persona, ParticleTypes.SOUL_FIRE_FLAME, true, lugar.x, lugar.y, lugar.z, 2, 0.05, 0.05, 0.05, 0.01);
             }
         }
         if (fragmento.quedan > ALCANZA) return false;
-        for (var persona : mundo.players()) {
-            mundo.sendParticles(persona, ParticleTypes.FLASH, true, hasta.x, hasta.y, hasta.z, 3, 0.5, 0.5, 0.5, 0);
-            mundo.sendParticles(persona, ParticleTypes.EXPLOSION, true, hasta.x, hasta.y, hasta.z, 6, 1.5, 1.5, 1.5, 0);
-            mundo.sendParticles(persona, ParticleTypes.END_ROD, true, hasta.x, hasta.y, hasta.z, 160, 0.5, 0.5, 0.5, 0.45);
-        }
-        mundo.playSound(null, hasta.x, hasta.y, hasta.z, Sonidos.CAIDA.get(), SoundSource.AMBIENT, 6F, 1.4F);
+        avisarFragmento(mundo, fragmento, Meteorito.INTERCEPTADO);
+        estallar(mundo, fragmento, hasta, true);
+        mundo.playSound(null, hasta.x, hasta.y, hasta.z, Sonidos.METEORITO_INTERCEPTO.get(),
+            SoundSource.AMBIENT, 5F, tono(fragmento.id,.95F,.10F));
         // Los restos caen junto al vigía: defender la casa no deja sin premio.
         Crater.soltar(mundo, fragmento.vigia, 2);
         return true;
@@ -150,13 +153,22 @@ public final class Cometa {
     /** Verdadero cuando ya llegó. */
     private static boolean avanzar(ServerLevel mundo, Fragmento fragmento) {
         fragmento.quedan--;
-        for (int paso = 0; paso < 4; paso++) {
-            var lugar = fragmento.lugar(fragmento.quedan + paso / 4.0);
-            for (var persona : mundo.players()) {
-                mundo.sendParticles(persona, ParticleTypes.END_ROD, true, lugar.x, lugar.y, lugar.z, 3, 0.25, 0.25, 0.25, 0.02);
-                if (paso == 0) {
-                    mundo.sendParticles(persona, ParticleTypes.FLASH, true, lugar.x, lugar.y, lugar.z, 1, 0, 0, 0, 0);
-                }
+        // Un único mensaje por cada 10 ticks; el cliente interpola la roca completa.
+        if (fragmento.quedan == VUELO-1 || fragmento.quedan > 0 && fragmento.quedan % 10 == 0)
+            avisarFragmento(mundo, fragmento, Meteorito.VOLANDO);
+        var lugar = fragmento.lugar(fragmento.quedan);
+        if (fragmento.quedan == 65)
+            mundo.playSound(null, lugar.x, lugar.y, lugar.z, Sonidos.METEORITO_LEJOS.get(),
+                SoundSource.AMBIENT, 10F, tono(fragmento.id,.96F,.08F));
+        if (fragmento.quedan == 30)
+            mundo.playSound(null, lugar.x, lugar.y, lugar.z, Sonidos.METEORITO_CERCA.get(),
+                SoundSource.AMBIENT, 7F, tono(fragmento.id,.95F,.10F));
+        // Pocas partículas de ablación: el cuerpo y la estela ya no son partículas ni flashes.
+        if (fragmento.quedan > 0 && fragmento.quedan % 2 == 0) {
+            var cola = fragmento.lugar(fragmento.quedan + 1);
+            for (var persona : cercanos(mundo, fragmento.destino)) {
+                mundo.sendParticles(persona, ParticleTypes.END_ROD, true, cola.x, cola.y, cola.z, 3, .55,.55,.55,.05);
+                mundo.sendParticles(persona, ParticleTypes.SOUL_FIRE_FLAME, true, lugar.x,lugar.y,lugar.z,2,.65,.65,.65,.025);
             }
         }
         if (fragmento.quedan <= DISPARA && defender(mundo, fragmento)) return true;
@@ -164,8 +176,38 @@ public final class Cometa {
         // En el vuelo alguien pudo construir ahí: se mira de nuevo.
         if (fragmento.seguro && Crater.seguro(mundo, fragmento.destino)) Crater.abrir(mundo, fragmento.destino, mundo.random);
         else Crater.soltar(mundo, fragmento.destino);
-        mundo.playSound(null, fragmento.destino, Sonidos.CAIDA.get(), SoundSource.AMBIENT, 6F, 0.9F + mundo.random.nextFloat() * 0.2F);
+        avisarFragmento(mundo, fragmento, Meteorito.IMPACTO);
+        var centro = Vec3.atCenterOf(fragmento.destino).add(0,1.05,0);
+        estallar(mundo, fragmento, centro, false);
+        mundo.playSound(null, fragmento.destino, Sonidos.CAIDA.get(), SoundSource.AMBIENT, 6F, 0.95F + mundo.random.nextFloat() * 0.10F);
         return true;
+    }
+
+    /** Variación sonora reproducible, sin consumir el azar utilizado por cráteres y objetos. */
+    private static float tono(int id,float minimo,float amplitud) {
+        return minimo + amplitud * ((id*1103515245 >>> 16)&255)/255F;
+    }
+
+    private static List<ServerPlayer> cercanos(ServerLevel mundo, BlockPos destino) {
+        Vec3 centro = Vec3.atCenterOf(destino);
+        return mundo.players().stream().filter(p->p.position().distanceToSqr(centro)<ALCANCE_VISUAL*ALCANCE_VISUAL).toList();
+    }
+
+    private static void avisarFragmento(ServerLevel mundo, Fragmento f, int fase) {
+        var dato=new Red.Caer(f.id,f.destino.getX(),f.destino.getY(),f.destino.getZ(),f.quedan,fase);
+        for (var persona:cercanos(mundo,f.destino)) PacketDistributor.sendToPlayer(persona,dato);
+    }
+
+    /** Un solo destello en el choque; polvo, vapor y residuos no destructivos. */
+    private static void estallar(ServerLevel mundo, Fragmento f, Vec3 c, boolean aire) {
+        for (var persona:cercanos(mundo,f.destino)) {
+            mundo.sendParticles(persona,ParticleTypes.FLASH,true,c.x,c.y,c.z,1,0,0,0,0);
+            mundo.sendParticles(persona,ParticleTypes.EXPLOSION,true,c.x,c.y,c.z,aire?4:8,1.4,.8,1.4,.03);
+            mundo.sendParticles(persona,ParticleTypes.END_ROD,true,c.x,c.y,c.z,aire?48:64,.9,.6,.9,.43);
+            mundo.sendParticles(persona,ParticleTypes.SOUL_FIRE_FLAME,true,c.x,c.y,c.z,28,1.1,.75,1.1,.18);
+            mundo.sendParticles(persona,ParticleTypes.CLOUD,true,c.x,c.y,c.z,aire?16:46,aire?1:2.4,.45,aire?1:2.4,.17);
+            if(!aire) mundo.sendParticles(persona,ParticleTypes.LARGE_SMOKE,true,c.x,c.y,c.z,22,1.4,.6,1.4,.055);
+        }
     }
 
     @SubscribeEvent
@@ -181,5 +223,6 @@ public final class Cometa {
     static void cerro(ServerStoppedEvent evento) {
         EN_EL_AIRE.clear();
         dicho = null;
+        siguienteId = 0;
     }
 }
