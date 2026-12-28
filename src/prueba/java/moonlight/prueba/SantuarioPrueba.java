@@ -86,7 +86,9 @@ public final class SantuarioPrueba {
         if (paso == null) return;
         try {
             if (!paso.cuando.getAsBoolean()) {
-                if (System.nanoTime() - desde > 90_000_000_000L) throw new AssertionError("nunca pasó: " + paso.que + " (" + Acceso.estado(servidor) + ")");
+                if (System.nanoTime() - desde > 90_000_000_000L) throw new AssertionError("nunca pasó: " + paso.que + " (" + Acceso.estado(servidor) + ", "
+                    + servidor.getPlayerList().getPlayers().stream().map(p -> p.getScoreboardName() + " en " + p.level().dimension().location() + " " + p.position()
+                        + (p.isAlive() ? "" : " muerto") + " " + p.getMainHandItem() + " " + p.getExistingDataOrNull(Celestial.REGRESO)).toList() + ")");
                 return;
             }
             paso.hacer.run();
