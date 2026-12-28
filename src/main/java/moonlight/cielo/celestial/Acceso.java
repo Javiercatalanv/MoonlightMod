@@ -358,7 +358,7 @@ public final class Acceso {
         var donde = mundo == null ? servidor.overworld().getSharedSpawnPos() : primero.pos();
         if (mundo == null) mundo = servidor.overworld();
         var trozo = new ChunkPos(donde);
-        mundo.getChunkSource().addRegionTicket(ENTREGA, trozo, 3, trozo);
+        mundo.getChunkSource().addRegionTicket(ENTREGA, trozo, 2, trozo);
         if (!mundo.isPositionEntityTicking(donde) || !mundo.areEntitiesLoaded(trozo.toLong())) return;
         var van = memoria.pendientes.stream().filter(p -> p.altar().equals(primero)).toList();
         memoria.pendientes.removeAll(van);
@@ -392,6 +392,22 @@ public final class Acceso {
         var memoria = MemoriaCelestial.de(evento.getServer());
         memoria.entregados.clear();
         memoria.setDirty();
+        dejarCargar(evento.getServer());
+    }
+
+    /**
+     * Minecraft 1.21.1 puede quedarse para siempre cerrando, sin guardar, si en ese momento había terreno a medio cargar: por
+     * ejemplo la zona del altar, cuando alguien acaba de morir. Aquí se le da tiempo a terminar: medio segundo sin novedades,
+     * y nunca más de diez.
+     */
+    private static void dejarCargar(MinecraftServer servidor) {
+        long empezo = System.nanoTime(), novedad = empezo;
+        while (System.nanoTime() - novedad < 500_000_000L && System.nanoTime() - empezo < 10_000_000_000L) {
+            boolean hizo = false;
+            for (var mundo : servidor.getAllLevels()) hizo |= mundo.getChunkSource().pollTask();
+            if (hizo) novedad = System.nanoTime();
+            else java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);
+        }
     }
 
     /** Al final, por si otro mod evita la muerte. */
