@@ -1,0 +1,42 @@
+name: Publicar
+# Deja la versión de esta rama como la última: a todos les aparece el botón Actualizar.
+# Se lanza empujando a la rama "publicar", o a mano en Actions > Publicar > Run workflow.
+on:
+  push:
+    branches: [publicar]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Que sea una versión nueva
+        run: |
+          version=$(grep -oP '^mod_version=\K.*' gradle.properties | tr -d '\r')
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if gh release view "v$version" > /dev/null 2>&1; then echo "::error::La $version ya está publicada: sube mod_version en gradle.properties"; exit 1; fi
+      - name: Compilar y probar
+        run: |
+          pip install pillow && python3 arte/verificar.py
+          ./gradlew --console=plain build runPrueba
+      - name: Publicar
+        run: |
+          mod=build/libs/moonlight-cielo-neoforge-1.21.1-$VERSION.jar
+          python3 herramientas/ficha.py "$mod" build/publicado
+          gh release create "v$VERSION" "$mod" build/libs/moonlight-actualizador.jar build/publicado/moonlight.properties \
+            --target "$GITHUB_SHA" --title "MoonLight $VERSION" --notes-file build/publicado/novedades.md --latest
+      - name: Bajarla como la bajaría la gente
+        run: |
+          sleep 15
+          curl -sSfL -o /tmp/moonlight-actualizador.jar "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/moonlight-actualizador.jar"
+          herramientas/probar_servidor.sh /tmp/moonlight-actualizador.jar "$VERSION"

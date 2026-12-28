@@ -1,7 +1,7 @@
 name: Armar
 on:
   push:
-    branches-ignore: [vistas, capturas]
+    branches-ignore: [vistas, capturas, publicar]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,8 +27,9 @@ jobs:
           python3 arte/verificar.py
       - name: Lógica
         run: |
-          javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java herramientas/*.java
+          javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta,Ventana}.java herramientas/*.java
           java -cp /tmp/logica PruebaLogica
+          java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
       - name: Compilar
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft

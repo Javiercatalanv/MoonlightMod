@@ -15,6 +15,10 @@ sourceSets {
         compileClasspath += main.output
         runtimeClasspath += main.output
     }
+    // Va en su propio .jar: es el que baja las versiones nuevas del mod.
+    actualizador
+    // Un juego sin nada nuestro, para probar el actualizador con mods puestos en la carpeta.
+    pelado
 }
 
 neoForge {
@@ -23,6 +27,8 @@ neoForge {
         disableRecompilation = true
     }
     addModdingDependenciesTo(sourceSets.prueba)
+    addModdingDependenciesTo(sourceSets.actualizador)
+    addModdingDependenciesTo(sourceSets.pelado)
 
     mods {
         moonlight_cielo {
@@ -60,8 +66,24 @@ neoForge {
             gameDirectory = file('build/vistas')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
+        // Lo usa herramientas/probar_actualizador.sh.
+        pelado {
+            client()
+            sourceSet = sourceSets.pelado
+            loadedMods = []
+            systemProperty 'moonlight.actualizador.desde', 'http://localhost:8123'
+            gameDirectory = file('build/pelado')
+        }
     }
 }
+
+// El nombre no lleva versión: es siempre el mismo enlace para bajarlo.
+tasks.register('jarActualizador', Jar) {
+    from sourceSets.actualizador.output
+    archiveFileName = 'moonlight-actualizador.jar'
+    manifest.attributes 'Automatic-Module-Name': 'moonlight.actualizador', 'Implementation-Version': '1.0'
+}
+tasks.named('assemble') { dependsOn 'jarActualizador' }
 
 def mundo = layout.buildDirectory.dir('juego/world')
 tasks.register('mundoNuevo', Delete) { delete mundo }
