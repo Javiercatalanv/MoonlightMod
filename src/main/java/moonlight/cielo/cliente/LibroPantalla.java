@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.castillo.MoonKing;
+import moonlight.cielo.castillo.MoonKnight;
 import moonlight.cielo.libro.Entrada;
 import moonlight.cielo.libro.Entrada.Seccion;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,9 +36,9 @@ public final class LibroPantalla extends Screen {
     private static final int IZQUIERDA = 20;
     private static final int DERECHA = 160;
     private static final int ARRIBA = 18;
-    private static final int RENGLONES = 15;
+    private static final int RENGLONES = 16;
     /** En la primera página el dibujo y el título ocupan parte. */
-    private static final int RENGLONES_PRIMERA = 8;
+    private static final int RENGLONES_PRIMERA = 9;
     private static final int TINTA = 0xFF232A55;
     private static final int TITULO = 0xFF3D2A78;
     private static final int SUAVE = 0xFF8C88AE;
@@ -57,7 +59,8 @@ public final class LibroPantalla extends Screen {
     private final int hojas;
     private final List<Zona> zonas = new ArrayList<>();
     private final Map<Entrada, LivingEntity> criaturas = new HashMap<>();
-    private List<FormattedCharSequence> renglones = List.of();
+    /** El texto ya repartido: la primera página es más corta, por el dibujo. */
+    private final List<List<FormattedCharSequence>> paginas = new ArrayList<>();
     private Seccion seccion;
     private Entrada entrada;
     private int pliego;
@@ -94,12 +97,19 @@ public final class LibroPantalla extends Screen {
     }
 
     private void escribir() {
-        renglones = entrada == null || font == null ? List.of() : font.split(Component.translatable(entrada.clave() + ".texto"), HOJA);
+        paginas.clear();
+        if (entrada == null || font == null) return;
+        for (var renglon : font.split(Component.translatable(entrada.clave() + ".texto"), HOJA)) {
+            boolean llena = paginas.isEmpty() || paginas.getLast().size() >= (paginas.size() == 1 ? RENGLONES_PRIMERA : RENGLONES);
+            // Una página no empieza con un renglón vacío.
+            if (llena && font.width(renglon) == 0) continue;
+            if (llena) paginas.add(new ArrayList<>());
+            paginas.getLast().add(renglon);
+        }
     }
 
     private int pliegos() {
-        int resto = renglones.size() - RENGLONES_PRIMERA - RENGLONES;
-        return 1 + Math.max(0, Mth.positiveCeilDiv(resto, RENGLONES * 2));
+        return Math.max(1, (paginas.size() + 1) / 2);
     }
 
     private void pasar(int cuantos) {
@@ -179,27 +189,25 @@ public final class LibroPantalla extends Screen {
     }
 
     private void capitulo(GuiGraphics pintor, int ratonX, int ratonY) {
-        int x = x0 + IZQUIERDA, desde = 0;
+        int x = x0 + IZQUIERDA;
         if (pliego == 0) {
             if (entrada.criatura != null) criatura(pintor, x, ratonX, ratonY);
             else dibujo(pintor, entrada.icono(), x + HOJA / 2, y0 + ARRIBA + 22, 2.5F);
             centrado(pintor, Component.translatable(entrada.clave()), x + HOJA / 2, y0 + ARRIBA + 52, TITULO);
-            columna(pintor, x, y0 + ARRIBA + 65, 0, RENGLONES_PRIMERA);
-            desde = RENGLONES_PRIMERA;
+            columna(pintor, x, y0 + ARRIBA + 65, 0);
         } else {
-            desde = RENGLONES_PRIMERA + RENGLONES + (pliego - 1) * RENGLONES * 2;
-            columna(pintor, x, y0 + ARRIBA, desde, RENGLONES);
-            desde += RENGLONES;
+            columna(pintor, x, y0 + ARRIBA, pliego * 2);
         }
-        columna(pintor, x0 + DERECHA, y0 + ARRIBA, desde, RENGLONES);
+        columna(pintor, x0 + DERECHA, y0 + ARRIBA, pliego * 2 + 1);
         int abajo = y0 + ALTO - 24;
         if (pliegos() > 1) centrado(pintor, Component.literal(pliego + 1 + " / " + pliegos()), x0 + DERECHA + HOJA / 2, abajo + 2, SUAVE);
         if (pliego > 0) boton(pintor, ratonX, ratonY, x0 + DERECHA, abajo, 16, Component.literal("<"), () -> pasar(-1));
         if (pliego < pliegos() - 1) boton(pintor, ratonX, ratonY, x0 + DERECHA + HOJA - 16, abajo, 16, Component.literal(">"), () -> pasar(1));
     }
 
-    private void columna(GuiGraphics pintor, int x, int y, int desde, int cuantos) {
-        for (int n = desde; n < Math.min(renglones.size(), desde + cuantos); n++) pintor.drawString(font, renglones.get(n), x, y + (n - desde) * 9, TINTA, false);
+    private void columna(GuiGraphics pintor, int x, int y, int cual) {
+        if (cual >= paginas.size()) return;
+        for (int n = 0; n < paginas.get(cual).size(); n++) pintor.drawString(font, paginas.get(cual).get(n), x, y + n * 9, TINTA, false);
     }
 
     private int parrafo(GuiGraphics pintor, Component texto, int x, int y, int color) {
@@ -246,8 +254,8 @@ public final class LibroPantalla extends Screen {
     private void criatura(GuiGraphics pintor, int x, int ratonX, int ratonY) {
         var quien = criaturas.computeIfAbsent(entrada, cual -> {
             var nueva = cual.criatura.get().create(minecraft.level);
-            if (cual == Entrada.MOON_KING) nueva.setItemSlot(EquipmentSlot.MAINHAND, Castillos.MANDOBLE.get().getDefaultInstance());
-            if (cual == Entrada.MOON_KNIGHT) nueva.setItemSlot(EquipmentSlot.MAINHAND, moonlight.cielo.Registro.ESPADA_LUNAR.get().getDefaultInstance());
+            if (nueva instanceof MoonKing) nueva.setItemSlot(EquipmentSlot.MAINHAND, Castillos.MANDOBLE.get().getDefaultInstance());
+            if (nueva instanceof MoonKnight) nueva.setItemSlot(EquipmentSlot.MAINHAND, moonlight.cielo.Registro.ESPADA_LUNAR.get().getDefaultInstance());
             return nueva;
         });
         quien.tickCount = minecraft.player.tickCount;

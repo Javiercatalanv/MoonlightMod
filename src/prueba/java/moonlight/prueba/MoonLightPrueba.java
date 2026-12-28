@@ -369,7 +369,7 @@ public final class MoonLightPrueba {
         ayuda.assertTrue(recetas == 51, "cargaron " + recetas + " recetas de 51");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(logros == 12, "cargaron " + logros + " logros de 12");
+        ayuda.assertTrue(logros == 13, "cargaron " + logros + " logros de 13");
         var crecido = Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(CristalBloque.EDAD, 2);
         var suelta = net.minecraft.world.level.block.Block.getDrops(crecido, ayuda.getLevel(), ayuda.absolutePos(BlockPos.ZERO), null);
         ayuda.assertTrue(suelta.stream().anyMatch(o -> o.is(Registro.ESQUIRLA_CRISTAL.get())), "el cristal crecido no suelta esquirlas");

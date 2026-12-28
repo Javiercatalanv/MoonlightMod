@@ -511,7 +511,10 @@ public final class Vistas {
         enCastillo(-30, 47, 12, 8, 36, 40, 100, "37_techo");
         enCastillo(0, 9, 24, 7, 17, 44, 60, "38_arcos");
         // El libro: el atril del castillo, y cada nivel de sus páginas.
-        enCastillo(-14, 1, 42, -20, 0, 45, 60, "46_atril");
+        // Se saca el atril, como en un castillo de una versión anterior: tiene que aparecer solo.
+        servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.atril(), Blocks.AIR.defaultBlockState()), 3);
+        servidor((mundo, jugador) -> System.out.println("ATRIL SACADO " + jugador.serverLevel().getBlockState(castillo.atril()).isAir()), 120);
+        enCastillo(-15, 0, 43, -20, 0, 45, 60, "46_atril");
         servidor((mundo, jugador) -> {
             jugador.getInventory().add(new net.minecraft.world.item.ItemStack(moonlight.cielo.libro.Libro.HOJA.get(), 9));
             jugador.getInventory().add(moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
@@ -529,7 +532,7 @@ public final class Vistas {
         libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KING, "52_moon_king");
         libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KNIGHT, "53_moon_knight");
         libro(Entrada.Seccion.CRIATURAS, Entrada.ECLIPSE, "54_eclipse");
-        libro(Entrada.Seccion.CRIATURAS, Entrada.ZORRO, "55_zorro");
+        libro(Entrada.Seccion.CRIATURAS, Entrada.SOMBRA_REY, "55_sombra_rey");
         libro(Entrada.Seccion.EQUIPO, Entrada.ARMADURA_REY, "56_armadura");
         cliente(() -> juego.setScreen(null), 5);
         // La vuelta: por el portal de la isla, hasta el lugar por donde se entró.
