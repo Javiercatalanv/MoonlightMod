@@ -171,17 +171,6 @@ public final class Vistas {
             jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, 0, 0);
         }, 2);
         cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_BACK), 0);
-        for (var cual : List.of(new Object[] {moonlight.cielo.castillo.MoonKing.EMBESTIDA, "67_embestida"},
-            new Object[] {moonlight.cielo.castillo.MoonKing.TAJO, "68_tajo"})) {
-            pasos.add(new Paso(() -> {
-                var rey = rey();
-                if (rey == null) return false;
-                juego.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rey.position());
-                juego.player.setYRot(juego.player.getYRot() + 14);
-                juego.player.setXRot(24);
-                return rey.accion() == (int) cual[0] && rey.avance(0) >= 0.7 && rey.distanceTo(juego.player) > 3.5;
-            }, () -> Screenshot.grab(juego.gameDirectory, cual[1] + ".png", juego.getMainRenderTarget(), texto -> System.out.println("VISTA " + cual[1])), 0));
-        }
         servidor((mundo, jugador) -> {
             orden("tick rate 5");
             var aqui = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 42));
@@ -272,7 +261,7 @@ public final class Vistas {
             var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 49));
             rey.teleportTo(pie.x, pie.y, pie.z);
             rey.hurt(mundo.damageSources().generic(), 100_000);
-        }, 88);
+        }, 125);
         cliente(() -> {
             grabando = false;
             System.out.println("VIDEO " + cuadros + " cuadros");

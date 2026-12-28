@@ -137,12 +137,12 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
         super.tick();
         if (saludo > 0) saludo--;
         if (!deSombra() || !(level() instanceof ServerLevel mundo)) return;
-        if (saliendo()) {
+        if (tickCount % 10 == 0 && mundo.getEntitiesOfClass(MoonKing.class, getBoundingBox().inflate(72), LivingEntity::isAlive).isEmpty()) {
+            deshacer(mundo);
+        } else if (saliendo()) {
             mundo.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.1, getZ(), 3, 0.35, 0.05, 0.35, 0.01);
             if (tickCount % 3 == 0) mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.1, getZ(), 2, 0.45, 0.05, 0.45, 0.01);
             if (tickCount >= SALIR) entityData.set(SALIENDO, false);
-        } else if (tickCount % 20 == 0 && mundo.getEntitiesOfClass(MoonKing.class, getBoundingBox().inflate(72), LivingEntity::isAlive).isEmpty()) {
-            deshacer(mundo);
         }
     }
 
