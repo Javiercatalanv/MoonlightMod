@@ -1,6 +1,6 @@
 # MoonLight · Palacio lunar
 
-Versión de prueba 1.0.0-beta.9 sobre fb2fc4cc0737da0ee5b7846a0c650e1bb05123fc. Minecraft 1.21.1 con NeoForge 21.1.233.
+Versión de prueba 1.0.0-beta.10 sobre fb2fc4cc0737da0ee5b7846a0c650e1bb05123fc. Minecraft 1.21.1 con NeoForge 21.1.233.
 
 ## Cómo probar
 

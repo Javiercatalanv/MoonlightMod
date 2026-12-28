@@ -25,6 +25,7 @@ public final class ClienteMoonLight {
     public ClienteMoonLight(IEventBus bus, ModContainer mod) {
         Modelos.registrar(bus);
         ModelosCastillo.registrar(bus);
+        ModeloArmadura.registrar(bus);
         bus.addListener((RegisterDimensionSpecialEffectsEvent evento) -> evento.register(CieloMar.CUAL, new CieloMar()));
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);
         NeoForge.EVENT_BUS.register(Mirada.class);

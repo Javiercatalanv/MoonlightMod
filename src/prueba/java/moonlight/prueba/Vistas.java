@@ -277,6 +277,51 @@ public final class Vistas {
         }, 5);
     }
 
+    /** Las tres armaduras en soportes, de frente, de lado y de espalda. */
+    private void armaduras() {
+        servidor((mundo, jugador) -> {
+            limpiar(jugador);
+            var juegos = new net.minecraft.world.item.Item[][] {
+                {Registro.CASCO_LUNAR.get(), Registro.PECHERA_LUNAR.get(), Registro.PANTALONES_LUNARES.get(), Registro.BOTAS_LUNARES.get()},
+                {Registro.CASCO_SELENITA.get(), Registro.PECHERA_SELENITA.get(), Registro.PANTALONES_SELENITA.get(), Registro.BOTAS_SELENITA.get()},
+                {Registro.CASCO_REY.get(), Registro.PECHERA_REY.get(), Registro.PANTALONES_REY.get(), Registro.BOTAS_REY.get()}};
+            var ranuras = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            for (int n = 0; n < 3; n++) {
+                var soporte = new net.minecraft.world.entity.decoration.ArmorStand(EntityType.ARMOR_STAND, jugador.serverLevel());
+                var pie = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 44)).add(Vec3.atLowerCornerOf(castillo.lugar(1, 0, 0).subtract(castillo.lugar(0, 0, 0))).scale((n - 1) * 1.5));
+                soporte.moveTo(pie.x, pie.y, pie.z, castillo.haciaAdentro() + 180, 0);
+                for (int parte = 0; parte < 4; parte++) soporte.setItemSlot(ranuras[parte], juegos[n][parte].getDefaultInstance());
+                jugador.serverLevel().addFreshEntity(soporte);
+            }
+            jugador.setGameMode(GameType.CREATIVE);
+        }, 20);
+        cliente(() -> {
+            juego.options.hideGui = true;
+            juego.options.fov().set(50);
+            juego.options.gamma().set(0.8);
+        }, 0);
+        enCastillo(0, 0, 40, 0, 1, 44, 20, "81_armaduras");
+        girarSoportes(145);
+        enCastillo(0, 0, 40, 0, 1, 44, 20, "82_armaduras_lado");
+        girarSoportes(0);
+        enCastillo(0, 0, 40, 0, 1, 44, 20, "83_armaduras_espalda");
+        cliente(() -> {
+            juego.options.hideGui = false;
+            juego.options.fov().set(70);
+            juego.options.gamma().set(0.5);
+        }, 0);
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, jugador.getBoundingBox().inflate(20)).forEach(s -> s.discard()), 5);
+    }
+
+    private void girarSoportes(float giro) {
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, jugador.getBoundingBox().inflate(20))
+            .forEach(soporte -> {
+                soporte.setYRot(castillo.haciaAdentro() + giro);
+                soporte.setYBodyRot(castillo.haciaAdentro() + giro);
+                soporte.setYHeadRot(castillo.haciaAdentro() + giro);
+            }), 10);
+    }
+
     private static void limpiar(ServerPlayer jugador) {
         var zona = jugador.getBoundingBox().inflate(70);
         jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, zona).forEach(moonlight.cielo.castillo.MoonKing::discard);
@@ -649,6 +694,7 @@ public final class Vistas {
         fotoRey(moonlight.cielo.castillo.MoonKing.RECUPERA, 0.2, 0, "45_tajo");
         cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 0);
         servidor((mundo, jugador) -> orden("tick rate 20"), 10);
+        armaduras();
         palacio();
         sombras();
         video();

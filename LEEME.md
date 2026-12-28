@@ -36,6 +36,11 @@ En un mundo creativo con trucos:
 6. Criaturas: están los huevos en la pestaña MoonLight. El zorro se domestica con flores lunares.
 7. `/moonlight mar` lleva al Mar de la Luna sin portal. Al sur de la llegada, cruzando el puente, está el altar.
 
+## Las armaduras en relieve
+
+El casco y la pechera de cada armadura se modelan en Blockbench, en `arte/armaduras`. Al cambiar uno se corre
+`python3 herramientas/armaduras.py`, que saca la textura y las piezas. Los pantalones y las botas son los comunes de Minecraft.
+
 ## Cuidar la casa
 
 El vigía estelar revienta en el aire los fragmentos que van a caer a menos de 64 bloques. Se carga con esquirlas
