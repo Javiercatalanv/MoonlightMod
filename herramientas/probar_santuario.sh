@@ -16,12 +16,12 @@ git worktree prune
 git worktree add -f /tmp/moonlight_viejo v1.0.0-beta.15 > /dev/null
 mkdir -p /tmp/moonlight_viejo/run
 ln -s "$juego" /tmp/moonlight_viejo/run/servidor
-(
-    for n in $(seq 300); do sleep 1; grep -q 'Done (' "$juego/logs/latest.log" 2>/dev/null && break; done
-    sleep 3
-    echo stop
-    sleep 20
-) | (cd /tmp/moonlight_viejo && timeout 400 ./gradlew --console=plain runServer > /tmp/viejo.txt 2>&1) || { tail -60 /tmp/viejo.txt; exit 1; }
+(cd /tmp/moonlight_viejo && exec timeout 400 ./gradlew --console=plain runServer > /tmp/viejo.txt 2>&1) &
+for n in $(seq 300); do sleep 1; grep -q 'Done (' "$juego/logs/latest.log" 2>/dev/null && break; done
+sleep 3
+# Gradle no le pasa lo que se escriba: se le pide cerrar así, y alcanza a guardar.
+pkill -TERM -f forgeserverdev || { tail -60 /tmp/viejo.txt; exit 1; }
+wait || true
 git worktree remove --force /tmp/moonlight_viejo
 test -f "$juego/world/level.dat"
 grep -q 'All dimensions are saved' "$juego/logs/latest.log"
