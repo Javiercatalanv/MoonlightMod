@@ -285,7 +285,11 @@ public final class MoonLightPrueba {
         var pega = ayuda.makeMockServerPlayerInLevel();
         var llena = ayuda.makeMockServerPlayerInLevel();
         var mira = ayuda.makeMockServerPlayerInLevel();
-        for (var persona : List.of(pega, llena, mira)) persona.teleportTo(mundo, trono.getX() + 0.5, trono.getY(), trono.getZ() - 8.5, 0, 0);
+        for (var persona : List.of(pega, llena, mira)) {
+            // En creativo un inventario lleno se traga lo que recibe.
+            persona.setGameMode(GameType.SURVIVAL);
+            persona.teleportTo(mundo, trono.getX() + 0.5, trono.getY(), trono.getZ() - 8.5, 0, 0);
+        }
         for (int n = 0; n < llena.getInventory().items.size(); n++) llena.getInventory().items.set(n, new ItemStack(Blocks.STONE, 64));
         var rey = MoonKing.invocar(mundo, trono);
         ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(rey.tickCount > 5, "no despierta")).thenExecute(() -> {

@@ -134,6 +134,8 @@ public final class MoonKing extends Monster {
         var donde = Vec3.atBottomCenterOf(trono).add(hacia.scale(3));
         rey.trono = trono.immutable();
         rey.moveTo(donde.x, trono.getY() + 0.2, donde.z, (float) (Mth.atan2(hacia.z, hacia.x) * Mth.RAD_TO_DEG) - 90, 0);
+        // Sin esto el cuerpo parte mirando a cualquier lado, y se nota al levantarse.
+        rey.girar(hacia);
         rey.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(trono), MobSpawnType.EVENT, null);
         rey.setItemSlot(EquipmentSlot.MAINHAND, Castillos.MANDOBLE.get().getDefaultInstance());
         rey.setPersistenceRequired();
