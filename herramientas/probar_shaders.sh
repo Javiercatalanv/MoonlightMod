@@ -19,12 +19,15 @@ print(archivo["filename"])
 P
 }
 sodium=$(baja sodium neoforge $juego/mods) && iris=$(baja iris neoforge $juego/mods) || { echo 'SHADERS: no se pudo bajar'; exit 1; }
-echo "SHADERS con $sodium y $iris"
+# Los de ahora piden un NeoForge más nuevo que el del mod: se prueba con el último de la 21.1.
+neo=$(curl -sf https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oP '(?<=<version>)21\.1\.[0-9]+(?=</version>)' | sort -V | tail -1)
+echo "SHADERS con $sodium, $iris y NeoForge $neo"
+./gradlew --console=plain --quiet "-Pneo_version=$neo" pruebaClasses downloadAssets > /tmp/prepara.txt 2>&1 || { tail -30 /tmp/prepara.txt; echo 'SHADERS: no compila con ese NeoForge'; exit 1; }
 probar() { # nombre corto, archivo del paquete o nada
     rm -rf $juego/saves
     printf 'enableShaders=%s\nshaderPack=%s\ndisableUpdateMessage=true\n' "$([ -n "$2" ] && echo true || echo false)" "$2" > $juego/config/iris.properties
     echo "SHADERS empieza $1 ($2)"
-    MOONLIGHT_SOLO=shaders MOONLIGHT_PREFIJO="$1_" timeout ${LIMITE:-420} xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain runVistas > /tmp/shaders_$1.txt 2>&1
+    MOONLIGHT_SOLO=shaders MOONLIGHT_PREFIJO="$1_" timeout ${LIMITE:-420} xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain "-Pneo_version=$neo" runVistas > /tmp/shaders_$1.txt 2>&1
     grep -aE "VISTA|CIELO|Using shaderpack|shader|Shader|OpenGL error|GL_INVALID|Exception|Crash|moonlight.*(ERROR|WARN)" /tmp/shaders_$1.txt | grep -av "ALSA\|punycode" | cut -c1-220 | sort | uniq -c | sort -rn | head -45
     # Si no hubo ninguna foto, algo impidió abrir el juego.
     grep -qa "VISTA $1_\|VISTA entrada" /tmp/shaders_$1.txt || { echo "SHADERS sin fotos con $1:"; grep -av "ALSA\|snd_\|Ambiguity" /tmp/shaders_$1.txt | cut -c1-240 | tail -60; }
