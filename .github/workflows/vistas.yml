@@ -20,8 +20,8 @@ jobs:
       - name: Recorrer el juego
         env:
           LIBGL_ALWAYS_SOFTWARE: 1
-          # Con "[solo aelyra]" en el mensaje, hace nada más que esa parte.
-          MOONLIGHT_SOLO: ${{ contains(github.event.head_commit.message, '[solo aelyra]') && 'aelyra' || '' }}
+          # Con "[solo aelyra]" o "[solo santuario]" en el mensaje, hace nada más que esa parte.
+          MOONLIGHT_SOLO: ${{ contains(github.event.head_commit.message, '[solo aelyra]') && 'aelyra' || contains(github.event.head_commit.message, '[solo santuario]') && 'santuario' || '' }}
         run: |
           mkdir -p build/vistas
           printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:10\nsimulationDistance:5\nguiScale:2\nmaxFps:30\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\nlang:es_es\n' > build/vistas/options.txt

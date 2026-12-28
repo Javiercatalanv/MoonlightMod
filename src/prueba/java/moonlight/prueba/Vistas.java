@@ -430,6 +430,10 @@ public final class Vistas {
                     .defaultBlockState(), 2);
             }
         }, 60);
+        if ("santuario".equals(System.getenv("MOONLIGHT_SOLO"))) {
+            santuario();
+            return;
+        }
         duelo();
         if ("aelyra".equals(System.getenv("MOONLIGHT_SOLO"))) return;
         cielo("0a_triza", 1, 13400 + 34);
@@ -861,6 +865,82 @@ public final class Vistas {
         // Dice en qué tick iba: la foto es del último cuadro dibujado, que puede ser algo anterior.
         cliente(() -> System.out.println("TAJO " + nombre + " desde " + (aelyra() == null ? "?" : aelyra().tiempo(0))), 0);
         fotoCuando(() -> aelyra() != null && aelyra().accion() == moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE && aelyra().tiempo(0) >= desde, nombre);
+    }
+
+    /** Desde aquí se mira, contado desde el centro de la arena. */
+    private void mirarSantuario(double x, double y, double z, float giro, float altura) {
+        servidor((mundo, jugador) -> {
+            var a = moonlight.cielo.celestial.Santuario.centro().add(x, y, z);
+            jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, giro, altura);
+        }, 70);
+    }
+
+    private static void tocarAltar(ServerPlayer jugador, BlockPos donde) {
+        jugador.gameMode.useItemOn(jugador, jugador.level(), jugador.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(donde), net.minecraft.core.Direction.UP, donde, false));
+    }
+
+    /** El santuario de punta a cabo: el altar de afuera, la llegada, la invocación, el tajo y la salida. */
+    private void santuario() {
+        var altar = new BlockPos[1];
+        servidor((mundo, jugador) -> {
+            var mar = mundo.getServer().getLevel(Mar.LLAVE);
+            jugador.teleportTo(mar, 0.5, 90, 60.5, 0, 0);
+        }, 120);
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            altar[0] = mar.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(8, 0, 58));
+            mar.setBlockAndUpdate(altar[0], moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState());
+            jugador.getInventory().clearContent();
+            jugador.getInventory().selected = 0;
+            jugador.getInventory().setItem(0, new ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get()));
+            jugador.getInventory().setItem(1, new ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
+            jugador.getInventory().setItem(2, new ItemStack(moonlight.cielo.celestial.Celestial.ALTAR_OBJETO.get()));
+            var a = Vec3.atBottomCenterOf(altar[0]).add(0, 0.6, -4);
+            jugador.teleportTo(mar, a.x, a.y, a.z, 0, 12);
+        }, 60);
+        foto("100_altar_afuera");
+        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 6);
+        foto("101_corona_despierta");
+        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 60);
+        foto("102_altar_abierto");
+        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 45);
+        foto("103_llegada");
+        servidor((mundo, jugador) -> {}, 90);
+        foto("104_llegada_sin_letrero");
+        servidor((mundo, jugador) -> jugador.setGameMode(net.minecraft.world.level.GameType.SPECTATOR), 5);
+        mirarSantuario(0, 1, -20, 180, -8);
+        foto("105_altar_y_trono");
+        mirarSantuario(-18, 1.5, 14, -135, -6);
+        foto("106_obelisco_y_pilares");
+        mirarSantuario(0, 2, -36, 0, -4);
+        foto("107_desde_el_trono");
+        mirarSantuario(0, 62, 62, 180, 48);
+        foto("108_desde_arriba");
+        mirarSantuario(92, 22, 74, 130, 9);
+        foto("109_desde_afuera");
+        mirarSantuario(40, 3, 40, -45, 6);
+        foto("110_borde_y_nubes");
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            for (int n = 1; n <= 4; n++) orden("moonlight santuario obelisco " + n + " true");
+        }, 5);
+        mirarSantuario(12, 0, 12, -45, -4);
+        foto("111_obelisco_encendido");
+        mirarSantuario(0, 0, 14, 180, 0);
+        servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 12);
+        foto("112_invocacion");
+        servidor((mundo, jugador) -> {}, 70);
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+        }, 0);
+        fotoTajo(20, "113_tajo_en_el_santuario");
+        servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), 80);
+        foto("114_victoria");
+        servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 60);
+        cliente(() -> System.out.println("SANTUARIO de vuelta en " + juego.level.dimension().location() + " " + juego.player.position()), 0);
+        foto("115_de_vuelta");
     }
 
     /** El duelo con Aelyra, sobre un piso claro: el aviso y el golpe, desde arriba, de frente y con desnivel. */
