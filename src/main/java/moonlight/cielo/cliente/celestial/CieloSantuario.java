@@ -23,6 +23,7 @@ public final class CieloSantuario extends DimensionSpecialEffects {
     public static final ResourceLocation CUAL = MoonLightCielo.id("santuario_lunar");
     private static final ResourceLocation LUNA = MoonLightCielo.id("textures/environment/luna_santuario.png");
     private static final ResourceLocation ESTRELLA = MoonLightCielo.id("textures/environment/estrella.png");
+    private static final ResourceLocation BLANCO = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     /** Altura en grados y su color. Abajo está claro: son las nubes vistas desde arriba. */
     private static final float[][] CIELO = {
         {-90,.53F,.52F,.79F}, {-28,.66F,.61F,.87F}, {-7,.88F,.65F,.86F},
@@ -95,11 +96,14 @@ public final class CieloSantuario extends DimensionSpecialEffects {
     }
 
     private static void anillos(Matrix4f matriz, double tiempo, boolean frente) {
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        // Con una textura blanca, aunque el color ya viene en la malla: los paquetes de shaders reemplazan por su propio cielo
+        // todo lo que se dibuja sin textura, y los anillos no se veían.
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, BLANCO);
+        var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         Orbitas.dibujar(tiempo, frente, (x, y, color) ->
             malla.addVertex(matriz, (float)x, (float)(100 * Orbitas.SEN + y * Orbitas.COS),
-                (float)(-100 * Orbitas.COS + y * Orbitas.SEN))
+                (float)(-100 * Orbitas.COS + y * Orbitas.SEN)).setUv(.5F, .5F)
                 .setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, color >>> 24));
         BufferUploader.drawWithShader(malla.buildOrThrow());
     }

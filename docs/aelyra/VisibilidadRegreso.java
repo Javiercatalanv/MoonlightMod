@@ -38,6 +38,22 @@ public final class VisibilidadRegreso {
         return true;
     }
 
+    /** Lo mismo, para algo que está en el mundo y no en el cielo. */
+    private static double desdeElMundo(double x, double y, double z, double radio) {
+        int ven = 0, hay = 0;
+        for (int px = -50; px <= 50; px += 2) for (int pz = -50; pz <= 50; pz += 2) {
+            if (Math.hypot(px, pz) > radio || PlanoSantuario.que(px, 0, pz) != Que.AIRE || PlanoSantuario.que(px, 1, pz) != Que.AIRE) continue;
+            hay++;
+            double dx = x - px, dy = y - 1.62, dz = z - pz, largo = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            boolean libre = true;
+            for (double d = .5; d < largo - 1 && libre; d += .25) {
+                libre = PlanoSantuario.que((int) Math.round(px + dx / largo * d), (int) Math.floor(1.62 + dy / largo * d), (int) Math.round(pz + dz / largo * d)) == Que.AIRE;
+            }
+            if (libre) ven++;
+        }
+        return (double) ven / hay;
+    }
+
     /** Qué parte de los lugares donde se puede pelear la ve. */
     private static double desde(double[] p, double radio) {
         int ven = 0, hay = 0;
@@ -84,5 +100,9 @@ public final class VisibilidadRegreso {
             var p = new double[] {0, 100 * Math.tan(h)};
             System.out.printf("al norte, a %d° de altura: %.0f %% / %.0f %%%n", alto, desde(p, 49) * 100, desde(p, 34) * 100);
         }
+        // Bajando desde el cielo hacia el trono, o hasta el medio de la arena.
+        for (int alto = 6; alto <= 30; alto += 6) System.out.printf("en el mundo, a %d bloques de alto: sobre el trono %.0f %% / %.0f %%; delante del trono %.0f %% / %.0f %%; sobre el centro %.0f %% / %.0f %%%n", alto,
+            desdeElMundo(0, alto, -44, 49) * 100, desdeElMundo(0, alto, -44, 34) * 100, desdeElMundo(0, alto, -36, 49) * 100, desdeElMundo(0, alto, -36, 34) * 100,
+            desdeElMundo(0, alto, 0, 49) * 100, desdeElMundo(0, alto, 0, 34) * 100);
     }
 }
