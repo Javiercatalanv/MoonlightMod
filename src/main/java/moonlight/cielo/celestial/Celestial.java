@@ -12,6 +12,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -49,6 +50,9 @@ public final class Celestial {
     public static final DeferredBlock<AltarCelestialBloque> ALTAR = Registro.BLOQUES.registerBlock("altar_celestial", AltarCelestialBloque::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().strength(-1F, 3_600_000F).noLootTable().sound(SoundType.LODESTONE)
             .pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(AltarCelestialBloque.ABIERTO) ? 15 : 7));
+    private static final DeferredRegister<BlockEntityType<?>> VELAS = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MoonLightCielo.ID);
+    public static final Supplier<BlockEntityType<VelaAltar>> VELA = VELAS.register("vela_altar",
+        () -> BlockEntityType.Builder.of(VelaAltar::new, ALTAR.get()).build(null));
     public static final DeferredItem<BlockItem> ALTAR_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(ALTAR);
     public static final DeferredItem<Corona> CORONA_DORMIDA = Registro.OBJETOS.registerItem("corona_dormida", p -> new Corona(p, "corona_dormida"),
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
@@ -66,6 +70,7 @@ public final class Celestial {
     public static void registrar(IEventBus bus) {
         MaterialesSantuario.registrar();
         DATOS.register(bus);
+        VELAS.register(bus);
         TIPOS.register(bus);
         ESTRUCTURAS.register(bus);
         PIEZAS.register(bus);

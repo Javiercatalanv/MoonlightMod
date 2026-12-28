@@ -34,6 +34,7 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, DibujoAelyra.Cuerpo>
     }
 
     public static void registrar(IEventBus bus) {
+        bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> evento.registerBlockEntityRenderer(Celestial.VELA.get(), contexto -> new DibujoRitual()));
         bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions evento) ->
             evento.registerLayerDefinition(CAPA, () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0), 64, 64)));
         bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> evento.registerEntityRenderer(Celestial.AELYRA.get(), DibujoAelyra::new));

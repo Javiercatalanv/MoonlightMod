@@ -1,0 +1,9 @@
+{
+  "base": "0b8e92b1f43539fc537af642dde52fe5c481597b",
+  "requiere": "2-reliquias.json",
+  "texturas": {},
+  "sonidos": {},
+  "textos": {},
+  "registro": {"block_entity_type": "moonlight_cielo:vela_altar"},
+  "sonidos_reutilizados": ["Sonidos.DESCUBRIR", "minecraft:block.amethyst_block.chime", "minecraft:block.beacon.activate", "minecraft:block.beacon.power_select", "minecraft:block.beacon.deactivate"]
+}

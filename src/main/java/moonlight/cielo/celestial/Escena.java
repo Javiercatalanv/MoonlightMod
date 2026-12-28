@@ -34,29 +34,58 @@ final class Escena {
             Component.translatable("titulo.moonlight_cielo." + clave).withStyle(color)));
     }
 
-    /** El alma despierta la corona, en el altar de afuera. */
+    private static final ParticleOptions REGRESO = polvo(0xec15ba, .86F);
+    private static final ParticleOptions LUNA = polvo(0x6ffaff, .72F);
+    private static final ParticleOptions ORO = polvo(0xffcf59, .76F);
+
+    private static ParticleOptions polvo(int rgb, float tamano) {
+        return new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(
+            (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f), tamano);
+    }
+
+    private static void anillo(ServerLevel mundo, Vec3 centro, int n, double radio, ParticleOptions a, ParticleOptions b) {
+        for (int i=0; i<n; i++) {
+            double angulo = i * 2 * Math.PI / n;
+            chispas(mundo, i%2==0 ? a : b, centro.add(radio*Math.cos(angulo),0,radio*Math.sin(angulo)),1,0,0,0);
+        }
+    }
+
+    /** El alma responde una vez al transformar la corona. */
     static void despiertaCorona(ServerLevel mundo, BlockPos altar) {
-        var arriba = Vec3.atCenterOf(altar).add(0, 0.9, 0);
-        chispas(mundo, ParticleTypes.SOUL, arriba, 30, 0.3, 0.4, 0.05);
-        chispas(mundo, ParticleTypes.END_ROD, arriba, 60, 0.2, 0.4, 0.12);
-        suena(mundo, arriba, Sonidos.DESCUBRIR.get(), 2, 0.8F);
+        var foco = Vec3.atCenterOf(altar).add(0,.39,0);
+        anillo(mundo,foco,12,.55,REGRESO,ORO);
+        chispas(mundo,ParticleTypes.SOUL,foco,6,.16,.12,.025);
+        chispas(mundo,REGRESO,foco,9,.09,.14,.01);
+        suena(mundo,foco,Sonidos.DESCUBRIR.get(),.78F,.84F);
+        suena(mundo,foco,SoundEvents.AMETHYST_BLOCK_CHIME,.84F,1.24F);
     }
 
     static void empiezaAAbrir(ServerLevel mundo, BlockPos altar) {
-        suena(mundo, Vec3.atCenterOf(altar), SoundEvents.BEACON_ACTIVATE, 2, 0.6F);
+        var foco=Vec3.atCenterOf(altar);
+        suena(mundo,foco,SoundEvents.BEACON_ACTIVATE,.78F,.64F);
+        anillo(mundo,foco.add(0,.08,0),16,1.1,LUNA,ORO);
     }
 
-    /** Cada tick mientras el altar de afuera está preparando el paso o ya lo tiene abierto. */
     static void altarAbierto(ServerLevel mundo, BlockPos altar, boolean listo, int tiempo) {
-        if (tiempo % 4 != 0) return;
-        var arriba = Vec3.atCenterOf(altar).add(0, 0.6, 0);
-        chispas(mundo, listo ? ParticleTypes.END_ROD : ParticleTypes.ENCHANT, arriba, listo ? 3 : 8, 0.25, listo ? 0.9 : 0.4, 0.02);
+        var foco=Vec3.atCenterOf(altar);
+        if (listo) {
+            if (tiempo%16==0) chispas(mundo,ParticleTypes.END_ROD,foco.add(0,.7,0),1,.2,.14,.008);
+            return;
+        }
+        // La obra puede tardar más. El haz queda reservado al cambio de estado real.
+        if (tiempo%2!=0) return;
+        double t=Math.min(1,tiempo/12.0), r=1.1-.96*t;
+        double x=r*Math.cos(tiempo*.42), z=r*Math.sin(tiempo*.42);
+        chispas(mundo,LUNA,foco.add(x,.1+.52*t,z),2,.025,.02,0);
+        chispas(mundo,REGRESO,foco.add(-x,.1+.52*t,-z),2,.025,.02,0);
     }
 
     static void seAbre(ServerLevel mundo, BlockPos altar) {
-        var arriba = Vec3.atCenterOf(altar).add(0, 1, 0);
-        chispas(mundo, ParticleTypes.END_ROD, arriba, 120, 0.2, 1.6, 0.1);
-        suena(mundo, arriba, SoundEvents.END_PORTAL_SPAWN, 0.7F, 1.4F);
+        var foco=Vec3.atCenterOf(altar).add(0,.5,0);
+        anillo(mundo,foco,16,.78,LUNA,REGRESO);
+        chispas(mundo,ParticleTypes.END_ROD,foco,14,.12,.24,.039);
+        suena(mundo,foco,SoundEvents.BEACON_POWER_SELECT,.74F,.74F);
+        suena(mundo,foco,SoundEvents.AMETHYST_BLOCK_CHIME,1.1F,1.57F);
     }
 
     static void entra(ServerPlayer quien) {
@@ -87,7 +116,7 @@ final class Escena {
     }
 
     static void seCierra(ServerLevel mundo, BlockPos altar) {
-        suena(mundo, Vec3.atCenterOf(altar), SoundEvents.BEACON_DEACTIVATE, 2, 0.8F);
+        suena(mundo, Vec3.atCenterOf(altar), SoundEvents.BEACON_DEACTIVATE, .72F, 0.8F);
     }
 
     /** Las cosas de alguien aparecieron sobre el altar. */

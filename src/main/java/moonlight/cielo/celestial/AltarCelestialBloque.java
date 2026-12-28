@@ -17,7 +17,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * Afuera, en el Mar de la Luna, despierta la corona y abre el paso. Adentro, frente al trono, sirve para invocar a Aelyra y
  * para volver. Lo que hace en cada caso lo decide `Acceso`.
  */
-public final class AltarCelestialBloque extends Block {
+public final class AltarCelestialBloque extends Block implements net.minecraft.world.level.block.EntityBlock {
+    @Override public VelaAltar newBlockEntity(BlockPos pos, BlockState estado) {
+        return new VelaAltar(pos, estado);
+    }
     /** Afuera: el paso está abierto y se puede entrar tocándolo. */
     public static final BooleanProperty ABIERTO = BooleanProperty.create("abierto");
 
