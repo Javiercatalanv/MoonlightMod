@@ -559,6 +559,8 @@ public final class Acceso {
     /** Una pelea no sobrevive a un cierre: se parte dormido, y lo que quedó en el piso se devuelve. */
     @SubscribeEvent
     static void partio(ServerStartedEvent evento) {
+        // El plano se calcula una sola vez: que no sea cuando alguien abre el paso.
+        net.minecraft.Util.backgroundExecutor().execute(moonlight.cielo.logica.celestial.PlanoSantuario::ruinas);
         var servidor = evento.getServer();
         var mundo = Santuario.mundo(servidor);
         var memoria = MemoriaCelestial.de(servidor);

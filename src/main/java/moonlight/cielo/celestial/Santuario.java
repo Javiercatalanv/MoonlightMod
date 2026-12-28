@@ -118,14 +118,18 @@ public final class Santuario {
         private final ServerLevel mundo;
         private int va;
         private int puestos;
-        private boolean listo;
+        private boolean listo, cargado;
 
         Obra(ServerLevel mundo) {
             this.mundo = mundo;
         }
 
-        /** Verdadero cuando terminó. */
+        /** Verdadero cuando terminó. Empieza cuando el lugar ya está cargado: pedirlo de una vez detiene el servidor. */
         boolean avanzar() {
+            if (!cargado) {
+                for (int x = -ALCANCE; x <= ALCANCE; x++) for (int z = -ALCANCE; z <= ALCANCE; z++) if (!mundo.hasChunk(x, z)) return false;
+                cargado = true;
+            }
             int hasta = Math.min(PlanoSantuario.CELDAS, va + POR_TICK);
             for (; va < hasta; va++) {
                 var pieza = PlanoSantuario.celda(va);
@@ -139,7 +143,9 @@ public final class Santuario {
             return true;
         }
 
+        /** De una vez, aunque se detenga un momento. */
         void terminar() {
+            cargado = true;
             while (!avanzar()) {}
         }
 
