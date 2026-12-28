@@ -41,6 +41,7 @@ public final class ClienteMoonLight {
     static void dibujar(RenderLevelStageEvent evento) {
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) CieloCliente.dibujar(evento);
         if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            CieloSantuario.colorear(evento);
             HiloCliente.dibujar(evento);
             MeteoritosCliente.dibujar(evento);
         }

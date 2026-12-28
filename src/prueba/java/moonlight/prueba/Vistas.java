@@ -981,7 +981,14 @@ public final class Vistas {
         foto("entrada");
         medirCielo("santuario");
         mirarSantuario(0, 0, 0, 180, -24);
+        // Tres momentos: para ver también las gemas que pasan por detrás de la Luna.
         foto("centro");
+        servidor((mundo, jugador) -> {}, 160);
+        foto("centro_2");
+        servidor((mundo, jugador) -> {}, 160);
+        foto("centro_3");
+        mirarSantuario(-30, 0, 20, 160, -16);
+        foto("costado");
         mirarSantuario(0, 5, -33, 180, -26);
         foto("trono");
         mirarSantuario(0, 0, 14, 180, 0);

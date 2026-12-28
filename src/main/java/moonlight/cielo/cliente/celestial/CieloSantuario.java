@@ -8,14 +8,17 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Random;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.cliente.CieloCliente;
+import moonlight.cielo.cliente.Shaders;
 import moonlight.cielo.logica.Estela;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 /** Cielo exclusivo del Santuario. Los astros usan tiempo del mundo, sin reloj acumulado. */
@@ -106,6 +109,50 @@ public final class CieloSantuario extends DimensionSpecialEffects {
                 (float)(-100 * Orbitas.COS + y * Orbitas.SEN)).setUv(.5F, .5F)
                 .setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, color >>> 24));
         BufferUploader.drawWithShader(malla.buildOrThrow());
+    }
+
+    /** Desde dónde una gema que pasa por detrás ya no toca el disco de la Luna, y dónde se ve entera. */
+    private static final double ASOMA = 30.5, LIBRE = 33;
+
+    /**
+     * Solo con shaders: los anillos otra vez, encima de los del cielo y como parte del mundo. BSL, entre otros, pasa de noche
+     * todo el cielo a un solo tono, y las dieciséis gemas quedaban iguales. Aquí conservan su color, y los pilares las tapan.
+     */
+    public static void colorear(RenderLevelStageEvent evento) {
+        var mundo = Minecraft.getInstance().level;
+        if (mundo == null || !(mundo.effects() instanceof CieloSantuario) || !Shaders.activos()) return;
+        double tiempo = Orbitas.reloj(mundo.getGameTime(), evento.getPartialTick().getGameTimeDeltaPartialTick(false));
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, BLANCO);
+        var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        var cuadro = new double[8];
+        for (boolean frente : new boolean[] {false, true}) {
+            var va = new int[1];
+            Orbitas.dibujar(tiempo, frente, (x, y, color) -> {
+                cuadro[va[0] * 2] = x;
+                cuadro[va[0] * 2 + 1] = y;
+                if (++va[0] < 4) return;
+                va[0] = 0;
+                // De los que pasan por detrás, nada de lo que tapa la Luna: ahí se ven los del cielo.
+                double lejos = Math.hypot((cuadro[0] + cuadro[4]) / 2, (cuadro[1] + cuadro[5]) / 2);
+                int alfa = (int) ((color >>> 24) * (frente ? 1 : Mth.clamp((lejos - ASOMA) / (LIBRE - ASOMA), 0, 1)));
+                if (alfa == 0) return;
+                for (int n = 0; n < 4; n++) {
+                    double px = cuadro[n * 2], py = cuadro[n * 2 + 1];
+                    malla.addVertex((float) px, (float) (100 * Orbitas.SEN + py * Orbitas.COS), (float) (-100 * Orbitas.COS + py * Orbitas.SEN))
+                        .setUv(.5F, .5F).setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, alfa);
+                }
+            });
+        }
+        BufferUploader.drawWithShader(malla.buildOrThrow());
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
     }
 
     private static void luna(Matrix4f matriz) {
