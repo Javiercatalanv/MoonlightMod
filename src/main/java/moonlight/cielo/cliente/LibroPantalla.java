@@ -193,7 +193,7 @@ public final class LibroPantalla extends Screen {
         if (pliego == 0) {
             if (entrada.criatura != null) criatura(pintor, x, ratonX, ratonY);
             else dibujo(pintor, entrada.icono(), x + HOJA / 2, y0 + ARRIBA + 22, 2.5F);
-            centrado(pintor, Component.translatable(entrada.clave()), x + HOJA / 2, y0 + ARRIBA + 52, TITULO);
+            titulo(pintor, Component.translatable(entrada.clave()), x + HOJA / 2, y0 + ARRIBA + 52);
             columna(pintor, x, y0 + ARRIBA + 65, 0);
         } else {
             columna(pintor, x, y0 + ARRIBA, pliego * 2);
@@ -220,6 +220,18 @@ public final class LibroPantalla extends Screen {
 
     private void centrado(GuiGraphics pintor, Component texto, int x, int y, int color) {
         pintor.drawString(font, texto, x - font.width(texto) / 2, y, color, false);
+    }
+
+    /** Si no cabe en la página, se achica. */
+    private void titulo(GuiGraphics pintor, Component texto, int x, int y) {
+        float escala = Math.min(1, HOJA / (float) font.width(texto));
+        var pose = pintor.pose();
+        pose.pushPose();
+        pose.translate(x, y + 4, 0);
+        pose.scale(escala, escala, 1);
+        pose.translate(-font.width(texto) / 2F, -4, 0);
+        pintor.drawString(font, texto, 0, 0, TITULO, false);
+        pose.popPose();
     }
 
     private static void dibujo(GuiGraphics pintor, ItemLike que, int x, int y, float escala) {
