@@ -7,10 +7,10 @@ Escrito en el hito 0 y al día con el **hito 1**, que está en la rama `feat/ael
 | Hito | Estado |
 | --- | --- |
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
-| 1 · Duelo mínimo | Programado, con modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
+| 1 · Duelo mínimo | Programado, con arena temporal y modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
 | 2 en adelante | Sin empezar |
 
-**Sin arena temporal**, por decisión de Javier: Aelyra aparece frente a quien usa el comando, en cualquier lugar abierto.
+La arena de ahora es solo para probar: se arma y se borra sola. El santuario definitivo, con altar, trono, pilares y obeliscos, es del hito 2.
 
 - **Base:** `main`, commit `c7c0468`, versión 1.0.0-beta.15, que ya incluye ARISE. Las mediciones se hicieron en la beta 14. Minecraft 1.21.1, NeoForge 21.1.233, Java 21.
 - **Rama:** `feat/aelyra-juego`.
@@ -110,6 +110,8 @@ src/main/java/moonlight/cielo/
     Encuentro.java           el controlador: estados, límites, reinicio, premios
     MemoriaCelestial.java    lo que se guarda, en un archivo aparte de Memoria (hito 2)
     EstadoCelestial.java     el dato que viaja al cliente
+    ArenaTemporal.java       el disco de pruebas; se va cuando exista el santuario
+    Regreso.java             dónde estaba cada persona antes de entrar
     ComandosCelestiales.java los comandos de prueba
     ataque/                  un archivo por ataque, desde el hito 3; por ahora el tajo va en Aelyra
   logica/celestial/          cuentas puras, sin Minecraft: tiempos y zonas de cada ataque
@@ -224,18 +226,23 @@ Falta ver en el juego si 2,6 ticks se siente justo. Si no, el aviso sube a 28.
 
 ## 8. Duelo mínimo (hito 1)
 
-- **Lugar:** donde esté quien usa el comando, a 9 bloques hacia donde mira. Si no hay espacio abierto, avisa y no aparece. No pone ni quita bloques.
-- **Aelyra** se mueve hasta 14 bloques del punto donde apareció. Cuentan como peleando quienes estén a 40.
+- **Arena temporal:** Mar de la Luna, centro (2048, 180, 2048), muy por encima de las islas. Un disco claro de radio 30, con borde y pilares.
+  Se arma al empezar y se borra al terminar. Si en ese lugar hay algo construido, avisa y no toca nada.
+- **Contiene:** quien se sale o se cae 8 bloques vuelve al borde, sin daño. Dentro no aparecen otras criaturas.
+- **Regreso:** cada persona vuelve al lugar exacto de donde vino, aunque se haya desconectado o se haya cerrado el servidor. Lo que quede botado, como
+  las cosas de quien murió, aparece donde estaba la primera persona. Tras vencerla hay 10 segundos antes de volver.
+- **Aelyra** se mueve hasta 14 bloques del centro. Cuentan como peleando quienes estén a 40.
 - **Solo repite:** acercarse, `TAJO_CRECIENTE`, recuperarse. Sin otros ataques, y sin premios.
 - **Se reinicia** si por 10 segundos no queda nadie vivo cerca, si el mundo pasa a pacífico o si se cierra el servidor.
 
 | Comando, solo para operadores | Qué hace |
 | --- | --- |
-| `/moonlight aelyra probar` | Empieza la pelea |
+| `/moonlight aelyra probar [jugadores]` | Arma la arena, lleva a quien lo pide o a los jugadores nombrados, y empieza |
+| `/moonlight aelyra aqui` | Empieza la pelea donde uno está, sin arena. Pide un lugar abierto |
 | `/moonlight aelyra ataque tajo` | Lanza el tajo ya |
 | `/moonlight aelyra fase <1 a 4>` | Salta a esa fase |
 | `/moonlight aelyra vida <puntos>` | Cambia la vida de esa pelea |
-| `/moonlight aelyra fin` | La termina y limpia |
+| `/moonlight aelyra fin` | La termina, borra la arena y devuelve a todos |
 
 **Vida:** 1.200, más 600 por persona extra. Se cambia en `serverconfig/moonlight_cielo-server.toml`, con `aelyra_vida` y `aelyra_vida_por_persona`. Con la espada
 del Eclipse son unos 50 segundos de golpes seguidos en solitario; pegando un tercio del tiempo, cerca de 2 minutos y medio. Puede quedar corto para un jefe final.
@@ -302,7 +309,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 1 | Base | `main` con ARISE integrado |
 | 2 | Vida sobre 1024: 1000 internos y daño a escala | **Aprobada** |
 | 3 | El tajo de la sección 7 | **Aprobado** |
-| 4 | Arena temporal | **No se hace** |
+| 4 | Arena temporal | **Hecha**, como pedía el plan |
 | 5 | Lugar definitivo | Pendiente, hito 2. Recomiendo una dimensión propia, `santuario_lunar`: no choca con castillos, su cielo no afecta a otros y se limpia fácil |
 | 6 | Volver a entrar tras morir | Pendiente, hito 2. Recomiendo que no, hasta que la pelea termine |
 | 7 | Objetos de quien muere en el santuario | Pendiente, hito 2. Recomiendo que aparezcan junto al altar de afuera |
