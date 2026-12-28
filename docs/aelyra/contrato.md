@@ -8,7 +8,7 @@ Al día con el **hito 2**, que está en la rama `feat/aelyra-santuario` y no en 
 | --- | --- |
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
 | 1 · Duelo mínimo | Programado, con arena temporal y modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
-| 2 · Santuario Celestial | Programado, con bloques y cielo provisorios: secciones 14 a 18. Falta que Javier lo juegue y el arte de ChatGPT |
+| 2 · Santuario Celestial | Programado: secciones 14 a 18. El cielo definitivo de ChatGPT ya está integrado (`integracion/2-cielo.md`). Faltan bloques, altar, coronas y efectos, y que Javier lo juegue |
 | 3 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -23,7 +23,7 @@ La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra proba
 | --- | --- |
 | Compilación | Bien |
 | Pruebas dentro de Minecraft | 13 de 13, con una que fallaba a veces (abajo). Con las de Aelyra son 18 |
-| Texturas y lógica sin Minecraft | 129 texturas y 1985 comprobaciones, bien |
+| Texturas y lógica sin Minecraft | 130 texturas y 1986 comprobaciones, bien |
 | Servidor dedicado | Parte dos veces seguidas con el mismo mundo y carga el Mar de la Luna |
 | `MeteoritosCliente` y efectos del Eclipse | Están |
 | `rey_arise.ogg` | Está desde la beta 15. Es una voz de ElevenLabs |
@@ -111,6 +111,7 @@ src/main/java/moonlight/cielo/
     Encuentro.java           el controlador: estados, límites, reinicio, premios
     MemoriaCelestial.java    lo que se guarda, en un archivo aparte de Memoria
     Acceso.java              las reglas del santuario: abrir, entrar, invocar, morir, volver, cerrar
+    Ruinas.java              las ruinas del Mar de la Luna donde está el altar
     Santuario.java           el lugar: su dimensión, los puntos importantes, los obeliscos y la obra
     Recinto.java             lo que la pelea necesita saber del lugar donde ocurre
     Proteccion.java          nadie rompe ni pone nada ahí
@@ -126,10 +127,12 @@ src/main/java/moonlight/cielo/
   logica/celestial/          cuentas puras, sin Minecraft: tiempos y zonas de cada ataque
     Accion.java  Tajo.java
     PlanoSantuario.java      el plano: qué material va en cada lugar
+    PlanoRuinas.java         el plano de las ruinas del altar
   cliente/celestial/         solo cliente. ChatGPT, sobre la interfaz de la sección 6
     DibujoAelyra.java        dibujo y modelo; hoy un cuerpo liso provisorio que ChatGPT reemplaza
     AvisosCelestiales.java   las zonas sobre el piso
-    CieloSantuario.java      PROVISORIO: el cielo de la dimensión
+    CieloSantuario.java      el cielo de la dimensión, de ChatGPT
+    Orbitas.java             los dos anillos y las dieciséis gemas, de ChatGPT
 src/prueba/java/moonlight/prueba/AelyraPrueba.java  SantuarioPrueba.java
 herramientas/probar_santuario.sh
 ```
@@ -159,8 +162,10 @@ Una derrota limpia todo y vuelve directo a `DORMIDO`: no hay un estado aparte.
 | --- | --- |
 | **Muerte** | Reaparece en su cama. No vuelve a esta pelea, pero si los demás ganan la victoria también es suya |
 | **Sus cosas** | Aparecen flotando sobre el altar de afuera, con su experiencia. Solo las toma su dueño y no desaparecen nunca |
-| **Desconexión** | Quien vuelve sigue en la pelea. Si ya terminó, aparece donde estaba antes de entrar |
-| **Derrota** | 10 segundos sin nadie en pie. Si alguien vivo se desconectó, se le espera 1 minuto. También si el mundo pasa a pacífico |
+| **Desconexión** | Cada persona tiene 60 segundos para volver, y sigue en la pelea. Pasado ese tiempo abandonó: no vuelve a entrar ni se le cuenta la victoria |
+| **Vencen mientras alguien está desconectado** | Si vuelve dentro de sus 60 segundos la victoria también es suya, aunque el santuario ya se haya cerrado |
+| **Irse sin desconectarse** | Por ejemplo con un comando: los mismos 60 segundos. Para volver se toca el altar de afuera |
+| **Derrota** | 10 segundos sin nadie en pie. Mientras a alguien vivo le quede margen para volver, se le espera. También si el mundo pasa a pacífico |
 | **Se cierra el servidor** | Parte en `DORMIDO`. La gente vuelve a su lugar y lo que quedó en el piso aparece en el altar |
 | **Otra corona** | Hay un solo santuario: recibe un aviso y no pasa nada |
 | **Caerse o salirse** | Vuelve a la plataforma, sin daño |
@@ -283,6 +288,7 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Sonidos | `aelyra_aparece`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_herida`, `aelyra_fase`, `aelyra_cae`, `rey_arise` | 1 a 5 |
 | Texturas | `entity/aelyra`, `entity/aelyra_brillo`, `entity/aelyra_fx_*` | 1 |
 | Dimensión | `santuario_lunar` | 2 |
+| Estructura | `ruinas_celestiales` | 2 |
 
 ## 10. Cómo entrega ChatGPT
 
@@ -338,8 +344,9 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 9 | Casco del rey en vez del alma | Para después, como dice el plan |
 | 10 | Licencia de la voz de «ARISE» | Pendiente. Revisar que el plan de ElevenLabs con que se hizo permita publicarla, y si pide nombrarlos |
 | 11 | Jefes actuales que no se reinician (3.2) | Pendiente, aparte de Aelyra |
-| 12 | Quien se desconecta en plena pelea y no vuelve también recibe la victoria | Pendiente, hito 7. Importa cuando haya premios |
-| 13 | Fabricar el altar, o que haya uno ya puesto en el Mar | Hoy se fabrica. Pendiente si a Javier le gusta así |
+| 12 | Desconexiones y recompensa | **Aprobado y hecho:** 60 segundos para volver; quien abandona pierde el derecho |
+| 13 | De dónde sale el altar | **Aprobado y hecho:** está en unas ruinas del Mar de la Luna. Ya no se fabrica |
+| 14 | El capítulo «Las dieciséis gemas» está abierto desde el principio | Pendiente. Así lo entregó ChatGPT. Nombra a Aelyra y a Vaelkor antes de conocerlos; si es mucho, puede abrirse al entrar al santuario |
 
 ## 13. Siguiente paso
 
@@ -371,10 +378,18 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 ### Cómo se llega
 
 1. **Corona Dormida:** 1 corazón del Eclipse, 2 lingotes lunares, 2 selenitas y 3 bloques lunares. El corazón se gasta.
-2. **Altar Celestial:** 5 ladrillos lunares, 2 lingotes de oro, 1 cristal del eclipse y 1 bloque lunar. Se pone en el Mar de la Luna.
+2. **Altar Celestial:** está en unas ruinas de mármol sobre una isla propia del Mar de la Luna, con una luna de oro rota sobre dos columnas. No se fabrica ni se rompe.
 3. Usar la Corona Dormida en el altar con el alma del Moon King en el inventario. Despierta, y el alma no se gasta.
 4. Usar la Corona del Eclipse Eterno en el altar. No se gasta nunca.
 5. Cada persona toca el altar para entrar. Adentro, usar la corona en el altar frente al trono llama a Aelyra.
+
+### Las ruinas
+
+- Aparecen cada unos 400 bloques, desde 140 de la isla de llegada y nunca pegadas a un castillo. Cada una tiene un altar y un cofre como el de las otras ruinas.
+- Son una estructura del juego: `/locate structure moonlight_cielo:ruinas_celestiales` las encuentra, y `/moonlight santuario altar` lleva a la más cercana.
+- **En un mundo que ya existe solo aparecen en zonas del Mar que nadie haya visitado.**
+- La forma cambia un poco en cada una: columnas, piso y escombros. El altar, el arco y la entrada al sur son siempre iguales.
+- Usan los mismos materiales de `PaletaSantuario`. Cuando lleguen los bloques definitivos, las ruinas que ya existan se quedan con los de ahora.
 
 ### Lo que protege la estructura
 
@@ -399,6 +414,7 @@ Solo operadores.
 
 | `/moonlight santuario …` | Qué hace |
 | --- | --- |
+| `altar` | Lleva a las ruinas más cercanas del Mar de la Luna |
 | `estado` | En qué va, cuántos participan, cuántos cayeron y cuántas cosas faltan por devolver |
 | `abrir` | Lo abre como si uno estuviera en un altar, sin corona |
 | `entrar` | Entra, si está abierto |
@@ -419,7 +435,7 @@ La lógica no mira nada de esto. Se puede reemplazar entero sin tocar las reglas
 | --- | --- | --- |
 | Bloques de la estructura | `PaletaSantuario.de(que, giro)` | Cada material del plano devuelve un bloque. Al abrir, los santuarios que ya existan se cambian solos |
 | Forma de pilares, trono, obeliscos y ruinas | `PlanoSantuario` | Se propone y lo revisa Claude Code: las pruebas exigen las medidas y el espacio libre para pelear |
-| Cielo, luna, estrellas y nubes | `CieloSantuario` | Se reemplaza la clase. La altura de las nubes es el primer número del constructor |
+| Cielo, luna, estrellas y nubes | `CieloSantuario`, `Orbitas` | **Integrado.** La altura de las nubes es el primer número del constructor |
 | Luz y color de la niebla | En `herramientas/recursos.py`, `dimension_type` y `biome` de `santuario_lunar` | Mandar los números; los pone Claude Code |
 | Partículas, sonidos y letreros | `Escena` | Un método por momento, abajo |
 | Altar | Modelos `altar_celestial` y `altar_celestial_abierto` | Un bloque, con el estado `abierto=true/false`. Adentro siempre está en `false` |
@@ -436,22 +452,23 @@ La lógica no mira nada de esto. Se puede reemplazar entero sin tocar las reglas
 | `vence`, `derrota` | Termina la pelea |
 | `seCierra`, `devuelve` | Se cierra; llegan cosas al altar |
 
-**Hoy todo es provisorio:** cuarzo, oro y luces del juego; cascos del juego como íconos de las coronas; la luna del Mar de la Luna. No se agregó ninguna textura ni sonido.
+**Hoy todo es provisorio:** cuarzo, oro y luces del juego; cascos del juego como íconos de las coronas. El cielo ya es definitivo.
 
 **Texturas que harían falta:** mármol liso, mármol pulido, ladrillo, columna, mármol tallado, detalle dorado, luz de piso, cara de obelisco apagada y encendida, y roca de las ruinas;
-16 × 16. Más el altar, las dos coronas y el cielo. Los bloques nuevos los registra Claude Code cuando lleguen: basta decir qué material reemplaza cada uno.
+16 × 16. Más el altar y las dos coronas. Los bloques nuevos los registra Claude Code cuando lleguen: basta decir qué material reemplaza cada uno.
 
 ## 17. Pruebas del hito 2
 
 | Dónde | Qué se comprobó |
 | --- | --- |
 | Sin Minecraft | Las medidas pedidas, el piso sin hoyos, que nada estorbe donde se pelea y que las ruinas no toquen la arena |
-| Las 18 de antes | Pasan todas. Solo subió el número de recetas, de 51 a 53 |
+| Las 18 de antes | Pasan todas. Solo subió el número de recetas, de 51 a 52 |
+| Anillos del cielo | `PruebaOrbitas`, de ChatGPT: 9600 instantes, en cada subida |
 | Un servidor de verdad con personas simuladas | `herramientas/probar_santuario.sh`, en cada subida |
 | Capturas | Rama `vistas`, con `[solo santuario]` en el mensaje |
 
-La prueba del servidor **crea el mundo con la beta 15 publicada** y lo abre con esta versión. Pasa por: despertar la corona, abrir, entrar, romper y poner de varias formas, una explosión,
-caerse, invocar, morir, recibir las cosas, no poder volver, desconectarse y volver, ganar, salir, que se cierre solo, perder todos, y cortar el servidor a media pelea. Después lo abre de nuevo y revisa que
+La prueba del servidor **crea el mundo con la beta 15 publicada** y lo abre con esta versión. Pasa por: encontrar las ruinas, despertar la corona, abrir, entrar, romper y poner de varias formas, una explosión,
+caerse, invocar, morir, recibir las cosas, no poder volver, desconectarse y volver a tiempo, no volver a tiempo, volver después de la victoria, ganar, salir, que se cierre solo, perder todos, y cortar el servidor a media pelea. Después lo abre de nuevo y revisa que
 la gente, sus cosas y las victorias estén donde corresponde.
 
 El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso esta va aparte.
@@ -462,3 +479,24 @@ El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso
 - **Si el servidor se corta de golpe** justo después de una muerte, sin alcanzar a guardar, esa persona podría quedar con sus cosas y además tenerlas en el altar. Al cerrarlo normal no pasa.
 - **Los premios** no existen todavía. Las victorias se cuentan desde ya, así que quien gane ahora queda anotado.
 - **Aelyra sigue teniendo un solo ataque:** en una arena de este tamaño la pelea se siente vacía hasta el hito 3.
+
+## 19. Propuesta para el hito 5: las gemas se apagan
+
+**No está programado.** Es la idea de ChatGPT, anotada para cuando llegue ese hito.
+
+Durante el eclipse las gemas se apagan una por una. Quedan quince apagadas y una sola encendida: la fucsia, **Regreso**, la promesa de Vaelkor. En ese momento grita «ARISE» y vuelve.
+
+| Tema | Propuesta |
+| --- | --- |
+| Orden | Fijo, para que se aprenda. Sugiero que la penúltima sea la esmeralda, **Esperanza**: en el relato es lo último que nombra Aelyra antes de que él prometa volver |
+| Qué viaja por la red | Nada nuevo: cuántas van apagadas sale del tick en que empezó la acción, como todo lo demás (sección 6). Quien se reconecta las ve bien |
+| Dibujo | `Orbitas.dibujar` recibiría el brillo de cada gema, de 0 a 1. El número de la gema (0 a 15) ya la acompaña en toda su vuelta. Regreso es la 15 |
+| Apagada | Se ve la montura de oro con la piedra oscura, sin destello. No desaparece: así se nota cuántas faltan |
+| Si se pierde o se cierra el santuario | Vuelven a encenderse todas |
+
+**Lo que hay que resolver antes:**
+
+- Regreso pasa detrás de la Luna cerca del 16 % del tiempo, y según dónde se esté la tapan el trono o un pilar. En el momento del ARISE hay que asegurar que se vea: por ejemplo, llevarla despacio al frente mientras se apagan las otras.
+- Apagar gemas no puede ser el único aviso de un ataque: quien pelea mira a Aelyra y no el cielo. Es ambiente; el aviso va en el piso o con sonido.
+- Con shaders que cambian el cielo podrían no verse. La mecánica no puede depender de contarlas.
+- Hay colores parecidos entre sí, como índigo y ciruela. Si alguna vez hay que distinguirlos para jugar, hace falta algo más que el color.

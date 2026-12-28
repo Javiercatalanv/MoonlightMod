@@ -105,15 +105,16 @@ public final class CieloSantuario extends DimensionSpecialEffects {
     }
 
     private static void luna(Matrix4f matriz) {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        // No el que además lleva color: ese descarta lo que tenga menos de 10 % de opacidad y cortaba el halo con un borde duro.
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, LUNA);
-        var disco = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        var disco = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         for (int i = 0; i < 4; ++i) {
             float u = i == 1 || i == 2 ? 1 : 0, v = i < 2 ? 0 : 1;
             float y = (1 - 2*v) * Orbitas.LADO;
             disco.addVertex(matriz, (2*u - 1) * Orbitas.LADO,
                 (float)(100 * Orbitas.SEN + y * Orbitas.COS), (float)(-100 * Orbitas.COS + y * Orbitas.SEN))
-                .setUv(u,v).setColor(1F,1F,1F,1F);
+                .setUv(u,v);
         }
         BufferUploader.drawWithShader(disco.buildOrThrow());
     }
