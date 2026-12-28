@@ -150,6 +150,48 @@ public final class AelyraPrueba {
         }).thenSucceed();
     }
 
+    /** La arena se arma sola, no deja salir, devuelve a cada uno a su lugar con sus cosas y no deja rastro. */
+    @GameTest(template = "vacio", batch = "aelyra_arena", timeoutTicks = 30_000)
+    public static void laArenaDeAelyraNoDejaRastro(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var casa = piso(ayuda, true);
+        var centro = casa.above(60);
+        var una = persona(ayuda, Vec3.atBottomCenterOf(casa));
+        var otra = persona(ayuda, Vec3.atBottomCenterOf(casa).add(3, 0, 0));
+        var pelea = new Encuentro[1];
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(una.tickCount > 70 && otra.tickCount > 70, "todavía no llegan")).thenExecute(() -> {
+            // Con algo ajeno en el lugar no toca nada.
+            var ajeno = centro.offset(12, 3, -7);
+            mundo.setBlockAndUpdate(ajeno, Blocks.OAK_PLANKS.defaultBlockState());
+            ayuda.assertTrue(Encuentro.enArena(mundo, centro, List.of(una, otra)) == null && mundo.isEmptyBlock(centro.below()), "se armó encima de algo");
+            ayuda.assertTrue(mundo.getBlockState(ajeno).is(Blocks.OAK_PLANKS), "rompió lo que había");
+            mundo.setBlockAndUpdate(ajeno, Blocks.AIR.defaultBlockState());
+            pelea[0] = Encuentro.enArena(mundo, centro, List.of(una, otra));
+            ayuda.assertTrue(pelea[0] != null && pelea[0].presentes().size() == 2, "no empezó con las dos");
+            for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) {
+                var donde = centro.offset(x, 0, z);
+                ayuda.assertTrue(mundo.isEmptyBlock(donde) && mundo.getBlockState(donde.below()).isFaceSturdy(mundo, donde.below(), net.minecraft.core.Direction.UP), "el piso no está parejo en " + x + ", " + z);
+            }
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
+            una.teleportTo(mundo, centro.getX() + 36, centro.getY(), centro.getZ(), 0, 0);
+            otra.teleportTo(mundo, centro.getX() + 5, centro.getY() - 12, centro.getZ() + 5, 0, 0);
+        }).thenIdle(3).thenExecute(() -> {
+            ayuda.assertTrue(Math.abs(una.getX() - centro.getX()) < 30 && una.getY() == centro.getY(), "se salió, y quedó en " + una.position().subtract(Vec3.atLowerCornerOf(centro)));
+            ayuda.assertTrue(otra.getY() == centro.getY(), "se cayó, y quedó en " + otra.position().subtract(Vec3.atLowerCornerOf(centro)));
+            mundo.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(mundo, centro.getX() + 2, centro.getY() + 0.5, centro.getZ(), new net.minecraft.world.item.ItemStack(Blocks.DIAMOND_BLOCK, 7)));
+            pelea[0].jefa().kill();
+        }).thenWaitUntil(() -> ayuda.assertTrue(Encuentro.actual() == null, "la arena sigue abierta")).thenExecute(() -> {
+            ayuda.assertTrue(una.position().distanceTo(Vec3.atBottomCenterOf(casa)) < 0.1 && otra.position().distanceTo(Vec3.atBottomCenterOf(casa).add(3, 0, 0)) < 0.1, "no volvieron a su lugar");
+            for (var donde : BlockPos.betweenClosed(centro.offset(-32, -6, -32), centro.offset(32, 21, 32))) ayuda.assertTrue(mundo.isEmptyBlock(donde), "quedó " + mundo.getBlockState(donde));
+            var cosas = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(casa).inflate(6), o -> o.getItem().is(Blocks.DIAMOND_BLOCK.asItem()));
+            int cuantos = cosas.stream().mapToInt(o -> o.getItem().getCount()).sum() + una.getInventory().countItem(Blocks.DIAMOND_BLOCK.asItem()) + otra.getInventory().countItem(Blocks.DIAMOND_BLOCK.asItem());
+            ayuda.assertTrue(cuantos == 7, "de 7 objetos botados llegaron " + cuantos);
+            cosas.forEach(net.minecraft.world.entity.Entity::discard);
+            sacar(ayuda, una, otra);
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
     @GameTest(template = "vacio")
     public static void elEstadoDeAelyraViajaEntero(GameTestHelper ayuda) {
         var estado = new EstadoCelestial(300, 3, Accion.TAJO_CRECIENTE, 123_456_789_012L, new Vec3(-2048.25, 180, 7.5), -91.5F, -77, List.of(4, 900));

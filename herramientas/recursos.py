@@ -446,6 +446,7 @@ T = {
     "mensaje.moonlight_cielo.aelyra_se_va": ("Aelyra se desvanece", "Aelyra fades away"),
     "mensaje.moonlight_cielo.aelyra_ya_esta": ("Ya hay una pelea con Aelyra. Termínala con /moonlight aelyra fin", "There is already a fight with Aelyra. End it with /moonlight aelyra fin"),
     "mensaje.moonlight_cielo.aelyra_no_esta": ("No hay ninguna pelea con Aelyra. Empieza con /moonlight aelyra probar", "There is no fight with Aelyra. Start one with /moonlight aelyra probar"),
+    "mensaje.moonlight_cielo.aelyra_arena_ocupada": ("No se pudo armar la arena: hay algo construido en ese lugar, o el mundo está en pacífico", "Could not build the arena: something is already there, or the world is on Peaceful"),
     "mensaje.moonlight_cielo.aelyra_no_cabe": ("Aquí no puede aparecer: busca un lugar abierto y parejo, y que no esté en pacífico", "She cannot appear here: find open, level ground, and not on Peaceful"),
     "entity.moonlight_cielo.eclipse": ("El Eclipse", "The Eclipse"),
     "entity.moonlight_cielo.eclipse_sol": ("El Sol del Eclipse", "The Eclipse's Sun"),

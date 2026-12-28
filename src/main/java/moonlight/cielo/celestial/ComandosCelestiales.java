@@ -4,11 +4,16 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.mar.Mar;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 /** `/moonlight aelyra`: para probar la pelea. Solo administradores. */
 public final class ComandosCelestiales {
@@ -16,7 +21,9 @@ public final class ComandosCelestiales {
 
     public static LiteralArgumentBuilder<CommandSourceStack> rama() {
         return Commands.literal("aelyra").requires(quien -> quien.hasPermission(2))
-            .then(Commands.literal("probar").executes(contexto -> {
+            .then(Commands.literal("probar").executes(contexto -> probar(contexto, List.of(contexto.getSource().getPlayerOrException())))
+                .then(Commands.argument("jugadores", EntityArgument.players()).executes(contexto -> probar(contexto, EntityArgument.getPlayers(contexto, "jugadores")))))
+            .then(Commands.literal("aqui").executes(contexto -> {
                 var jugador = contexto.getSource().getPlayerOrException();
                 if (Encuentro.actual() != null) return falla(contexto, "aelyra_ya_esta");
                 var donde = Encuentro.lugar(jugador);
@@ -30,6 +37,13 @@ public final class ComandosCelestiales {
             .then(Commands.literal("vida").then(Commands.argument("puntos", FloatArgumentType.floatArg(1, 100_000)).executes(contexto ->
                 con(contexto, pelea -> pelea.vida(FloatArgumentType.getFloat(contexto, "puntos"))))))
             .then(Commands.literal("fin").executes(contexto -> con(contexto, Encuentro::terminar)));
+    }
+
+    private static int probar(CommandContext<CommandSourceStack> contexto, Collection<ServerPlayer> personas) {
+        var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);
+        if (Encuentro.actual() != null) return falla(contexto, "aelyra_ya_esta");
+        if (mar == null || Encuentro.enArena(mar, ArenaTemporal.LUGAR, personas) == null) return falla(contexto, "aelyra_arena_ocupada");
+        return personas.size();
     }
 
     private static int con(CommandContext<CommandSourceStack> contexto, Consumer<Encuentro> hacer) {

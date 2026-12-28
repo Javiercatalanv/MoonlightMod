@@ -95,6 +95,7 @@
   "mensaje.moonlight_cielo.aelyra_se_va": "Aelyra se desvanece",
   "mensaje.moonlight_cielo.aelyra_ya_esta": "Ya hay una pelea con Aelyra. Termínala con /moonlight aelyra fin",
   "mensaje.moonlight_cielo.aelyra_no_esta": "No hay ninguna pelea con Aelyra. Empieza con /moonlight aelyra probar",
+  "mensaje.moonlight_cielo.aelyra_arena_ocupada": "No se pudo armar la arena: hay algo construido en ese lugar, o el mundo está en pacífico",
   "mensaje.moonlight_cielo.aelyra_no_cabe": "Aquí no puede aparecer: busca un lugar abierto y parejo, y que no esté en pacífico",
   "entity.moonlight_cielo.eclipse": "El Eclipse",
   "entity.moonlight_cielo.eclipse_sol": "El Sol del Eclipse",

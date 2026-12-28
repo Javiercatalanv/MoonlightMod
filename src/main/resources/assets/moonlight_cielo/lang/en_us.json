@@ -95,6 +95,7 @@
   "mensaje.moonlight_cielo.aelyra_se_va": "Aelyra fades away",
   "mensaje.moonlight_cielo.aelyra_ya_esta": "There is already a fight with Aelyra. End it with /moonlight aelyra fin",
   "mensaje.moonlight_cielo.aelyra_no_esta": "There is no fight with Aelyra. Start one with /moonlight aelyra probar",
+  "mensaje.moonlight_cielo.aelyra_arena_ocupada": "Could not build the arena: something is already there, or the world is on Peaceful",
   "mensaje.moonlight_cielo.aelyra_no_cabe": "She cannot appear here: find open, level ground, and not on Peaceful",
   "entity.moonlight_cielo.eclipse": "The Eclipse",
   "entity.moonlight_cielo.eclipse_sol": "The Eclipse's Sun",

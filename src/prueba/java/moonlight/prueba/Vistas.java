@@ -870,7 +870,7 @@ public final class Vistas {
             for (var donde : BlockPos.betweenClosed(base.offset(-24, -1, -24), base.offset(24, -1, 24))) mundo.setBlock(donde, Mar.LADRILLO.get().defaultBlockState(), 2);
         }, 20);
         mirar(0, 0, -18, 0, 0);
-        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2), "moonlight aelyra probar"), 25);
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2), "moonlight aelyra aqui"), 25);
         foto("90_aelyra");
         for (int vez = 0; vez < 2; vez++) {
             String como = vez == 0 ? "91_frente_" : "92_arriba_";
@@ -894,6 +894,23 @@ public final class Vistas {
         foto("93_cambia_de_fase");
         servidor((mundo, jugador) -> orden("moonlight aelyra fin"), 20);
         foto("94_se_fue");
+        // La arena temporal, y de vuelta.
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2), "moonlight aelyra probar"), 90);
+        foto("95_arena_llegada");
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+        }, 0);
+        fotoTajo(20, "96_arena_tajo");
+        servidor((mundo, jugador) -> {
+            jugador.getAbilities().flying = true;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(jugador.serverLevel(), 2048.5, 198, 2020.5, 0, 38);
+        }, 40);
+        foto("97_arena_desde_arriba");
+        servidor((mundo, jugador) -> orden("moonlight aelyra fin"), 60);
+        cliente(() -> System.out.println("ARENA de vuelta en " + juego.level.dimension().location() + " " + juego.player.position().subtract(Vec3.atLowerCornerOf(base))), 0);
+        foto("98_de_vuelta");
         servidor((mundo, jugador) -> {
             for (var donde : BlockPos.betweenClosed(base.offset(-24, -1, -24), base.offset(24, 0, 24))) {
                 mundo.setBlock(donde, (donde.getY() < base.getY() ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), 2);
