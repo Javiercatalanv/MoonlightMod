@@ -185,6 +185,8 @@ public final class MoonLightPrueba {
         ayuda.assertTrue(medusas.size() == 3, "nacieron " + medusas.size() + " medusas, y el máximo es 3");
         var sombra = Criaturas.SOMBRA.get().create(mundo);
         sombra.moveTo(centro.getX() + 3, centro.getY(), centro.getZ() + 3, 0, 0);
+        // Quieta: si pasea se cae de la piedra y puede terminar en un trozo que no avanza.
+        sombra.setNoAi(true);
         mundo.addFreshEntity(sombra);
         ayuda.runAfterDelay(60, () -> {
             ayuda.assertTrue(medusas.stream().allMatch(m -> m.isAlive() && m.getY() > centro.getY() - 1), "una medusa se cayó");

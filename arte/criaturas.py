@@ -114,7 +114,7 @@ def lunar(cara, x, y, w, h):
 astro(negro, "nsrV", "wsrV", (16, 4, 3)).save(T / "eclipse.png")
 im = astro(dorado, "nyOn", "wyoO", (14, 8, 2))
 def luz(cara, x, y, w, h): return ("w" if (x + y) % 5 == 0 else "s" if y % 3 else "y"), 255
-caja(im, 100, 40, 3, 8, 3, luz); caja(im, 116, 40, 2, 14, 2, luz)
+caja(im, 100, 40, 3, 5, 3, luz); caja(im, 116, 40, 1, 9, 1, luz)
 im.save(T / "eclipse_sol.png")
 astro(lunar, "nwam", "whcb", (18, 1.5, 1)).save(T / "eclipse_luna.png")
 

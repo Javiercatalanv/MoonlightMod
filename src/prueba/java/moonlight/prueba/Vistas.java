@@ -573,9 +573,9 @@ public final class Vistas {
         enMar(0, 64.1, 34, 0, -14, "20c_eclipse_partido");
         servidor((mundo, jugador) -> Islas.faroles(jugador.serverLevel(), Islas.ALTAR, true), 90);
         foto("20d_partido_debil");
-        servidor((mundo, jugador) -> Eclipse.adelantar(jugador.serverLevel(), Islas.ALTAR, 2), 60);
+        servidor((mundo, jugador) -> Eclipse.adelantar(jugador.serverLevel(), Islas.ALTAR, 2), 30);
         // Sol y luna, hasta pillar cada ataque propio.
-        for (int n = 0; n < 12; n++) {
+        for (int n = 0; n < 16; n++) {
             servidor((mundo, jugador) -> {
                 for (var e : jugador.serverLevel().getEntitiesOfClass(Eclipse.class, new net.minecraft.world.phys.AABB(Islas.ALTAR).inflate(64))) {
                     System.out.println("ASTRO " + e.forma() + " ataque " + e.ataque());

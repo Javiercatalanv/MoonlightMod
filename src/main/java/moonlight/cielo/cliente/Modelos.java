@@ -103,14 +103,14 @@ final class Modelos {
         // Las esquirlas del sol, tres por lado y de arriba abajo. Van donde las pone AtaqueAstro.
         for (int n = 0; n < AtaqueAstro.ESQUIRLAS; n++) {
             float porte = 16 / PORTE_ASTRO;
-            centro.addOrReplaceChild("esquirla" + n, esquirla(), PartPose.offset((float) AtaqueAstro.AL_LADO * porte * (n % 2 == 0 ? -1 : 1),
+            centro.addOrReplaceChild("esquirla" + n, esquirla(), PartPose.offset((float) AtaqueAstro.alLado(n / 2) * porte * (n % 2 == 0 ? -1 : 1),
                 (float) AtaqueAstro.ENTRE_FILAS * porte * (n / 2 - 1), 0));
         }
         return LayerDefinition.create(malla, 256, 128);
     }
 
     private static CubeListBuilder esquirla() {
-        return CubeListBuilder.create().texOffs(100, 40).addBox(-1.5F, -4, -1.5F, 3, 8, 3).texOffs(116, 40).addBox(-1, -7, -1, 2, 14, 2);
+        return CubeListBuilder.create().texOffs(100, 40).addBox(-1.5F, -2.5F, -1.5F, 3, 5, 3).texOffs(116, 40).addBox(-0.5F, -4.5F, -0.5F, 1, 9, 1);
     }
 
     private static LayerDefinition esquirlaSola() {
@@ -318,7 +318,8 @@ final class Modelos {
             if (rumbo.lengthSqr() > 0.0001) pose.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) rumbo.x, (float) rumbo.y, (float) rumbo.z));
             pose.mulPose(Axis.YP.rotation((quien.tickCount + parcial) * 0.5F));
             pose.scale(PORTE_ASTRO, PORTE_ASTRO, PORTE_ASTRO);
-            esquirla.render(pose, pinceles.getBuffer(RenderType.entityTranslucentEmissive(TEXTURA_SOL)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            // Es pura luz: sin sombras en sus caras.
+            esquirla.render(pose, pinceles.getBuffer(RenderType.eyes(TEXTURA_SOL)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             pose.popPose();
             super.render(quien, giro, parcial, pose, pinceles, luz);
         }

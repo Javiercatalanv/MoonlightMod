@@ -20,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
 public final class AtaqueAstro {
     public static final int ESQUIRLAS = 6;
     /** Dónde van las esquirlas, contado desde el centro del sol, en bloques. */
-    public static final double AL_LADO = 3.2, ENTRE_FILAS = 1.5;
+    public static final double ENTRE_FILAS = 1.6;
+    private static final double[] AL_LADO = {2.9, 3.5, 2.9};
     public static final int CARGA = 1, DISPARA = 2;
     public static final int DURA_CARGA = 28, DURA_RAYO = 10;
     private static final int FORMA_ESQUIRLAS = 28, ENTRE_PARES = 13, DESCANSO = 120;
@@ -30,7 +31,7 @@ public final class AtaqueAstro {
 
     private final Eclipse astro;
     private final Set<ServerPlayer> golpeados = new HashSet<>();
-    private int reloj = 50;
+    private int reloj = -1;
     private ServerPlayer presa;
     private Vec3 fin = Vec3.ZERO;
 
@@ -38,11 +39,20 @@ public final class AtaqueAstro {
         this.astro = astro;
     }
 
+    /** Cuánto se aparta del centro cada fila: forman un arco. */
+    public static double alLado(int fila) {
+        return AL_LADO[fila];
+    }
+
+    /** La luna parte después, para que no ataquen siempre a la vez. */
+    private int inicio() {
+        return astro.forma() == Eclipse.LUNA ? 125 : 45;
+    }
+
     /** Lo que estuviera preparando se pierde. */
     void cortar() {
-        if (astro.ataque() == 0) return;
         astro.ataque(0);
-        reloj = DESCANSO / 2;
+        reloj = inicio();
     }
 
     void tick(ServerLevel mundo, List<ServerPlayer> personas) {
@@ -83,7 +93,7 @@ public final class AtaqueAstro {
 
     private Vec3 lugar(int fila, int lado) {
         var derecha = Vec3.directionFromRotation(0, astro.yBodyRot + 90);
-        return astro.centro().add(derecha.scale(lado * AL_LADO)).add(0, (1 - fila) * ENTRE_FILAS, 0);
+        return astro.centro().add(derecha.scale(lado * alLado(fila))).add(0, (1 - fila) * ENTRE_FILAS, 0);
     }
 
     private void tirar(ServerLevel mundo, Vec3 desde) {

@@ -36,7 +36,7 @@ public final class EsquirlaLuz extends Projectile {
         setPos(position().add(paso));
         ProjectileUtil.rotateTowardsMovement(this, 1);
         if (level().isClientSide) {
-            level().addParticle(ParticleTypes.END_ROD, getX() - paso.x * 0.5, getY() + getBbHeight() / 2 - paso.y * 0.5, getZ() - paso.z * 0.5, 0, 0, 0);
+            level().addParticle(ParticleTypes.WAX_ON, getX() - paso.x * 0.5, getY() + getBbHeight() / 2 - paso.y * 0.5, getZ() - paso.z * 0.5, 0, 0, 0);
         } else if (tickCount > VIDA) {
             discard();
         }
@@ -57,7 +57,7 @@ public final class EsquirlaLuz extends Projectile {
     protected void onHit(HitResult choque) {
         super.onHit(choque);
         if (!(level() instanceof ServerLevel mundo)) return;
-        mundo.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 14, 0.1, 0.1, 0.1, 0.08);
+        mundo.sendParticles(ParticleTypes.WAX_ON, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 4);
         playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.5F, 1.4F);
         discard();
     }
