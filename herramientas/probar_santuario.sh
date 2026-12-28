@@ -26,9 +26,22 @@ grep -q 'All dimensions are saved' "$juego/logs/latest.log" || { echo 'SANTUARIO
 git worktree remove --force /tmp/moonlight_viejo
 
 # 1 y 2: el ciclo completo y un cierre a media pelea. 3 y 4: un corte de golpe. 5: ocho personas haciendo cualquier cosa.
+servidor() { for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$juego" ] && echo $p; done; true; }
 for vuelta in 1 2 3 4 5; do
     echo "== vuelta $vuelta"
-    MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 || true
+    MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 &
+    corre=$!
+    termino=0
+    while kill -0 $corre 2>/dev/null; do
+        sleep 1
+        # Al terminar la vuelta tiene un minuto para cerrarse: si no, se mira dónde quedó detenido.
+        grep -qE "SANTUARIO (vuelta $vuelta completa|failed at)" /tmp/santuario.txt && termino=$((termino + 1))
+        if [ $termino -eq 60 ]; then
+            for p in $(servidor); do jstack $p | grep -A45 '"Server thread"'; kill -9 $p; done
+            echo "SANTUARIO failed at el cierre del servidor en la vuelta $vuelta"
+            exit 1
+        fi
+    done
     grep 'SANTUARIO' /tmp/santuario.txt || true
     grep -q "SANTUARIO vuelta $vuelta completa" /tmp/santuario.txt || { echo "SANTUARIO failed at la vuelta $vuelta"; tail -120 /tmp/santuario.txt; exit 1; }
 done
