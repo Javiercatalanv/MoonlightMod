@@ -433,8 +433,8 @@ public final class SantuarioPrueba {
             ana = renacer(ana);
             beto = renacer(beto);
         });
-        paso("la corona de quien perdió está en el altar", () -> enAltar(Celestial.CORONA.get(), ana) == 1, () -> {
-            que(enAltar(Items.TRIDENT, ana) + enAltar(Items.TRIDENT, null) == 1, "y su tridente también");
+        paso("la corona y el tridente de quien perdió están en el altar", () -> enAltar(Celestial.CORONA.get(), ana) == 1
+            && enAltar(Items.TRIDENT, ana) + enAltar(Items.TRIDENT, null) == 1, () -> {
             limpiarAltar();
             enMano(ana, Celestial.CORONA.get());
             tocar(ana, altar);
