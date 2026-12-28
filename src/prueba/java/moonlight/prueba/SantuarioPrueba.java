@@ -303,8 +303,8 @@ public final class SantuarioPrueba {
                 ana.gameMode.useItem(ana, santuario, ana.getMainHandItem(), InteractionHand.MAIN_HAND);
             }
             ana.getInventory().setItem(0, tenia);
-            ana.setGameMode(GameType.SURVIVAL);
             santuario.explode(null, piso.getX(), piso.getY() + 1.5, piso.getZ(), 6, Level.ExplosionInteraction.TNT);
+            ana.setGameMode(GameType.SURVIVAL);
             que(orden("moonlight santuario construir") == 0, "sigue intacto");
             que(santuario.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Boat.class, new AABB(Santuario.CENTRO).inflate(60)).isEmpty(), "no se ponen botes");
         });
