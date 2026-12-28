@@ -4,6 +4,7 @@ import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -82,10 +83,10 @@ final class Proteccion {
         if (cuida(evento.getLevel())) evento.setUseItem(TriState.FALSE);
     }
 
-    /** Los baldes no pasan por el evento de arriba. */
+    /** Los baldes y los botes no pasan por el evento de arriba. Un bote, además, puede atrapar a quien lo toque. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void vacia(PlayerInteractEvent.RightClickItem evento) {
-        if (evento.getItemStack().getItem() instanceof BucketItem) cancelar(evento.getLevel(), evento);
+        if (evento.getItemStack().getItem() instanceof BucketItem || evento.getItemStack().getItem() instanceof BoatItem) cancelar(evento.getLevel(), evento);
     }
 
     /** Las explosiones hieren igual, pero no rompen. */

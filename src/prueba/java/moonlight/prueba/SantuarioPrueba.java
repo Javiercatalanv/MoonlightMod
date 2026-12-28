@@ -15,6 +15,7 @@ import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import moonlight.cielo.celestial.Ruinas;
 import moonlight.cielo.celestial.Santuario;
+import moonlight.cielo.libro.Libro;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
@@ -82,11 +83,41 @@ public final class SantuarioPrueba {
         System.out.println("SANTUARIO altar en " + altar);
         // El tiempo del juego corre tan rápido como pueda el servidor.
         orden("tick sprint 1000000");
-        if ("2".equals(System.getenv("MOONLIGHT_VUELTA"))) segunda();
-        else primera();
+        switch (String.valueOf(System.getenv("MOONLIGHT_VUELTA"))) {
+            case "2" -> segunda();
+            case "3" -> tercera();
+            case "4" -> cuarta();
+            case "5" -> alAzar();
+            default -> primera();
+        }
+    }
+
+    /** Lo que tardó cada tick, según lo que pasaba. Con el tiempo acelerado, de un tick al otro no hay espera. */
+    private final java.util.Map<Estado, long[]> medidas = new java.util.EnumMap<>(Estado.class);
+    private long tickDesde;
+
+    private void medir() {
+        long ahora = System.nanoTime(), tardo = (ahora - tickDesde) / 1000;
+        if (tickDesde != 0) {
+            var m = medidas.computeIfAbsent(Acceso.estado(servidor), k -> new long[3]);
+            m[0]++;
+            m[1] += tardo;
+            m[2] = Math.max(m[2], tardo);
+        }
+        tickDesde = ahora;
+    }
+
+    private void decirMedidas() {
+        medidas.forEach((estado, m) -> System.out.println("SANTUARIO medida: " + estado + ", " + m[0] + " ticks, promedio "
+            + m[1] / m[0] + " us, el peor " + m[2] / 1000 + " ms"));
     }
 
     private void avanzar() {
+        medir();
+        if (azar != null) {
+            unTickAlAzar();
+            return;
+        }
         var paso = pasos.peek();
         if (paso == null) return;
         try {
@@ -248,6 +279,7 @@ public final class SantuarioPrueba {
             que(ana.getMainHandItem().is(Celestial.CORONA.get()), "la corona no se gasta");
             tocar(beto, altar);
             que(!adentro(beto), "nadie entra mientras se arma");
+            que(!beto.getData(Libro.SANTUARIO), "todavía no conoce el santuario");
         });
         paso("queda abierto y completo", () -> es(Estado.ABIERTO), () -> {
             que(mar.getBlockState(altar).getValue(AltarCelestialBloque.ABIERTO), "el altar se ve abierto");
@@ -257,6 +289,7 @@ public final class SantuarioPrueba {
             ana.setGameMode(GameType.SURVIVAL);
             que(mar.getBlockState(altar).is(Celestial.ALTAR.get()), "el altar abierto no se rompe");
             entran(ana, beto, caro);
+            que(beto.getData(Libro.SANTUARIO), "al entrar se abre el capítulo de las gemas");
         });
         despues("nadie puede modificarlo", 5, () -> {
             var piso = Santuario.CENTRO.below().east(8);
@@ -264,7 +297,7 @@ public final class SantuarioPrueba {
             llevar(ana, santuario, Vec3.atBottomCenterOf(piso.above(1).east()));
             ana.gameMode.destroyBlock(piso);
             var tenia = ana.getMainHandItem();
-            for (var que : List.of(Items.STONE, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.END_CRYSTAL)) {
+            for (var que : List.of(Items.STONE, Items.WATER_BUCKET, Items.FLINT_AND_STEEL, Items.END_CRYSTAL, Items.OAK_BOAT)) {
                 enMano(ana, que);
                 tocar(ana, piso);
                 ana.gameMode.useItem(ana, santuario, ana.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -273,6 +306,7 @@ public final class SantuarioPrueba {
             ana.setGameMode(GameType.SURVIVAL);
             santuario.explode(null, piso.getX(), piso.getY() + 1.5, piso.getZ(), 6, Level.ExplosionInteraction.TNT);
             que(orden("moonlight santuario construir") == 0, "sigue intacto");
+            que(santuario.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Boat.class, new AABB(Santuario.CENTRO).inflate(60)).isEmpty(), "no se ponen botes");
         });
         paso("quien se cae vuelve arriba", () -> true, () -> {
             for (var quien : List.of(ana, beto, caro)) quien.setHealth(20);
@@ -302,6 +336,7 @@ public final class SantuarioPrueba {
         });
         paso("sus cosas llegan al altar", () -> enAltar(Items.DIAMOND, beto) == 7, () -> {
             beto = renacer(beto);
+            que(beto.getData(Libro.SANTUARIO), "morir no cierra el capítulo");
             tocar(beto, altar);
             que(!adentro(beto), "quien cayó no vuelve a esta pelea");
             limpiarAltar();
@@ -383,15 +418,23 @@ public final class SantuarioPrueba {
             que(es(Estado.PELEA), "otra pelea");
         });
         despues("mueren todos", 80, () -> {
+            var tridente = new net.minecraft.world.entity.projectile.ThrownTrident(santuario, ana, new ItemStack(Items.TRIDENT));
+            tridente.setPos(8.5, Santuario.CENTRO.getY() + 0.5, 8.5);
+            santuario.addFreshEntity(tridente);
+            var jefa = Encuentro.actual().jefa();
+            var bote = new net.minecraft.world.entity.vehicle.Boat(santuario, jefa.getX(), jefa.getY(), jefa.getZ());
+            que(!jefa.startRiding(bote, true) || !jefa.isPassenger(), "no se la puede subir a un bote");
             for (var quien : List.of(ana, beto)) matar(quien);
         });
         paso("se pierde y se cierra", () -> es(Estado.DORMIDO), () -> {
             que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella se fue");
             que(Acceso.victorias(servidor, ana.getUUID()) == 2, "no cuenta como victoria");
+            que(santuario.getEntitiesOfClass(net.minecraft.world.entity.projectile.ThrownTrident.class, new AABB(Santuario.CENTRO).inflate(60)).isEmpty(), "el tridente no queda adentro");
             ana = renacer(ana);
             beto = renacer(beto);
         });
         paso("la corona de quien perdió está en el altar", () -> enAltar(Celestial.CORONA.get(), ana) == 1, () -> {
+            que(enAltar(Items.TRIDENT, ana) + enAltar(Items.TRIDENT, null) == 1, "y su tridente también");
             limpiarAltar();
             enMano(ana, Celestial.CORONA.get());
             tocar(ana, altar);
@@ -437,8 +480,183 @@ public final class SantuarioPrueba {
             que(orden("moonlight santuario obelisco 3 true") == 1 && Santuario.encendido(santuario, 2) && !Santuario.encendido(santuario, 0), "se enciende un obelisco");
             entran(ana);
             que(orden("moonlight santuario cerrar") == 1 && es(Estado.DORMIDO) && ana.level() == mar, "un administrador lo cierra y devuelve a la gente");
+            decirMedidas();
             System.out.println("SANTUARIO vuelta 2 completa");
             servidor.halt(false);
         });
+    }
+
+    /** El servidor se corta de golpe, sin guardar, justo cuando las cosas de alguien llegan al altar. */
+    private void tercera() {
+        paso("entran dos", () -> true, () -> {
+            ana = persona("Ana");
+            beto = persona("Beto");
+            for (var quien : List.of(ana, beto)) {
+                if (quien.isDeadOrDying()) quien = quien == ana ? (ana = renacer(ana)) : (beto = renacer(beto));
+                alMar(quien);
+            }
+            enMano(ana, Celestial.CORONA.get());
+            tocar(ana, altar);
+        });
+        paso("pelean", () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto);
+            tocar(ana, Santuario.altar());
+            ana.setInvulnerable(true);
+            beto.getInventory().clearContent();
+            beto.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 11));
+            limpiarAltar();
+            servidor.saveEverything(true, true, true);
+            matar(beto);
+        });
+        paso("se corta de golpe", () -> enAltar(Items.DIAMOND, beto) == 11, () -> {
+            System.out.println("SANTUARIO vuelta 3 completa");
+            System.out.flush();
+            Runtime.getRuntime().halt(1);
+        });
+    }
+
+    private void cuarta() {
+        paso("después del corte", () -> es(Estado.DORMIDO), () -> beto = persona("Beto"));
+        paso("sus cosas vuelven a aparecer", () -> enAltar(Items.DIAMOND, beto) > 0, () -> {});
+        despues("una sola vez", 100, () -> {
+            que(enAltar(Items.DIAMOND, beto) == 11, "hay " + enAltar(Items.DIAMOND, beto) + " diamantes de 11");
+            que(beto.getInventory().countItem(Items.DIAMOND) == 0, "y no los lleva también encima");
+            que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella no quedó guardada");
+            limpiarAltar();
+            System.out.println("SANTUARIO vuelta 4 completa");
+            servidor.halt(false);
+        });
+    }
+
+    // ------------------------------------------------------------- al azar
+
+    private static final int CUANTOS = 8, TICKS = 15_000;
+    private static final Estado[] ESTADOS = Estado.values();
+    private java.util.Random azar;
+    private final ServerPlayer[] gente = new ServerPlayer[CUANTOS];
+    private final int[] mal = new int[4];
+    private final int[] visitas = new int[ESTADOS.length];
+    private int llevo, invocadas, vencidas;
+
+    /** Ocho personas haciendo cualquier cosa, en cualquier orden. Cada una lleva una estrella del Nether, que no se puede perder ni repetir. */
+    private void alAzar() {
+        long semilla = System.nanoTime();
+        System.out.println("SANTUARIO semilla " + semilla);
+        azar = new java.util.Random(semilla);
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+        for (int n = 0; n < CUANTOS; n++) {
+            gente[n] = persona("Azar" + n);
+            alMar(gente[n]);
+            gente[n].getInventory().clearContent();
+            enMano(gente[n], Celestial.CORONA.get());
+            gente[n].getInventory().setItem(9, new ItemStack(Items.NETHER_STAR));
+        }
+    }
+
+    private void unTickAlAzar() {
+        try {
+            if (llevo < TICKS) hacerAlgo();
+            else if (llevo == TICKS) terminar();
+            else if (llevo > TICKS + 200) contar();
+            if (llevo++ < TICKS) revisar();
+        } catch (Throwable problema) {
+            System.out.println("SANTUARIO failed at: al azar, tick " + llevo + ": " + problema);
+            problema.printStackTrace(System.out);
+            azar = null;
+            pasos.clear();
+            servidor.halt(false);
+        }
+    }
+
+    private void hacerAlgo() {
+        if (llevo % 4 != 0) return;
+        int n = azar.nextInt(CUANTOS);
+        var quien = gente[n];
+        int dado = azar.nextInt(100);
+        if (quien == null) {
+            if (dado < 25) gente[n] = persona("Azar" + n);
+            return;
+        }
+        quien.hasChangedDimension();
+        if (dado < 6) {
+            servidor.getPlayerList().remove(quien);
+            gente[n] = null;
+        } else if (quien.isDeadOrDying()) {
+            if (dado < 40) {
+                gente[n] = renacer(quien);
+                recoger(gente[n]);
+            }
+        } else if (adentro(quien)) {
+            if (dado < 14) matar(quien);
+            else if (dado < 18) alMar(quien);
+            else if (dado < 24) llevar(quien, santuario, Santuario.centro().add(80, -20, 5));
+            else if (dado < 60) tocar(quien, Santuario.altar());
+        } else {
+            if (dado < 10) matar(quien);
+            else {
+                if (quien.level() != mar || !quien.position().closerThan(Vec3.atCenterOf(altar), 8)) alMar(quien);
+                recoger(quien);
+                tocar(quien, altar);
+            }
+        }
+        var pelea = Encuentro.actual();
+        if (pelea != null && azar.nextInt(120) == 0) pelea.jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+        if (azar.nextInt(700) == 0) orden("moonlight santuario cerrar");
+    }
+
+    /** Como si pasara por encima de lo suyo. Si murió afuera, sus cosas quedaron donde cayó. */
+    private void recoger(ServerPlayer quien) {
+        for (var mundo : List.of(mar, servidor.overworld())) for (var objeto : mundo.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(30))) {
+            objeto.setNoPickUpDelay();
+            objeto.playerTouch(quien);
+        }
+    }
+
+    private void revisar() {
+        var estado = Acceso.estado(servidor);
+        visitas[estado.ordinal()]++;
+        boolean pelea = Encuentro.actual() != null;
+        if (pelea && mal[3] == 0) invocadas++;
+        mal[3] = pelea ? 1 : 0;
+        // Se da un par de ticks: esta revisión puede correr antes que las reglas.
+        boolean sobra = false;
+        for (var quien : santuario.players()) if (quien.isAlive() && estado == Estado.DORMIDO) sobra = true;
+        mal[0] = sobra ? mal[0] + 1 : 0;
+        mal[1] = (estado == Estado.PELEA) != pelea ? mal[1] + 1 : 0;
+        boolean cae = false;
+        for (var quien : santuario.players()) if (quien.isAlive() && quien.getY() < Santuario.CENTRO.getY() - 9) cae = true;
+        mal[2] = cae ? mal[2] + 1 : 0;
+        que(mal[0] < 4, "nadie queda adentro con el santuario dormido");
+        que(mal[1] < 4, "la pelea y el estado dicen lo mismo, y dicen " + estado + " y " + pelea);
+        que(mal[2] < 4, "nadie queda cayendo");
+    }
+
+    private void terminar() {
+        orden("moonlight santuario cerrar");
+        for (int n = 0; n < CUANTOS; n++) if (gente[n] == null) gente[n] = persona("Azar" + n);
+    }
+
+    private void contar() {
+        int total = 0;
+        for (var quien : gente) total += quien.isDeadOrDying() ? 0 : quien.getInventory().countItem(Items.NETHER_STAR);
+        var donde = new StringBuilder();
+        for (var mundo : servidor.getAllLevels()) for (var algo : mundo.getAllEntities()) {
+            if (algo instanceof ItemEntity objeto && objeto.getItem().is(Items.NETHER_STAR)) {
+                total += objeto.getItem().getCount();
+                donde.append(' ').append(mundo.dimension().location()).append(objeto.blockPosition());
+            }
+        }
+        for (var quien : gente) {
+            vencidas = Math.max(vencidas, Acceso.victorias(servidor, quien.getUUID()));
+            que(quien.level() != santuario || quien.isDeadOrDying(), quien.getScoreboardName() + " no quedó adentro");
+        }
+        System.out.println("SANTUARIO al azar: " + invocadas + " peleas, hasta " + vencidas + " victorias por persona, ticks por estado "
+            + java.util.Arrays.toString(visitas) + ", en el suelo" + donde);
+        que(total == CUANTOS, "hay " + total + " estrellas de " + CUANTOS);
+        que(invocadas > 3 && vencidas > 0, "alcanzó a pasar de todo");
+        decirMedidas();
+        System.out.println("SANTUARIO vuelta 5 completa");
+        azar = null;
+        servidor.halt(false);
     }
 }

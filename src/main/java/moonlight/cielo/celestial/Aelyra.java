@@ -252,6 +252,12 @@ public final class Aelyra extends Monster {
         return false;
     }
 
+    /** Nadie la sube a un bote ni a un carro. */
+    @Override
+    protected boolean canRide(net.minecraft.world.entity.Entity vehiculo) {
+        return false;
+    }
+
     /** La dificultad la mira el encuentro, que además limpia lo demás. */
     @Override
     protected boolean shouldDespawnInPeaceful() {

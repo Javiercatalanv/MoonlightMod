@@ -1,12 +1,15 @@
 package moonlight.cielo.celestial;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import moonlight.cielo.celestial.MemoriaCelestial.Pendiente;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.libro.Libro;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -17,19 +20,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -54,6 +64,8 @@ public final class Acceso {
     private static boolean recuperando;
     /** Cuántos ticks lleva afuera cada participante en pie. */
     private static final Map<UUID, Integer> ausentes = new HashMap<>();
+    /** A quienes se les acabó el margen en esta pelea. */
+    private static final Set<UUID> abandonaron = new HashSet<>();
 
     private Acceso() {}
 
@@ -73,7 +85,8 @@ public final class Acceso {
     // ------------------------------------------------------------- tocar un altar
 
     static Component tocar(ServerPlayer quien, BlockPos donde, ItemStack objeto) {
-        if (quien.isSpectator()) return null;
+        // Las máquinas de otros mods tocan bloques con una persona de mentira.
+        if (quien.isSpectator() || quien instanceof FakePlayer) return null;
         if (quien.level().dimension() == Santuario.LLAVE) return adentro(quien, objeto);
         // Entrar se puede desde el altar que abrió, esté donde esté.
         var memoria = MemoriaCelestial.de(quien.getServer());
@@ -139,6 +152,7 @@ public final class Acceso {
         memoria.altar = GlobalPos.of(mundo.dimension(), altar.immutable());
         memoria.portador = portador == null ? null : portador.getUUID();
         ausentes.clear();
+        abandonaron.clear();
         memoria.participantes.clear();
         memoria.caidos.clear();
         memoria.asegurar(servidor);
@@ -162,9 +176,11 @@ public final class Acceso {
         var llega = Santuario.llegada(adentro(mundo).size());
         quien.setData(Celestial.REGRESO, Regreso.de(quien));
         quien.stopRiding();
+        quien.ejectPassengers();
         quien.resetFallDistance();
         quien.teleportTo(mundo, llega.x, llega.y, llega.z, 180, 0);
         Escena.entra(quien);
+        Libro.conocerSantuario(quien);
     }
 
     /** Los que entraron por el altar. Quien vino a mirar en creativo o de espectador no cuenta. */
@@ -259,13 +275,18 @@ public final class Acceso {
     static void cerrar(MinecraftServer servidor) {
         var memoria = MemoriaCelestial.de(servidor);
         if (memoria.estado == Estado.DORMIDO) return;
+        boolean enCalma = memoria.estado == Estado.ABIERTO || memoria.estado == Estado.VICTORIA;
         // Primero el estado: si la pelea sigue, terminarla vuelve a pasar por aquí y ya no encuentra nada que hacer.
         memoria.estado = Estado.DORMIDO;
         var mundo = Santuario.mundo(servidor);
         var pelea = Encuentro.actual();
         if (pelea != null && pelea.en(mundo)) pelea.terminar();
         barrer(mundo, memoria);
-        for (var quien : adentro(mundo)) if (quien.isAlive()) salir(quien);
+        for (var quien : adentro(mundo)) {
+            if (!quien.isAlive()) continue;
+            if (enCalma) quien.displayClientMessage(dice("santuario_cerrado"), true);
+            salir(quien);
+        }
         memoria.participantes.clear();
         memoria.caidos.clear();
         ausentes.clear();
@@ -321,6 +342,13 @@ public final class Acceso {
             memoria.pendientes.add(new Pendiente(memoria.altar, null, objeto.getItem().copy(), 0));
             objeto.discard();
         }
+        // Un tridente clavado también es de alguien. Las flechas, no.
+        for (var clavado : mundo.getEntitiesOfClass(AbstractArrow.class, Santuario.zona())) {
+            var que = clavado.getPickupItemStackOrigin();
+            if (clavado.pickup != AbstractArrow.Pickup.ALLOWED || que.isEmpty() || que.getItem() instanceof ArrowItem) continue;
+            memoria.pendientes.add(new Pendiente(memoria.altar, clavado.getOwner() instanceof Player quien ? quien.getUUID() : null, que.copy(), 0));
+            clavado.discard();
+        }
     }
 
     /** Lo guardado aparece sobre su altar cuando esa zona está cargada y avanzando. Hasta entonces sigue en la memoria. */
@@ -334,6 +362,8 @@ public final class Acceso {
         if (!mundo.isPositionEntityTicking(donde) || !mundo.areEntitiesLoaded(trozo.toLong())) return;
         var van = memoria.pendientes.stream().filter(p -> p.altar().equals(primero)).toList();
         memoria.pendientes.removeAll(van);
+        // Hasta que ese mundo se guarde, si el servidor se corta de golpe se vuelven a entregar.
+        memoria.entregados.addAll(van);
         for (var p : van) {
             if (p.experiencia() > 0) ExperienceOrb.award(mundo, Vec3.atCenterOf(donde).add(0, 1, 0), p.experiencia());
             if (p.que().isEmpty()) continue;
@@ -350,6 +380,22 @@ public final class Acceso {
     }
 
     @SubscribeEvent
+    static void guardo(LevelEvent.Save evento) {
+        if (!(evento.getLevel() instanceof ServerLevel mundo)) return;
+        var memoria = MemoriaCelestial.de(mundo.getServer());
+        if (memoria.entregados.removeIf(p -> p.altar().dimension() == mundo.dimension())) memoria.asegurar(mundo.getServer());
+    }
+
+    /** En un cierre normal se guarda todo junto. */
+    @SubscribeEvent
+    static void cierra(ServerStoppingEvent evento) {
+        var memoria = MemoriaCelestial.de(evento.getServer());
+        memoria.entregados.clear();
+        memoria.setDirty();
+    }
+
+    /** Al final, por si otro mod evita la muerte. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     static void murio(LivingDeathEvent evento) {
         if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE) return;
         var memoria = MemoriaCelestial.de(quien.getServer());
@@ -360,8 +406,8 @@ public final class Acceso {
         for (var otro : quien.serverLevel().players()) if (otro != quien) otro.displayClientMessage(dice("santuario_cayo", quien.getDisplayName()), true);
     }
 
-    /** Al final, para que otros mods alcancen a hacer lo suyo con lo que suelta. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    /** Antes que nadie: una tumba de otro mod quedaría adentro, y se borra al rearmar el santuario. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void solto(LivingDropsEvent evento) {
         if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE) return;
         var memoria = MemoriaCelestial.de(quien.getServer());
@@ -369,9 +415,11 @@ public final class Acceso {
         for (var objeto : evento.getDrops()) memoria.pendientes.add(new Pendiente(memoria.altar, quien.getUUID(), objeto.getItem().copy(), 0));
         evento.getDrops().clear();
         memoria.asegurar(quien.getServer());
+        // Y a la persona, ya sin sus cosas: si no, un corte de golpe se las dejaría dos veces.
+        quien.getServer().getPlayerList().saveAll();
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void soltoExperiencia(LivingExperienceDropEvent evento) {
         if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE || evento.getDroppedExperience() <= 0) return;
         var memoria = MemoriaCelestial.de(quien.getServer());
@@ -406,8 +454,11 @@ public final class Acceso {
         switch (memoria.estado) {
             case ABRIENDO -> {
                 if (obra == null) obra = new Santuario.Obra(mundo);
-                if (!obra.avanzar()) return;
+                // Lo que haya quedado de antes se saca cuando ya se leyó del disco.
+                if (!obra.avanzar() || !Santuario.leido(mundo)) return;
                 obra = null;
+                barrer(mundo, memoria);
+                mundo.getEntitiesOfClass(Entity.class, Santuario.zona(), algo -> !(algo instanceof Player)).forEach(Entity::discard);
                 tiempo = 0;
                 memoria.estado = Estado.ABIERTO;
                 memoria.setDirty();
@@ -445,6 +496,7 @@ public final class Acceso {
             if (ausentes.merge(id, 1, Integer::sum) <= MARGEN) continue;
             ausentes.remove(id);
             memoria.participantes.remove(id);
+            abandonaron.add(id);
             memoria.setDirty();
             if (quien != null) quien.displayClientMessage(dice("santuario_abandono"), false);
         }
@@ -478,7 +530,9 @@ public final class Acceso {
             };
             if (puede) Santuario.contener(quien);
             else {
-                if (entro && memoria.estado == Estado.PELEA && !memoria.caidos.contains(quien.getUUID())) quien.displayClientMessage(dice("santuario_abandono"), false);
+                if (entro && memoria.estado == Estado.PELEA && !memoria.caidos.contains(quien.getUUID())) {
+                    quien.displayClientMessage(dice(abandonaron.contains(quien.getUUID()) ? "santuario_abandono" : "santuario_empezaron"), false);
+                }
                 salir(quien);
             }
         }
@@ -516,5 +570,6 @@ public final class Acceso {
         recuperando = false;
         tiempo = vacio = 0;
         ausentes.clear();
+        abandonaron.clear();
     }
 }

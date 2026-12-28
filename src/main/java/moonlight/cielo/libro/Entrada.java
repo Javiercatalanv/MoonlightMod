@@ -45,7 +45,10 @@ public enum Entrada {
     RITUAL_REY(Seccion.PODERES, true, () -> Castillos.PEDESTAL),
     HISTORIA_5(Seccion.HISTORIA, true, () -> Registro.HILO_ROJO),
     HISTORIA_6(Seccion.HISTORIA, true, () -> Libro.HOJA),
-    GEMAS_LUNARES(Seccion.LUGARES, false, () -> Mar.SELENITA);
+    GEMAS_LUNARES(Seccion.LUGARES, Abre.SANTUARIO, () -> Mar.SELENITA);
+
+    /** Qué hay que hacer para poder leer un capítulo. */
+    public enum Abre { SIEMPRE, HOJA, SANTUARIO }
 
     public enum Seccion {
         INICIO(() -> Libro.LIBRO),
@@ -79,6 +82,7 @@ public enum Entrada {
 
     public final Seccion seccion;
     public final boolean pideHoja;
+    public final Abre abre;
     /** La criatura que se dibuja en el capítulo, o nada. */
     public final Supplier<? extends EntityType<? extends LivingEntity>> criatura;
     public final int escala;
@@ -88,9 +92,18 @@ public enum Entrada {
         this(seccion, pideHoja, null, 0, icono);
     }
 
+    Entrada(Seccion seccion, Abre abre, Supplier<ItemLike> icono) {
+        this(seccion, abre, null, 0, icono);
+    }
+
     Entrada(Seccion seccion, boolean pideHoja, Supplier<? extends EntityType<? extends LivingEntity>> criatura, int escala, Supplier<ItemLike> icono) {
+        this(seccion, pideHoja ? Abre.HOJA : Abre.SIEMPRE, criatura, escala, icono);
+    }
+
+    Entrada(Seccion seccion, Abre abre, Supplier<? extends EntityType<? extends LivingEntity>> criatura, int escala, Supplier<ItemLike> icono) {
         this.seccion = seccion;
-        this.pideHoja = pideHoja;
+        this.abre = abre;
+        pideHoja = abre == Abre.HOJA;
         this.criatura = criatura;
         this.escala = escala;
         this.icono = icono;
@@ -109,7 +122,12 @@ public enum Entrada {
         return CON_HOJA.get(cual);
     }
 
-    public boolean abierta(int hojas) {
-        return !pideHoja || CON_HOJA.indexOf(this) < hojas;
+    /** Con tantas hojas, y según si esa persona ya entró al santuario. */
+    public boolean abierta(int hojas, boolean santuario) {
+        return switch (abre) {
+            case SIEMPRE -> true;
+            case HOJA -> CON_HOJA.indexOf(this) < hojas;
+            case SANTUARIO -> santuario;
+        };
     }
 }

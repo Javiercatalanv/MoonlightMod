@@ -359,11 +359,12 @@ public final class MoonLightPrueba {
         ayuda.assertTrue(una.getData(Libro.HOJAS) == 0, "aprendió sin hojas");
         una.getInventory().add(new ItemStack(Libro.HOJA.get(), Entrada.HOJAS + 3));
         for (int n = 1; n <= Entrada.HOJAS; n++) {
-            ayuda.assertTrue(!Entrada.deHoja(n - 1).abierta(una.getData(Libro.HOJAS)), "estaba abierto antes de tiempo");
+            ayuda.assertTrue(!Entrada.deHoja(n - 1).abierta(una.getData(Libro.HOJAS), true), "estaba abierto antes de tiempo");
             Libro.agregar(una, atril);
             ayuda.assertTrue(una.getData(Libro.HOJAS) == n && otra.getData(Libro.HOJAS) == n, "la hoja " + n + " no sirvió a las dos");
-            ayuda.assertTrue(Entrada.deHoja(n - 1).abierta(n), "no abrió su capítulo");
+            ayuda.assertTrue(Entrada.deHoja(n - 1).abierta(n, false), "no abrió su capítulo");
         }
+        ayuda.assertTrue(!Entrada.GEMAS_LUNARES.abierta(Entrada.HOJAS, false) && Entrada.GEMAS_LUNARES.abierta(0, true), "el capítulo de las gemas se abre entrando al santuario");
         Libro.agregar(una, atril);
         ayuda.assertTrue(una.getInventory().countItem(Libro.HOJA.get()) == 3, "gastó hojas con el libro completo");
         var logro = mundo.getServer().getAdvancements().get(moonlight.cielo.MoonLightCielo.id("libro"));

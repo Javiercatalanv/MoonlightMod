@@ -770,13 +770,13 @@ public final class Vistas {
             for (int n = 0; n < 9; n++) moonlight.cielo.libro.Libro.agregar(jugador, castillo.atril());
         }, 8);
         foto("47_hoja_nueva");
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(9)), 3);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(9, false)), 3);
         foto("48_tapa");
         cliente(() -> {}, 20);
         libro(null, null, "49_indice");
         libro(Entrada.Seccion.CRIATURAS, null, "50_criaturas");
         libro(Entrada.Seccion.HISTORIA, Entrada.HISTORIA_4, "51_historia");
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16)), 20);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true)), 20);
         libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KING, "52_moon_king");
         libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KNIGHT, "53_moon_knight");
         libro(Entrada.Seccion.CRIATURAS, Entrada.ECLIPSE, "54_eclipse");
@@ -1001,8 +1001,9 @@ public final class Vistas {
         servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 60);
         cliente(() -> System.out.println("SANTUARIO de vuelta en " + juego.level.dimension().location() + " " + juego.player.position()), 0);
         foto("115_de_vuelta");
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(0)), 30);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(0, false)), 30);
         libro(Entrada.Seccion.LUGARES, null, "116_libro_lugares");
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(0, true)), 30);
         libro(Entrada.Seccion.LUGARES, Entrada.GEMAS_LUNARES, "117_libro_gemas_1");
         for (int n = 2; n <= 4; n++) {
             cliente(() -> juego.screen.keyPressed(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0), 5);

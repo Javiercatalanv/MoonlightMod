@@ -60,7 +60,18 @@ public final class Libro {
     public static final Supplier<AttachmentType<Boolean>> RECIBIDO = Registro.ADJUNTOS.register("libro_recibido",
         () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    /** Si ya entró alguna vez al Santuario Celestial: abre el capítulo de las gemas. */
+    public static final Supplier<AttachmentType<Boolean>> SANTUARIO = Registro.ADJUNTOS.register("santuario_visto",
+        () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     private Libro() {}
+
+    /** Al entrar al santuario. Solo avisa la primera vez. */
+    public static void conocerSantuario(ServerPlayer jugador) {
+        if (jugador.getData(SANTUARIO)) return;
+        jugador.setData(SANTUARIO, true);
+        jugador.displayClientMessage(texto("libro_capitulo", Component.translatable(Entrada.GEMAS_LUNARES.clave())), false);
+    }
 
     /** Obliga a cargar esta clase antes de que se cierren los registros. */
     public static void registrar() {}
@@ -72,7 +83,7 @@ public final class Libro {
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level mundo, Player quien, InteractionHand mano) {
-            if (quien instanceof ServerPlayer jugador) PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS)));
+            if (quien instanceof ServerPlayer jugador) PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS), jugador.getData(SANTUARIO)));
             return InteractionResultHolder.sidedSuccess(quien.getItemInHand(mano), mundo.isClientSide);
         }
 

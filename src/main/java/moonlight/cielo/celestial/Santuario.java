@@ -118,6 +118,7 @@ public final class Santuario {
         private final ServerLevel mundo;
         private int va;
         private int puestos;
+        private boolean listo;
 
         Obra(ServerLevel mundo) {
             this.mundo = mundo;
@@ -132,6 +133,8 @@ public final class Santuario {
                 if (Math.hypot(pieza.x(), pieza.z()) <= PlanoSantuario.RADIO + 4) poner(pieza);
             }
             if (va < PlanoSantuario.CELDAS) return false;
+            if (listo) return true;
+            listo = true;
             PlanoSantuario.ruinas().forEach(this::poner);
             return true;
         }

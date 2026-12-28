@@ -1,6 +1,6 @@
 #!/bin/bash
 # Crea un mundo con la beta 15 publicada, lo abre con este mod, pasa por todo el ciclo del santuario, cierra el servidor a
-# media pelea y lo vuelve a abrir. El servidor de las pruebas de Minecraft no sirve para esto: no carga dimensiones de mods.
+# media pelea y lo vuelve a abrir. También lo corta de golpe y prueba acciones al azar. El servidor de las pruebas de Minecraft no sirve para esto: no carga dimensiones de mods.
 set -e
 cd "$(dirname "$0")/.."
 aqui=$PWD
@@ -25,7 +25,8 @@ wait || true
 grep -q 'All dimensions are saved' "$juego/logs/latest.log" || { echo 'SANTUARIO failed at el mundo viejo'; tail -60 /tmp/viejo.txt; exit 1; }
 git worktree remove --force /tmp/moonlight_viejo
 
-for vuelta in 1 2; do
+# 1 y 2: el ciclo completo y un cierre a media pelea. 3 y 4: un corte de golpe. 5: ocho personas haciendo cualquier cosa.
+for vuelta in 1 2 3 4 5; do
     echo "== vuelta $vuelta"
     MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 || true
     grep 'SANTUARIO' /tmp/santuario.txt || true

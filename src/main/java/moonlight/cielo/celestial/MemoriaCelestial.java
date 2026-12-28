@@ -42,6 +42,8 @@ public final class MemoriaCelestial extends SavedData {
     /** Quienes estaban desconectados cuando los demás vencieron, y cuántos ticks les quedan para volver y que cuente. */
     final Map<UUID, Integer> porVolver = new HashMap<>();
     final List<Pendiente> pendientes = new ArrayList<>();
+    /** Ya aparecieron en su altar, pero ese mundo todavía no se guarda en el disco. */
+    final List<Pendiente> entregados = new ArrayList<>();
 
     static MemoriaCelestial de(MinecraftServer servidor) {
         return servidor.overworld().getDataStorage().computeIfAbsent(new Factory<>(MemoriaCelestial::new, MemoriaCelestial::leer), ARCHIVO);
@@ -85,7 +87,7 @@ public final class MemoriaCelestial extends SavedData {
         porVolver.forEach((quien, queda) -> vuelven.putInt(quien.toString(), queda));
         datos.put("porVolver", vuelven);
         var esperan = new ListTag();
-        for (var p : pendientes) {
+        for (var lista : List.of(pendientes, entregados)) for (var p : lista) {
             var uno = lugar(p.altar);
             if (p.de != null) uno.putUUID("de", p.de);
             uno.put("que", p.que.saveOptional(registros));

@@ -57,6 +57,7 @@ public final class LibroPantalla extends Screen {
     private static Entrada ultimaEntrada;
 
     private final int hojas;
+    private final boolean santuario;
     private final List<Zona> zonas = new ArrayList<>();
     private final Map<Entrada, LivingEntity> criaturas = new HashMap<>();
     /** El texto ya repartido: la primera página es más corta, por el dibujo. */
@@ -68,11 +69,12 @@ public final class LibroPantalla extends Screen {
     private int x0;
     private int y0;
 
-    public LibroPantalla(int hojas) {
+    public LibroPantalla(int hojas, boolean santuario) {
         super(Component.translatable("item.moonlight_cielo.libro_moonlight"));
         this.hojas = hojas;
+        this.santuario = santuario;
         seccion = ultimaSeccion;
-        entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas) ? ultimaEntrada : null;
+        entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas, santuario) ? ultimaEntrada : null;
     }
 
     @Override
@@ -181,9 +183,9 @@ public final class LibroPantalla extends Screen {
         parrafo(pintor, Component.translatable(seccion.clave() + ".sobre"), x, y + 5, TINTA);
         y = y0 + ARRIBA;
         for (var cual : seccion.entradas()) {
-            boolean abierta = cual.abierta(hojas);
+            boolean abierta = cual.abierta(hojas, santuario);
             if (abierta) renglon(pintor, ratonX, ratonY, y, cual.icono(), Component.translatable(cual.clave()), TINTA, () -> ir(seccion, cual));
-            else renglon(pintor, ratonX, ratonY, y, null, Component.translatable("libro.moonlight_cielo.perdida"), SUAVE, null);
+            else renglon(pintor, ratonX, ratonY, y, null, Component.translatable("libro.moonlight_cielo." + (cual.pideHoja ? "perdida" : "por_descubrir")), SUAVE, null);
             y += 23;
         }
     }
