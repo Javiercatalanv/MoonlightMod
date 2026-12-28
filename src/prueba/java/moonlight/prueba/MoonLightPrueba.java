@@ -217,7 +217,8 @@ public final class MoonLightPrueba {
 
     /** De punta a punta: el rey cae en tres rondas, y para que vuelva hay que llenar los pedestales y vencer a la guardia. */
     // El plazo es largo porque aquí los ticks corren mucho más rápido que la carga de los trozos.
-    @GameTest(template = "vacio", timeoutTicks = 30_000)
+    // Y va en su propia tanda: la prueba del Eclipse, al terminar, suelta los trozos que comparten.
+    @GameTest(template = "vacio", batch = "rey", timeoutTicks = 30_000)
     public static void elMoonKingVuelveConOfrendas(GameTestHelper ayuda) {
         var mundo = ayuda.getLevel();
         var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
