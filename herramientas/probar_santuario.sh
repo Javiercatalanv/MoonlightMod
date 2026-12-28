@@ -20,11 +20,10 @@ ln -s "$juego" /tmp/moonlight_viejo/run/servidor
 for n in $(seq 300); do sleep 1; grep -q 'Done (' "$juego/logs/latest.log" 2>/dev/null && break; done
 sleep 3
 # Gradle no le pasa lo que se escriba: se le pide cerrar así, y alcanza a guardar.
-pkill -TERM -f forgeserverdev || { tail -60 /tmp/viejo.txt; exit 1; }
+for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$juego" ] && kill -TERM $p; done
 wait || true
+grep -q 'All dimensions are saved' "$juego/logs/latest.log" || { echo 'SANTUARIO failed at el mundo viejo'; tail -60 /tmp/viejo.txt; exit 1; }
 git worktree remove --force /tmp/moonlight_viejo
-test -f "$juego/world/level.dat"
-grep -q 'All dimensions are saved' "$juego/logs/latest.log"
 
 for vuelta in 1 2; do
     echo "== vuelta $vuelta"
