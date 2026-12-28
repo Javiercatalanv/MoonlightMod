@@ -1,0 +1,6 @@
+{
+  "type": "moonlight_cielo:ruinas_celestiales",
+  "biomes": "moonlight_cielo:mar_lunar",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

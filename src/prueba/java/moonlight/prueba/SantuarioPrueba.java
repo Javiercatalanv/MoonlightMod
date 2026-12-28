@@ -13,6 +13,7 @@ import moonlight.cielo.celestial.AltarCelestialBloque;
 import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
+import moonlight.cielo.celestial.Ruinas;
 import moonlight.cielo.celestial.Santuario;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.mar.Mar;
@@ -48,7 +49,6 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 @EventBusSubscriber(modid = "moonlight_prueba")
 public final class SantuarioPrueba {
     private static final boolean VA = System.getProperty("moonlight.santuario") != null;
-    private static final BlockPos ALTAR = new BlockPos(3000, 200, 3000);
     private static SantuarioPrueba actual;
 
     private record Paso(String que, BooleanSupplier cuando, Runnable hacer) {}
@@ -59,6 +59,8 @@ public final class SantuarioPrueba {
     private ServerPlayer ana, beto, caro;
     private long desde = System.nanoTime();
     private int marca;
+    /** El de las ruinas más cercanas a la llegada: el mismo en las dos vueltas. */
+    private final BlockPos altar;
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post evento) {
@@ -75,6 +77,9 @@ public final class SantuarioPrueba {
         mar = servidor.getLevel(Mar.LLAVE);
         santuario = servidor.getLevel(Santuario.LLAVE);
         que(santuario != null, "un mundo de antes tiene la dimensión nueva");
+        altar = Ruinas.altarCercano(mar, BlockPos.ZERO);
+        que(altar != null, "hay ruinas en el Mar de la Luna");
+        System.out.println("SANTUARIO altar en " + altar);
         // El tiempo del juego corre tan rápido como pueda el servidor.
         orden("tick sprint 1000000");
         if ("2".equals(System.getenv("MOONLIGHT_VUELTA"))) segunda();
@@ -149,7 +154,7 @@ public final class SantuarioPrueba {
     }
 
     private void alMar(ServerPlayer quien) {
-        llevar(quien, mar, Vec3.atBottomCenterOf(ALTAR.south(2)));
+        llevar(quien, mar, Vec3.atBottomCenterOf(altar.south(2)));
     }
 
     private static void enMano(ServerPlayer quien, Item que) {
@@ -183,7 +188,7 @@ public final class SantuarioPrueba {
 
     private int enAltar(Item que, ServerPlayer de) {
         int suma = 0;
-        for (var objeto : mar.getEntitiesOfClass(ItemEntity.class, new AABB(ALTAR).inflate(3))) {
+        for (var objeto : mar.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3))) {
             var datos = objeto.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             boolean suyo = de == null ? !datos.hasUUID("Owner") : datos.hasUUID("Owner") && datos.getUUID("Owner").equals(de.getUUID());
             if (objeto.getItem().is(que) && suyo) suma += objeto.getItem().getCount();
@@ -192,12 +197,12 @@ public final class SantuarioPrueba {
     }
 
     private void limpiarAltar() {
-        mar.getEntitiesOfClass(ItemEntity.class, new AABB(ALTAR).inflate(3)).forEach(Entity::discard);
+        mar.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3)).forEach(Entity::discard);
     }
 
     private void entran(ServerPlayer... quienes) {
         for (var quien : quienes) {
-            tocar(quien, ALTAR);
+            tocar(quien, altar);
             que(adentro(quien), quien.getScoreboardName() + " entró");
         }
     }
@@ -206,9 +211,14 @@ public final class SantuarioPrueba {
 
     private void primera() {
         paso("prepara el altar", () -> true, () -> {
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((ALTAR.getX() >> 4) + x, (ALTAR.getZ() >> 4) + z, true);
-            for (var donde : BlockPos.betweenClosed(ALTAR.offset(-3, -1, -3), ALTAR.offset(3, -1, 3))) mar.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
-            mar.setBlockAndUpdate(ALTAR, Celestial.ALTAR.get().defaultBlockState());
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+        });
+        paso("las ruinas traen el altar", () -> mar.isLoaded(altar) && mar.isPositionEntityTicking(altar), () -> {
+            que(mar.getBlockState(altar).is(Celestial.ALTAR.get()), "el altar está en su lugar");
+            que(mar.getBlockState(altar).getDestroySpeed(mar, altar) < 0, "no se puede romper");
+            int cofres = 0;
+            for (var donde : BlockPos.betweenClosed(altar.offset(-8, -2, -8), altar.offset(8, 2, 8))) if (mar.getBlockState(donde).is(Blocks.CHEST)) cofres++;
+            que(cofres == 1, "hay un cofre, y hay " + cofres);
             ana = persona("Ana");
             beto = persona("Beto");
             caro = persona("Caro");
@@ -216,10 +226,10 @@ public final class SantuarioPrueba {
         });
         paso("el alma despierta la corona y no se gasta", () -> ana.tickCount > 5, () -> {
             enMano(ana, Celestial.CORONA_DORMIDA.get());
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
             que(ana.getMainHandItem().is(Celestial.CORONA_DORMIDA.get()), "sin alma sigue dormida");
             ana.getInventory().setItem(5, new ItemStack(Castillos.ALMA.get()));
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
             que(ana.getMainHandItem().is(Celestial.CORONA.get()), "con el alma despertó");
             que(ana.getInventory().getItem(5).is(Castillos.ALMA.get()), "el alma sigue ahí");
         });
@@ -233,19 +243,19 @@ public final class SantuarioPrueba {
             alMar(ana);
         });
         paso("se abre con la corona", () -> true, () -> {
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
             que(es(Estado.ABRIENDO), "se está abriendo");
             que(ana.getMainHandItem().is(Celestial.CORONA.get()), "la corona no se gasta");
-            tocar(beto, ALTAR);
+            tocar(beto, altar);
             que(!adentro(beto), "nadie entra mientras se arma");
         });
         paso("queda abierto y completo", () -> es(Estado.ABIERTO), () -> {
-            que(mar.getBlockState(ALTAR).getValue(AltarCelestialBloque.ABIERTO), "el altar se ve abierto");
+            que(mar.getBlockState(altar).getValue(AltarCelestialBloque.ABIERTO), "el altar se ve abierto");
             que(orden("moonlight santuario construir") == 0, "no le falta ni un bloque");
             ana.setGameMode(GameType.CREATIVE);
-            ana.gameMode.destroyBlock(ALTAR);
+            ana.gameMode.destroyBlock(altar);
             ana.setGameMode(GameType.SURVIVAL);
-            que(mar.getBlockState(ALTAR).is(Celestial.ALTAR.get()), "el altar abierto no se rompe");
+            que(mar.getBlockState(altar).is(Celestial.ALTAR.get()), "el altar abierto no se rompe");
             entran(ana, beto, caro);
         });
         despues("nadie puede modificarlo", 5, () -> {
@@ -292,7 +302,7 @@ public final class SantuarioPrueba {
         });
         paso("sus cosas llegan al altar", () -> enAltar(Items.DIAMOND, beto) == 7, () -> {
             beto = renacer(beto);
-            tocar(beto, ALTAR);
+            tocar(beto, altar);
             que(!adentro(beto), "quien cayó no vuelve a esta pelea");
             limpiarAltar();
         });
@@ -319,16 +329,54 @@ public final class SantuarioPrueba {
             for (var quien : List.of(ana, beto, caro)) que(Acceso.victorias(servidor, quien.getUUID()) == 1, "se le anotó a " + quien.getScoreboardName());
             que(Encuentro.actual() == null, "terminó la pelea");
             tocar(caro, Santuario.altar());
-            que(caro.level() == mar && caro.position().closerThan(Vec3.atCenterOf(ALTAR), 5), "volvió junto al altar");
+            que(caro.level() == mar && caro.position().closerThan(Vec3.atCenterOf(altar), 5), "volvió junto al altar");
         });
         paso("al salir todos, se cierra", () -> es(Estado.DORMIDO), () -> {
-            que(!mar.getBlockState(ALTAR).getValue(AltarCelestialBloque.ABIERTO), "el altar se apagó");
+            que(!mar.getBlockState(altar).getValue(AltarCelestialBloque.ABIERTO), "el altar se apagó");
             enMano(ana, Celestial.CORONA.get());
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
             que(es(Estado.ABRIENDO), "la misma corona lo vuelve a abrir");
         });
         paso("si nadie entra", () -> es(Estado.ABIERTO), () -> {});
-        paso("se cierra solo", () -> es(Estado.DORMIDO), () -> tocar(ana, ALTAR));
+        paso("se cierra solo", () -> es(Estado.DORMIDO), () -> tocar(ana, altar));
+        paso("abierto para probar el margen", () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto, caro);
+            tocar(ana, Santuario.altar());
+            que(es(Estado.PELEA), "pelean los tres");
+            ana.setInvulnerable(true);
+            beto.setInvulnerable(true);
+            alMar(beto);
+            servidor.getPlayerList().remove(caro);
+        });
+        despues("quien se fue puede volver en el margen", 400, () -> {
+            tocar(beto, altar);
+            que(adentro(beto), "volvió a entrar");
+        });
+        despues("quien no vuelve en un minuto abandonó", 900, () -> {
+            que(es(Estado.PELEA), "los demás siguen peleando");
+            caro = persona("Caro");
+        });
+        paso("vuelve afuera", () -> caro.level() == mar, () -> {
+            caro.hasChangedDimension();
+            tocar(caro, altar);
+            que(!adentro(caro), "no puede volver a entrar");
+            servidor.getPlayerList().remove(beto);
+        });
+        despues("vencen mientras alguien está desconectado", 100, () ->
+            Encuentro.actual().jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
+        paso("solo cuenta para quien se quedó", () -> es(Estado.VICTORIA), () -> {
+            que(Acceso.victorias(servidor, ana.getUUID()) == 2, "a quien se quedó");
+            que(Acceso.victorias(servidor, caro.getUUID()) == 1, "no a quien abandonó");
+            que(Acceso.victorias(servidor, beto.getUUID()) == 1, "todavía no a quien está desconectado");
+            tocar(ana, Santuario.altar());
+        });
+        paso("se cierra", () -> es(Estado.DORMIDO), () -> beto = persona("Beto"));
+        paso("alcanzó a volver", () -> beto.level() == mar, () -> {
+            que(Acceso.victorias(servidor, beto.getUUID()) == 2, "la victoria también es suya");
+            beto.hasChangedDimension();
+            for (var quien : List.of(ana, beto)) quien.setInvulnerable(false);
+            tocar(ana, altar);
+        });
         paso("otra vez abierto", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
@@ -339,14 +387,14 @@ public final class SantuarioPrueba {
         });
         paso("se pierde y se cierra", () -> es(Estado.DORMIDO), () -> {
             que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella se fue");
-            que(Acceso.victorias(servidor, ana.getUUID()) == 1, "no cuenta como victoria");
+            que(Acceso.victorias(servidor, ana.getUUID()) == 2, "no cuenta como victoria");
             ana = renacer(ana);
             beto = renacer(beto);
         });
         paso("la corona de quien perdió está en el altar", () -> enAltar(Celestial.CORONA.get(), ana) == 1, () -> {
             limpiarAltar();
             enMano(ana, Celestial.CORONA.get());
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
         });
         paso("abre para el corte", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto);
@@ -358,7 +406,7 @@ public final class SantuarioPrueba {
             santuario.addFreshEntity(suelto);
             beto.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 9));
             matar(beto);
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((ALTAR.getX() >> 4) + x, (ALTAR.getZ() >> 4) + z, false);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 1 completa");
             servidor.halt(false);
         });
@@ -367,13 +415,13 @@ public final class SantuarioPrueba {
     private void segunda() {
         paso("parte dormido", () -> true, () -> {
             que(es(Estado.DORMIDO) && Encuentro.actual() == null, "no quedó nada andando");
-            que(!mar.getBlockState(ALTAR).getValue(AltarCelestialBloque.ABIERTO), "el altar está apagado");
+            que(!mar.getBlockState(altar).getValue(AltarCelestialBloque.ABIERTO), "el altar está apagado");
             ana = persona("Ana");
             beto = persona("Beto");
         });
-        paso("quien estaba adentro volvió", () -> ana.level() == mar && ana.position().closerThan(Vec3.atCenterOf(ALTAR), 5), () -> {
+        paso("quien estaba adentro volvió", () -> ana.level() == mar && ana.position().closerThan(Vec3.atCenterOf(altar), 5), () -> {
             que(ana.getInventory().getItem(0).is(Celestial.CORONA.get()), "con su corona");
-            que(Acceso.victorias(servidor, ana.getUUID()) == 1, "la victoria anterior quedó guardada");
+            que(Acceso.victorias(servidor, ana.getUUID()) == 2, "la victoria anterior quedó guardada");
         });
         paso("lo que quedó adentro está en el altar", () -> enAltar(Items.DIAMOND, beto) == 9 && enAltar(Items.EMERALD, null) == 5, () -> {
             que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella no quedó guardada");
@@ -381,7 +429,7 @@ public final class SantuarioPrueba {
             // Un santuario dañado se repara al abrirlo.
             santuario.setBlockAndUpdate(Santuario.CENTRO.below(), Blocks.AIR.defaultBlockState());
             santuario.setBlockAndUpdate(Santuario.CENTRO.above(4), Blocks.DIRT.defaultBlockState());
-            tocar(ana, ALTAR);
+            tocar(ana, altar);
             que(es(Estado.ABRIENDO), "se abre de nuevo");
         });
         paso("quedó reparado", () -> es(Estado.ABIERTO), () -> {

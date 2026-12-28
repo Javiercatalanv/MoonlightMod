@@ -66,7 +66,9 @@ public final class Vistas {
         if (System.getProperty("moonlight.vistas") == null) return;
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
-            if (grabando) seguirAlRey(ahora(evento.getPartialTick()));
+            if (!grabando) return;
+            if (paseando) pasear(ahora(evento.getPartialTick()));
+            else seguirAlRey(ahora(evento.getPartialTick()));
         });
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post evento) -> {
             if (grabando) grabar(ahora(evento.getPartialTick()));
@@ -875,6 +877,39 @@ public final class Vistas {
         }, 70);
     }
 
+    private void enRuinas(BlockPos[] altar, double x, double y, double z, float giro, float mira) {
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(altar[0]).add(x, y, z);
+            jugador.teleportTo(jugador.getServer().getLevel(Mar.LLAVE), a.x, a.y, a.z, giro, mira);
+        }, 60);
+    }
+
+    // El paseo del video: segundo, lugar desde el centro de la arena, giro y mirada.
+    private static final double[][] PASEO = {{0, 0, .2, 46, 180, -13}, {3, 0, .2, 44, 180, -15}, {9, 0, .4, 2, 180, -22}, {15, 0, .4, -2, 180, -27},
+        {20, 0, 3.5, -26, 180, -24}, {24, 0, 5.2, -33, 180, -26}};
+    private boolean paseando;
+
+    private void pasear(double ahora) {
+        double t = empezoVideo < 0 ? 0 : (ahora - empezoVideo) / 20;
+        int n = 0;
+        while (n < PASEO.length - 2 && PASEO[n + 1][0] <= t) n++;
+        var a = PASEO[n];
+        var b = PASEO[n + 1];
+        double k = Math.clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+        k = k * k * (3 - 2 * k);
+        var yo = juego.player;
+        var donde = moonlight.cielo.celestial.Santuario.centro().add(a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k);
+        yo.setPos(donde);
+        yo.xo = yo.xOld = donde.x;
+        yo.yo = yo.yOld = donde.y;
+        yo.zo = yo.zOld = donde.z;
+        yo.setDeltaMovement(Vec3.ZERO);
+        yo.setYRot(180);
+        yo.yRotO = 180;
+        yo.setXRot((float) (a[5] + (b[5] - a[5]) * k));
+        yo.xRotO = yo.getXRot();
+    }
+
     private static void tocarAltar(ServerPlayer jugador, BlockPos donde) {
         jugador.gameMode.useItemOn(jugador, jugador.level(), jugador.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
             new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(donde), net.minecraft.core.Direction.UP, donde, false));
@@ -885,21 +920,22 @@ public final class Vistas {
         var altar = new BlockPos[1];
         servidor((mundo, jugador) -> {
             var mar = mundo.getServer().getLevel(Mar.LLAVE);
-            jugador.teleportTo(mar, 0.5, 90, 5.5, 0, 0);
-        }, 120);
-        servidor((mundo, jugador) -> {
-            var mar = jugador.serverLevel();
-            altar[0] = new BlockPos(0, 84, 12);
-            for (var donde : BlockPos.betweenClosed(altar[0].offset(-4, -1, -6), altar[0].offset(4, -1, 3))) mar.setBlockAndUpdate(donde, Mar.LADRILLO.get().defaultBlockState());
-            mar.setBlockAndUpdate(altar[0], moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState());
+            altar[0] = moonlight.cielo.celestial.Ruinas.altarCercano(mar, BlockPos.ZERO);
+            System.out.println("SANTUARIO altar en " + altar[0]);
+            jugador.setGameMode(GameType.SPECTATOR);
             jugador.getInventory().clearContent();
             jugador.getInventory().selected = 0;
             jugador.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get()));
             jugador.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
-            jugador.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.ALTAR_OBJETO.get()));
-            var a = Vec3.atBottomCenterOf(altar[0]).add(0, 0, -4);
-            jugador.teleportTo(mar, a.x, a.y, a.z, 0, 18);
-        }, 60);
+            jugador.teleportTo(mar, altar[0].getX() + 26, altar[0].getY() + 14, altar[0].getZ() + 30, 139, 22);
+        }, 400);
+        foto("100_ruinas");
+        enRuinas(altar, 0, 0, 13, 180, 0);
+        foto("100b_ruinas_entrada");
+        enRuinas(altar, -13, 9, 12, -133, 30);
+        foto("100c_ruinas_costado");
+        servidor((mundo, jugador) -> jugador.setGameMode(GameType.CREATIVE), 5);
+        enRuinas(altar, 0, -1, 4, 180, 8);
         foto("100_altar_afuera");
         servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 6);
         foto("101_corona_despierta");
@@ -910,6 +946,29 @@ public final class Vistas {
         servidor((mundo, jugador) -> {}, 90);
         foto("104_llegada_sin_letrero");
         servidor((mundo, jugador) -> jugador.setGameMode(net.minecraft.world.level.GameType.SPECTATOR), 5);
+        cliente(() -> juego.options.hideGui = true, 0);
+        mirarSantuario(0, 0, 46, 180, -14);
+        foto("120_cielo_desde_la_entrada");
+        mirarSantuario(0, 0, 0, 180, -24);
+        foto("121_cielo_desde_el_centro");
+        mirarSantuario(0, 5, -33, 180, -26);
+        foto("122_cielo_desde_el_trono");
+        mirarSantuario(0, 5, -36, 0, -8);
+        foto("123_del_trono_a_la_entrada");
+        mirarSantuario(0, 0, 0, 90, -12);
+        foto("124_cielo_al_costado");
+        servidor((mundo, jugador) -> orden("tick rate 4"), 3);
+        cliente(() -> {
+            paseando = true;
+            grabando = true;
+        }, 484);
+        cliente(() -> {
+            grabando = false;
+            paseando = false;
+            System.out.println("VIDEO cuadros " + cuadros);
+        }, 2);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 40);
+        cliente(() -> juego.options.hideGui = false, 0);
         mirarSantuario(0, 1, -20, 180, -8);
         foto("105_altar_y_trono");
         mirarSantuario(-18, 1.5, 14, -135, -6);
@@ -942,6 +1001,14 @@ public final class Vistas {
         servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 60);
         cliente(() -> System.out.println("SANTUARIO de vuelta en " + juego.level.dimension().location() + " " + juego.player.position()), 0);
         foto("115_de_vuelta");
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(0)), 30);
+        libro(Entrada.Seccion.LUGARES, null, "116_libro_lugares");
+        libro(Entrada.Seccion.LUGARES, Entrada.GEMAS_LUNARES, "117_libro_gemas_1");
+        for (int n = 2; n <= 4; n++) {
+            cliente(() -> juego.screen.keyPressed(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, 0, 0), 5);
+            foto("117_libro_gemas_" + n);
+        }
+        cliente(() -> juego.setScreen(null), 5);
     }
 
     /** El duelo con Aelyra, sobre un piso claro: el aviso y el golpe, desde arriba, de frente y con desnivel. */

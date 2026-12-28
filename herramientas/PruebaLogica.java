@@ -7,6 +7,7 @@ import moonlight.cielo.logica.Estela;
 import moonlight.cielo.logica.Luna;
 import moonlight.cielo.logica.Meteorito;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.PlanoRuinas;
 import moonlight.cielo.logica.celestial.PlanoSantuario;
 import moonlight.cielo.logica.celestial.Tajo;
 
@@ -171,6 +172,19 @@ final class PruebaLogica {
             if (r <= 34 && Math.abs(Math.abs(x) - 25) > 2 && Math.hypot(x, z + 32) > 3) for (int y = 0; y < 6; y++)
                 if (PlanoSantuario.que(x, y, z) != PlanoSantuario.Que.AIRE) throw new AssertionError("estorba algo en " + x + ", " + y + ", " + z);
         }
+        // Las ruinas del altar: se puede llegar al altar y verlo, y con la misma semilla salen iguales.
+        for (int semilla = 0; semilla < 60; semilla++) {
+            var ruinas = new PlanoRuinas(semilla);
+            var otra = new PlanoRuinas(semilla);
+            int cofres = 0;
+            for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) for (int y = PlanoRuinas.ABAJO; y <= PlanoRuinas.ARRIBA; y++) {
+                if (ruinas.que(x, y, z) != otra.que(x, y, z)) throw new AssertionError("las ruinas cambian solas");
+                if (ruinas.que(x, y, z) == PlanoRuinas.Que.COFRE) cofres++;
+            }
+            if (cofres != 1 || ruinas.que(0, PlanoRuinas.ALTAR_Y, 0) != PlanoRuinas.Que.ALTAR) throw new AssertionError("a las ruinas " + semilla + " les falta algo");
+            for (int z = 1; z <= 9; z++) for (int y = 1; y <= 3; y++) if (ruinas.que(0, y, z) != PlanoRuinas.Que.AIRE) throw new AssertionError("la entrada de las ruinas " + semilla + " está tapada");
+        }
+        hechas++;
         long huella = 7;
         for (int n = 0; n < PlanoSantuario.CELDAS; n++) huella = huella * 31 + PlanoSantuario.celda(n).hashCode() % 1_000_003;
         for (var pieza : PlanoSantuario.ruinas()) {

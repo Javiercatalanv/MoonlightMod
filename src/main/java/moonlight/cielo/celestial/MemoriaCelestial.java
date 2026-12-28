@@ -39,6 +39,8 @@ public final class MemoriaCelestial extends SavedData {
     final Set<UUID> caidos = new LinkedHashSet<>();
     /** Cuántas veces ha vencido cada persona. De aquí saldrán los premios, cuando existan. */
     final Map<UUID, Integer> victorias = new HashMap<>();
+    /** Quienes estaban desconectados cuando los demás vencieron, y cuántos ticks les quedan para volver y que cuente. */
+    final Map<UUID, Integer> porVolver = new HashMap<>();
     final List<Pendiente> pendientes = new ArrayList<>();
 
     static MemoriaCelestial de(MinecraftServer servidor) {
@@ -79,6 +81,9 @@ public final class MemoriaCelestial extends SavedData {
         var ganadas = new CompoundTag();
         victorias.forEach((quien, cuantas) -> ganadas.putInt(quien.toString(), cuantas));
         datos.put("victorias", ganadas);
+        var vuelven = new CompoundTag();
+        porVolver.forEach((quien, queda) -> vuelven.putInt(quien.toString(), queda));
+        datos.put("porVolver", vuelven);
         var esperan = new ListTag();
         for (var p : pendientes) {
             var uno = lugar(p.altar);
@@ -104,6 +109,8 @@ public final class MemoriaCelestial extends SavedData {
         for (var id : datos.getList("caidos", Tag.TAG_INT_ARRAY)) memoria.caidos.add(NbtUtils.loadUUID(id));
         var ganadas = datos.getCompound("victorias");
         for (var quien : ganadas.getAllKeys()) memoria.victorias.put(UUID.fromString(quien), ganadas.getInt(quien));
+        var vuelven = datos.getCompound("porVolver");
+        for (var quien : vuelven.getAllKeys()) memoria.porVolver.put(UUID.fromString(quien), vuelven.getInt(quien));
         for (var cada : datos.getList("pendientes", Tag.TAG_COMPOUND)) {
             var uno = (CompoundTag) cada;
             var altar = lugar(uno);

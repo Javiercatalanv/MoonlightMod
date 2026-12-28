@@ -1,6 +1,8 @@
 package moonlight.cielo.celestial;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import moonlight.cielo.celestial.MemoriaCelestial.Pendiente;
@@ -40,14 +42,18 @@ public final class Acceso {
     /** Cuánto espera abierto sin nadie adentro, y cuánto como máximo antes de invocar. */
     static final int SIN_NADIE = 20 * 60, MAXIMO_ABIERTO = 20 * 60 * 10;
     static final int CELEBRAN = 20 * 60 * 3;
-    /** Sin nadie en pie se pierde en 10 segundos; si alguien vivo se desconectó, se le espera un minuto. */
-    static final int SOLOS = 200, ESPERA_DESCONECTADOS = 20 * 60;
+    /** Sin nadie en pie se pierde en 10 segundos. */
+    static final int SOLOS = 200;
+    /** Lo que tiene cada persona para volver si se desconecta o se va. Después abandonó: no vuelve a entrar ni se le cuenta la victoria. */
+    static final int MARGEN = 20 * 60;
     private static final TicketType<ChunkPos> ENTREGA = TicketType.create("moonlight_altar", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
 
     private static Santuario.Obra obra;
     private static int tiempo, vacio;
     /** Tras un cierre a medias, se espera a leer lo que quedó en el piso para devolverlo. */
     private static boolean recuperando;
+    /** Cuántos ticks lleva afuera cada participante en pie. */
+    private static final Map<UUID, Integer> ausentes = new HashMap<>();
 
     private Acceso() {}
 
@@ -79,7 +85,14 @@ public final class Acceso {
                 case ABIERTO -> entrar(quien) ? null : dice("santuario_no_entra");
                 case ABRIENDO -> dice("santuario_abriendo");
                 case VICTORIA -> dice("santuario_vencida");
-                default -> dice(memoria.caidos.contains(quien.getUUID()) ? "santuario_caido" : "santuario_peleando");
+                default -> {
+                    // Quien se fue sin querer puede volver mientras le quede margen.
+                    if (quien.isAlive() && enPie(memoria, quien.getUUID())) {
+                        llevar(quien);
+                        yield null;
+                    }
+                    yield dice(memoria.caidos.contains(quien.getUUID()) ? "santuario_caido" : "santuario_peleando");
+                }
             };
         }
         if (!objeto.is(Celestial.CORONA.get())) return dice("altar_celestial_pide");
@@ -125,6 +138,7 @@ public final class Acceso {
         memoria.estado = Estado.ABRIENDO;
         memoria.altar = GlobalPos.of(mundo.dimension(), altar.immutable());
         memoria.portador = portador == null ? null : portador.getUUID();
+        ausentes.clear();
         memoria.participantes.clear();
         memoria.caidos.clear();
         memoria.asegurar(servidor);
@@ -138,15 +152,19 @@ public final class Acceso {
     static boolean entrar(ServerPlayer quien) {
         var servidor = quien.getServer();
         if (estado(servidor) != Estado.ABIERTO || !quien.isAlive() || quien.level().dimension() == Santuario.LLAVE) return false;
-        var mundo = Santuario.mundo(servidor);
+        llevar(quien);
+        quien.displayClientMessage(dice("santuario_entra"), false);
+        return true;
+    }
+
+    private static void llevar(ServerPlayer quien) {
+        var mundo = Santuario.mundo(quien.getServer());
         var llega = Santuario.llegada(adentro(mundo).size());
         quien.setData(Celestial.REGRESO, Regreso.de(quien));
         quien.stopRiding();
         quien.resetFallDistance();
         quien.teleportTo(mundo, llega.x, llega.y, llega.z, 180, 0);
         Escena.entra(quien);
-        quien.displayClientMessage(dice("santuario_entra"), false);
-        return true;
     }
 
     /** Los que entraron por el altar. Quien vino a mirar en creativo o de espectador no cuenta. */
@@ -200,8 +218,7 @@ public final class Acceso {
 
         @Override
         public int paciencia() {
-            var lista = mundo.getServer().getPlayerList();
-            return memoria().participantes.stream().anyMatch(id -> enPie(memoria(), id) && lista.getPlayer(id) == null) ? ESPERA_DESCONECTADOS : SOLOS;
+            return ausentes.isEmpty() ? SOLOS : Integer.MAX_VALUE;
         }
 
         @Override
@@ -224,8 +241,13 @@ public final class Acceso {
             cerrar(mundo.getServer());
             return;
         }
-        // Todos los que pelearon, también quien cayó o se desconectó.
-        memoria.participantes.forEach(quien -> memoria.victorias.merge(quien, 1, Integer::sum));
+        // También quien cayó peleando. A quien está desconectado se le cuenta si alcanza a volver.
+        for (var quien : memoria.participantes) {
+            int lleva = ausentes.getOrDefault(quien, 0);
+            if (lleva == 0) memoria.victorias.merge(quien, 1, Integer::sum);
+            else if (mundo.getServer().getPlayerList().getPlayer(quien) == null) memoria.porVolver.put(quien, MARGEN - lleva);
+        }
+        ausentes.clear();
         memoria.estado = Estado.VICTORIA;
         memoria.asegurar(mundo.getServer());
         tiempo = 0;
@@ -246,6 +268,7 @@ public final class Acceso {
         for (var quien : adentro(mundo)) if (quien.isAlive()) salir(quien);
         memoria.participantes.clear();
         memoria.caidos.clear();
+        ausentes.clear();
         apagarAltar(servidor, memoria);
         obra = null;
         Santuario.cargar(mundo, false);
@@ -368,6 +391,7 @@ public final class Acceso {
         var memoria = MemoriaCelestial.de(servidor);
         if (recuperando) recuperar(mundo, memoria);
         else avanzar(servidor, mundo, memoria);
+        if (!memoria.porVolver.isEmpty()) esperar(servidor, memoria);
         if (!mundo.players().isEmpty()) vigilar(servidor, mundo, memoria);
         if (!memoria.pendientes.isEmpty() && servidor.getTickCount() % 10 == 0) entregar(servidor, memoria);
     }
@@ -405,8 +429,40 @@ public final class Acceso {
             // La pelea lleva su propia cuenta. Si ya no existe sin haber avisado, no se queda esperando.
             case PELEA -> {
                 if (Encuentro.actual() == null || !Encuentro.actual().en(mundo)) termino(mundo, false);
+                else contarAusentes(servidor, mundo, memoria);
             }
             default -> {}
+        }
+    }
+
+    private static void contarAusentes(MinecraftServer servidor, ServerLevel mundo, MemoriaCelestial memoria) {
+        for (var id : List.copyOf(memoria.participantes)) {
+            var quien = servidor.getPlayerList().getPlayer(id);
+            if (memoria.caidos.contains(id) || quien != null && quien.level() == mundo) {
+                ausentes.remove(id);
+                continue;
+            }
+            if (ausentes.merge(id, 1, Integer::sum) <= MARGEN) continue;
+            ausentes.remove(id);
+            memoria.participantes.remove(id);
+            memoria.setDirty();
+            if (quien != null) quien.displayClientMessage(dice("santuario_abandono"), false);
+        }
+    }
+
+    /** A quien vuelve a tiempo se le cuenta la victoria, aunque el santuario ya se haya cerrado. */
+    private static void esperar(MinecraftServer servidor, MemoriaCelestial memoria) {
+        for (var id : List.copyOf(memoria.porVolver.keySet())) {
+            var quien = servidor.getPlayerList().getPlayer(id);
+            if (quien != null) {
+                memoria.porVolver.remove(id);
+                memoria.victorias.merge(id, 1, Integer::sum);
+                quien.displayClientMessage(dice("santuario_a_tiempo"), false);
+                memoria.asegurar(servidor);
+            } else if (memoria.porVolver.merge(id, -1, Integer::sum) <= 0) {
+                memoria.porVolver.remove(id);
+                memoria.asegurar(servidor);
+            }
         }
     }
 
@@ -421,7 +477,10 @@ public final class Acceso {
                 default -> false;
             };
             if (puede) Santuario.contener(quien);
-            else salir(quien);
+            else {
+                if (entro && memoria.estado == Estado.PELEA && !memoria.caidos.contains(quien.getUUID())) quien.displayClientMessage(dice("santuario_abandono"), false);
+                salir(quien);
+            }
         }
     }
 
@@ -456,5 +515,6 @@ public final class Acceso {
         obra = null;
         recuperando = false;
         tiempo = vacio = 0;
+        ausentes.clear();
     }
 }

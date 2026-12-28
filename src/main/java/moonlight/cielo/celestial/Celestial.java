@@ -13,6 +13,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -43,9 +45,9 @@ public final class Celestial {
     static final Supplier<AttachmentType<Regreso>> REGRESO = Registro.ADJUNTOS.register("regreso_celestial",
         () -> AttachmentType.builder(() -> Regreso.NINGUNO).serialize(Regreso.CODEC).build());
 
-    /** Se fabrica. Solo abre el paso puesto en el Mar de la Luna. */
+    /** Está en las ruinas del Mar de la Luna. No se fabrica ni se rompe: así nadie deja a los demás sin él. */
     public static final DeferredBlock<AltarCelestialBloque> ALTAR = Registro.BLOQUES.registerBlock("altar_celestial", AltarCelestialBloque::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).requiresCorrectToolForDrops().strength(5F, 3_600_000F).sound(SoundType.LODESTONE)
+        BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1F, 3_600_000F).noLootTable().sound(SoundType.LODESTONE)
             .pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(AltarCelestialBloque.ABIERTO) ? 15 : 7));
     public static final DeferredItem<BlockItem> ALTAR_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(ALTAR);
     public static final DeferredItem<Corona> CORONA_DORMIDA = Registro.OBJETOS.registerItem("corona_dormida", p -> new Corona(p, "corona_dormida"),
@@ -53,11 +55,19 @@ public final class Celestial {
     public static final DeferredItem<Corona> CORONA = Registro.OBJETOS.registerItem("corona_eclipse_eterno", p -> new Corona(p, "corona_eclipse_eterno"),
         new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
+    private static final DeferredRegister<StructureType<?>> ESTRUCTURAS = DeferredRegister.create(Registries.STRUCTURE_TYPE, MoonLightCielo.ID);
+    private static final DeferredRegister<StructurePieceType> PIEZAS = DeferredRegister.create(Registries.STRUCTURE_PIECE, MoonLightCielo.ID);
+    static final DeferredHolder<StructureType<?>, StructureType<Ruinas>> RUINAS = ESTRUCTURAS.register("ruinas_celestiales", () -> () -> Ruinas.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIEZA_RUINAS =
+        PIEZAS.register("ruinas_celestiales", () -> (contexto, datos) -> new Ruinas.Pieza(datos));
+
     private Celestial() {}
 
     public static void registrar(IEventBus bus) {
         DATOS.register(bus);
         TIPOS.register(bus);
+        ESTRUCTURAS.register(bus);
+        PIEZAS.register(bus);
         bus.addListener((EntityAttributeCreationEvent evento) -> evento.put(AELYRA.get(), Aelyra.atributos().build()));
         NeoForge.EVENT_BUS.register(Encuentro.class);
         NeoForge.EVENT_BUS.register(Acceso.class);

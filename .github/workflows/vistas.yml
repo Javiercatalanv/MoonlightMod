@@ -33,7 +33,7 @@ jobs:
         if: always()
         run: |
           mkdir /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
-          if ls build/vistas/video/*.png > /dev/null 2>&1; then ffmpeg -loglevel error -framerate 30 -i build/vistas/video/%05d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart /tmp/c/moon_king.mp4; fi
+          if ls build/vistas/video/*.png > /dev/null 2>&1; then ffmpeg -loglevel error -framerate 30 -i build/vistas/video/%05d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart /tmp/c/video.mp4; fi
           cp build/libs/*.jar /tmp/c/ 2>/dev/null || true
           tail -400 /tmp/vistas.txt > /tmp/c/registro.txt
           cd /tmp/c && git init -q -b capturas && git add -A

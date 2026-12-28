@@ -33,6 +33,15 @@ public final class ComandosSantuario {
                 Acceso.cerrar(contexto.getSource().getServer());
                 return responde(contexto, null, "santuario_cerrado");
             }))
+            // A las ruinas más cercanas, para probar.
+            .then(Commands.literal("altar").executes(contexto -> {
+                var quien = contexto.getSource().getPlayerOrException();
+                var mar = quien.getServer().getLevel(moonlight.cielo.mar.Mar.LLAVE);
+                var altar = mar == null ? null : Ruinas.altarCercano(mar, quien.level() == mar ? quien.blockPosition() : net.minecraft.core.BlockPos.ZERO);
+                if (altar == null) return responde(contexto, "santuario_sin_ruinas", null);
+                quien.teleportTo(mar, altar.getX() + 0.5, altar.getY() - 1, altar.getZ() + 5.5, 180, 0);
+                return 1;
+            }))
             // Lo arma o repara de una vez, sin abrirlo.
             .then(Commands.literal("construir").executes(contexto -> {
                 var mundo = Santuario.mundo(contexto.getSource().getServer());

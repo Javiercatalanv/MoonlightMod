@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "moonlight_cielo:ruinas_celestiales",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 10,
+    "salt": 20270103,
+    "exclusion_zone": {
+      "other_set": "moonlight_cielo:castillos",
+      "chunk_count": 5
+    }
+  }
+}
