@@ -18,8 +18,9 @@ Al empujar algo a la rama `vistas`, GitHub abre el juego, lo recorre y deja las 
 Sin Minecraft:
 
     python3 arte/verificar.py --muestras    # revisa las texturas y arma arte/muestras/texturas.png
-    javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java herramientas/*.java
+    javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta,Ventana}.java herramientas/*.java
     java -cp /tmp/logica PruebaLogica       # ciclo, luna y constelaciones
+    java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
     java -cp /tmp/logica Vista              # dibuja el cometa en arte/muestras
 
 ## Que se actualice solo
