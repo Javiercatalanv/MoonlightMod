@@ -1,0 +1,54 @@
+{
+  "base": "0b8e92b1f43539fc537af642dde52fe5c481597b",
+  "texturas": {
+    "item/corona_dormida": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "item/corona_eclipse_eterno": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "block/altar_talla": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "block/altar_talla_activo": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "block/altar_mesa": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "block/altar_mesa_activo": {
+      "tamano": [
+        16,
+        16
+      ],
+      "tipo": "definitiva"
+    },
+    "block/altar_pulso": {
+      "tamano": [
+        16,
+        64
+      ],
+      "tipo": "definitiva"
+    }
+  }
+}

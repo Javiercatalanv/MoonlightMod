@@ -47,7 +47,7 @@ public final class Celestial {
 
     /** Está en las ruinas del Mar de la Luna. No se fabrica ni se rompe: así nadie deja a los demás sin él. */
     public static final DeferredBlock<AltarCelestialBloque> ALTAR = Registro.BLOQUES.registerBlock("altar_celestial", AltarCelestialBloque::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1F, 3_600_000F).noLootTable().sound(SoundType.LODESTONE)
+        BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().strength(-1F, 3_600_000F).noLootTable().sound(SoundType.LODESTONE)
             .pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(AltarCelestialBloque.ABIERTO) ? 15 : 7));
     public static final DeferredItem<BlockItem> ALTAR_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(ALTAR);
     public static final DeferredItem<Corona> CORONA_DORMIDA = Registro.OBJETOS.registerItem("corona_dormida", p -> new Corona(p, "corona_dormida"),

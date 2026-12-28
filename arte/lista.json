@@ -183,6 +183,13 @@
     "block/glifo_lunar_12": {"tipo":"definitiva","tamano":[16,16]},
     "block/glifo_lunar_13": {"tipo":"definitiva","tamano":[16,16]},
     "block/glifo_lunar_14": {"tipo":"definitiva","tamano":[16,16]},
-    "block/glifo_lunar_15": {"tipo":"definitiva","tamano":[16,16]}
+    "block/glifo_lunar_15": {"tipo":"definitiva","tamano":[16,16]},
+    "item/corona_dormida": {"tamano":[16,16],"tipo":"definitiva"},
+    "item/corona_eclipse_eterno": {"tamano":[16,16],"tipo":"definitiva"},
+    "block/altar_talla": {"tamano":[16,16],"tipo":"definitiva"},
+    "block/altar_talla_activo": {"tamano":[16,16],"tipo":"definitiva"},
+    "block/altar_mesa": {"tamano":[16,16],"tipo":"definitiva"},
+    "block/altar_mesa_activo": {"tamano":[16,16],"tipo":"definitiva"},
+    "block/altar_pulso": {"tamano":[16,64],"tipo":"definitiva"}
   }
 }

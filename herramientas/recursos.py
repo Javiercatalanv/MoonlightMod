@@ -226,14 +226,11 @@ rasgo("mar_selenita", mc("ore"), {"size": 4, "discard_chance_on_air_exposure": 0
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 80}}})
 rasgo("mar_ruina", m("ruina"), {}, cada(26), *en_suelo)
 
-# El Santuario Celestial. PROVISORIO: el altar y las coronas se ven con texturas de Minecraft hasta que llegue su arte
-for n, arriba in (("", "chiseled_quartz_block_top"), ("_abierto", "respawn_anchor_top")):
-    pon(A / f"models/block/altar_celestial{n}.json", {"parent": mc("block/cube_bottom_top"), "textures": {"side": mc("block/chiseled_quartz_block"),
-        "top": mc(f"block/{arriba}"), "bottom": mc("block/gold_block")}})
+# Reliquias del santuario
+from reliquias import generar as generar_reliquias
+generar_reliquias(A,m,pon)
 pon(A / "blockstates/altar_celestial.json", {"variants": {f"abierto={si}": {"model": m("block/altar_celestial" + ("_abierto" if si == "true" else ""))} for si in ("true", "false")}})
 pon(A / "models/item/altar_celestial.json", {"parent": m("block/altar_celestial")})
-for n, textura in (("corona_dormida", "chainmail_helmet"), ("corona_eclipse_eterno", "golden_helmet")):
-    pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": mc(f"item/{textura}")}})
 # Su dimensión parte vacía: todo lo que hay lo pone `celestial.Santuario`
 pon(D / "dimension_type/santuario_lunar.json", {"ambient_light": .3, "bed_works": False, "coordinate_scale": 1.0, "effects": m("santuario_lunar"), "fixed_time": 18000,
     "has_ceiling": False, "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 256,
