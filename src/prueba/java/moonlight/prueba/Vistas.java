@@ -885,11 +885,15 @@ public final class Vistas {
         var altar = new BlockPos[1];
         servidor((mundo, jugador) -> {
             var mar = mundo.getServer().getLevel(Mar.LLAVE);
-            jugador.teleportTo(mar, 0.5, 90, 60.5, 0, 0);
+            jugador.teleportTo(mar, 0.5, 90, 5.5, 0, 0);
         }, 120);
         servidor((mundo, jugador) -> {
             var mar = jugador.serverLevel();
-            altar[0] = mar.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(8, 0, 58));
+            // Donde haya isla, lo más cerca posible.
+            for (int n = 0; n < 40 && (altar[0] == null || altar[0].getY() < 40); n++) {
+                altar[0] = mar.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(n % 8 * 2 - 6, 0, 12 + n / 8 * 3));
+            }
+            System.out.println("SANTUARIO altar en " + altar[0]);
             mar.setBlockAndUpdate(altar[0], moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState());
             jugador.getInventory().clearContent();
             jugador.getInventory().selected = 0;

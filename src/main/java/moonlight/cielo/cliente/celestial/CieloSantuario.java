@@ -36,7 +36,13 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         var azar = new Random(2027);
         int[] colores = {0xFFFFFF, 0xFFFFFF, 0xC9F0FF, 0xFFF6D8};
         for (int n = 0; n < ESTRELLAS.length; n++) {
-            ESTRELLAS[n] = new float[] {azar.nextFloat() * 360, (float) Math.toDegrees(Math.asin(azar.nextDouble())), 0.18F + 0.9F * (float) Math.pow(azar.nextDouble(), 7),
+            float rumbo, alto;
+            // Ninguna delante de la luna.
+            do {
+                rumbo = azar.nextFloat() * 360;
+                alto = (float) Math.toDegrees(Math.asin(azar.nextDouble()));
+            } while (Math.hypot((rumbo - 180) * Math.cos(Math.toRadians(alto)), alto - 27) < 21);
+            ESTRELLAS[n] = new float[] {rumbo, alto, 0.18F + 0.9F * (float) Math.pow(azar.nextDouble(), 7),
                 0.35F + 0.65F * azar.nextFloat(), colores[azar.nextInt(colores.length)], azar.nextFloat() * 6};
         }
     }
