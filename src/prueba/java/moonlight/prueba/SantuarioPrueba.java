@@ -276,6 +276,8 @@ public final class SantuarioPrueba {
             alMar(ana);
         });
         paso("se abre con la corona", () -> true, () -> {
+            // Los altares de las versiones anteriores no tenían nada que dibujar.
+            mar.removeBlockEntity(altar);
             tocar(ana, altar);
             que(es(Estado.ABRIENDO), "se está abriendo");
             que(ana.getMainHandItem().is(Celestial.CORONA.get()), "la corona no se gasta");
@@ -285,6 +287,7 @@ public final class SantuarioPrueba {
         });
         paso("queda abierto y completo", () -> es(Estado.ABIERTO), () -> {
             que(mar.getBlockState(altar).getValue(AltarCelestialBloque.ABIERTO), "el altar se ve abierto");
+            que(mar.getBlockEntity(altar) instanceof moonlight.cielo.celestial.VelaAltar, "un altar de antes también muestra el ritual");
             que(orden("moonlight santuario construir") == 0, "no le falta ni un bloque");
             ana.setGameMode(GameType.CREATIVE);
             ana.gameMode.destroyBlock(altar);

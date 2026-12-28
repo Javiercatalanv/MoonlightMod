@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * PROVISORIO: lo que se ve y se oye en cada momento del santuario. Aquí no se decide nada: `Acceso` avisa que algo pasó y
+ * Lo que se ve y se oye en cada momento del santuario. Aquí no se decide nada: `Acceso` avisa que algo pasó y
  * esto lo muestra. Quien haga el arte cambia el contenido de estos métodos sin tocar las reglas.
  */
 final class Escena {

@@ -34,6 +34,11 @@ jobs:
         run: |
           javac -d /tmp/orbitas src/main/java/moonlight/cielo/cliente/celestial/Orbitas.java arte/cielo/*.java
           java -cp /tmp/orbitas PruebaOrbitas
+      - name: Arte del santuario
+        run: |
+          bash arte/arquitectura/probar.sh
+          python3 arte/materiales/verificar_uniones.py
+          bash arte/ritual/probar.sh
       - name: Compilar
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft

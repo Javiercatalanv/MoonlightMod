@@ -19,6 +19,10 @@ final class DibujoRitual implements BlockEntityRenderer<VelaAltar> {
     private final WeakHashMap<VelaAltar,Long> ultimoCerrado=new WeakHashMap<>();
     private static final int[][] CARAS={{4,5,7,6},{0,2,3,1},{0,4,6,2},{1,3,7,5},{2,6,7,3},{0,1,5,4}};
     private static final float[] TONOS={1,.9f,.73f,.84f,1,.59f};
+    /** El haz mide casi cinco bloques: sin esto el juego deja de dibujarlo cuando el altar sale de la vista. */
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(VelaAltar altar) {
+        return new net.minecraft.world.phys.AABB(altar.getBlockPos()).inflate(.6).expandTowards(0,5,0);
+    }
     @Override public void render(VelaAltar altar,float parcial,PoseStack pose,MultiBufferSource buffers,int luz,int overlay) {
         var mundo=altar.getLevel();
         if(mundo==null)return;

@@ -68,6 +68,7 @@ public final class Vistas {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCielo(evento));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
+            if (quieto) return;
             if (paseando) pasear(ahora(evento.getPartialTick()));
             else seguirAlRey(ahora(evento.getPartialTick()));
         });
@@ -892,10 +893,28 @@ public final class Vistas {
     // El paseo del video: segundo, lugar desde el centro de la arena, giro y mirada.
     private static final double[][] PASEO = {{0, 0, .2, 46, 180, -13}, {3, 0, .2, 44, 180, -15}, {9, 0, .4, 2, 180, -22}, {15, 0, .4, -2, 180, -27},
         {20, 0, 3.5, -26, 180, -24}, {24, 0, 5.2, -33, 180, -26}};
-    private boolean paseando;
+    private boolean paseando, quieto;
+    private double empezoPaseo = -1, paro = -1;
+
+    /** Graba tantos ticks. Lo que pase entre una toma y la siguiente no sale en el video. */
+    private void toma(boolean camina, int ticks) {
+        cliente(() -> {
+            if (paro >= 0) empezoVideo += this.ticks - paro;
+            quieto = !camina;
+            paseando = camina;
+            grabando = true;
+        }, ticks);
+        cliente(() -> {
+            grabando = false;
+            quieto = paseando = false;
+            paro = this.ticks;
+            System.out.println("VIDEO cuadros " + cuadros);
+        }, 0);
+    }
 
     private void pasear(double ahora) {
-        double t = empezoVideo < 0 ? 0 : (ahora - empezoVideo) / 20;
+        if (empezoPaseo < 0) empezoPaseo = ahora;
+        double t = (ahora - empezoPaseo) / 20;
         int n = 0;
         while (n < PASEO.length - 2 && PASEO[n + 1][0] <= t) n++;
         var a = PASEO[n];
@@ -998,10 +1017,35 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.setGameMode(GameType.CREATIVE), 5);
         enRuinas(altar, 0, -1, 4, 180, 8);
         foto("100_altar_afuera");
-        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 6);
+        cliente(() -> juego.options.hideGui = true, 0);
+        enRuinas(altar, 2.6, 0.2, 5.2, 154, -2);
+        servidor((mundo, jugador) -> orden("tick rate 5"), 2);
+        toma(false, 12);
+        cliente(() -> {
+            if (paro >= 0) empezoVideo += ticks - paro;
+            quieto = grabando = true;
+        }, 0);
+        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 5);
         foto("101_corona_despierta");
-        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 60);
-        foto("102_altar_abierto");
+        servidor((mundo, jugador) -> {}, 32);
+        servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 5);
+        foto("101b_carga");
+        pasos.add(new Paso(() -> juego.level.getBlockState(altar[0]).getValue(moonlight.cielo.celestial.AltarCelestialBloque.ABIERTO), () -> {}, 6));
+        for (int n = 1; n <= 5; n++) {
+            foto("102_se_abre_" + n);
+            servidor((mundo, jugador) -> {}, n < 4 ? 0 : 60);
+        }
+        cliente(() -> {
+            grabando = quieto = false;
+            paro = ticks;
+        }, 0);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 10);
+        cliente(() -> juego.options.hideGui = false, 0);
+        enRuinas(altar, 0, -1, 4, 180, 8);
+        servidor((mundo, jugador) -> jugador.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Celestial.CORONA_DORMIDA.get())), 20);
+        cliente(() -> juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player)), 10);
+        foto("102b_inventario");
+        cliente(() -> juego.setScreen(null), 5);
         servidor((mundo, jugador) -> tocarAltar(jugador, altar[0]), 45);
         foto("103_llegada");
         servidor((mundo, jugador) -> {}, 90);
@@ -1020,19 +1064,19 @@ public final class Vistas {
         mirarSantuario(0, 0, 0, 90, -12);
         foto("124_cielo_al_costado");
         servidor((mundo, jugador) -> orden("tick rate 4"), 3);
-        cliente(() -> {
-            paseando = true;
-            grabando = true;
-        }, 484);
-        cliente(() -> {
-            grabando = false;
-            paseando = false;
-            System.out.println("VIDEO cuadros " + cuadros);
-        }, 2);
+        toma(true, 484);
         servidor((mundo, jugador) -> orden("tick rate 20"), 40);
         cliente(() -> juego.options.hideGui = false, 0);
         mirarSantuario(0, 1, -20, 180, -8);
         foto("105_altar_y_trono");
+        mirarSantuario(0, 0, -27, 180, -20);
+        foto("105b_trono_de_cerca");
+        mirarSantuario(12, 1, -12, -135, -12);
+        foto("105c_obelisco_apagado");
+        mirarSantuario(18, 0.2, 2, -90, 40);
+        foto("105d_piso");
+        mirarSantuario(20, 2, 12, -75, -25);
+        foto("105e_pilar_del_este");
         mirarSantuario(-18, 1.5, 14, -135, -6);
         foto("106_obelisco_y_pilares");
         mirarSantuario(0, 2, -36, 0, -4);
@@ -1047,7 +1091,7 @@ public final class Vistas {
             jugador.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             for (int n = 1; n <= 4; n++) orden("moonlight santuario obelisco " + n + " true");
         }, 5);
-        mirarSantuario(12, 0, 12, -45, -4);
+        mirarSantuario(12, 1, -12, -135, -12);
         foto("111_obelisco_encendido");
         mirarSantuario(0, 0, 14, 180, 0);
         servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 12);

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 
 /**
- * con qué bloque se hace cada material del plano. Para cambiar cómo se ve el santuario basta cambiar esto: al
+ * Con qué bloque se hace cada material del plano. Para cambiar cómo se ve el santuario basta cambiar esto: al
  * abrirse la próxima vez se rehace solo, también en los mundos que ya lo tenían.
  */
 final class PaletaSantuario {
