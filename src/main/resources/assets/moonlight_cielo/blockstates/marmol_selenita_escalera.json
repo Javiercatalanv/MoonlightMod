@@ -1,0 +1,209 @@
+{
+  "variants": {
+    "facing=east,half=bottom,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera"
+    },
+    "facing=east,half=bottom,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=east,half=bottom,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro"
+    },
+    "facing=east,half=bottom,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=east,half=bottom,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera"
+    },
+    "facing=east,half=top,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "x": 180,
+      "uvlock": true
+    },
+    "facing=east,half=top,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "uvlock": true
+    },
+    "facing=east,half=top,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=east,half=top,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "uvlock": true
+    },
+    "facing=east,half=top,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=bottom,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=bottom,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro"
+    },
+    "facing=south,half=bottom,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=bottom,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera"
+    },
+    "facing=south,half=bottom,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=top,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=top,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=top,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=south,half=top,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=south,half=top,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=bottom,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=bottom,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=west,half=bottom,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=bottom,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=west,half=bottom,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=top,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=top,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=top,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=west,half=top,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=west,half=top,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=bottom,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=bottom,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=north,half=bottom,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=bottom,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=north,half=bottom,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=top,shape=straight": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=top,shape=inner_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=top,shape=inner_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_adentro",
+      "x": 180,
+      "uvlock": true
+    },
+    "facing=north,half=top,shape=outer_left": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "facing=north,half=top,shape=outer_right": {
+      "model": "moonlight_cielo:block/marmol_selenita_escalera_afuera",
+      "x": 180,
+      "uvlock": true
+    }
+  }
+}

@@ -14,7 +14,7 @@ final class VistaCastillo {
     static final int[] COLOR = {0, 0, 0x2B2F5C, 0x86B4E8, 0x5A7FC4, 0xD6E6F7, 0x20223A, 0xE9EDF5, 0x14162B, 0xC9F0FF, 0x2F4FB8, 0x7FC4F5, 0x7A48C0, 0xE76FB0,
         0xFFFFFF, 0x303040, 0xFFF6D8, 0x9FE8FF, 0x22222C, 0x3B2747, 0x3B2747, 0x2E1D38, 0x9FC2EE, 0xFFF6D8, 0xE76FB0, 0xE76FB0, 0xE76FB0, 0xE76FB0,
         0x8A6A3A, 0xC98A2B, 0xFFD24A, 0xFF3030, 0xFF8030, 0xFFB030,
-        0x86B4E8, 0x86B4E8, 0x86B4E8, 0x86B4E8, 0x20223A, 0x2E1D38, 0x22222C, 0xFFE27A};
+        0x86B4E8, 0x86B4E8, 0x86B4E8, 0x86B4E8, 0x20223A, 0x2E1D38, 0x22222C, 0xFFE27A, 0x815237, 0x80B0D0, 0x84EAFF, 0xB39263, 0x353548, 0x232C77, 0xF7BF54};
     /** Lo que ocupa cada bloque: ocho cubitos (bit x + 2y + 4z), o un aviso para postes, losas y paneles. */
     static final int[] FORMA = new int[AX * AY * AZ];
 
@@ -116,7 +116,7 @@ final class VistaCastillo {
 
     static boolean pasa(int x, int y, int z) {
         var q = en(x, y, z);
-        return q == Que.AIRE || q == Que.NADA || q == Que.CABALLERO || q == Que.ARQUERO || q == Que.ESCALERA || q == Que.VELA;
+        return q == Que.AIRE || q == Que.NADA || q == Que.CAPITAN || q == Que.CABALLERO || q == Que.ARQUERO || q == Que.ESCALERA || q == Que.VELA;
     }
 
     /** Recorre a pie desde la entrada, subiendo de a un bloque y por las escaleras de mano. */
@@ -139,7 +139,7 @@ final class VistaCastillo {
         }
         for (int y = 0; y < 60; y++) for (int z = Catedral.Z0; z <= Catedral.Z1; z++) for (int x = -34; x <= 34; x++) {
             var q = en(x, y, z);
-            if (q == Que.CABALLERO || q == Que.ARQUERO) {
+            if (q == Que.CAPITAN || q == Que.CABALLERO || q == Que.ARQUERO) {
                 if (!visto.contains((long) (x + 64) << 40 | (long) (y + 64) << 20 | z + 64)) System.out.println("no se llega a " + q + " " + x + " " + y + " " + z);
             } else if (q == Que.COFRE || q == Que.COFRE_REY || q == Que.TRONO || q == Que.ATRIL || q.name().startsWith("OFRENDA") || q == Que.GENERADOR) {
                 boolean cerca = false;

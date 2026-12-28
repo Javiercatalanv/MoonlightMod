@@ -53,6 +53,18 @@ public abstract class Ritual {
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post evento) {
+        // Un aviso por oyente. No se buscan castillos ni se fuerzan trozos nuevos.
+        var mar = evento.getServer().getLevel(moonlight.cielo.mar.Mar.LLAVE);
+        if (mar != null && mar.getGameTime() % 480L == 0) {
+            for (var persona : mar.players()) {
+                var pos = persona.blockPosition();
+                if (persona.isSpectator() || !mar.structureManager().getStructureWithPieceAt(pos, Castillos.EN_MAPAS).isValid()) continue;
+                if (MoonKing.hay(mar, pos)) continue;
+                boolean aire = mar.canSeeSky(pos.above());
+                persona.playNotifySound(aire ? Sonidos.VIGILIA.get() : Sonidos.BOVEDA.get(),
+                    SoundSource.AMBIENT, 0.55F, 0.92F + mar.random.nextFloat() * 0.14F);
+            }
+        }
         if (EN_CURSO.isEmpty()) return;
         for (var ritual : List.copyOf(EN_CURSO)) {
             ritual.tiempo++;

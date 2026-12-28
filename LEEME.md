@@ -63,8 +63,8 @@ del altar, uno por lado, y tocar el altar.
 ### Los castillos
 
 Están separados por unos 400 bloques. Algunas ruinas guardan un mapa, y `/moonlight castillo` lleva al más cercano.
-Adentro hay Moon Knights con espada y con arco, y al fondo el trono: tocarlo despierta al Moon King. Deja un alma por
-persona. En la mesa de herrería, bloque lunar, pieza de selenita y alma dan la armadura del rey.
+Adentro hay Moon Knights con espada y con arco, y al fondo el trono: tocarlo despierta al Moon King. Entrega un alma por
+persona que le haya hecho daño. En la mesa de herrería, bloque lunar, pieza de selenita y alma dan la armadura del rey.
 
 Entre sus golpes, el rey a veces se hunde en su sombra (`castillo/PasoSombra.java`). Ahí nada lo toca. Sale en otro lado, y el
 azar decide mitad y mitad: lejos, con una luna sobre la cabeza que dispara un rayo (los pilares lo tapan), o detrás de alguien,

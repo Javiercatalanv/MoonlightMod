@@ -73,7 +73,23 @@ pon(A / "models/block/vigia_estelar.json", {"parent": mc("block/block"), "textur
 pon(A / "blockstates/vigia_estelar.json", {"variants": {"": {"model": m("block/vigia_estelar")}}})
 pon(A / "models/item/vigia_estelar.json", {"parent": m("block/vigia_estelar")})
 
-pon(A / "blockstates/ladrillo_nocturno.json", {"variants": {"": {"model": m("block/ladrillo_nocturno")}}})
+PALACIO = {'marmol_selenita': ('Mármol de selenita', 'Selenite Marble'), 'lunar_cincelado': ('Ladrillo lunar cincelado', 'Chiseled Moon Brick'), 'obsidiana_real': ('Obsidiana real', 'Royal Obsidian'), 'hierro_lunar': ('Hierro lunar', 'Moon Iron'), 'cristal_celestial': ('Cristal celestial', 'Celestial Glass'), 'baldosa_ceremonial': ('Baldosa ceremonial', 'Ceremonial Tile'), 'candelabro_lunar': ('Candelabro lunar', 'Lunar Candelabrum'), 'nocturno_envejecido': ('Ladrillos nocturnos envejecidos', 'Weathered Nocturne Bricks')}
+GRADAS = ("nocturno_envejecido", "marmol_selenita")
+pon(A / "blockstates/ladrillo_nocturno.json", {"variants": {"": [
+    {"model": m("block/" + nombre), "weight": peso} for nombre, peso in
+    (("ladrillo_nocturno",75), ("nocturno_envejecido",20), ("nocturno_agrietado",5))]}})
+for n in [*PALACIO, "nocturno_agrietado"]:
+    modelo = {"parent": mc("block/cube_all"), "textures": {"all": m("block/"+n)}}
+    if n == "cristal_celestial": modelo["render_type"] = mc("translucent")
+    if n == "candelabro_lunar":
+        modelo = {"parent":mc("block/block"), "textures":{"particle":m("block/hierro_lunar"),"metal":m("block/hierro_lunar"),"fuego":m("block/"+n)},
+            "elements":[caja([4,0,4],[12,2,12],"#metal"), caja([7,2,7],[9,12,9],"#metal"), caja([2,6,7],[14,8,9],"#metal")]}
+        for x,h in [(3,10),(8,13),(13,10)]:
+            modelo["elements"].extend([caja([x-1,8,7],[x+1,h,9],"#metal"),caja([x-1,h,7],[x+1,h+3,9],"#fuego")])
+    pon(A / f"models/block/{n}.json",modelo)
+    if n in PALACIO:
+        pon(A / f"blockstates/{n}.json", {"variants":{"":{"model":m("block/"+n)}}})
+        pon(A / f"models/item/{n}.json",{"parent":m("block/"+n)})
 pon(A / "models/block/ladrillo_nocturno.json", {"parent": mc("block/cube_all"), "textures": {"all": m("block/ladrillo_nocturno")}})
 pon(A / "models/item/ladrillo_nocturno.json", {"parent": m("block/ladrillo_nocturno")})
 VITRALES = {"azul": ("blue", "Vitral azul", "Blue Stained Moonglass"), "celeste": ("light_blue", "Vitral celeste", "Light Blue Stained Moonglass"),
@@ -92,7 +108,7 @@ for n in VITRALES:
     pon(A / f"models/item/{panel}.json", {"parent": mc("item/generated"), "render_type": mc("translucent"), "textures": {"layer0": m(f"block/vitral_{n}")}})
 # Escaleras, losas y muros de los dos ladrillos
 LADRILLOS = ("ladrillo_lunar", "ladrillo_nocturno")
-for b in LADRILLOS:
+for b in LADRILLOS + GRADAS:
     t = {k: m(f"block/{b}") for k in ("bottom", "top", "side")}
     for sufijo, padre in (("", "stairs"), ("_adentro", "inner_stairs"), ("_afuera", "outer_stairs")):
         pon(A / f"models/block/{b}_escalera{sufijo}.json", {"parent": mc(f"block/{padre}"), "textures": t})
@@ -106,6 +122,9 @@ for b in LADRILLOS:
                 x, y = 180 if mitad == "top" else 0, y % 360
                 casos[f"facing={lado},half={mitad},shape={forma_}"] = {"model": m(modelo), **({"x": x} if x else {}), **({"y": y} if y else {}), **({"uvlock": True} if x or y else {})}
     pon(A / f"blockstates/{b}_escalera.json", {"variants": casos})
+    if b in GRADAS:
+        pon(A / f"models/item/{b}_escalera.json", {"parent": m(f"block/{b}_escalera")})
+        continue
     pon(A / f"models/block/{b}_losa.json", {"parent": mc("block/slab"), "textures": t})
     pon(A / f"models/block/{b}_losa_arriba.json", {"parent": mc("block/slab_top"), "textures": t})
     pon(A / f"blockstates/{b}_losa.json", {"variants": {"type=bottom": {"model": m(f"block/{b}_losa")}, "type=top": {"model": m(f"block/{b}_losa_arriba")},
@@ -214,6 +233,8 @@ def cuantos(a, b): return {"function": mc("set_count"), "count": {"type": mc("un
 fortuna = {"function": mc("apply_bonus"), "enchantment": mc("fortune"), "formula": mc("ore_drops")}
 seda = {"condition": mc("match_tool"), "predicate": {"predicates": {mc("enchantments"): [{"enchantments": mc("silk_touch"), "levels": {"min": 1}}]}}}
 for n in ("roca_cometa", "bloque_lunar", "flor_lunar", "telescopio", "piedra_lunar", "polvo_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "ladrillo_nocturno", "cristal_eclipse"): tabla(n, bolsa(cosa(n), sobrevive))
+PIEZAS_PALACIO = [*PALACIO, *(b+"_escalera" for b in GRADAS)]
+for n in PIEZAS_PALACIO: tabla(n, bolsa(cosa(n), sobrevive))
 tabla("mineral_cometa", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_cometa"), "conditions": [seda]},
     cosa("fragmento_cometa", cuantos(1, 3), fortuna, {"function": mc("explosion_decay")})]}))
 tabla("mineral_selenita", bolsa({"type": mc("alternatives"), "children": [{**cosa("mineral_selenita"), "conditions": [seda]},
@@ -315,7 +336,7 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
 
 # Etiquetas
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
     for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
@@ -498,6 +519,11 @@ SONIDOS = {"rey": ("Suena el cuerno del rey", "The king's horn sounds"), "tajo":
     "hilo": ("El hilo vibra", "Thread hums"), "farol": ("Se enciende una estrella", "A star is lit"), "medusa": ("La medusa canta", "Jellyfish sings"),
     "zorro": ("El zorro lunar ladra", "Moon fox yips"), "sombra": ("La sombra susurra", "Shade whispers"), "portal": ("El portal resuena", "Portal resonates"),
     "eclipse": ("El Eclipse gruñe", "Eclipse rumbles"), "rayo": ("Cae un rayo de luna", "Moonbeam strikes"), "eclipse_cae": ("El Eclipse cae", "Eclipse falls")}
+T["guardia.moonlight_cielo.capitan"] = ("Capitán de la Luna", "Moon Captain")
+SONIDOS.update({'desenvainar': ('El rey desenvaina', 'King draws sword'), 'carga': ('El rey prepara su embestida', 'King prepares to charge'), 'fractura': ('La corona se agrieta', 'Crown cracks'), 'corona': ('Cae la corona', 'Crown falls'), 'boveda': ('Resuena la bóveda', 'Vault echoes'), 'vigilia': ('Doblan las campanas', 'Bells toll'), 'paso': ('Pisa la guardia lunar', 'Moon guard steps'), 'coro': ('Susurra el trono', 'Throne whispers')})
+for n,(es,en) in PALACIO.items():
+    T[f"block.{ID}.{n}"] = (es,en)
+    if n in GRADAS: T[f"block.{ID}.{n}_escalera"] = ("Escaleras de "+es.lower(),en+" Stairs")
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}", "sounds": [m(n)]} for n in SONIDOS})
 for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
 

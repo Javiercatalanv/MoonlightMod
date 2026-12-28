@@ -48,7 +48,7 @@ public final class Castillos {
             .sound(SoundType.DEEPSLATE_BRICKS));
     public static final DeferredBlock<TronoBloque> TRONO = Registro.BLOQUES.registerBlock("trono_lunar", TronoBloque::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noLootTable().noOcclusion().strength(-1F, 3_600_000F)
-            .sound(SoundType.LODESTONE).pushReaction(PushReaction.BLOCK).lightLevel(estado -> 8));
+            .sound(SoundType.LODESTONE).pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(TronoBloque.VENCIDO) ? 15 : 8));
     public static final DeferredBlock<PedestalBloque> PEDESTAL = Registro.BLOQUES.registerBlock("pedestal_lunar", PedestalBloque::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noLootTable().noOcclusion().strength(-1F, 3_600_000F)
             .sound(SoundType.LODESTONE).pushReaction(PushReaction.BLOCK).lightLevel(estado -> estado.getValue(PedestalBloque.LLENO) ? 14 : 3));
@@ -90,6 +90,37 @@ public final class Castillos {
         }
         VITRALES.forEach(Registro.OBJETOS::registerSimpleBlockItem);
         PANELES.forEach(Registro.OBJETOS::registerSimpleBlockItem);
+    }
+
+    public static final DeferredBlock<Block> MARMOL_SELENITA = Registro.BLOQUES.registerBlock("marmol_selenita", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> LUNAR_CINCELADO = Registro.BLOQUES.registerBlock("lunar_cincelado", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> OBSIDIANA_REAL = Registro.BLOQUES.registerBlock("obsidiana_real", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> HIERRO_LUNAR = Registro.BLOQUES.registerBlock("hierro_lunar", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.METAL));
+    public static final DeferredBlock<TransparentBlock> CRISTAL_CELESTIAL = Registro.BLOQUES.registerBlock("cristal_celestial", TransparentBlock::new,
+        vidrio(MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredBlock<Block> BALDOSA_CEREMONIAL = Registro.BLOQUES.registerBlock("baldosa_ceremonial", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE));
+    public static final DeferredBlock<Candelabro> CANDELABRO_LUNAR = Registro.BLOQUES.registerBlock("candelabro_lunar", Candelabro::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE).noOcclusion().lightLevel(e -> 14));
+    public static final DeferredBlock<Block> NOCTURNO_ENVEJECIDO = Registro.BLOQUES.registerBlock("nocturno_envejecido", Block::new,
+        BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(3F, 9F).sound(SoundType.STONE));
+    public static final DeferredBlock<StairBlock> MARMOL_ESCALERA = escalera("marmol_selenita_escalera", MARMOL_SELENITA);
+    public static final DeferredBlock<StairBlock> BASA_ESCALERA = escalera("nocturno_envejecido_escalera", NOCTURNO_ENVEJECIDO);
+    static {
+        Registro.OBJETOS.registerSimpleBlockItem(MARMOL_SELENITA);
+        Registro.OBJETOS.registerSimpleBlockItem(LUNAR_CINCELADO);
+        Registro.OBJETOS.registerSimpleBlockItem(OBSIDIANA_REAL);
+        Registro.OBJETOS.registerSimpleBlockItem(HIERRO_LUNAR);
+        Registro.OBJETOS.registerSimpleBlockItem(CRISTAL_CELESTIAL);
+        Registro.OBJETOS.registerSimpleBlockItem(BALDOSA_CEREMONIAL);
+        Registro.OBJETOS.registerSimpleBlockItem(CANDELABRO_LUNAR);
+        Registro.OBJETOS.registerSimpleBlockItem(NOCTURNO_ENVEJECIDO);
+        Registro.OBJETOS.registerSimpleBlockItem(MARMOL_ESCALERA);
+        Registro.OBJETOS.registerSimpleBlockItem(BASA_ESCALERA);
     }
 
     private Castillos() {}

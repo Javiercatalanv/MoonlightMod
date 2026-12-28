@@ -64,3 +64,20 @@ x = t(1.1); guarda("vigia", eco(baja(260, 1500, 1.1) * np.exp(-x * 2.6) * .7 + r
 x = t(3.2); cuerno = sum(a * np.sin(2 * np.pi * 73.4 * k * x + .6 * np.sin(x * 5)) for k, a in ((1, 1), (2, .7), (3, .5), (4, .28), (5, .16))) * np.clip(x / .25, 0, 1) * np.exp(-np.clip(x - 1.2, 0, None) * 1.8)
 guarda("rey", eco(suma((0, cuerno), (.1, nota(293.7, 2.6, 1.6, ((1, .5), (2.76, .35), (5.4, .2), (8.9, .1)))))), .95)
 x = t(.7); guarda("tajo", eco(ruido(.7, (6000, 900)) * np.sin(np.pi * x / .7) ** 2 + .4 * baja(1400, 240, .7) * np.exp(-x * 5)), .85)
+
+# Catedral. Efectos no musicales en mono para que se localicen dentro del juego.
+azar = np.random.default_rng(1121)
+def impacto(f, s, d):
+    return (nota(f,s,d,((1,1),(2.39,.45),(4.18,.26),(6.3,.13))) + .45*ruido(s,4100)*np.exp(-t(s)*44))
+x=t(.41)
+guarda("desenvainar",eco(suma((0,ruido(.41,(1700,8500))*np.sin(np.pi*x/.41)),(.18,.48*impacto(1142,.7,7)))),.76)
+x=t(.72)
+guarda("carga",eco((ruido(.72,(115,1500))+.38*baja(51,159,.72))*np.sin(np.pi*x/.72)**.65),.85)
+guarda("fractura",eco(suma(*[(azar.uniform(0,.23),impacto(azar.uniform(730,2670),.92,6)*azar.uniform(.2,.7)) for _ in range(14)])),.86)
+guarda("corona",eco(suma((0,impacto(219,3,1.9)),(.27,.67*impacto(537,2,2.3)),(.44,.32*impacto(797,2,3)),(.51,.17*impacto(541,2,3)))),.88)
+x=t(.21)
+guarda("paso",suma((0,(ruido(.21,340)+.45*baja(156,68,.21))*np.exp(-19*x)),(.035,.21*impacto(932,.17,28))),.64)
+x=t(5.7)
+guarda("vigilia",eco(suma((0,ruido(5.7,(460,115))*np.sin(np.pi*x/5.7)**2),(.82,.46*impacto(187,4,.93)))),.51)
+guarda("boveda",eco(ruido(5.7,(265,960))*np.sin(np.pi*x/5.7)**2*(.6+.4*np.sin(x*5)),((.31,.58),(.62,.36),(.97,.22))),.37)
+guarda("coro",eco((ruido(5.7,520)*.26+sum(np.sin(2*np.pi*f*x+.42*np.sin(4*x+f)) for f in (96,96.6,191.8,288.3))*.12)*np.sin(np.pi*x/5.7)**2),.39)

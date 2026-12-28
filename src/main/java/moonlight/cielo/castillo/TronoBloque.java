@@ -50,6 +50,18 @@ public final class TronoBloque extends Block {
         return InteractionResult.sidedSuccess(mundo.isClientSide);
     }
 
+    @Override
+    public void animateTick(BlockState estado, Level mundo, BlockPos pos, net.minecraft.util.RandomSource azar) {
+        boolean paz = estado.getValue(VENCIDO);
+        if (paz || azar.nextBoolean()) {
+            mundo.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + azar.nextDouble() * 6 - 2.5,
+                pos.getY() + azar.nextDouble() * 4, pos.getZ() + azar.nextDouble() * 6 - 2.5, 0, paz ? 0.04 : 0.009, 0);
+        }
+        if (!paz && azar.nextInt(190) == 0)
+            mundo.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), moonlight.cielo.Sonidos.CORO.get(),
+                net.minecraft.sounds.SoundSource.AMBIENT, 0.55F, 1, false);
+    }
+
     static Component tocar(ServerLevel mundo, BlockPos donde, BlockState estado) {
         String dice;
         if (mundo.getDifficulty() == Difficulty.PEACEFUL) {

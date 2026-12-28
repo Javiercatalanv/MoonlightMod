@@ -128,13 +128,15 @@ public final class CastilloPieza extends StructurePiece {
                 mundo.setBlock(donde, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (mundo.getBlockEntity(donde) instanceof SpawnerBlockEntity generador) generador.setEntityId(Criaturas.CABALLERO.get(), azar);
             }
-            case CABALLERO, ARQUERO -> {
+            case CABALLERO, ARQUERO, CAPITAN -> {
                 mundo.setBlock(donde, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 var soldado = Criaturas.CABALLERO.get().create(mundo.getLevel());
                 if (soldado == null) return;
                 soldado.moveTo(Vec3.atBottomCenterOf(donde), haciaAdentro() + 180, 0);
                 soldado.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(donde), MobSpawnType.STRUCTURE, null);
                 soldado.armar(que == Que.ARQUERO);
+                boolean patrulla = que == Que.CABALLERO && Math.abs(local.getX()) == 3 && local.getZ() < 36;
+                soldado.guardar(donde, patrulla ? donde.relative(giro.rotate(Direction.SOUTH), 5) : donde, que == Que.CAPITAN);
                 soldado.setPersistenceRequired();
                 mundo.addFreshEntityWithPassengers(soldado);
             }
@@ -151,6 +153,8 @@ public final class CastilloPieza extends StructurePiece {
             var escalera = switch (que) {
                 case MURO -> Castillos.LADRILLO_ESCALERA.get();
                 case TEJA -> Blocks.DEEPSLATE_TILE_STAIRS;
+                case ZOCALO -> Castillos.BASA_ESCALERA.get();
+                case CORNISA -> Castillos.MARMOL_ESCALERA.get();
                 case NEGRO, ESCALON -> Blocks.POLISHED_BLACKSTONE_STAIRS;
                 default -> Castillos.LUNAR_ESCALERA.get();
             };
@@ -167,15 +171,23 @@ public final class CastilloPieza extends StructurePiece {
         }
         return switch (que) {
             case MURO -> Castillos.LADRILLO.get().defaultBlockState();
-            case CLARO, ZOCALO, CORNISA -> Mar.LADRILLO.get().defaultBlockState();
+            case CLARO -> Mar.LADRILLO.get().defaultBlockState();
+            case ZOCALO -> Castillos.NOCTURNO_ENVEJECIDO.get().defaultBlockState();
+            case LIBROS -> Blocks.BOOKSHELF.defaultBlockState();
+            case PENDON -> Blocks.BLUE_WOOL.defaultBlockState();
+            case TUMBA -> Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+            case BALDOSA -> Castillos.BALDOSA_CEREMONIAL.get().defaultBlockState();
+            case RELIEVE -> Castillos.LUNAR_CINCELADO.get().defaultBlockState();
+            case CRISTAL -> Castillos.CRISTAL_CELESTIAL.get().defaultBlockState();
             case PIEDRA -> Mar.PIEDRA.get().defaultBlockState();
             case POLVO -> Mar.POLVO.get().defaultBlockState();
             case TEJA -> Blocks.DEEPSLATE_TILES.defaultBlockState();
-            case BLANCO -> Blocks.CALCITE.defaultBlockState();
-            case NEGRO, HIERRO -> Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+            case BLANCO, CORNISA -> Castillos.MARMOL_SELENITA.get().defaultBlockState();
+            case NEGRO -> Castillos.OBSIDIANA_REAL.get().defaultBlockState();
+            case HIERRO -> Castillos.HIERRO_LUNAR.get().defaultBlockState();
             case LUZ -> Registro.BLOQUE_LUNAR.get().defaultBlockState();
             case CADENA -> Blocks.CHAIN.defaultBlockState();
-            case VELA -> Blocks.END_ROD.defaultBlockState();
+            case VELA -> Castillos.CANDELABRO_LUNAR.defaultBlockState();
             case FAROL -> Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
             case RESPALDO -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
             case BANCO_ESTE -> Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);

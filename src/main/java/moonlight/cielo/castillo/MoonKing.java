@@ -66,6 +66,7 @@ public final class MoonKing extends Monster {
     /** A qué altura sobre sus pies se dibuja la luna que dispara el rayo. */
     public static final double ALTO_LUNA = 4.6;
 
+    private static final EntityDataAccessor<Boolean> DESPERTANDO = SynchedEntityData.defineId(MoonKing.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ACCION = SynchedEntityData.defineId(MoonKing.class, EntityDataSerializers.INT);
     /** Hasta dónde llega el rayo, contado desde sus pies. */
     private static final EntityDataAccessor<Vector3f> RAYO_HASTA = SynchedEntityData.defineId(MoonKing.class, EntityDataSerializers.VECTOR3);
@@ -82,6 +83,9 @@ public final class MoonKing extends Monster {
         new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_20);
     private BlockPos trono;
     private int fase;
+    private static final double SEMIANCHO = 2.7, RADIO_RAYO = 2.4;
+    private final java.util.Set<java.util.UUID> participantes = new java.util.LinkedHashSet<>();
+    private boolean repartido;
     private int reloj;
     private int descanso = 60;
     private int solo;
@@ -136,7 +140,9 @@ public final class MoonKing extends Monster {
         // 420 de vida, y 160 más por cada persona después de la primera.
         rey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(420 + 160 * Math.max(0, rey.cerca(48).size() - 1));
         rey.setHealth(rey.getMaxHealth());
+        rey.entityData.set(DESPERTANDO, true);
         mundo.addFreshEntity(rey);
+        mundo.getEntitiesOfClass(MoonKnight.class, rey.getBoundingBox().inflate(26)).forEach(MoonKnight::saludar);
         mundo.playSound(null, trono, Sonidos.REY.get(), SoundSource.HOSTILE, 5F, 0.8F);
         mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 1.5, donde.z, 200, 0.6, 1.2, 0.6, 0.25);
         return rey;
@@ -154,6 +160,7 @@ public final class MoonKing extends Monster {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
+        datos.define(DESPERTANDO, false);
         datos.define(ACCION, NADA);
         datos.define(RAYO_HASTA, new Vector3f());
     }
@@ -167,6 +174,11 @@ public final class MoonKing extends Monster {
     /** Cuánto lleva de la acción de ahora, de 0 a 1. */
     public float avance(float parcial) {
         return Mth.clamp((tickCount - desde + parcial) / Math.max(1, PREPARA[accion()]), 0, 1);
+    }
+
+    public float sentado(float parcial) {
+        return entityData.get(DESPERTANDO) && accion() == NADA && deathTime == 0
+            ? Mth.clamp(1 - (tickCount + parcial) / 24F, 0, 1) : 0;
     }
 
     public Vec3 rayoHasta() {
@@ -229,8 +241,14 @@ public final class MoonKing extends Monster {
     protected void customServerAiStep() {
         super.customServerAiStep();
         var mundo = (ServerLevel) level();
+        if (tickCount >= 24 && entityData.get(DESPERTANDO)) entityData.set(DESPERTANDO, false);
         if (trono == null) trono = blockPosition();
         var personas = cerca(56);
+        if (fase > 0 && tickCount % 4 == 0 && !enSombra()) {
+            double a = tickCount * 0.12;
+            mundo.sendParticles(fase == 1 ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME,
+                getX() + Math.cos(a) * 0.72, getY() + 2.85, getZ() + Math.sin(a) * 0.72, 2, 0.04, 0.06, 0.04, 0.01);
+        }
         barra.setProgress(getHealth() / getMaxHealth());
         solo = personas.isEmpty() ? solo + 1 : 0;
         if (solo > SOLO) {
@@ -241,6 +259,7 @@ public final class MoonKing extends Monster {
         if (!position().closerThan(Vec3.atCenterOf(trono), LEJOS_DEL_TRONO)) volver(mundo);
         if (fase < 2 && getHealth() <= piso() + 0.01F) {
             fase++;
+            playSound(Sonidos.FRACTURA.get(), 2.5F, fase == 1 ? 0.9F : 1.15F);
             empezar(LLAMADA);
             barra.setColor(fase == 1 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.WHITE);
         }
@@ -286,6 +305,10 @@ public final class MoonKing extends Monster {
             rumbo = a.position().subtract(position()).multiply(1, 0, 1).normalize();
             marca = a.position();
         }
+        if (que == TAJO || que == EMBESTIDA) {
+            playSound(que == TAJO ? Sonidos.DESENVAINAR.get() : Sonidos.CARGA.get(), 2F, 1F);
+            return;
+        }
         playSound(que == LLAMADA ? Sonidos.REY.get() : SoundEvents.ARMOR_EQUIP_NETHERITE.value(), que == LLAMADA ? 4 : 1.6F, que == LLAMADA ? 1 : 0.6F);
     }
 
@@ -297,13 +320,19 @@ public final class MoonKing extends Monster {
         int que = accion();
         if (reloj % 3 == 0) {
             switch (que) {
-                case TAJO, EMBESTIDA -> {
-                    for (double k = 1; k < (que == TAJO ? 15 : 13); k += 1.2) {
-                        mundo.sendParticles(ParticleTypes.ENCHANT, getX() + rumbo.x * k, getY() + 0.3, getZ() + rumbo.z * k, 2, 0.5, 0.1, 0.5, 0);
+                case TAJO -> {
+                    for (double k = 1; k <= 17.5; k += 1.5) {
+                        aviso(mundo, k, SEMIANCHO);
+                        aviso(mundo, k, -SEMIANCHO);
+                    }
+                }
+                case EMBESTIDA -> {
+                    for (double k = 2 + (PREPARA[que] - reloj) % 4; k <= 14; k += 4) {
+                        for (int j = -2; j <= 2; j++) aviso(mundo, k - Math.abs(j) * 0.5, j * 0.5);
                     }
                 }
                 case GOLPE -> anillo(mundo, position(), 3 + (PREPARA[GOLPE] - reloj) * 0.1, ParticleTypes.ENCHANT);
-                case RAYO -> anillo(mundo, marca, 2.2, ParticleTypes.WITCH);
+                case RAYO -> anillo(mundo, marca, RADIO_RAYO, ParticleTypes.WITCH);
                 default -> mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.6, getZ(), 10, 0.6, 1, 0.6, 0.08);
             }
         }
@@ -332,13 +361,19 @@ public final class MoonKing extends Monster {
                 mundo.sendParticles(ParticleTypes.EXPLOSION, marca.x, marca.y + 0.5, marca.z, 3, 0.5, 0.3, 0.5, 0);
                 playSound(Sonidos.RAYO.get(), 3, 1.1F);
                 for (var persona : cerca(56)) {
-                    if (persona.position().distanceTo(marca) < 2.4) persona.hurt(damageSources().indirectMagic(this, this), 11);
+                    if (persona.position().distanceTo(marca) < RADIO_RAYO) persona.hurt(damageSources().indirectMagic(this, this), 11);
                 }
             }
             default -> llamar(mundo);
         }
         // En la última fase encadena: tras un tajo o una embestida casi no hay respiro.
         if (fase == 2 && (que == TAJO || que == EMBESTIDA) && random.nextInt(2) == 0) descanso = 8;
+    }
+
+    private void aviso(ServerLevel mundo, double frente, double lado) {
+        mundo.sendParticles(accion() == TAJO ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD,
+            getX() + rumbo.x * frente - rumbo.z * lado, getY() + 0.22,
+            getZ() + rumbo.z * frente + rumbo.x * lado, 1, 0, 0, 0, 0);
     }
 
     private void llamar(ServerLevel mundo) {
@@ -352,6 +387,7 @@ public final class MoonKing extends Monster {
             soldado.moveTo(donde.x, donde.y, donde.z, 0, 0);
             soldado.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             mundo.addFreshEntity(soldado);
+            soldado.saludar();
         }
         for (var persona : cerca(56)) {
             persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.rey_fase" + fase).withStyle(ChatFormatting.LIGHT_PURPLE), true);
@@ -371,7 +407,7 @@ public final class MoonKing extends Monster {
         for (var persona : personas) {
             var desde = persona.position().subtract(tajoDesde);
             double adelante = desde.dot(tajoRumbo), costado = desde.dot(lado);
-            if (Math.abs(costado) < 2.7 && Math.abs(adelante - tajo) < 1.2 && Math.abs(desde.y) < 2.5) {
+            if (Math.abs(costado) < SEMIANCHO && Math.abs(adelante - tajo) < 1.2 && Math.abs(desde.y) < 2.5) {
                 persona.hurt(damageSources().mobAttack(this), 12);
             }
         }
@@ -435,7 +471,10 @@ public final class MoonKing extends Monster {
     public boolean hurt(DamageSource origen, float cuanto) {
         if (origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) sinPiso = true;
         else if (accion() == LLAMADA || enSombra() || origen.getEntity() instanceof MoonKnight) return false;
-        return super.hurt(origen, cuanto);
+        float antes = getHealth() + getAbsorptionAmount();
+        boolean aceptado = super.hurt(origen, cuanto);
+        if (aceptado && getHealth() + getAbsorptionAmount() < antes && origen.getEntity() instanceof ServerPlayer jugador) participantes.add(jugador.getUUID());
+        return aceptado;
     }
 
     @Override
@@ -460,24 +499,44 @@ public final class MoonKing extends Monster {
     }
 
     @Override
+    protected void tickDeath() {
+        if (level() instanceof ServerLevel mundo && deathTime % 2 == 0)
+            mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.8 - deathTime * 0.13, getZ(), 10, 0.4, 0.2, 0.4, 0.05);
+        super.tickDeath();
+    }
+
+    @Override
     public void die(DamageSource origen) {
+        if (repartido || isRemoved()) return;
         super.die(origen);
-        if (!(level() instanceof ServerLevel mundo)) return;
-        var personas = cerca(64);
+        if (!(level() instanceof ServerLevel mundo) || !isDeadOrDying() || !dead) return;
+        repartido = true;
+        // El golpe mortal puede llamar a die antes de que super.hurt regrese.
+        if (origen.getEntity() instanceof ServerPlayer jugador) participantes.add(jugador.getUUID());
         if (trono != null) {
             var estado = mundo.getBlockState(trono);
             if (estado.is(Castillos.TRONO.get())) mundo.setBlock(trono, estado.setValue(TronoBloque.VENCIDO, true), Block.UPDATE_ALL);
         }
         // Un alma por cada persona que peleó.
-        for (int n = 0; n < Math.max(1, personas.size()); n++) {
-            var alma = new ItemEntity(mundo, getX(), getY() + 1, getZ(), Castillos.ALMA.get().getDefaultInstance());
+        // Una muerte ambiental sin participantes conserva el botín normal.
+        java.util.Collection<java.util.UUID> destinos = participantes.isEmpty()
+            ? java.util.Collections.singletonList(null) : participantes;
+        for (var id : destinos) {
+            var objeto = Castillos.ALMA.get().getDefaultInstance();
+            var jugador = id == null ? null : mundo.getServer().getPlayerList().getPlayer(id);
+            if (jugador != null && jugador.isAlive() && jugador.addItem(objeto)) continue;
+            var alma = new ItemEntity(mundo, getX(), getY() + 1, getZ(), objeto);
+            if (id != null) alma.setTarget(id);
             alma.setGlowingTag(true);
             alma.setUnlimitedLifetime();
             mundo.addFreshEntity(alma);
         }
         mundo.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.5, getZ(), 120, 0.6, 1.2, 0.6, 0.12);
-        mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.5, getZ(), 200, 0.5, 1, 0.5, 0.35);
-        mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE_CAE.get(), SoundSource.HOSTILE, 5F, 1.2F);
+        if (trono != null) {
+            for (int i = 0; i < 15; i++)
+                mundo.sendParticles(ParticleTypes.END_ROD, trono.getX()+0.5, trono.getY()+i, trono.getZ()+0.5, 6, 0.38, 0.45, 0.38, 0.01);
+        }
+        mundo.playSound(null, blockPosition(), Sonidos.CORONA.get(), SoundSource.HOSTILE, 3F, 1F);
         mundo.getServer().getPlayerList().broadcastSystemMessage(
             Component.translatable("mensaje.moonlight_cielo.rey_vencido").withStyle(ChatFormatting.LIGHT_PURPLE), false);
     }
@@ -504,11 +563,19 @@ public final class MoonKing extends Monster {
         super.addAdditionalSaveData(datos);
         if (trono != null) datos.putLong("trono", trono.asLong());
         datos.putInt("fase", fase);
+        var lista = new net.minecraft.nbt.ListTag();
+        participantes.forEach(id -> lista.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        datos.put("participantes", lista);
+        datos.putBoolean("repartido", repartido);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag datos) {
         super.readAdditionalSaveData(datos);
+        participantes.clear();
+        for (var id : datos.getList("participantes", net.minecraft.nbt.Tag.TAG_INT_ARRAY))
+            participantes.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+        repartido = datos.getBoolean("repartido");
         fase = Mth.clamp(datos.getInt("fase"), 0, 2);
         if (datos.contains("trono")) trono = BlockPos.of(datos.getLong("trono"));
         barra.setName(getDisplayName());
@@ -521,6 +588,6 @@ public final class MoonKing extends Monster {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.IRON_GOLEM_DEATH;
+        return null; // La caída de la corona se reproduce en die().
     }
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "moonlight_cielo:block/nocturno_envejecido",
+    "top": "moonlight_cielo:block/nocturno_envejecido",
+    "side": "moonlight_cielo:block/nocturno_envejecido"
+  }
+}

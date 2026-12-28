@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "moonlight_cielo:block/ladrillo_nocturno"
-    }
+    "": [
+      {
+        "model": "moonlight_cielo:block/ladrillo_nocturno",
+        "weight": 75
+      },
+      {
+        "model": "moonlight_cielo:block/nocturno_envejecido",
+        "weight": 20
+      },
+      {
+        "model": "moonlight_cielo:block/nocturno_agrietado",
+        "weight": 5
+      }
+    ]
   }
 }

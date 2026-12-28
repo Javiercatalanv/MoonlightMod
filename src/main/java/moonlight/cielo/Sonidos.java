@@ -26,6 +26,15 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> REY = sonido("rey");
     public static final DeferredHolder<SoundEvent, SoundEvent> TAJO = sonido("tajo");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> DESENVAINAR = sonido("desenvainar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CARGA = sonido("carga");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FRACTURA = sonido("fractura");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORONA = sonido("corona");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOVEDA = sonido("boveda");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIGILIA = sonido("vigilia");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PASO = sonido("paso");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORO = sonido("coro");
+
     private Sonidos() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> sonido(String nombre) {

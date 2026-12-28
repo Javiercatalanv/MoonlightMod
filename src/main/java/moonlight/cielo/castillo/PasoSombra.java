@@ -77,12 +77,14 @@ final class PasoSombra {
                 if (reloj == COLOCARSE) colocar(mundo);
                 if (reloj <= 0) {
                     pasar(MoonKing.EMERGER);
+                    if (!lejos) rey.playSound(Sonidos.DESENVAINAR.get(), 2F, 1.35F);
                     rey.playSound(SoundEvents.ENDERMAN_TELEPORT, 2, 0.5F);
                 }
             }
             case MoonKing.EMERGER -> {
                 humo(mundo);
                 encarar();
+                if (!lejos && reloj % 2 == 0) mostrarFilo(mundo);
                 if (reloj <= 0) {
                     pasar(lejos ? MoonKing.LUNA : MoonKing.EMBOSCADA);
                     rey.playSound(lejos ? SoundEvents.BEACON_ACTIVATE : SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 2.5F, lejos ? 1.8F : 0.6F);
@@ -95,6 +97,7 @@ final class PasoSombra {
             }
             case MoonKing.EMBOSCADA -> {
                 if (reloj > FIJA_TAJO) encarar();
+                mostrarFilo(mundo);
                 if (reloj <= 0) {
                     pasar(MoonKing.RECUPERA);
                     filo = FILO;
@@ -211,6 +214,13 @@ final class PasoSombra {
 
     // ------------------------------------------------------------- la emboscada
 
+    private void mostrarFilo(ServerLevel mundo) {
+        for (int i = -4; i <= 4; i++) {
+            var punto = rey.position().add(rumbo.yRot(i * 0.2898F).scale(3.8));
+            mundo.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, punto.x, punto.y + 0.18, punto.z, 1, 0, 0, 0, 0);
+        }
+    }
+
     /** El filo solo existe estos ticks, y solo hacia adelante. */
     private void cortar(ServerLevel mundo) {
         filo--;
@@ -224,7 +234,7 @@ final class PasoSombra {
         for (var persona : rey.cerca(64)) {
             var hacia = persona.position().subtract(rey.position());
             double largo = hacia.horizontalDistance();
-            if (golpeados.contains(persona) || largo > 3.8 || Math.abs(hacia.y) > 2.5) continue;
+            if (golpeados.contains(persona) || !rey.hasLineOfSight(persona) || largo > 3.8 || Math.abs(hacia.y) > 2.5) continue;
             if (largo > 0.8 && hacia.multiply(1, 0, 1).normalize().dot(rumbo) < 0.4) continue;
             golpeados.add(persona);
             if (persona.hurt(rey.damageSources().mobAttack(rey), 13)) {

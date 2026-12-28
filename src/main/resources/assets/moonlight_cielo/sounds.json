@@ -88,5 +88,53 @@
     "sounds": [
       "moonlight_cielo:eclipse_cae"
     ]
+  },
+  "desenvainar": {
+    "subtitle": "subtitulo.moonlight_cielo.desenvainar",
+    "sounds": [
+      "moonlight_cielo:desenvainar"
+    ]
+  },
+  "carga": {
+    "subtitle": "subtitulo.moonlight_cielo.carga",
+    "sounds": [
+      "moonlight_cielo:carga"
+    ]
+  },
+  "fractura": {
+    "subtitle": "subtitulo.moonlight_cielo.fractura",
+    "sounds": [
+      "moonlight_cielo:fractura"
+    ]
+  },
+  "corona": {
+    "subtitle": "subtitulo.moonlight_cielo.corona",
+    "sounds": [
+      "moonlight_cielo:corona"
+    ]
+  },
+  "boveda": {
+    "subtitle": "subtitulo.moonlight_cielo.boveda",
+    "sounds": [
+      "moonlight_cielo:boveda"
+    ]
+  },
+  "vigilia": {
+    "subtitle": "subtitulo.moonlight_cielo.vigilia",
+    "sounds": [
+      "moonlight_cielo:vigilia"
+    ]
+  },
+  "paso": {
+    "subtitle": "subtitulo.moonlight_cielo.paso",
+    "sounds": [
+      "moonlight_cielo:paso"
+    ]
+  },
+  "coro": {
+    "subtitle": "subtitulo.moonlight_cielo.coro",
+    "sounds": [
+      "moonlight_cielo:coro"
+    ]
   }
 }

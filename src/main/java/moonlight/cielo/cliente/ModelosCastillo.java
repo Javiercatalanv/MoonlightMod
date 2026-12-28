@@ -106,6 +106,22 @@ final class ModelosCastillo {
         }
 
         @Override
+        public void setupAnim(MoonKnight quien, float paso, float cuanto, float edad, float giro, float altura) {
+            super.setupAnim(quien, paso, cuanto, edad, giro, altura);
+            float saludo = quien.reverencia(edad - quien.tickCount);
+            if (saludo > 0) {
+                head.xRot = 0.7F * saludo;
+                body.xRot = 0.4F * saludo;
+                leftLeg.xRot = -1.3F * saludo;
+                rightLeg.xRot = 1.25F * saludo;
+                rightArm.xRot = -1.25F * saludo;
+            } else if (quien.isAggressive() && !quien.conArquero() && quien.getAttackAnim(0) == 0) {
+                rightArm.xRot = -1.35F + 0.08F * Mth.sin(edad * 0.18F);
+                rightArm.yRot = -0.24F;
+            }
+        }
+
+        @Override
         public void prepareMobModel(MoonKnight quien, float paso, float cuanto, float parcial) {
             rightArmPose = quien.conArquero() && quien.isAggressive() ? ArmPose.BOW_AND_ARROW : ArmPose.ITEM;
             super.prepareMobModel(quien, paso, cuanto, parcial);
@@ -121,25 +137,45 @@ final class ModelosCastillo {
         public void setupAnim(MoonKing quien, float paso, float cuanto, float edad, float giro, float altura) {
             rightArmPose = ArmPose.ITEM;
             super.setupAnim(quien, paso, cuanto, edad, giro, altura);
-            head.getChild("disco").zRot = edad * 0.01F;
+            float vida = quien.getHealth() / quien.getMaxHealth();
+            head.getChild("disco").zRot = edad * (vida <= 0.25F ? 0.045F : vida <= 0.6F ? 0.024F : 0.01F);
+            float t = quien.avance(edad - quien.tickCount);
+            float carga = t * t * (3 - 2 * t);
+            float aliento = Mth.sin(edad * 0.105F);
+            body.xRot += 0.019F * aliento;
+            leftArm.zRot -= 0.025F * aliento;
+            float despertar = quien.sentado(edad - quien.tickCount);
+            if (despertar > 0) {
+                rightLeg.xRot = leftLeg.xRot = -1.38F * despertar;
+                head.xRot += 0.53F * despertar;
+                rightArm.xRot -= 1.24F * despertar;
+            }
+            if (quien.deathTime > 0) {
+                float cae = Math.min(1F, quien.deathTime / 14F);
+                body.xRot = 0.65F * cae;
+                head.xRot = 0.85F * cae;
+                rightLeg.xRot = -1.4F * cae;
+                leftLeg.xRot = 1.1F * cae;
+                return;
+            }
             body.getChild("capa").xRot = 0.10F + Math.min(0.9F, cuanto * 0.8F) + 0.04F * Mth.sin(edad * 0.07F);
             // Cada golpe se anuncia también con el cuerpo.
             switch (quien.accion()) {
                 case MoonKing.TAJO -> {
-                    rightArm.xRot = -1.7F;
-                    rightArm.yRot = 1.0F;
-                    body.yRot = 0.35F;
+                    rightArm.xRot = -0.45F - 1.25F * carga;
+                    rightArm.yRot = carga;
+                    body.yRot = 0.5F * carga;
                 }
                 case MoonKing.EMBESTIDA -> {
-                    rightArm.xRot = 0.9F;
-                    leftArm.xRot = -0.9F;
-                    body.xRot = 0.25F;
+                    rightArm.xRot = 0.9F * carga;
+                    leftArm.xRot = -0.9F * carga;
+                    body.xRot = 0.38F * carga;
                 }
                 case MoonKing.GOLPE -> {
-                    rightArm.xRot = -2.9F;
-                    leftArm.xRot = -2.9F;
+                    rightArm.xRot = -2.9F * carga;
+                    leftArm.xRot = -2.9F * carga;
                 }
-                case MoonKing.RAYO -> leftArm.xRot = -2.6F;
+                case MoonKing.RAYO -> leftArm.xRot = -2.6F * carga;
                 case MoonKing.LUNA -> {
                     leftArm.xRot = -3.0F;
                     leftArm.zRot = -0.25F;
@@ -147,13 +183,14 @@ final class ModelosCastillo {
                 }
                 case MoonKing.DISPARO -> leftArm.xRot = -1.6F;
                 case MoonKing.EMBOSCADA -> {
-                    rightArm.xRot = -2.7F;
+                    rightArm.xRot = -1.1F - 1.6F * carga;
                     rightArm.yRot = 0.5F;
                     body.yRot = 0.4F;
                 }
                 case MoonKing.LLAMADA -> {
-                    rightArm.zRot = 1.5F;
-                    leftArm.zRot = -1.5F;
+                    float invoca = Mth.sin(t * Mth.PI);
+                    rightArm.zRot = 1.5F * invoca;
+                    leftArm.zRot = -1.5F * invoca;
                     head.xRot = -0.5F;
                 }
                 default -> {}
@@ -190,6 +227,11 @@ final class ModelosCastillo {
         }
 
         @Override
+        public Vec3 getRenderOffset(MoonKnight quien, float parcial) {
+            return new Vec3(0, -0.38 * quien.reverencia(parcial), 0);
+        }
+
+        @Override
         protected void scale(MoonKnight quien, PoseStack pose, float parcial) {
             pose.scale(1.08F, 1.08F, 1.08F);
         }
@@ -208,6 +250,9 @@ final class ModelosCastillo {
             addLayer(new Brillo<>(this, "moon_king_brillo"));
         }
 
+        @Override
+        protected float getFlipDegrees(MoonKing quien) { return 0; }
+
         /** Cuánto lo tapa el suelo: se dibuja más abajo, y el piso hace de máscara. */
         private static double hundido(MoonKing quien, float parcial) {
             float va = quien.avance(parcial);
@@ -220,7 +265,9 @@ final class ModelosCastillo {
 
         @Override
         public Vec3 getRenderOffset(MoonKing quien, float parcial) {
-            return new Vec3(0, -hundido(quien, parcial), 0);
+            double bajar = quien.deathTime > 0 ? Math.min(1, (quien.deathTime + parcial) / 14.0)
+                : quien.sentado(parcial);
+            return new Vec3(0, -hundido(quien, parcial) - 0.55 * bajar, 0);
         }
 
         @Override

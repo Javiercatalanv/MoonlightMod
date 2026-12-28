@@ -1,4 +1,6 @@
 import java.util.List;
+import moonlight.cielo.logica.Catedral;
+import moonlight.cielo.logica.Catedral.Que;
 import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.logica.Constelacion;
 import moonlight.cielo.logica.Estela;
@@ -14,6 +16,20 @@ final class PruebaLogica {
     }
 
     public static void main(String[] args) {
+        for (int torre = 0; torre < 3; torre++) {
+            var plano = new Catedral(torre);
+            que(plano.en(-20, 0, 45) == Que.ATRIL, "se conserva el atril");
+            que(plano.en(0, 3, 63) == Que.TRONO, "se conserva el trono");
+            que(plano.en(20, 0, 45) == Que.CAPITAN, "capitán oriental");
+            int altares = 0, cerca = 0;
+            for (int x = -34; x <= 34; x++) for (int z = -24; z <= 86; z++) {
+                var q = plano.en(x, 0, z);
+                if (q.name().startsWith("OFRENDA_")) altares++;
+                if (q == Que.GENERADOR && Math.hypot(x+20, z-45) <= 16) cerca++;
+            }
+            que(altares == 4, "ritual intacto");
+            que(cerca == 0, "zona de lectura sin generadores cercanos");
+        }
         var ciclo = new Ciclo(5, 8);
         que(ciclo.noche(5 * 24000L) == 1, "parte en la noche 1");
         que(ciclo.noche(12 * 24000L + 23999) == 8, "la octava es la última");

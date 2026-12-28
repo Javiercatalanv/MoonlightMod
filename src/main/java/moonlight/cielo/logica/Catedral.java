@@ -11,7 +11,7 @@ public final class Catedral {
         NADA, AIRE, MURO, CLARO, PIEDRA, POLVO, TEJA, BLANCO, NEGRO, LUZ, AZUL, CELESTE, MORADO, ROSADO, NIEVE,
         CADENA, VELA, FAROL, HIERRO, BANCO_ESTE, BANCO_OESTE, RESPALDO, ESCALON, TRONO, OFRENDA_0, OFRENDA_1, OFRENDA_2, OFRENDA_3,
         ESCALERA, COFRE, COFRE_REY, GENERADOR, CABALLERO, ARQUERO,
-        ZOCALO, CORNISA, POSTE, LOSA_CLARA, LOSA_TEJA, LOSA_ROBLE, LOSA_HIERRO, ATRIL
+        ZOCALO, CORNISA, POSTE, LOSA_CLARA, LOSA_TEJA, LOSA_ROBLE, LOSA_HIERRO, ATRIL, LIBROS, RELIEVE, CRISTAL, BALDOSA, TUMBA, PENDON, CAPITAN
     }
 
     public static final int X = 34;
@@ -42,6 +42,15 @@ public final class Catedral {
     }
 
     public Que en(int x, int y, int z) {
+        // Dos centinelas de piedra a ambos lados de la calzada.
+        int dx = Math.abs(x) - 5, dz = z + 6;
+        if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y >= -1 && y <= 7) {
+            if (y <= 0) return Que.NEGRO;
+            if (dz == 0 && (dx == 0 || y >= 3 && y <= 5 || y <= 2 && dx != 0))
+                return y == 6 ? Que.HIERRO : y == 4 && dx == 0 ? Que.RELIEVE : Que.BLANCO;
+            if (dz == -1 && dx == 0 && y <= 4) return y == 4 ? Que.HIERRO : Que.CRISTAL;
+            if (dz == -1 && y == 4) return Que.HIERRO;
+        }
         if (y < 0) return isla(x, y, z);
         var solido = base(x, y, z);
         if (solido == Que.NADA) solido = molduras(x, y, z);
@@ -64,7 +73,7 @@ public final class Catedral {
     public static final int RECTA = 0, ADENTRO_IZQUIERDA = 1, ADENTRO_DERECHA = 2, AFUERA_IZQUIERDA = 3, AFUERA_DERECHA = 4;
 
     private static boolean hueco(Que q) {
-        return q == Que.NADA || q == Que.AIRE || q == Que.CABALLERO;
+        return q == Que.NADA || q == Que.AIRE || q == Que.CABALLERO || q == Que.CAPITAN;
     }
 
     private static boolean macizo(Que q) {
@@ -165,6 +174,8 @@ public final class Catedral {
     private Que piso(int x, int z) {
         int ax = Math.abs(x);
         if (bajoTecho(x, z)) {
+            boolean camino = x == 0 && z >= 5 && z < 57 && z % 4 == 2;
+            if (camino || z == ATRIL_Z && x < -6 && x > ATRIL_X && x % 3 == 0) return Que.BALDOSA;
             // Rombos claros con una luz al medio, sobre fondo oscuro.
             int rombo = Math.abs(Math.floorMod(x + 4, 8) - 4) + Math.abs(Math.floorMod(z, 8) - 4);
             return rombo == 0 ? Que.LUZ : rombo <= 2 ? Que.BLANCO : rombo == 4 ? Que.CLARO : Que.NEGRO;
@@ -232,7 +243,16 @@ public final class Catedral {
         if (y == 0 && ax == 5 && (z == 41 || z == 50)) return ofrenda((x > 0 ? 1 : 0) + (z == 50 ? 2 : 0));
         if (y == 0 && x == ATRIL_X && z == ATRIL_Z) return Que.ATRIL;
         if (y == 0 && x == ATRIL_X && Math.abs(z - ATRIL_Z) == 2) return Que.VELA;
-        if (y == 0 && ax == 21 && z == 49) return Que.GENERADOR;
+        // Biblioteca occidental y panteón oriental. El acceso central queda libre.
+        if (x == -22 && tz <= 4 && y <= 3) return y == 3 ? Que.RELIEVE : Que.LIBROS;
+        if (x >= -21 && x <= -18 && tz == 5 && y <= 2) return Que.LIBROS;
+        if (x == -20 && tz == 0 && y == 4) return Que.CRISTAL;
+        if (x == 21 && z == 49 && y == 0) return Que.GENERADOR;
+        if (x >= 14 && x <= 16 && tz == 4 && y == 0) return Que.TUMBA;
+        if (x == 16 && tz == 4 && y == 1) return Que.RELIEVE;
+        if (x == 20 && z == 45 && y == 0) return Que.CAPITAN;
+        if (ax == 6 && z >= 16 && z <= 32 && z % 8 == 0 && y >= 4 && y <= 6)
+            return y == 6 ? Que.HIERRO : y == 5 ? Que.RELIEVE : Que.PENDON;
         if (y == 0 && ax == 21 && z == 41) return Que.COFRE;
         // El coro: dos filas de asientos mirando al centro.
         if (z >= 13 && z <= 35 && vano(z) != 0) {
@@ -282,7 +302,7 @@ public final class Catedral {
             if (y == 0) return Que.ZOCALO;
             if (y == 7) return Que.CORNISA;
         }
-        if (y == 0 && ax == 11 && z == 57) return Que.GENERADOR;
+        if (y == 0 && (x == 11 && z == 57 || x == -11 && z == 24)) return Que.GENERADOR;
         if (y == 0 && ax == 11 && (z == 18 || z == 34)) return Que.CABALLERO;
         return Que.AIRE;
     }

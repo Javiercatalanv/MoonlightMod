@@ -38,6 +38,32 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 /** Los soldados del castillo. Con espada o con arco, y casi nunca solos. */
 public final class MoonKnight extends Monster implements RangedAttackMob {
+    private int saludo;
+    private BlockPos puesto, destino;
+
+    void saludar() {
+        saludo = 18;
+        level().broadcastEntityEvent(this, (byte) 91);
+    }
+
+    @Override
+    public void handleEntityEvent(byte evento) {
+        if (evento == 91) saludo = 18;
+        else super.handleEntityEvent(evento);
+    }
+
+    public float reverencia(float parcial) {
+        return saludo <= 0 ? 0 : net.minecraft.util.Mth.sin((saludo - parcial) * net.minecraft.util.Mth.PI / 18F);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (saludo > 0) saludo--;
+    }
+
+    private boolean capitan;
+    private Goal paseo;
     private Goal conEspada;
     private Goal conArco;
 
@@ -67,11 +93,56 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1));
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7, 0.0005F));
+        paseo = new WaterAvoidingRandomStrollGoal(this, 0.7, 0.0005F);
+        goalSelector.addGoal(6, paseo);
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, MoonKnight.class, MoonKing.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    void guardar(BlockPos inicio, BlockPos fin, boolean jefe) {
+        puesto = inicio.immutable();
+        destino = fin.immutable();
+        capitan = jefe;
+        goalSelector.removeGoal(paseo);
+        if (jefe) {
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(64);
+            getAttribute(Attributes.ARMOR).setBaseValue(14);
+            setHealth(getMaxHealth());
+            setCustomName(net.minecraft.network.chat.Component.translatable("guardia.moonlight_cielo.capitan"));
+        }
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (puesto == null || getTarget() != null || tickCount % 20 != 0) return;
+        // Parejas en carriles paralelos, sincronizadas por la hora del mundo.
+        var punto = (level().getGameTime() / 120L) % 2 == 0 ? puesto : destino;
+        if (!blockPosition().closerThan(punto, 1.5))
+            getNavigation().moveTo(punto.getX() + 0.5, punto.getY(), punto.getZ() + 0.5, 0.7);
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState estado) {
+        playSound(moonlight.cielo.Sonidos.PASO.get(), 0.38F, capitan ? 0.78F : 1F);
+    }
+
+    @Override
+    public void die(DamageSource origen) {
+        super.die(origen);
+        if (level() instanceof net.minecraft.server.level.ServerLevel mundo)
+            mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY()+1, getZ(), 22, .28, .55, .28, .04);
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag datos) {
+        super.addAdditionalSaveData(datos);
+        if (puesto == null) return;
+        datos.putLong("puesto", puesto.asLong());
+        datos.putLong("destino", destino.asLong());
+        datos.putBoolean("capitan", capitan);
     }
 
     public void armar(boolean arco) {
@@ -104,6 +175,12 @@ public final class MoonKnight extends Monster implements RangedAttackMob {
     @Override
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag datos) {
         super.readAdditionalSaveData(datos);
+        if (datos.contains("puesto") && datos.contains("destino")) {
+            puesto = BlockPos.of(datos.getLong("puesto"));
+            destino = BlockPos.of(datos.getLong("destino"));
+            capitan = datos.getBoolean("capitan");
+            goalSelector.removeGoal(paseo);
+        }
         elegir();
     }
 
