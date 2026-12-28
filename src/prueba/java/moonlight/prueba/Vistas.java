@@ -858,6 +858,8 @@ public final class Vistas {
     }
 
     private void fotoTajo(int desde, String nombre) {
+        // Dice en qué tick iba: la foto es del último cuadro dibujado, que puede ser algo anterior.
+        cliente(() -> System.out.println("TAJO " + nombre + " desde " + (aelyra() == null ? "?" : aelyra().tiempo(0))), 0);
         fotoCuando(() -> aelyra() != null && aelyra().accion() == moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE && aelyra().tiempo(0) >= desde, nombre);
     }
 
@@ -878,8 +880,8 @@ public final class Vistas {
                 }, 5);
                 mirar(0, 21, -10, 0, 90);
             }
-            for (int t : new int[] {2, 13, 23, 28}) {
-                if (t == 2) servidor((mundo, jugador) -> {
+            for (int t : new int[] {6, 13, 23, 28}) {
+                if (t == 6) servidor((mundo, jugador) -> {
                     var pelea = moonlight.cielo.celestial.Encuentro.actual();
                     if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
                 }, 0);

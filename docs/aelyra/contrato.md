@@ -1,9 +1,19 @@
-# Aelyra: contrato técnico (hito 0)
+# Aelyra: contrato técnico
 
-Propuesta para revisar entre Javier, Claude Code y ChatGPT **antes** de programar el hito 1. Nada de esto está en el juego.
+Escrito en el hito 0 y al día con el **hito 1**, que está en la rama `feat/aelyra-juego` y no en `main`.
 
-- **Base:** `main`, commit `eafbe58`, versión 1.0.0-beta.14. Minecraft 1.21.1, NeoForge 21.1.233, Java 21.
-- **Rama:** `feat/aelyra-juego`. Este hito agrega la carpeta `docs/aelyra/` y corrige una prueba (sección 1). El mod queda igual.
+## 0. Cómo va
+
+| Hito | Estado |
+| --- | --- |
+| 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
+| 1 · Duelo mínimo | Programado, con modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
+| 2 en adelante | Sin empezar |
+
+**Sin arena temporal**, por decisión de Javier: Aelyra aparece frente a quien usa el comando, en cualquier lugar abierto.
+
+- **Base:** `main`, commit `c7c0468`, versión 1.0.0-beta.15, que ya incluye ARISE. Las mediciones se hicieron en la beta 14. Minecraft 1.21.1, NeoForge 21.1.233, Java 21.
+- **Rama:** `feat/aelyra-juego`.
 - **Medido** quiere decir comprobado en un Minecraft real. **Leído** quiere decir que sale del código y no se reprodujo.
 
 ## 1. Estado de la base
@@ -15,13 +25,13 @@ Propuesta para revisar entre Javier, Claude Code y ChatGPT **antes** de programa
 | Texturas y lógica sin Minecraft | 129 texturas y 1936 comprobaciones, bien |
 | Servidor dedicado | Parte dos veces seguidas con el mismo mundo y carga el Mar de la Luna |
 | `MeteoritosCliente` y efectos del Eclipse | Están |
-| `rey_arise.ogg` | **No está** en ninguna rama |
+| `rey_arise.ogg` | Está desde la beta 15. Es una voz de ElevenLabs |
 
-`MoonlightMod-ARISE-Roger.zip`, la base que nombra el plan, no ha llegado al repositorio ni a Claude. Hay que
-compararla con `main` antes de que ChatGPT entregue algo hecho sobre ella.
+`MoonlightMod-ARISE-Roger.zip` se comparó con `main`: solo agregaba la voz del Moon King. Quien trabaje sobre ese zip debe pasar a `main`,
+que además tiene los arreglos posteriores.
 
 `lasCriaturasSePortanBien` fallaba según dónde cayera la prueba en el mundo: ponía la sombra a 3 bloques, a veces en un trozo vecino
-que no avanza. Era un error de la prueba, no del mod. Se corrigió en esta rama, en un commit aparte: es lo único que cambia fuera de `docs/`.
+que no avanza. Era un error de la prueba, no del mod. Ya está corregido en `main`.
 
 Falta probar: Windows, dos clientes a la vez y shaders.
 
@@ -98,14 +108,15 @@ src/main/java/moonlight/cielo/
     Celestial.java           registros del módulo
     Aelyra.java              la entidad: cuerpo, movimiento, daño que recibe, fases
     Encuentro.java           el controlador: estados, límites, reinicio, premios
-    MemoriaCelestial.java    lo que se guarda, en un archivo aparte de Memoria
+    MemoriaCelestial.java    lo que se guarda, en un archivo aparte de Memoria (hito 2)
     EstadoCelestial.java     el dato que viaja al cliente
-    ataque/Ataque.java       interfaz común; un archivo por ataque
-    ataque/TajoCreciente.java
+    ComandosCelestiales.java los comandos de prueba
+    ataque/                  un archivo por ataque, desde el hito 3; por ahora el tajo va en Aelyra
   logica/celestial/          cuentas puras, sin Minecraft: tiempos y zonas de cada ataque
-    Accion.java  Zona.java  Tajo.java
+    Accion.java  Tajo.java
   cliente/celestial/         solo cliente. ChatGPT, sobre la interfaz de la sección 6
-    ModeloAelyra.java  DibujoAelyra.java  AnimacionesAelyra.java  AvisosCelestiales.java
+    DibujoAelyra.java        dibujo y modelo; hoy un cuerpo liso provisorio que ChatGPT reemplaza
+    AvisosCelestiales.java   las zonas sobre el piso
 src/prueba/java/moonlight/prueba/AelyraPrueba.java
 ```
 
@@ -117,6 +128,8 @@ Reglas:
 4. Aelyra y todo lo que ella crea **no se guardan en el mundo**. Si el servidor se cae, no puede quedar nada suelto.
 
 ## 5. Ciclo de la pelea
+
+En el hito 1 existen `PELEA` y su final. `ABRIENDO`, `VICTORIA`, los premios y lo que se guarda llegan con el altar, en el hito 2.
 
 | Estado | Qué pasa | Sale cuando |
 | --- | --- | --- |
@@ -159,7 +172,7 @@ Las duraciones no viajan: están en `logica/celestial/Accion`, que tienen los do
 
 1. **El servidor decide** daño, objetivos, fases y tiempos. El cliente nunca avisa que alguien fue golpeado.
 2. `t = getGameTime() + parcial - inicio`. La pose, el aviso y la zona son función de `(accion, t, origen, rumbo, semilla)` y de nada más.
-3. El dibujo del aviso llama a la **misma función** `Zona` que usa el servidor para el daño. No se repiten números en el cliente ni en las texturas.
+3. El dibujo del aviso llama a la **misma cuenta** (`Tajo`) que usa el servidor para el daño. No se repiten números en el cliente ni en las texturas.
 4. Si `t` pasa del final, el cliente vuelve a reposo aunque no haya llegado otra acción.
 5. El aviso se ve completo sin partículas ni shaders. Las partículas son adorno.
 6. Se golpea según el **centro de los pies** de la persona. El borde dibujado es el borde real.
@@ -209,28 +222,25 @@ conexión. En el peor sobran 2,6 ticks. Los huecos sirven desde 2,2 bloques: peg
 
 Falta ver en el juego si 2,6 ticks se siente justo. Si no, el aviso sube a 28.
 
-## 8. Arena temporal y duelo mínimo (hito 1)
+## 8. Duelo mínimo (hito 1)
 
-- **Lugar:** Mar de la Luna, centro (2048, 180, 2048). En seis zonas revisadas el terreno llegó como máximo a `y = 106` (medido).
-  Antes de construir se comprueba que esté vacío, y si no, se avisa y no se toca nada.
-- **Piso:** disco de radio 30, claro. Uno de prueba, de 5.642 bloques, se armó en 7 ms. Si alguien sale del radio o cae 10 bloques, vuelve al borde.
-- **Aelyra** se mueve hasta 14 bloques del centro, para que el tajo no salga de la arena.
-- **Solo repite:** acercarse, `TAJO_CRECIENTE`, recuperarse. Sin otros ataques.
-- **Al morir la persona** aparece en el mundo normal, como hoy en el Mar. Para repetir se usa el comando.
+- **Lugar:** donde esté quien usa el comando, a 9 bloques hacia donde mira. Si no hay espacio abierto, avisa y no aparece. No pone ni quita bloques.
+- **Aelyra** se mueve hasta 14 bloques del punto donde apareció. Cuentan como peleando quienes estén a 40.
+- **Solo repite:** acercarse, `TAJO_CRECIENTE`, recuperarse. Sin otros ataques, y sin premios.
+- **Se reinicia** si por 10 segundos no queda nadie vivo cerca, si el mundo pasa a pacífico o si se cierra el servidor.
 
 | Comando, solo para operadores | Qué hace |
 | --- | --- |
-| `/moonlight aelyra probar` | Arma la arena, lleva a quien lo pide y empieza |
-| `/moonlight aelyra ataque <nombre>` | Lanza ese ataque ya |
+| `/moonlight aelyra probar` | Empieza la pelea |
+| `/moonlight aelyra ataque tajo` | Lanza el tajo ya |
 | `/moonlight aelyra fase <1 a 4>` | Salta a esa fase |
-| `/moonlight aelyra vida <puntos>` | Cambia la vida deseada de esa pelea |
-| `/moonlight aelyra fin` | Termina, limpia y devuelve a todos |
+| `/moonlight aelyra vida <puntos>` | Cambia la vida de esa pelea |
+| `/moonlight aelyra fin` | La termina y limpia |
 
-**Vida inicial:** 1.200, más 600 por persona extra, en la configuración del servidor. Con la espada del Eclipse son unos 50 segundos de
-golpes seguidos en solitario; pegando un tercio del tiempo, cerca de 2 minutos y medio. Puede quedar corto para un jefe final.
+**Vida:** 1.200, más 600 por persona extra. Se cambia en `serverconfig/moonlight_cielo-server.toml`, con `aelyra_vida` y `aelyra_vida_por_persona`. Con la espada
+del Eclipse son unos 50 segundos de golpes seguidos en solitario; pegando un tercio del tiempo, cerca de 2 minutos y medio. Puede quedar corto para un jefe final.
 
-**Aspecto provisorio:** si el modelo no ha llegado, Aelyra usa un cuerpo humanoide de Minecraft a escala, con un color liso, y el aviso es la
-zona pintada sobre el piso. Alcanza para probar todo el hito 1.
+**Aspecto provisorio:** un cuerpo humano liso de 4,5 bloques, con texturas de Minecraft. Los sonidos son los del Moon King. No hay ningún recurso nuevo que reemplazar.
 
 ## 9. Identificadores
 
@@ -254,7 +264,7 @@ Archivos nuevos en su ruta definitiva. Lo que va dentro de archivos compartidos 
 
 ```json
 {
-  "base": "eafbe58",
+  "base": "c7c0468",
   "texturas": { "entity/aelyra": { "tamano": [256, 256], "tipo": "definitiva" } },
   "sonidos": { "aelyra_tajo": { "es": "Aelyra lanza un tajo", "en": "Aelyra slashes" } },
   "textos": { "entity.moonlight_cielo.aelyra": { "es": "Aelyra", "en": "Aelyra" } }
@@ -279,28 +289,30 @@ debe leerse sobre un suelo claro.
 | Reinicio | Muerte de todos, salida de todos, entidad borrada: vuelve a `DORMIDO` sin barras, aliados ni proyectiles |
 | Memoria | Guardar y leer cada estado. Los premios no se repiten |
 | Lo de siempre | Las 13 pruebas actuales siguen pasando |
-| Capturas automáticas | El aviso a los ticks 0, 12, 24 y 32, desde arriba y de frente |
+| Capturas automáticas | El aviso a los ticks 6, 13, 23 y 28, desde arriba y de frente. Con `[solo aelyra]` en el mensaje del commit, la rama `vistas` hace solo esto |
 | Javier | Se entiende sin explicación, se siente justo y se puede repetir |
 | Dos personas | Desconectarse a mitad de un aviso, morir a la vez, activar dos coronas |
 
 Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de pruebas los ticks corren mucho más rápido que la carga del terreno.
 
-## 12. Decisiones para aprobar
+## 12. Decisiones
 
-| N.º | Decisión | Recomendación |
+| N.º | Decisión | Estado |
 | --- | --- | --- |
-| 1 | Qué base se usa | Que Javier mande `MoonlightMod-ARISE-Roger.zip` para compararla con `main` |
-| 2 | Vida sobre 1024 | La de 3.1: 1000 internos y daño a escala |
-| 3 | Tajo | Los números de la sección 7 |
-| 4 | Lugar del hito 1 | Arena alta en el Mar de la Luna, solo para pruebas |
-| 5 | Lugar definitivo | Dimensión propia `santuario_lunar`. No choca con castillos, el cielo del eclipse no afecta a otros y se limpia fácil. Se decide en el hito 2 |
-| 6 | Volver a entrar tras morir | No, hasta que la pelea termine. Si no, se gana por cansancio |
-| 7 | Objetos de quien muere en el santuario | Que aparezcan junto al altar de afuera, para no perderlos |
-| 8 | La corona gasta el corazón del Eclipse | Sí, como dice el plan. Obliga a vencerlo otra vez |
-| 9 | Casco del rey en vez del alma | Dejarlo para después, como dice el plan |
-| 10 | Voz de «ARISE» | Confirmar que es una grabación propia y que Roger acepta que se publique |
-| 11 | Jefes actuales que no se reinician (3.2) | Decidir aparte si se corrige |
+| 1 | Base | `main` con ARISE integrado |
+| 2 | Vida sobre 1024: 1000 internos y daño a escala | **Aprobada** |
+| 3 | El tajo de la sección 7 | **Aprobado** |
+| 4 | Arena temporal | **No se hace** |
+| 5 | Lugar definitivo | Pendiente, hito 2. Recomiendo una dimensión propia, `santuario_lunar`: no choca con castillos, su cielo no afecta a otros y se limpia fácil |
+| 6 | Volver a entrar tras morir | Pendiente, hito 2. Recomiendo que no, hasta que la pelea termine |
+| 7 | Objetos de quien muere en el santuario | Pendiente, hito 2. Recomiendo que aparezcan junto al altar de afuera |
+| 8 | La corona gasta el corazón del Eclipse | Pendiente, hito 2. Recomiendo que sí, como dice el plan |
+| 9 | Casco del rey en vez del alma | Para después, como dice el plan |
+| 10 | Licencia de la voz de «ARISE» | Pendiente. Revisar que el plan de ElevenLabs con que se hizo permita publicarla, y si pide nombrarlos |
+| 11 | Jefes actuales que no se reinician (3.2) | Pendiente, aparte de Aelyra |
 
 ## 13. Siguiente paso
 
-Con las decisiones 1 a 4 aprobadas se puede empezar el hito 1. ChatGPT puede partir antes con la silueta, porque las medidas del modelo no dependen de ellas.
+1. Javier juega el duelo: si se entiende el aviso, si se siente justo y si se puede repetir.
+2. ChatGPT entrega el modelo, su textura y las cuatro animaciones de la sección 10.
+3. Con eso y las decisiones 5 a 8 se empieza el hito 2.
