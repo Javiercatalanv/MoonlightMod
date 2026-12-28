@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "moonlight_cielo:block/marmol_pulido",
+    "bottom": "moonlight_cielo:block/marmol_pulido",
+    "side": "moonlight_cielo:block/columna_celestial_00"
+  }
+}

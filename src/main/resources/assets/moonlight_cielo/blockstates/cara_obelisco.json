@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "moonlight_cielo:block/cara_obelisco_0"
+    },
+    "lit=true": {
+      "model": "moonlight_cielo:block/cara_obelisco_1"
+    }
+  }
+}

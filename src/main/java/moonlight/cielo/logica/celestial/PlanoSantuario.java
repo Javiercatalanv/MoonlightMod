@@ -13,6 +13,7 @@ import java.util.List;
 public final class PlanoSantuario {
     /** 101 bloques de lado a lado, contando el del medio. */
     public static final int RADIO = 50;
+    public static final int FIN_FUSTE = 17;
     public static final int PILARES = 8, ALTO_PILAR = 28, OBELISCOS = 4;
     /** El bloque del altar, donde se invoca. */
     public static final int[] ALTAR = {0, 1, -32};
@@ -21,7 +22,7 @@ public final class PlanoSantuario {
 
     /** Los materiales. Se guardan por su orden: los nuevos van al final. */
     public enum Que {
-        AIRE, MARMOL, MARMOL_LISO, LADRILLO, COLUMNA, CINCELADO, ORO, LUZ, LOSA, ESCALERA, ESCALERA_ALTA, ROCA, SELLO, ALTAR
+        AIRE, MARMOL, MARMOL_LISO, LADRILLO, COLUMNA, CINCELADO, ORO, LUZ, LOSA, ESCALERA, ESCALERA_ALTA, ROCA, SELLO, ALTAR, NOCHE, TURQUESA, CRISTAL, CADENA, FOLLAJE, FLOR
     }
 
     /** `giro` es hacia dónde sube una escalera: 0 sur, 1 oeste, 2 norte, 3 este. */
@@ -59,6 +60,8 @@ public final class PlanoSantuario {
     }
 
     public static int[] pilar(int cual) {
+        // Abrir la vista norte hacia los anillos sin mover la llegada ni los obeliscos.
+        if (cual == 0 || cual == 7) return new int[] {cual == 0 ? 31 : -31, -32};
         double a = Math.toRadians(22.5 + 45 * cual);
         return new int[] {(int) Math.round(Math.sin(a) * 43), (int) Math.round(-Math.cos(a) * 43)};
     }
@@ -155,15 +158,51 @@ public final class PlanoSantuario {
         llenar(caja, px - 2, px + 2, 0, 0, pz - 2, pz + 2, Que.MARMOL);
         gradas(caja, px - 3, px + 3, 0, pz - 3, pz + 3, Que.ESCALERA, Que.LADRILLO);
         llenar(caja, px - 2, px + 2, 1, 1, pz - 2, pz + 2, Que.CINCELADO);
-        for (int y = 2; y <= 24; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-            int d = x * x + z * z;
-            if (d <= 5) pon(caja, px + x, y, pz + z, d >= 4 && (y == 2 || y == 13 || y == 23) ? Que.ORO : Que.COLUMNA);
+        for (int y = 2; y <= FIN_FUSTE; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            if (x*x + z*z <= 5) pon(caja, px + x, y, pz + z, Que.COLUMNA);
         }
-        gradas(caja, px - 3, px + 3, 24, pz - 3, pz + 3, Que.ESCALERA_ALTA, Que.AIRE);
-        llenar(caja, px - 3, px + 3, 25, 25, pz - 3, pz + 3, Que.MARMOL_LISO);
-        llenar(caja, px - 2, px + 2, 26, 26, pz - 2, pz + 2, Que.CINCELADO);
-        llenar(caja, px - 1, px + 1, ALTO_PILAR - 1, ALTO_PILAR - 1, pz - 1, pz + 1, Que.LOSA);
-        pon(caja, px, ALTO_PILAR - 1, pz, Que.LUZ);
+        gradas(caja, px - 3, px + 3, FIN_FUSTE, pz - 3, pz + 3, Que.ESCALERA_ALTA, Que.AIRE);
+        llenar(caja, px-3, px+3, 18, 18, pz-3, pz+3, Que.MARMOL_LISO);
+        for (int i : new int[]{-3,3}) for (int j : new int[]{-3,3}) pon(caja,px+i,18,pz+j,Que.LUZ);
+
+        // Los dos pares del este y oeste miran al centro. Las guirnaldas caen por detrás.
+        boolean lateral = Math.abs(px)>Math.abs(pz);
+        int dx = lateral ? 0 : 1, dz = lateral ? 1 : 0;
+        int fx = lateral ? Integer.signum(px) : 0, fz = lateral ? 0 : Integer.signum(pz);
+        motivo(caja,px-5*dx,19,pz-5*dz,dx,dz,
+            "..o..o..o..",
+            ".om..c..mo.",
+            "om...t...mo",
+            "om..tlt..mo",
+            "om...t...mo",
+            ".om..c..mo.",
+            ".omm.c.mmo.",
+            "..ommmmmo..",
+            "...ooooo...");
+        for (int lado : new int[]{-1,1}) for (int n=0;n<3;n++) {
+            int x=px+dx*lado*(3-n)+fx*3, z=pz+dz*lado*(3-n)+fz*3;
+            for (int j=0;j<5-n;j++) pon(caja,x,17-j,z,j<2 ? Que.FOLLAJE : Que.FLOR);
+            pon(caja,x,19,z,Que.FOLLAJE);
+        }
+    }
+
+    /** Plantillas en alzado. Primera fila arriba. Los espacios no sustituyen lo que queda detrás. */
+    private static void motivo(byte[] caja,int x,int base,int z,int dx,int dz,String... filas) {
+        for(int f=0;f<filas.length;f++) {
+            String fila=filas[f];
+            for(int i=0;i<fila.length();i++) {
+                Que material=switch(fila.charAt(i)) {
+                    case 'm' -> Que.MARMOL_LISO;
+                    case 'o' -> Que.ORO;
+                    case 't' -> Que.TURQUESA;
+                    case 'l' -> Que.LUZ;
+                    case 'c' -> Que.CADENA;
+                    case 'n' -> Que.NOCHE;
+                    default -> null;
+                };
+                if (material!=null) pon(caja,x+i*dx,base+filas.length-1-f,z+i*dz,material);
+            }
+        }
     }
 
     private static void obelisco(byte[] caja, int cual) {
@@ -172,12 +211,19 @@ public final class PlanoSantuario {
         llenar(caja, ox - 1, ox + 1, 0, 0, oz - 1, oz + 1, Que.MARMOL);
         llenar(caja, ox - 1, ox + 1, 1, 6, oz - 1, oz + 1, Que.LADRILLO);
         for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) for (int y = 1; y <= 6; y++) pon(caja, ox + x, y, oz + z, y == 6 ? Que.ORO : Que.COLUMNA);
-        for (int y = 7; y <= 11; y++) for (int n = -1; n <= 1; n++) {
-            pon(caja, ox + n, y, oz, Que.MARMOL_LISO);
-            pon(caja, ox, y, oz + n, Que.MARMOL_LISO);
+        // Diamante octaédrico de vidrio con aristas de oro. Los sellos de y=2 no cambian.
+        for(int y=7;y<=13;y++) {
+            int r=3-Math.abs(y-10);
+            for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
+                int d=Math.abs(x)+Math.abs(z);
+                if(d>r)continue;
+                Que material = d==r && (x==0 || z==0) ? Que.ORO
+                    : d==r ? Que.CRISTAL : d==0 ? Que.LUZ : Que.TURQUESA;
+                pon(caja,ox+x,y,oz+z,material);
+            }
         }
-        llenar(caja, ox, ox, 12, 14, oz, oz, Que.COLUMNA);
-        pon(caja, ox, 15, oz, Que.ORO);
+        pon(caja,ox,14,oz,Que.ORO);
+        pon(caja,ox,15,oz,Que.LUZ);
         for (var sello : sellos(cual)) pon(caja, sello[0], sello[1], sello[2], Que.SELLO);
     }
 
@@ -203,17 +249,28 @@ public final class PlanoSantuario {
             llenar(caja, lado, lado, 4, 4, -46, -46, Que.ORO);
             pon(caja, lado, 4, -45, Que.LOSA);
         }
-        for (int y = 4; y <= 11; y++) for (int x = -2; x <= 2; x++) {
-            if (Math.abs(x) == 2 && y > 9) continue;
-            pon(caja, x, y, -47, Math.abs(x) == 2 ? Que.COLUMNA : x == 0 && y > 5 ? Que.ORO : Que.MARMOL_LISO);
+        // Siete pétalos escalonados en cuatro planos, de atrás hacia delante.
+        motivo(caja,-4,3,-49,1,0,
+            "....o....","...olo...","..omomo..",".ommmmmo.",".ommmmmo.",
+            "ommmmmmmo","ommmmmmmo","ommmmmmmo","ommmmmmmo",".ommmmmo.",
+            ".ommmmmo.","..ommmo..","..ommmo..","...omo...","...omo...","....o....");
+        for(int lado : new int[]{-1,1}) {
+            motivo(caja,0,3,-48,lado,0,
+                ".......o.","......oo.",".....omo.","....ommo.","...ommmmo","..ommmmmo",
+                "..ommmmo.",".ommmmmo.",".ommmmo..","ommmmo...","ommmo....","ommo.....","ooo......");
+            motivo(caja,lado*2,3,-47,lado,0,
+                ".........o","......oooo","....oommmo","...ommmmo.","..ommmmo..",
+                ".ommmmo...",".ommmo....","ommoo.....","ooo.......");
+            motivo(caja,lado*3,3,-46,lado,0,
+                "........ooo",".....ooommo","...oommmmo.","..ommmmoo..","ooooooo....");
         }
-        // Una medialuna de oro acostada sobre el respaldo.
-        for (int x = -6; x <= 6; x++) for (int y = 8; y <= 21; y++) {
-            if (Math.hypot(x, y - 15) <= 5.6 && Math.hypot(x, y - 17.2) > 4.7) pon(caja, x, y, -47, Que.ORO);
-        }
-        for (int lado = -7; lado <= 7; lado += 14) {
-            llenar(caja, lado, lado, 1, 5, -48, -48, Que.COLUMNA);
-            pon(caja, lado, 6, -48, Que.LUZ);
+        motivo(caja,-3,3,-47,1,0,
+            "...o...","..oto..",".oonoo.","oonnnoo","onnnnno","onnnnno",
+            "onnnnno","onnnnno","onnnnno","onnnnno");
+        for(int lado : new int[]{-1,1}) {
+            pon(caja,2*lado,5,-45,Que.LUZ);
+            pon(caja,2*lado,4,-45,Que.ORO);
+            for(int z=-47;z<=-44;z++) pon(caja,lado*3,3,z,Que.ORO);
         }
     }
 

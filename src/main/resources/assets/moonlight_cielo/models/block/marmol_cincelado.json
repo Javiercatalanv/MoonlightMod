@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "moonlight_cielo:block/marmol_cincelado"
+  }
+}

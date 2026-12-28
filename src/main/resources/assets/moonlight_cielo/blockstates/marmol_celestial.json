@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "moonlight_cielo:block/marmol_celestial"
+      },
+      {
+        "model": "moonlight_cielo:block/marmol_celestial_1"
+      },
+      {
+        "model": "moonlight_cielo:block/marmol_celestial_2"
+      }
+    ]
+  }
+}

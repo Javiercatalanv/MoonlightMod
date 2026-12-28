@@ -103,6 +103,11 @@ public final class Ruinas extends Structure {
                         var donde = new BlockPos(x, y, z);
                         if (que == PlanoRuinas.Que.COFRE) {
                             createChest(mundo, trozo, azar, donde, BOTIN, Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+                        } else if (que == PlanoRuinas.Que.COLUMNA) {
+                            var columna = MaterialesSantuario.COLUMNA.get().unir(
+                                plano.que(lx, ly + 1, lz) == PlanoRuinas.Que.COLUMNA,
+                                plano.que(lx, ly - 1, lz) == PlanoRuinas.Que.COLUMNA);
+                            mundo.setBlock(donde, columna, Block.UPDATE_CLIENTS);
                         } else mundo.setBlock(donde, estado(que, plano.giro(lx, ly, lz)), Block.UPDATE_CLIENTS);
                     }
                 }

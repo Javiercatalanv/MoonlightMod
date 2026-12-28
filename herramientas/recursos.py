@@ -362,8 +362,9 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
     "addition": item("corazon_eclipse"), "result": {"id": m("espada_eclipse"), "count": 1}})
 
 # Etiquetas
+from materiales_santuario import nombres as MATERIALES_SANTUARIO, generar as generar_materiales
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
     for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
@@ -659,5 +660,6 @@ logro("armadura_rey", "pechera_rey", ("Larga vida al rey", "Long Live the King")
 disparo("libro", "libro_moonlight", ("Queda espacio en el margen", "Room in the Margin"), ("Completa el libro MoonLight", "Complete the MoonLight Book"), "castillo", {"trigger": mc("impossible")}, "challenge")
 donde = D / "advancement/libro.json"; dato = json.loads(donde.read_text(encoding="utf-8")); dato["criteria"] = {"completo": dato["criteria"]["logra"]}; pon(donde, dato)
 
+generar_materiales(A,T,m,pon,tabla,bolsa,cosa,sobrevive)
 for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})
 pon(A / "lang/en_us.json", {k: v[1] for k, v in T.items()})

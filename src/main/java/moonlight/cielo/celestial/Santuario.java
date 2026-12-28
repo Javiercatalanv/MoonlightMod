@@ -165,7 +165,7 @@ public final class Santuario {
 
         private void poner(PlanoSantuario.Pieza pieza) {
             var donde = CENTRO.offset(pieza.x(), pieza.y(), pieza.z());
-            BlockState va = PaletaSantuario.de(pieza.que(), pieza.giro());
+            BlockState va = PaletaSantuario.de(pieza);
             if (mundo.getBlockState(donde) == va) return;
             mundo.setBlock(donde, va, PaletaSantuario.SIN_AVISOS);
             puestos++;

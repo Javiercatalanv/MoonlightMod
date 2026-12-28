@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "moonlight_cielo:block/roca_celestial_antigua"
+      },
+      {
+        "model": "moonlight_cielo:block/roca_celestial_antigua_1"
+      },
+      {
+        "model": "moonlight_cielo:block/roca_celestial_antigua_2"
+      }
+    ]
+  }
+}

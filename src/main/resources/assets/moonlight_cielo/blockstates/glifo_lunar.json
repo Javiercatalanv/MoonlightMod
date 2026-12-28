@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "gema=0": {
+      "model": "moonlight_cielo:block/glifo_lunar_0"
+    },
+    "gema=1": {
+      "model": "moonlight_cielo:block/glifo_lunar_1"
+    },
+    "gema=2": {
+      "model": "moonlight_cielo:block/glifo_lunar_2"
+    },
+    "gema=3": {
+      "model": "moonlight_cielo:block/glifo_lunar_3"
+    },
+    "gema=4": {
+      "model": "moonlight_cielo:block/glifo_lunar_4"
+    },
+    "gema=5": {
+      "model": "moonlight_cielo:block/glifo_lunar_5"
+    },
+    "gema=6": {
+      "model": "moonlight_cielo:block/glifo_lunar_6"
+    },
+    "gema=7": {
+      "model": "moonlight_cielo:block/glifo_lunar_7"
+    },
+    "gema=8": {
+      "model": "moonlight_cielo:block/glifo_lunar_8"
+    },
+    "gema=9": {
+      "model": "moonlight_cielo:block/glifo_lunar_9"
+    },
+    "gema=10": {
+      "model": "moonlight_cielo:block/glifo_lunar_10"
+    },
+    "gema=11": {
+      "model": "moonlight_cielo:block/glifo_lunar_11"
+    },
+    "gema=12": {
+      "model": "moonlight_cielo:block/glifo_lunar_12"
+    },
+    "gema=13": {
+      "model": "moonlight_cielo:block/glifo_lunar_13"
+    },
+    "gema=14": {
+      "model": "moonlight_cielo:block/glifo_lunar_14"
+    },
+    "gema=15": {
+      "model": "moonlight_cielo:block/glifo_lunar_15"
+    }
+  }
+}

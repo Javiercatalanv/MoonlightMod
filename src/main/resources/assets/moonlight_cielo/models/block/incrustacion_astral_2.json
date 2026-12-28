@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "moonlight_cielo:block/incrustacion_astral_2",
+    "bottom": "moonlight_cielo:block/incrustacion_astral_2",
+    "side": "moonlight_cielo:block/piedra_firmamento"
+  }
+}

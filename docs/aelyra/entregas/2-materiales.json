@@ -1,0 +1,420 @@
+{
+  "base": "0b8e92b1f43539fc537af642dde52fe5c481597b",
+  "texturas": {
+    "block/marmol_celestial": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/piedra_firmamento": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/roca_celestial_antigua": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/marmol_celestial_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/piedra_firmamento_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/roca_celestial_antigua_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/marmol_celestial_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/piedra_firmamento_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/roca_celestial_antigua_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/marmol_pulido": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/ladrillos_celestiales": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/marmol_cincelado": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/columna_celestial_00": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/columna_celestial_01": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/columna_celestial_10": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/columna_celestial_11": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/oro_divino": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/luminaria_celestial": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/cara_obelisco_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/cara_obelisco_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_3": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_4": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_5": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_6": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_7": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_8": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_9": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_10": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_11": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_12": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_13": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_14": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/incrustacion_astral_15": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_3": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_4": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_5": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_6": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_7": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_8": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_9": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_10": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_11": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_12": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_13": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_14": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    },
+    "block/glifo_lunar_15": {
+      "tipo": "definitiva",
+      "tamano": [
+        16,
+        16
+      ]
+    }
+  },
+  "sonidos": {},
+  "textos": {
+    "block.moonlight_cielo.marmol_celestial": {
+      "es": "Mármol celestial",
+      "en": "Celestial Marble"
+    },
+    "block.moonlight_cielo.marmol_pulido": {
+      "es": "Mármol pulido",
+      "en": "Polished Marble"
+    },
+    "block.moonlight_cielo.ladrillos_celestiales": {
+      "es": "Ladrillos celestiales",
+      "en": "Celestial Bricks"
+    },
+    "block.moonlight_cielo.marmol_cincelado": {
+      "es": "Mármol cincelado",
+      "en": "Carved Marble"
+    },
+    "block.moonlight_cielo.columna_celestial": {
+      "es": "Columna celestial",
+      "en": "Celestial Column"
+    },
+    "block.moonlight_cielo.oro_divino": {
+      "es": "Oro divino",
+      "en": "Divine Gold"
+    },
+    "block.moonlight_cielo.piedra_firmamento": {
+      "es": "Piedra del firmamento",
+      "en": "Firmament Stone"
+    },
+    "block.moonlight_cielo.incrustacion_astral": {
+      "es": "Incrustación astral",
+      "en": "Astral Inlay"
+    },
+    "block.moonlight_cielo.luminaria_celestial": {
+      "es": "Luminaria celestial",
+      "en": "Celestial Lamp"
+    },
+    "block.moonlight_cielo.roca_celestial_antigua": {
+      "es": "Roca celestial antigua",
+      "en": "Ancient Celestial Rock"
+    },
+    "block.moonlight_cielo.cara_obelisco": {
+      "es": "Cara de obelisco",
+      "en": "Obelisk Face"
+    },
+    "block.moonlight_cielo.glifo_lunar": {
+      "es": "Glifo lunar",
+      "en": "Lunar Glyph"
+    }
+  }
+}

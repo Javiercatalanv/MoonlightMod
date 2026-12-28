@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "arriba=false,abajo=false": {
+      "model": "moonlight_cielo:block/columna_celestial_00"
+    },
+    "arriba=false,abajo=true": {
+      "model": "moonlight_cielo:block/columna_celestial_01"
+    },
+    "arriba=true,abajo=false": {
+      "model": "moonlight_cielo:block/columna_celestial_10"
+    },
+    "arriba=true,abajo=true": {
+      "model": "moonlight_cielo:block/columna_celestial_11"
+    }
+  }
+}

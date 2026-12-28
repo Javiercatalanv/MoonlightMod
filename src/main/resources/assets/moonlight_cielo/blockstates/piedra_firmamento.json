@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "moonlight_cielo:block/piedra_firmamento"
+      },
+      {
+        "model": "moonlight_cielo:block/piedra_firmamento_1"
+      },
+      {
+        "model": "moonlight_cielo:block/piedra_firmamento_2"
+      }
+    ]
+  }
+}

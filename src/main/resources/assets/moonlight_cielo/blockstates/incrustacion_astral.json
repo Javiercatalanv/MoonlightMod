@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "tramos=0": {
+      "model": "moonlight_cielo:block/incrustacion_astral_0"
+    },
+    "tramos=1": {
+      "model": "moonlight_cielo:block/incrustacion_astral_1"
+    },
+    "tramos=2": {
+      "model": "moonlight_cielo:block/incrustacion_astral_2"
+    },
+    "tramos=3": {
+      "model": "moonlight_cielo:block/incrustacion_astral_3"
+    },
+    "tramos=4": {
+      "model": "moonlight_cielo:block/incrustacion_astral_4"
+    },
+    "tramos=5": {
+      "model": "moonlight_cielo:block/incrustacion_astral_5"
+    },
+    "tramos=6": {
+      "model": "moonlight_cielo:block/incrustacion_astral_6"
+    },
+    "tramos=7": {
+      "model": "moonlight_cielo:block/incrustacion_astral_7"
+    },
+    "tramos=8": {
+      "model": "moonlight_cielo:block/incrustacion_astral_8"
+    },
+    "tramos=9": {
+      "model": "moonlight_cielo:block/incrustacion_astral_9"
+    },
+    "tramos=10": {
+      "model": "moonlight_cielo:block/incrustacion_astral_10"
+    },
+    "tramos=11": {
+      "model": "moonlight_cielo:block/incrustacion_astral_11"
+    },
+    "tramos=12": {
+      "model": "moonlight_cielo:block/incrustacion_astral_12"
+    },
+    "tramos=13": {
+      "model": "moonlight_cielo:block/incrustacion_astral_13"
+    },
+    "tramos=14": {
+      "model": "moonlight_cielo:block/incrustacion_astral_14"
+    },
+    "tramos=15": {
+      "model": "moonlight_cielo:block/incrustacion_astral_15"
+    }
+  }
+}

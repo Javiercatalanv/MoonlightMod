@@ -359,5 +359,17 @@
   "logro.moonlight_cielo.armadura_rey": "Larga vida al rey",
   "logro.moonlight_cielo.armadura_rey.texto": "Viste la armadura completa del Moon King",
   "logro.moonlight_cielo.libro": "Queda espacio en el margen",
-  "logro.moonlight_cielo.libro.texto": "Completa el libro MoonLight"
+  "logro.moonlight_cielo.libro.texto": "Completa el libro MoonLight",
+  "block.moonlight_cielo.marmol_celestial": "Mármol celestial",
+  "block.moonlight_cielo.marmol_pulido": "Mármol pulido",
+  "block.moonlight_cielo.ladrillos_celestiales": "Ladrillos celestiales",
+  "block.moonlight_cielo.marmol_cincelado": "Mármol cincelado",
+  "block.moonlight_cielo.columna_celestial": "Columna celestial",
+  "block.moonlight_cielo.oro_divino": "Oro divino",
+  "block.moonlight_cielo.piedra_firmamento": "Piedra del firmamento",
+  "block.moonlight_cielo.incrustacion_astral": "Incrustación astral",
+  "block.moonlight_cielo.luminaria_celestial": "Luminaria celestial",
+  "block.moonlight_cielo.roca_celestial_antigua": "Roca celestial antigua",
+  "block.moonlight_cielo.cara_obelisco": "Cara de obelisco",
+  "block.moonlight_cielo.glifo_lunar": "Glifo lunar"
 }

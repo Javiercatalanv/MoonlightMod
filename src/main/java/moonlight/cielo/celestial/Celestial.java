@@ -64,6 +64,7 @@ public final class Celestial {
     private Celestial() {}
 
     public static void registrar(IEventBus bus) {
+        MaterialesSantuario.registrar();
         DATOS.register(bus);
         TIPOS.register(bus);
         ESTRUCTURAS.register(bus);
