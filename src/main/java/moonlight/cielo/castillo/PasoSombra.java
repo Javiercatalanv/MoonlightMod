@@ -168,8 +168,10 @@ final class PasoSombra {
         double arriba = Math.floor((cerca.y + sube) * 2) / 2;
         for (double y = arriba; y >= cerca.y - baja; y -= 0.5) {
             var cuerpo = rey.getDimensions(Pose.STANDING).makeBoundingBox(cerca.x, y, cerca.z);
+            // Un poco de aire a los lados, para que no salga pegado a una pared.
+            var libre = new AABB(cuerpo.minX - 0.05, y + 0.01, cuerpo.minZ - 0.05, cuerpo.maxX + 0.05, cuerpo.maxY, cuerpo.maxZ + 0.05);
             var pies = new AABB(cerca.x - 0.3, y - 0.5, cerca.z - 0.3, cerca.x + 0.3, y - 0.01, cerca.z + 0.3);
-            if (mundo.noCollision(rey, cuerpo.deflate(0.01)) && !mundo.noCollision(rey, pies)) return new Vec3(cerca.x, y, cerca.z);
+            if (mundo.noCollision(rey, libre) && !mundo.noCollision(rey, pies)) return new Vec3(cerca.x, y, cerca.z);
         }
         return null;
     }
