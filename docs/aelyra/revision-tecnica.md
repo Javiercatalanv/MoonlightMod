@@ -15,7 +15,17 @@ Son números de los servidores de GitHub. **Los FPS reales no se pueden medir ah
 
 Probado con Sodium 0.8.15, Iris 1.8.14 y NeoForge 21.1.269. Se repite con `[shaders]` en el mensaje de un commit de la rama `vistas`.
 
-@@SHADERS@@
+**Se encontró y se corrigió:** los anillos y las gemas desaparecían con MakeUp y salían negros con BSL y Complementary. Se dibujaban sin textura, y los paquetes reemplazan eso por su propio cielo. Ahora llevan una textura blanca de Minecraft y se ven en los tres.
+
+| Paquete | Luna, anillos y gemas | Fondo rosa y azul | Aviso del tajo |
+| --- | --- | --- | --- |
+| Sin paquete | Bien | Bien | Bien |
+| MakeUp Ultra Fast 9.6b | Bien, con la Luna más brillante | Lo reemplaza | Bien. Sale casi blanco |
+| BSL 10.1.10 | Se ven, pero **todas las gemas quedan celestes** | Lo reemplaza | Bien, muy visible |
+| Complementary Reimagined 5.10.1 | Bien, con colores algo más apagados | Lo reemplaza | Bien |
+| Photon 1.4 | No se pudo probar: no arranca sin tarjeta gráfica | | |
+
+Que cada paquete ponga su propio fondo es normal y no se puede evitar desde el mod. Por eso el color de una gema no puede ser información que haga falta para jugar.
 
 **Versiones:** ese Sodium no abre con un NeoForge anterior a la 21.1.262. Quien lo use tiene que actualizar NeoForge; el mod funciona igual.
 
