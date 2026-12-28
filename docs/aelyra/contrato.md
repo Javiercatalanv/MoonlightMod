@@ -8,7 +8,7 @@ Al día con el **hito 2**, que está en la rama `feat/aelyra-santuario` y no en 
 | --- | --- |
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
 | 1 · Duelo mínimo | Programado, con arena temporal y modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
-| 2 · Santuario Celestial | Programado: secciones 14 a 18. El cielo definitivo de ChatGPT ya está integrado (`integracion/2-cielo.md`). Faltan bloques, altar, coronas y efectos, y que Javier lo juegue |
+| 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta el modelo de Aelyra y que Javier lo juegue |
 | 3 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -23,7 +23,7 @@ La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra proba
 | --- | --- |
 | Compilación | Bien |
 | Pruebas dentro de Minecraft | 13 de 13, con una que fallaba a veces (abajo). Con las de Aelyra son 18 |
-| Texturas y lógica sin Minecraft | 130 texturas y 1986 comprobaciones, bien |
+| Texturas y lógica sin Minecraft | 189 texturas y 1986 comprobaciones, bien |
 | Servidor dedicado | Parte dos veces seguidas con el mismo mundo y carga el Mar de la Luna |
 | `MeteoritosCliente` y efectos del Eclipse | Están |
 | `rey_arise.ogg` | Está desde la beta 15. Es una voz de ElevenLabs |
@@ -117,8 +117,11 @@ src/main/java/moonlight/cielo/
     Proteccion.java          nadie rompe ni pone nada ahí
     AltarCelestialBloque.java  Corona.java
     ComandosSantuario.java   los comandos para administrar
-    PaletaSantuario.java     PROVISORIO: con qué bloque se hace cada material. ChatGPT
-    Escena.java              PROVISORIO: partículas, sonidos y letreros de cada momento. ChatGPT
+    PaletaSantuario.java     con qué bloque se hace cada material. ChatGPT
+    MaterialesSantuario.java los 12 bloques del santuario. ChatGPT
+    UnionesSantuario.java    cómo se unen columnas, glifos y trazos del piso. ChatGPT
+    VelaAltar.java           para que el altar se pueda animar; no guarda nada. ChatGPT
+    Escena.java              partículas, sonidos y letreros de cada momento. ChatGPT
     EstadoCelestial.java     el dato que viaja al cliente
     ArenaTemporal.java       el disco de pruebas
     Regreso.java             dónde estaba cada persona antes de entrar
@@ -132,6 +135,7 @@ src/main/java/moonlight/cielo/
     DibujoAelyra.java        dibujo y modelo; hoy un cuerpo liso provisorio que ChatGPT reemplaza
     AvisosCelestiales.java   las zonas sobre el piso
     CieloSantuario.java      el cielo de la dimensión, de ChatGPT
+    Ritual.java  DibujoRitual.java  la luna, la gema y el haz del altar abierto, de ChatGPT
     Orbitas.java             los dos anillos y las dieciséis gemas, de ChatGPT
 src/prueba/java/moonlight/prueba/AelyraPrueba.java  SantuarioPrueba.java
 herramientas/probar_santuario.sh
@@ -151,7 +155,7 @@ Esto es lo que hace hoy el santuario. Lo lleva `Acceso`; la pelea misma la lleva
 | Estado | Qué pasa | Sale cuando |
 | --- | --- | --- |
 | `DORMIDO` | No hay nada | Alguien usa la Corona del Eclipse Eterno en un altar del Mar de la Luna |
-| `ABRIENDO` | Se arma o repara la estructura. Nadie entra todavía | Termina la obra, menos de 2 segundos |
+| `ABRIENDO` | Se arma o repara la estructura. Nadie entra todavía | Termina la obra: la primera vez del mundo unos segundos, después casi nada |
 | `ABIERTO` | Cualquiera entra tocando ese altar, sin corona. Se puede salir | Alguien usa la corona en el altar de adentro; o pasa 1 minuto sin nadie, o 10 en total |
 | `PELEA` | Pelean quienes estaban adentro. Nadie más entra, y no hay salida | Muere ella, o se pierde |
 | `VICTORIA` | Se le anota a cada participante. Se puede salir | Salen todos, o 3 minutos |
@@ -161,12 +165,12 @@ Una derrota limpia todo y vuelve directo a `DORMIDO`: no hay un estado aparte.
 | Situación | Qué pasa |
 | --- | --- |
 | **Muerte** | Reaparece en su cama. No vuelve a esta pelea, pero si los demás ganan la victoria también es suya |
-| **Sus cosas** | Aparecen flotando sobre el altar de afuera, con su experiencia. Solo las toma su dueño y no desaparecen nunca |
+| **Sus cosas** | Aparecen flotando sobre el altar de afuera, con su experiencia. Solo las toma su dueño y no desaparecen nunca. También un tridente que quedó clavado |
 | **Desconexión** | Cada persona tiene 60 segundos para volver, y sigue en la pelea. Pasado ese tiempo abandonó: no vuelve a entrar ni se le cuenta la victoria |
 | **Vencen mientras alguien está desconectado** | Si vuelve dentro de sus 60 segundos la victoria también es suya, aunque el santuario ya se haya cerrado |
 | **Irse sin desconectarse** | Por ejemplo con un comando: los mismos 60 segundos. Para volver se toca el altar de afuera |
 | **Derrota** | 10 segundos sin nadie en pie. Mientras a alguien vivo le quede margen para volver, se le espera. También si el mundo pasa a pacífico |
-| **Se cierra el servidor** | Parte en `DORMIDO`. La gente vuelve a su lugar y lo que quedó en el piso aparece en el altar |
+| **Se cierra el servidor** | Parte en `DORMIDO`. La gente vuelve a su lugar y lo que quedó en el piso aparece en el altar. Lo mismo si se corta de golpe |
 | **Otra corona** | Hay un solo santuario: recibe un aviso y no pasa nada |
 | **Caerse o salirse** | Vuelve a la plataforma, sin daño |
 | **Creativo y espectador** | Quien llega con `/moonlight santuario ver` puede mirar siempre. No cuenta como participante |
@@ -285,14 +289,17 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Criatura | `serafin_lunar`, `pluma_lunar` | 3 |
 | Criatura | `rey_espectral`, `caballero_espectral` | 5 |
 | Bloque | `sello_lunar` | 5 |
-| Sonidos | `aelyra_aparece`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_herida`, `aelyra_fase`, `aelyra_cae`, `rey_arise` | 1 a 5 |
+| Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
+| Sonidos, para después | `aelyra_aparece`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_herida`, `aelyra_fase`, `aelyra_cae` | 3 a 5 |
+| Bloques | `marmol_celestial`, `marmol_pulido`, `ladrillos_celestiales`, `marmol_cincelado`, `columna_celestial`, `oro_divino`, `piedra_firmamento`, `incrustacion_astral`, `luminaria_celestial`, `roca_celestial_antigua`, `cara_obelisco`, `glifo_lunar` | 2 |
+| Dibujo del altar | `vela_altar` | 2 |
 | Texturas | `entity/aelyra`, `entity/aelyra_brillo`, `entity/aelyra_fx_*` | 1 |
 | Dimensión | `santuario_lunar` | 2 |
 | Estructura | `ruinas_celestiales` | 2 |
 
 ## 10. Cómo entrega ChatGPT
 
-**Se parte desde la rama `feat/aelyra-santuario`, no desde `main`:** ahí están el dibujo y el santuario provisorios que hay que reemplazar. El trabajo va en `feat/aelyra-arte`.
+**Se parte desde la rama `feat/aelyra-santuario`, no desde `main`:** ahí está el arte ya integrado, y el cuerpo provisorio de Aelyra que hay que reemplazar. El trabajo va en `feat/aelyra-arte`.
 
 Archivos nuevos en su ruta definitiva. Lo que va dentro de archivos compartidos llega aparte, en `docs/aelyra/entregas/<hito>.json`, y lo fusiona Claude Code:
 
@@ -346,12 +353,15 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 11 | Jefes actuales que no se reinician (3.2) | Pendiente, aparte de Aelyra |
 | 12 | Desconexiones y recompensa | **Aprobado y hecho:** 60 segundos para volver; quien abandona pierde el derecho |
 | 13 | De dónde sale el altar | **Aprobado y hecho:** está en unas ruinas del Mar de la Luna. Ya no se fabrica |
-| 14 | El capítulo «Las dieciséis gemas» está abierto desde el principio | Pendiente. Así lo entregó ChatGPT. Nombra a Aelyra y a Vaelkor antes de conocerlos; si es mucho, puede abrirse al entrar al santuario |
+| 14 | El capítulo «Las dieciséis gemas» | **Aprobado y hecho:** se abre la primera vez que cada persona entra al santuario. Antes dice «Un lugar por descubrir» |
+| 15 | Mover los dos pilares del norte a (±31, −32) | **Hecho,** como propuso ChatGPT. Abre la vista a los anillos y no estorba la pelea |
+| 16 | Margen de 60 segundos que se renueva en cada desconexión | Pendiente. Hoy se puede salir y entrar varias veces, lo que serviría para esquivar los golpes grandes de los hitos 4 y 5. Propongo un total por pelea |
+| 17 | Gradas y losas de cuarzo liso junto al mármol nuevo | Pendiente de ChatGPT: se ven más amarillas que el resto |
 
 ## 13. Siguiente paso
 
 1. Javier recorre el santuario y juega una pelea completa, ojalá con otra persona.
-2. ChatGPT hace el arte del santuario con lo de la sección 16, además del modelo de Aelyra.
+2. ChatGPT entrega el modelo de Aelyra con sus cinco animaciones: reposo, aparición, tajo, cambio de fase y caída.
 3. Con el visto bueno de Javier se empieza el hito 3: los ataques de las fases I y II.
 
 ## 14. El santuario (hito 2)
@@ -363,8 +373,8 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | Dimensión | `moonlight_cielo:santuario_lunar`: vacía, siempre de noche, sin criaturas. No toca ninguna otra |
 | Centro de la arena | (0, 128, 0). Se camina en y = 128 |
 | Arena | Disco de 101 bloques de diámetro |
-| Pilares | 8, de 28 bloques de alto |
-| Obeliscos | 4, a (±25, ±25) del centro |
+| Pilares | 8, de 28 bloques de alto. Los dos del norte están en (±31, −32) |
+| Obeliscos | 4, a (±25, ±25) del centro, con un diamante de cristal arriba |
 | Trono y altar | Al norte. El altar está a 32 bloques del centro |
 | Llegada | Al sur, a 38 bloques del centro, mirando al trono |
 | Ruinas flotantes | Alrededor, entre 56 y 98 bloques. Solo adorno |
@@ -373,7 +383,8 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 - **Se revisa entero cada vez que se abre:** repara lo que falte y pone al día un santuario hecho con una versión anterior. Va por partes para no detener el servidor.
 - **Aelyra** se mueve hasta 34 bloques del centro. Con los 16 del tajo no sale de la plataforma. En la arena de pruebas siguen siendo 14.
 - **`APARICION`** (acción 1) dura 60 ticks: está quieta y no se la puede herir. Solo ocurre en el santuario. No hay animación nueva.
-- **El tajo no cambió:** ni daño, ni tiempos, ni forma.
+- **El tajo no cambió:** ni daño, ni tiempos, ni forma. El color de su aviso sí: ahora es violeta claro con borde doble, porque el morado oscuro se perdía sobre el piso azul noche.
+- **El piso** tiene los 16 glifos de las gemas a 21 bloques del centro.
 
 ### Cómo se llega
 
@@ -427,20 +438,26 @@ Solo operadores.
 
 Los de `/moonlight aelyra ataque`, `fase` y `vida` también sirven adentro. `fin` cuenta como derrota.
 
-## 16. Lo que ChatGPT cambia para el arte
+## 16. Arte del santuario
 
-La lógica no mira nada de esto. Se puede reemplazar entero sin tocar las reglas.
+Integrado por completo. La lógica no mira nada de esto, así que se puede seguir cambiando sin tocar las reglas.
 
-| Qué | Dónde | Cómo |
+| Qué | Dónde | Cómo se cambia |
 | --- | --- | --- |
-| Bloques de la estructura | `PaletaSantuario.de(que, giro)` | Cada material del plano devuelve un bloque. Al abrir, los santuarios que ya existan se cambian solos |
-| Forma de pilares, trono, obeliscos y ruinas | `PlanoSantuario` | Se propone y lo revisa Claude Code: las pruebas exigen las medidas y el espacio libre para pelear |
-| Cielo, luna, estrellas y nubes | `CieloSantuario`, `Orbitas` | **Integrado.** La altura de las nubes es el primer número del constructor |
-| Luz y color de la niebla | En `herramientas/recursos.py`, `dimension_type` y `biome` de `santuario_lunar` | Mandar los números; los pone Claude Code |
+| Bloques de la estructura | `PaletaSantuario`, `MaterialesSantuario` | Al abrir, los santuarios que ya existan se actualizan solos. Las ruinas del Mar no |
+| Forma de pilares, trono, obeliscos y ruinas | `PlanoSantuario` | Las pruebas exigen las medidas y el espacio libre para pelear |
+| Piso | `UnionesSantuario` | Los glifos y trazos. **Un piso oscuro o muy cargado tapa los avisos de los ataques:** revisar siempre con el tajo encima |
+| Cielo, luna, estrellas y nubes | `CieloSantuario`, `Orbitas` | La altura de las nubes es el primer número del constructor |
+| Luz y color de la niebla | `herramientas/recursos.py`, `santuario_lunar` | Mandar los números |
+| Altar y su ritual | `herramientas/reliquias.py`, `Ritual`, `DibujoRitual` | El de adentro del santuario siempre está cerrado |
 | Partículas, sonidos y letreros | `Escena` | Un método por momento, abajo |
-| Altar | Modelos `altar_celestial` y `altar_celestial_abierto` | Un bloque, con el estado `abierto=true/false`. Adentro siempre está en `false` |
-| Coronas | Texturas `item/corona_dormida` e `item/corona_eclipse_eterno` | 16 × 16. La despierta ya brilla como encantada |
 | Aparición de Aelyra | Acción `APARICION` | 60 ticks, con la misma regla de tiempo de la sección 6 |
+
+### Para dibujar en el cielo o con transparencia
+
+1. **Todo lo del cielo lleva textura,** aunque sea una blanca. Los paquetes de shaders reemplazan por su propio cielo lo que se dibuja sin textura: así desaparecían los anillos.
+2. **El shader con textura y color descarta lo que tenga menos de 10 % de opacidad.** Para un brillo que se desvanece, usar el que solo lleva textura.
+3. **El degradado de fondo lo decide el paquete de shaders.** No puede llevar información.
 
 | Momento en `Escena` | Cuándo se llama |
 | --- | --- |
@@ -452,10 +469,7 @@ La lógica no mira nada de esto. Se puede reemplazar entero sin tocar las reglas
 | `vence`, `derrota` | Termina la pelea |
 | `seCierra`, `devuelve` | Se cierra; llegan cosas al altar |
 
-**Hoy todo es provisorio:** cuarzo, oro y luces del juego; cascos del juego como íconos de las coronas. El cielo ya es definitivo.
-
-**Texturas que harían falta:** mármol liso, mármol pulido, ladrillo, columna, mármol tallado, detalle dorado, luz de piso, cara de obelisco apagada y encendida, y roca de las ruinas;
-16 × 16. Más el altar y las dos coronas. Los bloques nuevos los registra Claude Code cuando lleguen: basta decir qué material reemplaza cada uno.
+**Todavía de Minecraft:** gradas y losas de cuarzo, faroles de mar, vidrio celeste, cadenas, hojas de azalea y amatista. Y el cuerpo de Aelyra, que sigue siendo provisorio.
 
 ## 17. Pruebas del hito 2
 
@@ -471,12 +485,17 @@ La prueba del servidor **crea el mundo con la beta 15 publicada** y lo abre con 
 caerse, invocar, morir, recibir las cosas, no poder volver, desconectarse y volver a tiempo, no volver a tiempo, volver después de la victoria, ganar, salir, que se cierre solo, perder todos, y cortar el servidor a media pelea. Después lo abre de nuevo y revisa que
 la gente, sus cosas y las victorias estén donde corresponde.
 
+Hay tres vueltas más: dos cortan el servidor de golpe y revisan que nada se pierda ni se repita, y la última pone a ocho personas a hacer cualquier cosa por 15.000 ticks. Cada una lleva un objeto único: al final tienen que estar los ocho.
+
 El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso esta va aparte.
 
 ## 18. Límites conocidos del hito 2
 
-- **No se probó** con dos personas reales, en Windows ni con shaders. Los shaders pueden tapar el cielo provisorio.
-- **Si el servidor se corta de golpe** justo después de una muerte, sin alcanzar a guardar, esa persona podría quedar con sus cosas y además tenerlas en el altar. Al cerrarlo normal no pasa.
+- **No se probó** con dos personas reales ni en Windows. Los sonidos no se escucharon dentro del juego: donde corren las pruebas no hay audio.
+- **Versiones:** el servidor y todos los jugadores necesitan la misma versión del mod. Sodium 0.8.15 pide NeoForge 21.1.262 o posterior; el mod funciona con la 21.1.233 y con la 21.1.269.
+- **Mods de tumbas:** quien muere adentro no deja tumba; sus cosas van al altar. Uno que vacíe el inventario antes de que el juego suelte los objetos podría dejar la tumba adentro.
+- **En un jugador o en una partida abierta a la red local,** si se va quien la abrió se cierra todo, y la pelea se pierde.
+- **La vida de Aelyra** se calcula con quienes empiezan. Si alguien se va, no baja.
 - **Los premios** no existen todavía. Las victorias se cuentan desde ya, así que quien gane ahora queda anotado.
 - **Aelyra sigue teniendo un solo ataque:** en una arena de este tamaño la pelea se siente vacía hasta el hito 3.
 
@@ -494,9 +513,31 @@ Durante el eclipse las gemas se apagan una por una. Quedan quince apagadas y una
 | Apagada | Se ve la montura de oro con la piedra oscura, sin destello. No desaparece: así se nota cuántas faltan |
 | Si se pierde o se cierra el santuario | Vuelven a encenderse todas |
 
-**Lo que hay que resolver antes:**
+### Cómo asegurar que Regreso se vea en el ARISE
 
-- Regreso pasa detrás de la Luna cerca del 16 % del tiempo, y según dónde se esté la tapan el trono o un pilar. En el momento del ARISE hay que asegurar que se vea: por ejemplo, llevarla despacio al frente mientras se apagan las otras.
-- Apagar gemas no puede ser el único aviso de un ataque: quien pelea mira a Aelyra y no el cielo. Es ambiente; el aviso va en el piso o con sonido.
-- Con shaders que cambian el cielo podrían no verse. La mecánica no puede depender de contarlas.
+Se midió con `VisibilidadRegreso.java`, que traza la vista desde cada lugar de la arena hasta la gema, con la arquitectura definitiva.
+
+**Si no se hace nada,** en un momento cualquiera la ve el 62 % de los lugares. El 20 % del tiempo la ve menos de la mitad, y a ratos nadie, porque está detrás de la Luna.
+
+| Dónde está la gema | La ven, a 34 bloques del centro | En toda la arena |
+| --- | --- | --- |
+| Abajo del anillo, delante de la Luna | 50 a 68 % | 55 a 66 % |
+| **Arriba a la izquierda, a 135° de su anillo** | **94 %** | 85 % |
+| Fuera del anillo, a 60° de altura sobre el norte | 98 % | 91 % |
+| **En el mundo, bajando delante del trono** | **100 %** | 93 % |
+
+Delante de la Luna parecía lo natural, pero ahí la tapan el trono y los pilares.
+
+**Propuesta, en tres pasos:**
+
+1. **Durante el eclipse,** el anillo interior se adelanta de a poco para que Regreso llegue a los 135° justo en el ARISE. Nunca retrocede. Repartido en 30 segundos, lo más rápido que gira es 3,7 veces lo normal, y con el cielo oscureciéndose parece parte del evento. El cliente lo calcula con el tick de inicio, igual que todo lo demás: no viaja nada nuevo por la red.
+2. **Al gritar «ARISE»,** la gema se suelta del anillo y cae hasta quedar delante del trono, ya como un objeto del mundo. Desde ahí la ven todos los que están peleando, y también quien usa un paquete de shaders que cambie el cielo. Es el punto natural para que aparezca el Moon King.
+3. **Un sonido y un letrero,** para quien está mirando a otro lado. Ninguna posición sirve si la persona no mira hacia allá.
+
+No conviene girarle la cámara a nadie en plena pelea.
+
+**Falta resolver, en el hito 5:**
+
+- Apagar gemas no puede ser el único aviso de un ataque: quien pelea mira a Aelyra y no el cielo.
 - Hay colores parecidos entre sí, como índigo y ciruela. Si alguna vez hay que distinguirlos para jugar, hace falta algo más que el color.
+- Si cambia la arquitectura, volver a correr el estudio.

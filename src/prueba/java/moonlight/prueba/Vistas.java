@@ -989,10 +989,16 @@ public final class Vistas {
             jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 30);
         servidor((mundo, jugador) -> {
             var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            // Con shaders cada cuadro tarda: más lento, para que la foto no sea de antes del ataque.
+            orden("tick rate 2");
             if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
         }, 0);
-        fotoTajo(16, "tajo");
-        servidor((mundo, jugador) -> orden("moonlight aelyra fin"), 5);
+        fotoTajo(8, "tajo_8");
+        fotoTajo(20, "tajo");
+        servidor((mundo, jugador) -> {
+            orden("tick rate 20");
+            orden("moonlight aelyra fin");
+        }, 5);
     }
 
     /** El santuario de punta a cabo: el altar de afuera, la llegada, la invocación, el tajo y la salida. */
