@@ -29,18 +29,6 @@ record Carpeta(Path mods) {
         return hay;
     }
 
-    /** El archivo de este mismo actualizador. */
-    Path yo() throws IOException {
-        for (var jar : jars()) {
-            try (var zip = new ZipFile(jar.toFile())) {
-                if (zip.getEntry("moonlight/actualizador/Ventana.class") != null) return jar;
-            } catch (IOException roto) {
-                // No es el nuestro.
-            }
-        }
-        return null;
-    }
-
     Path descarga() {
         // Sin .jar al final, para que nadie lo tome por un mod si queda a medias.
         return mods.resolve("moonlight.descarga");

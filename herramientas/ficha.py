@@ -10,9 +10,8 @@ novedades = re.search(rf'^## {re.escape(version)}\n(.*?)(?=^## |\Z)', (raiz / 'N
 if not novedades or not novedades[1].strip():
     sys.exit(f'Falta contar en NOVEDADES.md qué trae la {version}')
 texto = novedades[1].strip()
-linea = re.sub(r'^- ', '• ', texto, flags=re.M).replace('\\', '\\\\').replace('\n', '\\n')
 sale.mkdir(parents=True, exist_ok=True)
 (sale / 'moonlight.properties').write_text(
-    f'version={version}\narchivo={jar.name}\nsha256={hashlib.sha256(jar.read_bytes()).hexdigest()}\npesa={jar.stat().st_size}\nnovedades={linea}\n', 'utf-8')
+    f'version={version}\narchivo={jar.name}\nsha256={hashlib.sha256(jar.read_bytes()).hexdigest()}\npesa={jar.stat().st_size}\n', 'utf-8')
 (sale / 'novedades.md').write_text(texto + '\n', 'utf-8')
 print(version)

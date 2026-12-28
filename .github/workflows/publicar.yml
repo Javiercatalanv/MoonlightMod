@@ -1,5 +1,5 @@
 name: Publicar
-# Deja la versión de esta rama como la última: a todos les aparece el botón Actualizar.
+# Deja la versión de esta rama como la última: a todos se les actualiza al abrir Minecraft.
 # Se lanza empujando a la rama "publicar", o a mano en Actions > Publicar > Run workflow.
 on:
   push:

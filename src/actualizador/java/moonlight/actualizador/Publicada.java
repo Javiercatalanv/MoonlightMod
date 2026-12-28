@@ -16,7 +16,7 @@ import java.util.Properties;
 import java.util.function.IntConsumer;
 
 /** La última versión publicada en GitHub, y cómo bajarla. */
-record Publicada(String version, String archivo, String sha256, long pesa, String novedades) {
+record Publicada(String version, String archivo, String sha256, long pesa) {
     /** Solo se baja de aquí. La propiedad es para las pruebas. */
     static final String DESDE = System.getProperty("moonlight.actualizador.desde", "https://github.com/Javiercatalanv/MoonlightMod/releases");
     static final String FICHA = "moonlight.properties";
@@ -35,17 +35,7 @@ record Publicada(String version, String archivo, String sha256, long pesa, Strin
         if (!version.matches("[0-9A-Za-z.-]{1,60}") || !archivo.matches("[0-9A-Za-z._-]{1,120}\\.jar") || !sha256.matches("[0-9a-f]{64}"))
             throw new IOException("La ficha de la versión no se entiende");
         long pesa = datos.getProperty("pesa", "").matches("\\d{1,12}") ? Long.parseLong(datos.getProperty("pesa")) : -1;
-        return new Publicada(version, archivo, sha256, pesa, datos.getProperty("novedades", "").strip());
-    }
-
-    Properties datos() {
-        var datos = new Properties();
-        datos.setProperty("version", version);
-        datos.setProperty("archivo", archivo);
-        datos.setProperty("sha256", sha256);
-        datos.setProperty("pesa", Long.toString(pesa));
-        datos.setProperty("novedades", novedades);
-        return datos;
+        return new Publicada(version, archivo, sha256, pesa);
     }
 
     /** Baja el mod a ese archivo. Avisa de 0 a 100. Si no llegó entero o no es el que se publicó, falla y no deja nada. */

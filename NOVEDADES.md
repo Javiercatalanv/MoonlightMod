@@ -1,6 +1,6 @@
 # Novedades
 
-Lo que va bajo cada versión es lo que ve la gente en la ventana del actualizador. Corto y sin tecnicismos.
+Lo que va bajo cada versión sale en su página de Releases. Corto y sin tecnicismos.
 
 ## 1.0.0-beta.12
 

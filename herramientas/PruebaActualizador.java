@@ -34,7 +34,6 @@ public final class PruebaActualizador {
         igual(carpeta.copias().getFirst().version(), "1.0.0-beta.11", "la más nueva");
 
         var nueva = Publicada.buscar();
-        igual(nueva.novedades(), "Luna más grande\nCastillo nuevo", "novedades con tildes");
         nueva.bajar(carpeta.descarga(), avance -> {});
         carpeta.cambiar(carpeta.copias(), nueva.archivo());
         igual(carpeta.copias().size(), 1, "queda uno solo");
@@ -82,7 +81,6 @@ public final class PruebaActualizador {
         datos.setProperty("archivo", archivo);
         datos.setProperty("sha256", sha);
         datos.setProperty("pesa", "" + pesa);
-        datos.setProperty("novedades", "Luna más grande\nCastillo nuevo");
         try (var sale = Files.newBufferedWriter(publicado.resolve("latest/download/moonlight.properties"))) {
             datos.store(sale, null);
         }

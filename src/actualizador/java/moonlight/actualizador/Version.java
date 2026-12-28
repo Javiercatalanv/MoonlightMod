@@ -22,10 +22,4 @@ final class Version {
         }
         return Integer.compare(a.length, b.length);
     }
-
-    /** "1.0.0-beta.11" se lee mejor como "beta 11". */
-    static String bonita(String version) {
-        int corte = version.indexOf('-');
-        return corte < 0 ? version : version.substring(corte + 1).replaceFirst("\\.", " ");
-    }
 }

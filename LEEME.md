@@ -18,7 +18,7 @@ Al empujar algo a la rama `vistas`, GitHub abre el juego, lo recorre y deja las 
 Sin Minecraft:
 
     python3 arte/verificar.py --muestras    # revisa las texturas y arma arte/muestras/texturas.png
-    javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta,Ventana}.java herramientas/*.java
+    javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java
     java -cp /tmp/logica PruebaLogica       # ciclo, luna y constelaciones
     java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
     java -cp /tmp/logica Vista              # dibuja el cometa en arte/muestras
@@ -28,7 +28,7 @@ Sin Minecraft:
 Cada persona pone una sola vez `moonlight-actualizador.jar` en su carpeta `mods` (sirve con cualquier launcher que abra NeoForge 1.21.1) y nada más: si falta MoonLight, lo instala.
 Se baja siempre de `https://github.com/Javiercatalanv/MoonlightMod/releases/latest/download/moonlight-actualizador.jar`.
 
-Al abrir Minecraft, si hay una versión publicada más nueva, sale una ventana con el botón **Actualizar**. En un servidor no pregunta: se actualiza al reiniciar.
+Al abrir Minecraft, si hay una versión publicada más nueva, la baja y sigue cargando con ella, sin preguntar. El avance sale en la pantalla de carga. Un servidor se actualiza al reiniciar.
 Sin internet, o si algo falla, el juego abre con la versión que haya. La anterior queda guardada en `moonlight-anterior`.
 
 Para publicar una versión:
@@ -37,6 +37,7 @@ Para publicar una versión:
 2. Empujar a la rama `publicar` (`git push origin main:publicar`), o en GitHub: Actions > Publicar > Run workflow.
 
 Se compila, se prueba y recién ahí les aparece a todos. Lo que solo está en `main` no le llega a nadie.
+Si cambia el actualizador mismo, se empuja a la rama `publicar-actualizador`: reemplaza el .jar del enlace. Quienes ya lo tienen siguen con el suyo.
 El código está en `src/actualizador`.
 
 ## Verlo en el juego

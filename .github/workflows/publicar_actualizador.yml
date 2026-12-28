@@ -1,0 +1,28 @@
+name: Publicar actualizador
+# Reemplaza moonlight-actualizador.jar en la última versión publicada. El mod no cambia.
+on:
+  push:
+    branches: [publicar-actualizador]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew --console=plain jarActualizador
+      - name: Probarlo contra la versión publicada
+        run: |
+          ultima=$(gh release view --json tagName -q .tagName)
+          echo "ULTIMA=$ultima" >> "$GITHUB_ENV"
+          herramientas/probar_servidor.sh build/libs/moonlight-actualizador.jar "${ultima#v}"
+      - run: gh release upload "$ULTIMA" build/libs/moonlight-actualizador.jar --clobber

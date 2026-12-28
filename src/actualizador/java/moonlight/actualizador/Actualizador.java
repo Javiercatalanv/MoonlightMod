@@ -1,12 +1,9 @@
 package moonlight.actualizador;
 
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.concurrent.TimeUnit;
-import net.neoforged.fml.loading.FMLLoader;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.loading.ImmediateWindowHandler;
 import net.neoforged.neoforgespi.ILaunchContext;
@@ -45,57 +42,31 @@ public final class Actualizador implements IModFileCandidateLocator {
             return;
         }
         REGISTRO.info("Hay un MoonLight nuevo: {} (aquí hay {})", nueva.version(), tengo.isEmpty() ? "ninguno" : tengo);
-        // En el servidor no hay a quién preguntarle.
-        if (FMLLoader.getDist().isClient()) {
-            int dijo = preguntar(carpeta, nueva, tengo);
-            if (dijo == Ventana.AHORA_NO) {
-                REGISTRO.info("Se dejó para después");
-                return;
-            }
-            if (dijo != Ventana.LISTO) REGISTRO.warn("No se pudo mostrar la ventana ({}), se actualiza sin preguntar", dijo);
-        }
-        if (!nueva.esEste(carpeta.descarga())) nueva.bajar(carpeta.descarga(), avance -> {});
+        bajar(nueva, carpeta);
         carpeta.cambiar(copias, nueva.archivo());
         REGISTRO.info("MoonLight quedó en {}", nueva.version());
     }
 
-    /** La ventana va en un proceso aparte: así no choca con la del juego, sobre todo en Mac. */
-    private static int preguntar(Carpeta carpeta, Publicada nueva, String tengo) throws InterruptedException {
-        Process ventana = null;
-        Thread cierre = null;
+    /** Baja aparte, para que la pantalla de carga siga viva: si no, Windows la da por colgada. */
+    private static void bajar(Publicada nueva, Carpeta carpeta) throws IOException, InterruptedException {
+        var avance = new AtomicInteger();
+        var baja = new FutureTask<Void>(() -> {
+            nueva.bajar(carpeta.descarga(), avance::set);
+            return null;
+        });
+        var hilo = new Thread(baja, "MoonLight Actualizador");
+        hilo.setDaemon(true);
+        hilo.start();
+        for (int dicho = -1; !baja.isDone(); Thread.sleep(20)) {
+            int van = avance.get();
+            if (van != dicho) ImmediateWindowHandler.updateProgress("Actualizando MoonLight: " + (dicho = van) + "%");
+            ImmediateWindowHandler.renderTick();
+        }
         try {
-            var yo = carpeta.yo();
-            if (yo == null) return -1;
-            var orden = new ProcessBuilder(java(), "-Xmx128m", "-Dfile.encoding=UTF-8", "-Dmoonlight.actualizador.desde=" + Publicada.DESDE,
-                "-cp", yo.toAbsolutePath().toString(), "moonlight.actualizador.Ventana");
-            orden.redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD);
-            var abierta = ventana = orden.start();
-            cierre = new Thread(abierta::destroy);
-            Runtime.getRuntime().addShutdownHook(cierre);
-            try (var dile = new OutputStreamWriter(ventana.getOutputStream(), StandardCharsets.UTF_8)) {
-                var datos = nueva.datos();
-                datos.setProperty("tengo", tengo);
-                datos.setProperty("destino", carpeta.descarga().toAbsolutePath().toString());
-                datos.store(dile, null);
-            }
-            // Mientras tanto la ventana del juego tiene que seguir viva, o Windows la da por colgada.
-            while (!ventana.waitFor(30, TimeUnit.MILLISECONDS)) ImmediateWindowHandler.renderTick();
-            return ventana.exitValue();
-        } catch (IOException falla) {
-            REGISTRO.warn("La ventana no abrió: {}", falla.toString());
-            return -1;
-        } finally {
-            if (ventana != null) ventana.destroy();
-            if (cierre != null) Runtime.getRuntime().removeShutdownHook(cierre);
+            baja.get();
+        } catch (ExecutionException falla) {
+            throw new IOException(falla.getCause());
         }
-    }
-
-    private static String java() {
-        var carpeta = Path.of(System.getProperty("java.home"), "bin");
-        for (var nombre : new String[] {"javaw.exe", "java.exe", "java"}) {
-            if (Files.isRegularFile(carpeta.resolve(nombre))) return carpeta.resolve(nombre).toString();
-        }
-        return ProcessHandle.current().info().command().orElse("java");
     }
 
     @Override
