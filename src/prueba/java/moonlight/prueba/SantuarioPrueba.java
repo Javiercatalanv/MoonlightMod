@@ -83,6 +83,8 @@ public final class SantuarioPrueba {
         System.out.println("SANTUARIO altar en " + altar);
         // El tiempo del juego corre tan rápido como pueda el servidor.
         orden("tick sprint 1000000");
+        // Las sombras del Mar atacan a quien espera junto al altar.
+        orden("gamerule doMobSpawning false");
         switch (String.valueOf(System.getenv("MOONLIGHT_VUELTA"))) {
             case "2" -> segunda();
             case "3" -> tercera();
