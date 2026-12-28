@@ -27,7 +27,7 @@ La arena de ahora es solo para probar: se arma y se borra sola. El santuario def
 | `MeteoritosCliente` y efectos del Eclipse | Están |
 | `rey_arise.ogg` | Está desde la beta 15. Es una voz de ElevenLabs |
 
-`MoonlightMod-ARISE-Roger.zip` se comparó con `main`: solo agregaba la voz del Moon King. Quien trabaje sobre ese zip debe pasar a `main`,
+`MoonlightMod-ARISE-Roger.zip` se comparó con `main`: solo agregaba la voz del Moon King. Quien trabaje sobre ese zip debe pasar a `feat/aelyra-juego`,
 que además tiene los arreglos posteriores.
 
 `lasCriaturasSePortanBien` fallaba según dónde cayera la prueba en el mundo: ponía la sombra a 3 bloques, a veces en un trozo vecino
@@ -267,11 +267,13 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 
 ## 10. Cómo entrega ChatGPT
 
+**Se parte desde la rama `feat/aelyra-juego`, no desde `main`:** ahí está el dibujo provisorio que hay que reemplazar. El trabajo va en `feat/aelyra-arte`.
+
 Archivos nuevos en su ruta definitiva. Lo que va dentro de archivos compartidos llega aparte, en `docs/aelyra/entregas/<hito>.json`, y lo fusiona Claude Code:
 
 ```json
 {
-  "base": "c7c0468",
+  "base": "commit de feat/aelyra-juego desde el que se partió",
   "texturas": { "entity/aelyra": { "tamano": [256, 256], "tipo": "definitiva" } },
   "sonidos": { "aelyra_tajo": { "es": "Aelyra lanza un tajo", "en": "Aelyra slashes" } },
   "textos": { "entity.moonlight_cielo.aelyra": { "es": "Aelyra", "en": "Aelyra" } }
