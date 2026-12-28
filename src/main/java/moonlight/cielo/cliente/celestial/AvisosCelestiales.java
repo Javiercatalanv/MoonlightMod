@@ -22,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
 final class AvisosCelestiales {
     private static final ResourceLocation LISO = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int POR_ARCO = 8, A_LO_LARGO = 14;
-    private static final float[] ZONA = {0.26F, 0.16F, 0.62F}, BORDE = {0.10F, 0.05F, 0.34F}, FILO = {0.93F, 0.97F, 1};
+    /** El piso del santuario es azul noche, con caminos de mármol claro: el borde lleva una línea clara y otra oscura para leerse en ambos. */
+    private static final float[] ZONA = {0.70F, 0.27F, 1}, SOMBRA = {0.10F, 0.03F, 0.28F}, BORDE = {1, 0.88F, 1}, FILO = {0.93F, 0.97F, 1};
 
     /** La altura del piso en cada punto, para el ataque que se está dibujando. */
     private static float[][][] piso;
@@ -55,10 +56,16 @@ final class AvisosCelestiales {
                     celda(pose, pincel, arco, n, n + 1, g, g + 1, 0.06F, pasa ? FILO : ZONA, fuerza * apaga, estado.rumbo());
                 }
                 // Los dos costados, que son lo que hay que mirar para salir.
-                borde(pose, pincel, arco, n, n + 1, 0, 0.14F, apaga, estado.rumbo());
-                borde(pose, pincel, arco, n, n + 1, POR_ARCO, -0.14F, apaga, estado.rumbo());
+                for (int lado = -1; lado <= 1; lado += 2) {
+                    int g = lado > 0 ? 0 : POR_ARCO;
+                    borde(pose, pincel, arco, n, n + 1, g, 0, 0.32F * lado, 0.07F, SOMBRA, apaga, estado.rumbo());
+                    borde(pose, pincel, arco, n, n + 1, g, 0.07F * lado, 0.21F * lado, 0.08F, BORDE, apaga, estado.rumbo());
+                }
             }
-            for (int g = 0; g < POR_ARCO; g++) celda(pose, pincel, arco, A_LO_LARGO - 0.16, A_LO_LARGO, g, g + 1, 0.08F, BORDE, 0.9F * apaga, estado.rumbo());
+            for (int g = 0; g < POR_ARCO; g++) {
+                celda(pose, pincel, arco, A_LO_LARGO - 0.31, A_LO_LARGO, g, g + 1, 0.07F, SOMBRA, 0.9F * apaga, estado.rumbo());
+                celda(pose, pincel, arco, A_LO_LARGO - 0.20, A_LO_LARGO - 0.07, g, g + 1, 0.08F, BORDE, 0.9F * apaga, estado.rumbo());
+            }
         }
         pose.popPose();
     }
@@ -102,13 +109,13 @@ final class AvisosCelestiales {
     }
 
     /** Una franja de ancho parejo pegada al costado del arco, por dentro. */
-    private static void borde(PoseStack pose, VertexConsumer pincel, int arco, int n0, int n1, int g, float ancho, float apaga, float rumbo) {
+    private static void borde(PoseStack pose, VertexConsumer pincel, int arco, int n0, int n1, int g, float desde, float hasta, float sobre, float[] color, float apaga, float rumbo) {
         double a = Math.toRadians(rumbo + grados(arco, g));
-        var lado = new Vec3(-Math.cos(a), 0, -Math.sin(a)).scale(ancho);
+        var lado = new Vec3(-Math.cos(a), 0, -Math.sin(a));
         for (int k = 0; k < 4; k++) {
             int n = k == 0 || k == 3 ? n0 : n1;
             var p = punto(radio(n), rumbo + grados(arco, g));
-            vertice(pose, pincel, k < 2 ? p : p.add(lado), alto(arco, n, g) + 0.08F, BORDE, 0.9F * apaga);
+            vertice(pose, pincel, p.add(lado.scale(k < 2 ? desde : hasta)), alto(arco, n, g) + sobre, color, 0.95F * apaga);
         }
     }
 

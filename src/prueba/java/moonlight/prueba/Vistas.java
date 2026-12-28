@@ -1102,6 +1102,15 @@ public final class Vistas {
             if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
         }, 0);
         fotoTajo(20, "113_tajo_en_el_santuario");
+        servidor((mundo, jugador) -> {}, 45);
+        mirarSantuario(0, 13, 9, 180, 58);
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+        }, 0);
+        fotoTajo(8, "113b_tajo_desde_arriba_8");
+        fotoTajo(20, "113c_tajo_desde_arriba_20");
+        fotoTajo(28, "113d_tajo_desde_arriba_28");
         servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), 80);
         foto("114_victoria");
         servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 60);
