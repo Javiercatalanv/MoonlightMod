@@ -8,7 +8,7 @@ T.mkdir(parents=True, exist_ok=True)
 P = {k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for k, v in {
     "n": "0B1026", "m": "1B2450", "a": "2F3E7E", "b": "4F7FD9", "c": "7FC4F5", "h": "C9F0FF",
     "v": "4B2A7B", "V": "8A5BD1", "l": "C9A2F2", "r": "E76FB0", "s": "FFF6D8", "w": "FFFFFF",
-    "k": "0A0C14", "K": "151926", "q": "252C40", "Q": "38425E", "g": "E3AC2E", "G": "A06A14", "y": "FFE27A"}.items()}
+    "k": "0A0C14", "K": "151926", "q": "252C40", "Q": "38425E", "g": "E3AC2E", "G": "A06A14", "y": "FFE27A", "o": "F0892B", "O": "B4471A"}.items()}
 
 def caja(im, u, v, an, al, pr, color):
     """`color(cara, x, y, ancho, alto)` da letra y opacidad. Caras en el orden de Minecraft."""
@@ -73,28 +73,50 @@ for x in (10, 13): im.putpixel((x, 12), P["w"] + (255,))
 caja(im, 16, 16, 8, 12, 4, noche); caja(im, 40, 16, 4, 12, 4, noche); caja(im, 0, 16, 4, 12, 4, noche)
 im.save(T / "sombra.png")
 
-# Eclipse: una bola negra con un ojo, y la corona de luz detrás
+# Eclipse: una bola con un ojo, y la corona de luz detrás. En la última fase es un sol y una luna.
 import math
-im = Image.new("RGBA", (256, 128))
+def astro(piel, ojo, corona, puntas):
+    """`ojo`: pupila, brillo, iris y borde. `corona`: de adentro hacia afuera. `puntas`: base, y cuánto sobresalen."""
+    im = Image.new("RGBA", (256, 128))
+    caja(im, 0, 0, 20, 16, 16, piel); caja(im, 72, 0, 16, 20, 16, piel); caja(im, 136, 0, 16, 16, 20, piel)
+    for y in range(16):   # el ojo, en el frente de la caja que más sobresale
+        for x in range(16):
+            dx, dy = abs(x - 7.5), abs(y - 7.5)
+            if dx / 6.5 + (dy / 3.6) ** 1.4 < 1:
+                c = ojo[0] if dx < 1 and dy < 3 else ojo[1] if dx < 2.6 else ojo[2] if dx < 4.6 else ojo[3]
+                im.putpixel((136 + 20 + x, 20 + y), P[c] + (255,))
+    base, larga, corta = puntas
+    for lado in (0, 48):
+        for y in range(48):
+            for x in range(48):
+                dx, dy = x - 23.5, y - 23.5; r = math.hypot(dx, dy); g = math.atan2(dy, dx)
+                punta = base + larga * abs(math.cos(g * 4)) ** 3 + corta * abs(math.cos(g * 7 + 1)) ** 5
+                if r > punta: continue
+                k = (r - 9) / (punta - 9); c = corona[0] if k < .25 else corona[1] if k < .5 else corona[2] if k < .75 else corona[3]
+                im.putpixel((lado + x, 40 + y), P[c] + (int(255 * min(1, 1.25 - k * .8)),))
+    return im
+
+def borde(x, y, w, h): return min(x, y, w - 1 - x, h - 1 - y)
 def negro(cara, x, y, w, h):
     k = (x * 17 + y * 31 + len(cara) * 7) % 41
-    return ("V" if k == 0 else "v" if k in (5, 19) or min(x, y, w - 1 - x, h - 1 - y) == 0 else "m" if (x + 3 * y) % 7 == 0 else "n"), 255
-caja(im, 0, 0, 20, 16, 16, negro); caja(im, 72, 0, 16, 20, 16, negro); caja(im, 136, 0, 16, 16, 20, negro)
-for y in range(16):   # el ojo, en el frente de la caja que más sobresale
-    for x in range(16):
-        dx, dy = abs(x - 7.5), abs(y - 7.5)
-        if dx / 6.5 + (dy / 3.6) ** 1.4 < 1:
-            c = "n" if dx < 1 and dy < 3 else "s" if dx < 2.6 else "r" if dx < 4.6 else "V"
-            im.putpixel((136 + 20 + x, 20 + y), P[c] + (255,))
-for lado in (0, 48):
-    for y in range(48):
-        for x in range(48):
-            dx, dy = x - 23.5, y - 23.5; r = math.hypot(dx, dy); g = math.atan2(dy, dx)
-            punta = 16 + 4 * abs(math.cos(g * 4)) ** 3 + 3 * abs(math.cos(g * 7 + 1)) ** 5
-            if r > punta: continue
-            k = (r - 9) / (punta - 9); c = "w" if k < .25 else "s" if k < .5 else "r" if k < .75 else "V"
-            im.putpixel((lado + x, 40 + y), P[c] + (int(255 * min(1, 1.25 - k * .8)),))
-im.save(T / "eclipse.png")
+    return ("V" if k == 0 else "v" if k in (5, 19) or borde(x, y, w, h) == 0 else "m" if (x + 3 * y) % 7 == 0 else "n"), 255
+def dorado(cara, x, y, w, h):
+    # Manchas que se retuercen, más claras hacia el medio de cada cara.
+    k = math.sin(x * .5 + 1.4 * math.sin(y * .35 + len(cara))) + math.cos(y * .45 + 1.2 * math.sin(x * .3)) + borde(x, y, w, h) * .22
+    return ("O" if borde(x, y, w, h) == 0 and k < .2 else "o" if k < .3 else "g" if k < 1 else "y" if k < 2.6 else "s"), 255
+CRATERES = ((4, 4, 2.6), (11, 5, 1.7), (13, 12, 2.4), (5, 12, 1.8), (17, 8, 1.6), (9, 17, 1.9))
+def lunar(cara, x, y, w, h):
+    for cx, cy, r in CRATERES:
+        lejos = math.hypot(x - cx, y - cy)
+        if lejos < r: return ("b" if y < cy and lejos > r - 1.1 else "c"), 255
+    return ("b" if borde(x, y, w, h) == 0 else "w" if (x * 7 + y * 11 + len(cara)) % 13 == 0 else "h"), 255
+
+astro(negro, "nsrV", "wsrV", (16, 4, 3)).save(T / "eclipse.png")
+im = astro(dorado, "nyOn", "wyoO", (14, 8, 2))
+def luz(cara, x, y, w, h): return ("w" if (x + y) % 5 == 0 else "s" if y % 3 else "y"), 255
+caja(im, 100, 40, 3, 8, 3, luz); caja(im, 116, 40, 2, 14, 2, luz)
+im.save(T / "eclipse_sol.png")
+astro(lunar, "nwam", "whcb", (18, 1.5, 1)).save(T / "eclipse_luna.png")
 
 # El Moon King y el Moon Knight (y sus capas de brillo) son arte definitivo, hecho a mano: este script no los toca.
 

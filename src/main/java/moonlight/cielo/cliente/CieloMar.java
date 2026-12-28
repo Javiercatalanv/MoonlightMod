@@ -62,7 +62,7 @@ final class CieloMar extends DimensionSpecialEffects {
     public boolean renderSky(ClientLevel mundo, int ticks, float parcial, Matrix4f matriz, Camera camara, Matrix4f proyeccion, boolean niebla,
         Runnable ponerNiebla) {
         var eclipses = mundo.getEntitiesOfClass(Eclipse.class, new net.minecraft.world.phys.AABB(camara.getBlockPosition()).inflate(96));
-        boolean oscuro = !eclipses.isEmpty() && !eclipses.getFirst().debil() && eclipses.getFirst().isAlive();
+        boolean oscuro = eclipses.stream().anyMatch(cada -> cada.isAlive() && !cada.debil());
         luz = Mth.lerp(0.03F, luz, oscuro ? 0.08F : 1);
         float segundos = (ticks % 240_000 + parcial) / 20F;
 

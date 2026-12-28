@@ -33,6 +33,8 @@
     "entity/zorro_lunar": {"tamano":[64,64],"tipo":"libre"},
     "entity/sombra": {"tamano":[64,64],"tipo":"libre"},
     "entity/eclipse": {"tamano":[256,128],"tipo":"libre"},
+    "entity/eclipse_sol": {"tamano":[256,128],"tipo":"libre","mas":["#F0892B","#B4471A","#E3AC2E","#FFE27A"]},
+    "entity/eclipse_luna": {"tamano":[256,128],"tipo":"libre"},
     "environment/luna_grande": {"tamano":[128,128],"tipo":"luz"},
     "block/piedra_lunar": {"tamano":[16,16],"tipo":"opaca"},
     "block/polvo_lunar": {"tamano":[16,16],"tipo":"opaca"},

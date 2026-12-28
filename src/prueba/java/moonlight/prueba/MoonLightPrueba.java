@@ -130,15 +130,21 @@ public final class MoonLightPrueba {
         var eclipse = mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(40)).getFirst();
         ayuda.assertTrue(!eclipse.hurt(mundo.damageSources().generic(), 10), "lo hirieron con las estrellas apagadas");
         Islas.faroles(mundo, altar, true);
-        // Un golpe enorme por ronda: cada uno debe cerrar una fase, y solo el tercero lo vence.
+        // Un golpe enorme por ronda a cada mitad: ninguno salta de fase, y solo al caer las dos termina.
         for (int ronda = 0; ronda < 3; ronda++) {
             int cual = ronda;
             ayuda.runAfterDelay(20 + ronda * 40, () -> {
-                ayuda.assertTrue(eclipse.debil(), "no se debilitó en la ronda " + cual);
-                eclipse.invulnerableTime = 0;
-                ayuda.assertTrue(eclipse.hurt(mundo.damageSources().generic(), 100_000), "débil, debe recibir daño");
-                float queda = eclipse.getHealth() / eclipse.getMaxHealth();
-                ayuda.assertTrue(Math.abs(queda - (2 - cual) / 3F) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
+                var todos = mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(40), Eclipse::isAlive);
+                ayuda.assertTrue(todos.size() == (cual == 0 ? 1 : 2), "en la ronda " + cual + " hay " + todos.size());
+                for (var cada : todos) {
+                    ayuda.assertTrue(cada.debil(), "no se debilitó en la ronda " + cual);
+                    ayuda.assertTrue(cual == 0 ? cada.forma() == Eclipse.ENTERO : cual == 1 ? cada.forma() == Eclipse.MITAD
+                        : cada.forma() == (cada == eclipse ? Eclipse.SOL : Eclipse.LUNA), "en la ronda " + cual + " tiene la forma " + cada.forma());
+                    cada.invulnerableTime = 0;
+                    ayuda.assertTrue(cada.hurt(mundo.damageSources().generic(), 100_000), "débil, debe recibir daño");
+                    float queda = cada.getHealth() / cada.getMaxHealth();
+                    ayuda.assertTrue(Math.abs(queda - (cual == 0 ? 2 / 3F : cual == 1 ? 0.5F : 0)) < 0.01F, "en la ronda " + cual + " quedó con " + queda);
+                }
             });
             if (ronda < 2) {
                 ayuda.runAfterDelay(40 + ronda * 40, () -> {

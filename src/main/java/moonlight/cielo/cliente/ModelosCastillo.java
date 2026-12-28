@@ -275,6 +275,17 @@ final class ModelosCastillo {
         }
     }
 
+    /** Un cuadro que brilla solo: `u` y `v` van del centro a sus bordes. */
+    static void cuadro(PoseStack pose, MultiBufferSource pinceles, ResourceLocation textura, Vec3 u, Vec3 v, Vec3 centro, float fuerza) {
+        var pincel = pinceles.getBuffer(RenderType.entityTranslucentEmissive(textura));
+        for (int n = 0; n < 4; n++) {
+            int a = n == 0 || n == 3 ? -1 : 1, b = n < 2 ? -1 : 1;
+            var punto = centro.add(u.scale(a)).add(v.scale(b));
+            pincel.addVertex(pose.last(), (float) punto.x, (float) punto.y, (float) punto.z).setColor(1, 1, 1, Mth.clamp(fuerza, 0, 1))
+                .setUv((a + 1) / 2F, (b + 1) / 2F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        }
+    }
+
     private static final class DibujoRey extends HumanoidMobRenderer<MoonKing, ModeloRey> {
         private static final ResourceLocation TEXTURA = textura("moon_king");
         private static final ResourceLocation CHARCO = textura("moon_king_charco");
@@ -355,17 +366,6 @@ final class ModelosCastillo {
             pose.mulPose(entityRenderDispatcher.cameraOrientation());
             cuadro(pose, pinceles, LUNA, new Vec3(radio, 0, 0), new Vec3(0, -radio, 0), Vec3.ZERO, fuerza);
             pose.popPose();
-        }
-
-        /** Un cuadro que brilla solo: `u` y `v` van del centro a sus bordes. */
-        private static void cuadro(PoseStack pose, MultiBufferSource pinceles, ResourceLocation textura, Vec3 u, Vec3 v, Vec3 centro, float fuerza) {
-            var pincel = pinceles.getBuffer(RenderType.entityTranslucentEmissive(textura));
-            for (int n = 0; n < 4; n++) {
-                int a = n == 0 || n == 3 ? -1 : 1, b = n < 2 ? -1 : 1;
-                var punto = centro.add(u.scale(a)).add(v.scale(b));
-                pincel.addVertex(pose.last(), (float) punto.x, (float) punto.y, (float) punto.z).setColor(1, 1, 1, Mth.clamp(fuerza, 0, 1))
-                    .setUv((a + 1) / 2F, (b + 1) / 2F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
-            }
         }
 
         @Override

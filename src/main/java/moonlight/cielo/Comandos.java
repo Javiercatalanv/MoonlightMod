@@ -56,7 +56,14 @@ public final class Comandos {
                 if (mar == null) return 0;
                 Islas.preparar(mar);
                 return Eclipse.invocar(mar, Islas.ALTAR) ? 1 : 0;
-            }))
+            }).then(Commands.argument("fase", IntegerArgumentType.integer(1, 3)).executes(contexto -> {
+                var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);
+                if (mar == null) return 0;
+                Islas.preparar(mar);
+                boolean nuevo = Eclipse.invocar(mar, Islas.ALTAR);
+                Eclipse.adelantar(mar, Islas.ALTAR, IntegerArgumentType.getInteger(contexto, "fase") - 1);
+                return nuevo ? 1 : 0;
+            })))
             .then(Commands.literal("castillo").requires(quien -> quien.hasPermission(2)).executes(contexto -> {
                 var jugador = contexto.getSource().getPlayerOrException();
                 var mar = contexto.getSource().getServer().getLevel(Mar.LLAVE);

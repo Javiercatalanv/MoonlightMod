@@ -4,6 +4,7 @@ import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.castillo.MoonKing;
 import moonlight.cielo.castillo.MoonKnight;
 import moonlight.cielo.mar.Eclipse;
+import moonlight.cielo.mar.EsquirlaLuz;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -34,6 +35,10 @@ public final class Criaturas {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Eclipse>> ECLIPSE = TIPOS.register("eclipse",
         () -> EntityType.Builder.of(Eclipse::new, MobCategory.MONSTER).sized(4.4F, 4.4F).fireImmune().clientTrackingRange(12).build("eclipse"));
+    /** Lo que tira el sol. No se guarda: dura un par de segundos. */
+    public static final DeferredHolder<EntityType<?>, EntityType<EsquirlaLuz>> ESQUIRLA = TIPOS.register("esquirla_luz",
+        () -> EntityType.Builder.<EsquirlaLuz>of(EsquirlaLuz::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(8).updateInterval(2).build("esquirla_luz"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoonKnight>> CABALLERO = TIPOS.register("moon_knight",
         () -> EntityType.Builder.of(MoonKnight::new, MobCategory.MONSTER).sized(0.65F, 2.05F).eyeHeight(1.8F).clientTrackingRange(8).build("moon_knight"));

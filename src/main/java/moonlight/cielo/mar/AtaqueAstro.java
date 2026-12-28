@@ -1,0 +1,142 @@
+package moonlight.cielo.mar;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import moonlight.cielo.Sonidos;
+import moonlight.cielo.criatura.Criaturas;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Lo que solo hacen el sol y la luna, aparte de los ataques del Eclipse.
+ * Sol: forma seis esquirlas de luz, tres por lado, y las tira de a dos, una de cada lado.
+ * Luna: apunta un rayo con una línea fina y dispara donde quedó mirando. Los muros lo tapan.
+ */
+public final class AtaqueAstro {
+    public static final int ESQUIRLAS = 6;
+    /** Dónde van las esquirlas, contado desde el centro del sol, en bloques. */
+    public static final double AL_LADO = 3.2, ENTRE_FILAS = 1.5;
+    public static final int CARGA = 1, DISPARA = 2;
+    public static final int DURA_CARGA = 28, DURA_RAYO = 10;
+    private static final int FORMA_ESQUIRLAS = 28, ENTRE_PARES = 13, DESCANSO = 120;
+    /** En los últimos ticks ya no sigue a nadie: ese es el margen para esquivar. */
+    private static final int FIJA = 8;
+    private static final double ALCANCE = 44, VUELO = 0.95;
+
+    private final Eclipse astro;
+    private final Set<ServerPlayer> golpeados = new HashSet<>();
+    private int reloj = 50;
+    private ServerPlayer presa;
+    private Vec3 fin = Vec3.ZERO;
+
+    AtaqueAstro(Eclipse astro) {
+        this.astro = astro;
+    }
+
+    /** Lo que estuviera preparando se pierde. */
+    void cortar() {
+        if (astro.ataque() == 0) return;
+        astro.ataque(0);
+        reloj = DESCANSO / 2;
+    }
+
+    void tick(ServerLevel mundo, List<ServerPlayer> personas) {
+        if (presa == null || !personas.contains(presa)) presa = alguien(personas);
+        if (astro.ataque() == 0 && presa == null) return;
+        reloj--;
+        if (astro.forma() == Eclipse.SOL) sol(mundo, personas);
+        else if (astro.forma() == Eclipse.LUNA) luna(mundo, personas);
+    }
+
+    private ServerPlayer alguien(List<ServerPlayer> personas) {
+        return personas.isEmpty() ? null : personas.get(astro.getRandom().nextInt(personas.size()));
+    }
+
+    // ------------------------------------------------------------- el sol
+
+    private void sol(ServerLevel mundo, List<ServerPlayer> personas) {
+        if (reloj > 0) return;
+        int quedan = astro.ataque();
+        if (quedan == 0) {
+            astro.ataque(ESQUIRLAS);
+            reloj = FORMA_ESQUIRLAS;
+            astro.playSound(SoundEvents.BEACON_POWER_SELECT, 3, 1.5F);
+            return;
+        }
+        // Cada par puede ir a una persona distinta.
+        presa = alguien(personas);
+        if (presa == null) {
+            cortar();
+            return;
+        }
+        int fila = (ESQUIRLAS - quedan) / 2;
+        for (int lado = -1; lado <= 1; lado += 2) tirar(mundo, lugar(fila, lado));
+        astro.playSound(SoundEvents.TRIDENT_THROW.value(), 3, 1.3F);
+        astro.ataque(quedan - 2);
+        reloj = quedan > 2 ? ENTRE_PARES : DESCANSO;
+    }
+
+    private Vec3 lugar(int fila, int lado) {
+        var derecha = Vec3.directionFromRotation(0, astro.yBodyRot + 90);
+        return astro.centro().add(derecha.scale(lado * AL_LADO)).add(0, (1 - fila) * ENTRE_FILAS, 0);
+    }
+
+    private void tirar(ServerLevel mundo, Vec3 desde) {
+        var esquirla = Criaturas.ESQUIRLA.get().create(mundo);
+        if (esquirla == null) return;
+        var hacia = presa.getBoundingBox().getCenter().subtract(desde);
+        esquirla.setOwner(astro);
+        esquirla.moveTo(desde.x, desde.y - esquirla.getBbHeight() / 2, desde.z);
+        esquirla.shoot(hacia.x, hacia.y, hacia.z, (float) VUELO, 0);
+        mundo.addFreshEntity(esquirla);
+    }
+
+    // ------------------------------------------------------------- la luna
+
+    private void luna(ServerLevel mundo, List<ServerPlayer> personas) {
+        var desde = astro.centro();
+        switch (astro.ataque()) {
+            case CARGA -> {
+                if (reloj > FIJA && presa != null) {
+                    var mira = presa.getBoundingBox().getCenter().subtract(desde).normalize();
+                    fin = mundo.clip(new ClipContext(desde, desde.add(mira.scale(ALCANCE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, astro)).getLocation();
+                }
+                astro.apuntar(fin.subtract(astro.position()));
+                if (reloj > 0) return;
+                golpeados.clear();
+                astro.ataque(DISPARA);
+                reloj = DURA_RAYO;
+                astro.playSound(Sonidos.RAYO.get(), 3.5F, 1.3F);
+            }
+            case DISPARA -> {
+                // Se sigue moviendo mientras dispara: el rayo sale de donde esté y cae siempre en el mismo punto.
+                astro.apuntar(fin.subtract(astro.position()));
+                mundo.sendParticles(ParticleTypes.END_ROD, fin.x, fin.y, fin.z, 6, 0.15, 0.15, 0.15, 0.12);
+                for (var persona : personas) {
+                    var cuerpo = persona.getBoundingBox().inflate(0.35);
+                    if (golpeados.contains(persona) || !cuerpo.contains(fin) && cuerpo.clip(desde, fin).isEmpty()) continue;
+                    golpeados.add(persona);
+                    persona.hurt(astro.damageSources().indirectMagic(astro, astro), 10);
+                }
+                if (reloj > 0) return;
+                astro.ataque(0);
+                reloj = DESCANSO;
+            }
+            default -> {
+                if (reloj > 0) return;
+                presa = alguien(personas);
+                if (presa == null) return;
+                fin = presa.position();
+                astro.apuntar(fin.subtract(astro.position()));
+                astro.ataque(CARGA);
+                reloj = DURA_CARGA;
+                astro.playSound(SoundEvents.BEACON_ACTIVATE, 3, 1.8F);
+            }
+        }
+    }
+}

@@ -3,6 +3,7 @@ package moonlight.cielo.mar;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import moonlight.cielo.Sonidos;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.criatura.Sombra;
@@ -24,8 +25,10 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -35,14 +38,28 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * Apaga las cuatro estrellas de la arena, y mientras falte alguna nada le hace daño. Con todas
  * encendidas baja al suelo, débil, por un rato. Ataca con rayos que avisan dónde van a caer y con una
- * onda por el suelo que se esquiva saltando. Pelea en tres fases, y ningún golpe salta de una a otra.
+ * onda por el suelo que se esquiva saltando. Pelea en tres fases, y ningún golpe salta de una a otra:
+ * entero; partido en dos; y convertido en un sol y una luna, cada uno con su ataque propio.
+ *
+ * Las dos mitades son dos de estas criaturas. Una es la guía: lleva la cuenta de los faroles, la onda y la
+ * fase para ambas. Si cae, la otra toma su lugar.
  */
 public final class Eclipse extends Monster {
     private static final EntityDataAccessor<Boolean> DEBIL = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> FORMA = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> AGOTADO = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.BOOLEAN);
+    /** En qué va su ataque propio: al sol, cuántas esquirlas le quedan; a la luna, si carga o dispara. */
+    private static final EntityDataAccessor<Integer> ATAQUE = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.INT);
+    /** Hasta dónde llega el rayo de la luna, contado desde sus pies. */
+    private static final EntityDataAccessor<Vector3f> RAYO_HASTA = SynchedEntityData.defineId(Eclipse.class, EntityDataSerializers.VECTOR3);
+    public static final int ENTERO = 0, MITAD = 1, SOL = 2, LUNA = 3;
+    /** El porte de cada forma, contra el entero. */
+    private static final float[] PORTE = {1, 0.65F, 0.7F, 0.7F};
     /** Por fase, en ticks: cuánto queda débil, cada cuánto ataca y cada cuánto se apaga un farol. */
     private static final int[] TIEMPO_DEBIL = {260, 230, 200};
     private static final int[] ENTRE_RAYOS = {42, 36, 30};
@@ -76,6 +93,14 @@ public final class Eclipse extends Monster {
     private int apagando;
     private boolean sinPiso;
     private int solo;
+    private boolean guia = true;
+    /** La que nació al partirse: va al otro lado del altar, y termina de luna. */
+    private boolean segunda;
+    /** La otra mitad, o nulo si está entero. */
+    private UUID otra;
+    private int sinGuia;
+    private final AtaqueAstro astro = new AtaqueAstro(this);
+    private int ataqueDesde;
 
     public Eclipse(EntityType<? extends Eclipse> tipo, Level mundo) {
         super(tipo, mundo);
@@ -111,17 +136,98 @@ public final class Eclipse extends Monster {
         return true;
     }
 
+    /** Para probar: la pelea que hay en ese altar pasa a esa fase, de 0 a 2. */
+    public static void adelantar(ServerLevel mundo, BlockPos altar, int hasta) {
+        for (var eclipse : mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(64))) {
+            if (!eclipse.guia || !eclipse.isAlive()) continue;
+            while (eclipse.fase < hasta) {
+                var otra = eclipse.otra();
+                eclipse.setHealth(0);
+                if (otra != null) otra.setHealth(0);
+                eclipse.cambiarDeFase(mundo, otra);
+            }
+        }
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(DEBIL, false);
+        datos.define(FORMA, ENTERO);
+        datos.define(AGOTADO, false);
+        datos.define(ATAQUE, 0);
+        datos.define(RAYO_HASTA, new Vector3f());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> cual) {
+        super.onSyncedDataUpdated(cual);
+        if (FORMA.equals(cual)) refreshDimensions();
+        if (ATAQUE.equals(cual)) ataqueDesde = tickCount;
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose postura) {
+        return super.getDefaultDimensions(postura).scale(porte());
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return switch (forma()) {
+            case SOL -> Component.translatable("entity.moonlight_cielo.eclipse_sol");
+            case LUNA -> Component.translatable("entity.moonlight_cielo.eclipse_luna");
+            default -> super.getTypeName();
+        };
+    }
+
+    public int forma() {
+        return entityData.get(FORMA);
+    }
+
+    public float porte() {
+        return PORTE[forma()];
+    }
+
+    /** Ya perdió todo lo que podía en esta fase, y espera a su otra mitad. */
+    public boolean agotado() {
+        return entityData.get(AGOTADO);
+    }
+
+    public int ataque() {
+        return entityData.get(ATAQUE);
+    }
+
+    void ataque(int cual) {
+        entityData.set(ATAQUE, cual);
+    }
+
+    /** Ticks desde que cambió `ataque()`. */
+    public float desdeAtaque(float parcial) {
+        return tickCount - ataqueDesde + parcial;
+    }
+
+    public Vec3 rayoHasta() {
+        return new Vec3(entityData.get(RAYO_HASTA));
+    }
+
+    void apuntar(Vec3 hasta) {
+        entityData.set(RAYO_HASTA, hasta.toVector3f());
+    }
+
+    Vec3 centro() {
+        return position().add(0, getBbHeight() / 2, 0);
+    }
+
+    /** La otra mitad, si sigue peleando. */
+    private Eclipse otra() {
+        return otra != null && ((ServerLevel) level()).getEntity(otra) instanceof Eclipse eclipse && eclipse.isAlive() ? eclipse : null;
     }
 
     public boolean debil() {
         return entityData.get(DEBIL);
     }
 
-    private List<ServerPlayer> cerca(double radio) {
+    List<ServerPlayer> cerca(double radio) {
         var centro = altar == null ? position() : Vec3.atCenterOf(altar);
         return ((ServerLevel) level()).getPlayers(persona -> persona.isAlive() && !persona.isSpectator()
             && persona.position().closerThan(centro, radio));
@@ -133,25 +239,19 @@ public final class Eclipse extends Monster {
         var mundo = (ServerLevel) level();
         if (altar == null) altar = blockPosition().below(8);
         var personas = cerca(40);
-        barra.setProgress(getHealth() / getMaxHealth());
-        // Si todos se van o mueren, no se queda esperando para siempre.
-        solo = personas.isEmpty() ? solo + 1 : 0;
-        if (solo > SOLO) {
-            Islas.faroles(mundo, altar, true);
-            discard();
-            return;
+        var otra = otra();
+        // Las mitades parten con la barra donde la dejó el entero.
+        barra.setProgress(Mth.clamp(getHealth() / getMaxHealth() * (fase == 0 ? 1 : 2 / 3F), 0, 1));
+        if (!guia) {
+            sinGuia = otra == null ? sinGuia + 1 : 0;
+            if (sinGuia > 40) guia = true;
         }
+        if (guia && !guiar(mundo, personas, otra)) return;
 
-        int luces = Islas.encendidos(mundo, altar);
-        if (debil == 0 && luces == 4) debilitar(mundo);
-        else if (debil > 0 && fase < 2 && getHealth() <= piso() + 0.01F) cambiarDeFase(mundo);
-        else if (debil > 0 && --debil == 0) recuperar(mundo);
-        if (debil == 0) apagarUno(mundo, luces);
-        onda(mundo, personas);
-
-        double giro = tickCount * (debil > 0 ? 0.008 : 0.022);
-        var destino = Vec3.atBottomCenterOf(altar).add(Math.cos(giro) * (debil > 0 ? 3 : 6), debil > 0 ? 0.6 + 0.3 * Math.sin(tickCount * 0.1) : 7.5,
-            Math.sin(giro) * (debil > 0 ? 3 : 6));
+        boolean baja = debil > 0;
+        double lejos = fase == 0 ? baja ? 3 : 6 : baja ? 4.2 : 6.5;
+        double giro = mundo.getGameTime() * (baja ? 0.008 : 0.022) + (segunda ? Math.PI : 0);
+        var destino = Vec3.atBottomCenterOf(altar).add(Math.cos(giro) * lejos, baja ? 0.6 + 0.3 * Math.sin(tickCount * 0.1) : 7.5, Math.sin(giro) * lejos);
         setDeltaMovement(getDeltaMovement().scale(0.8).add(destino.subtract(position()).scale(0.03)));
 
         var mira = level().getNearestPlayer(this, 48);
@@ -160,12 +260,52 @@ public final class Eclipse extends Monster {
             setYRot(Mth.rotLerp(0.15F, getYRot(), hacia));
             yBodyRot = yHeadRot = getYRot();
         }
-        rayos(mundo, personas);
+        rayos(mundo, personas, otra);
+        if (fase == 2 && !baja) astro.tick(mundo, personas);
+        else astro.cortar();
+    }
+
+    /** Lo que se lleva una sola vez por pelea. Falso si la pelea terminó. */
+    private boolean guiar(ServerLevel mundo, List<ServerPlayer> personas, Eclipse otra) {
+        // Si todos se van o mueren, no se queda esperando para siempre.
+        solo = personas.isEmpty() ? solo + 1 : 0;
+        if (solo > SOLO) {
+            Islas.faroles(mundo, altar, true);
+            if (otra != null) otra.discard();
+            discard();
+            return false;
+        }
+        int luces = Islas.encendidos(mundo, altar);
+        if (debil == 0 && luces == 4) debilitar(mundo);
+        else if (debil > 0 && fase < 2 && terminado() && (otra == null || otra.terminado())) cambiarDeFase(mundo, otra);
+        else if (debil > 0 && --debil == 0) recuperar(mundo);
+        if (debil == 0) apagarUno(mundo, luces);
+        onda(mundo, personas);
+        // La mitad nueva aún no existe para `otra` en el tick en que nace.
+        otra = otra();
+        ponerse(debil);
+        if (otra != null) otra.ponerse(debil);
+        return true;
+    }
+
+    private void ponerse(int cuanto) {
+        debil = cuanto;
+        entityData.set(DEBIL, cuanto > 0);
+        entityData.set(AGOTADO, fase == 1 && terminado());
+        barra.setColor(cuanto > 0 ? BossEvent.BossBarColor.WHITE : switch (forma()) {
+            case SOL -> BossEvent.BossBarColor.YELLOW;
+            case LUNA -> BossEvent.BossBarColor.BLUE;
+            default -> BossEvent.BossBarColor.PURPLE;
+        });
+    }
+
+    private boolean terminado() {
+        return getHealth() <= piso() + 0.01F;
     }
 
     /** La vida con que termina esta fase. Hasta ahí llega el daño, por fuerte que sea el golpe. */
     private float piso() {
-        return getMaxHealth() * (2 - fase) / 3;
+        return fase == 0 ? getMaxHealth() * 2 / 3 : fase == 1 ? getMaxHealth() / 2 : 0;
     }
 
     @Override
@@ -173,14 +313,61 @@ public final class Eclipse extends Monster {
         super.setHealth(altar == null || sinPiso || level().isClientSide ? vida : Math.max(vida, piso()));
     }
 
-    private void cambiarDeFase(ServerLevel mundo) {
+    private void cambiarDeFase(ServerLevel mundo, Eclipse otra) {
         fase++;
+        if (fase == 1) {
+            partir(mundo);
+        } else {
+            tomar(SOL);
+            estallar(mundo);
+            if (otra != null) {
+                otra.fase = fase;
+                otra.tomar(LUNA);
+                otra.estallar(mundo);
+            }
+        }
         debil = 0;
         recuperar(mundo);
-        for (var persona : cerca(48)) {
-            persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.eclipse_fase" + fase)
-                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        avisar("mensaje.moonlight_cielo.eclipse_fase" + fase);
+    }
+
+    /** Lo que le queda de vida se reparte entre las dos mitades. */
+    private void partir(ServerLevel mundo) {
+        float mitad = getMaxHealth() / 3;
+        var nueva = Criaturas.ECLIPSE.get().create(mundo);
+        if (nueva == null) return;
+        nueva.fase = fase;
+        nueva.altar = altar;
+        nueva.guia = false;
+        nueva.segunda = true;
+        nueva.otra = getUUID();
+        otra = nueva.getUUID();
+        nueva.moveTo(getX(), getY(), getZ(), getYRot(), 0);
+        for (var cada : new Eclipse[] {this, nueva}) {
+            cada.tomar(MITAD);
+            cada.xpReward = 150;
+            cada.getAttribute(Attributes.MAX_HEALTH).setBaseValue(mitad);
+            cada.setHealth(mitad);
         }
+        mundo.addFreshEntity(nueva);
+        estallar(mundo);
+    }
+
+    private void tomar(int forma) {
+        entityData.set(FORMA, forma);
+        barra.setName(getDisplayName());
+    }
+
+    private void estallar(ServerLevel mundo) {
+        var centro = centro();
+        mundo.sendParticles(ParticleTypes.EXPLOSION, centro.x, centro.y, centro.z, 8, 1.4, 1.4, 1.4, 0);
+        mundo.sendParticles(forma() == SOL ? ParticleTypes.FLAME : forma() == LUNA ? ParticleTypes.END_ROD : ParticleTypes.WITCH,
+            centro.x, centro.y, centro.z, 160, 1, 1, 1, 0.3);
+        mundo.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4F, 0.6F);
+    }
+
+    private void avisar(String clave) {
+        for (var persona : cerca(48)) persona.displayClientMessage(Component.translatable(clave).withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** Desde la segunda fase, demorarse cuesta: se apaga uno de los ya encendidos. */
@@ -191,7 +378,7 @@ public final class Eclipse extends Monster {
             apagando = 0;
             var farol = Islas.apagarUno(mundo, altar, random);
             if (farol != null) {
-                linea(mundo, position().add(0, 2.2, 0), Vec3.atCenterOf(farol));
+                linea(mundo, centro(), Vec3.atCenterOf(farol));
                 mundo.playSound(null, farol, Sonidos.RAYO.get(), SoundSource.HOSTILE, 1.5F, 0.6F);
             }
         }
@@ -231,15 +418,11 @@ public final class Eclipse extends Monster {
 
     private void debilitar(ServerLevel mundo) {
         debil = TIEMPO_DEBIL[fase];
-        entityData.set(DEBIL, true);
-        barra.setColor(BossEvent.BossBarColor.WHITE);
         mundo.playSound(null, blockPosition(), Sonidos.DESCUBRIR.get(), SoundSource.HOSTILE, 4F, 0.8F);
-        for (var farol : Islas.faroles(altar)) linea(mundo, Vec3.atCenterOf(farol), position().add(0, 2.2, 0));
+        for (var farol : Islas.faroles(altar)) linea(mundo, Vec3.atCenterOf(farol), centro());
     }
 
     private void recuperar(ServerLevel mundo) {
-        entityData.set(DEBIL, false);
-        barra.setColor(BossEvent.BossBarColor.PURPLE);
         Islas.faroles(mundo, altar, false);
         mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE.get(), SoundSource.HOSTILE, 5F, 1F);
         lanzarOnda(mundo);
@@ -253,8 +436,11 @@ public final class Eclipse extends Monster {
         }
     }
 
-    private void rayos(ServerLevel mundo, List<ServerPlayer> personas) {
-        if (tickCount % (debil > 0 ? 70 : ENTRE_RAYOS[fase]) == 0) {
+    private void rayos(ServerLevel mundo, List<ServerPlayer> personas, Eclipse otra) {
+        // Entre las dos mitades tiran tanto como el entero: se turnan. Si una ya no puede, la otra tira por ambas.
+        int cada = debil > 0 ? 70 : ENTRE_RAYOS[fase];
+        boolean turnos = otra != null && !otra.agotado();
+        if (!agotado() && mundo.getGameTime() % (turnos ? cada * 2 : cada) == (turnos && segunda ? cada : 0)) {
             for (var persona : personas) {
                 marcar(mundo, persona, 0, 0);
                 // Después apunta también hacia donde va cada quien, y al final cierra el paso a los lados.
@@ -267,8 +453,8 @@ public final class Eclipse extends Monster {
                 }
             }
         }
-        for (Iterator<Marca> cada = marcas.iterator(); cada.hasNext();) {
-            var marca = cada.next();
+        for (Iterator<Marca> todas = marcas.iterator(); todas.hasNext();) {
+            var marca = todas.next();
             if (--marca.falta > 0) {
                 if (marca.falta % 4 == 0) {
                     for (int n = 0; n < 20; n++) {
@@ -279,8 +465,8 @@ public final class Eclipse extends Monster {
                 }
                 continue;
             }
-            cada.remove();
-            linea(mundo, position().add(0, 2.2, 0), marca.donde);
+            todas.remove();
+            linea(mundo, centro(), marca.donde);
             mundo.sendParticles(ParticleTypes.EXPLOSION, marca.donde.x, marca.donde.y + 0.5, marca.donde.z, 2, 0.4, 0.2, 0.4, 0);
             mundo.playSound(null, BlockPos.containing(marca.donde), Sonidos.RAYO.get(), SoundSource.HOSTILE, 1.6F, 0.9F + random.nextFloat() * 0.2F);
             for (var persona : personas) {
@@ -313,6 +499,13 @@ public final class Eclipse extends Monster {
             }
             return false;
         }
+        if (!level().isClientSide && agotado() && !origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (origen.getEntity() instanceof ServerPlayer jugador) {
+                jugador.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.eclipse_agotado"), true);
+                playSound(SoundEvents.AMETHYST_CLUSTER_HIT, 1.5F, 0.5F);
+            }
+            return false;
+        }
         // La orden de matar de un administrador no respeta fases.
         if (origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) sinPiso = true;
         return super.hurt(origen, cuanto);
@@ -322,6 +515,20 @@ public final class Eclipse extends Monster {
     public void die(DamageSource origen) {
         super.die(origen);
         if (!(level() instanceof ServerLevel mundo)) return;
+        astro.cortar();
+        var queda = otra();
+        if (queda != null) {
+            if (guia) {
+                queda.guia = true;
+                queda.debil = debil;
+                queda.onda = onda;
+                queda.desdeOnda = desdeOnda;
+                queda.apagando = apagando;
+            }
+            estallar(mundo);
+            avisar("mensaje.moonlight_cielo.eclipse_queda" + queda.forma());
+            return;
+        }
         var personas = cerca(64);
         if (altar != null) {
             Islas.faroles(mundo, altar, true);
@@ -370,12 +577,24 @@ public final class Eclipse extends Monster {
         if (altar != null) datos.putLong("altar", altar.asLong());
         datos.putInt("debil", debil);
         datos.putInt("fase", fase);
+        datos.putInt("forma", forma());
+        datos.putBoolean("guia", guia);
+        datos.putBoolean("segunda", segunda);
+        if (otra != null) datos.putUUID("otra", otra);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag datos) {
         super.readAdditionalSaveData(datos);
-        fase = Mth.clamp(datos.getInt("fase"), 0, 2);
+        if (datos.hasUUID("otra")) {
+            otra = datos.getUUID("otra");
+            fase = Mth.clamp(datos.getInt("fase"), 0, 2);
+            guia = datos.getBoolean("guia");
+            segunda = datos.getBoolean("segunda");
+            entityData.set(FORMA, Mth.clamp(datos.getInt("forma"), ENTERO, LUNA));
+            xpReward = 150;
+        }
+        // Sin otra mitad está entero, o es de cuando no se partía: ese vuelve a la primera fase con la vida que tenga.
         if (datos.contains("altar")) altar = BlockPos.of(datos.getLong("altar"));
         debil = datos.getInt("debil");
         entityData.set(DEBIL, debil > 0);
