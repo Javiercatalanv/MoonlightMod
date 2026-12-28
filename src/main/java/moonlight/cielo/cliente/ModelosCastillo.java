@@ -265,7 +265,7 @@ final class ModelosCastillo {
             float radio = 1.2F * Math.min(1, Math.min(falta * 5, (1 - falta) * 5));
             pose.pushPose();
             pose.translate(0, HONDO * falta * falta + 0.03, 0);
-            DibujoRey.cuadro(pose, pinceles, DibujoRey.CHARCO, new Vec3(radio, 0, 0), new Vec3(0, 0, radio), Vec3.ZERO, 1);
+            cuadro(pose, pinceles, DibujoRey.CHARCO, new Vec3(radio, 0, 0), new Vec3(0, 0, radio), Vec3.ZERO, 1);
             pose.popPose();
         }
 
