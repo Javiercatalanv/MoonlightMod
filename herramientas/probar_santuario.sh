@@ -42,6 +42,6 @@ for vuelta in 1 2 3 4 5; do
             exit 1
         fi
     done
-    grep 'SANTUARIO' /tmp/santuario.txt || true
+    grep -E 'SANTUARIO|Santuario Celestial:' /tmp/santuario.txt || true
     grep -q "SANTUARIO vuelta $vuelta completa" /tmp/santuario.txt || { echo "SANTUARIO failed at la vuelta $vuelta"; tail -120 /tmp/santuario.txt; exit 1; }
 done
