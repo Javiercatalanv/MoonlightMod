@@ -9,7 +9,8 @@ curl -sSfL -o instalador.jar "https://maven.neoforged.net/releases/net/neoforged
 java -jar instalador.jar --installServer > instalador.txt 2>&1 || { tail -30 instalador.txt; exit 1; }
 cp "$actualizador" mods/
 echo eula=true > eula.txt
-echo "$opciones" >> user_jvm_args.txt
+# El archivo que trae NeoForge no termina en salto de línea.
+printf '\n%s\n' "$opciones" >> user_jvm_args.txt
 (for n in $(seq 100); do sleep 3; grep -q 'Done (' salida.txt && break; done; echo stop) | timeout 400 bash run.sh nogui > salida.txt 2>&1 || true
 grep -E 'MoonLight Actualizador|Done \(|moonlight_cielo' salida.txt | head -20
 ls -la mods
