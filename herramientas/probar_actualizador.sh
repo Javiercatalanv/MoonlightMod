@@ -17,7 +17,7 @@ curl -sSf --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/l
 # setsid: para poder cerrar gradle y el juego juntos.
 setsid ./gradlew --console=plain runPelado > /tmp/pelado.txt 2>&1 &
 corre=$!
-trap 'kill $web 2>/dev/null; kill -9 -- -$corre 2>/dev/null; pkill -9 -f build/pelado 2>/dev/null; true' EXIT
+trap 'set +e; kill $web 2>/dev/null; kill -9 -- -$corre 2>/dev/null; pkill -9 -f build/pelado 2>/dev/null; true' EXIT
 for n in $(seq 200); do ventana=$(xdotool search --name '^MoonLight$' 2>/dev/null | tail -1) && [ -n "$ventana" ] && break; sleep 2; done
 [ -n "$ventana" ] || { cat /tmp/web.txt; grep -E 'Actualizador' /tmp/pelado.txt; echo 'La ventana no apareció'; exit 1; }
 sleep 4
