@@ -982,6 +982,7 @@ public final class Vistas {
                 jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, (float) Math.toDegrees(Math.atan2(-hacia.x, hacia.z)), (float) -Math.toDegrees(Math.atan2(hacia.y, Math.hypot(hacia.x, hacia.z))));
             }, 6);
             foto("212_serafin_de_cerca");
+            medirAhora();
         }
         servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60))
             .forEach(uno -> uno.hurt(mundo.damageSources().playerAttack(jugador), 100)), 0);
@@ -1008,6 +1009,7 @@ public final class Vistas {
                 jugador.teleportTo(jugador.serverLevel(), aqui.x, uno.getY(), aqui.z, uno.getYRot() + 180, 6);
             }, 4);
             foto("216_reflejo_de_cerca");
+            medirAhora();
             for (int t : new int[] {8, 14}) fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.GOLPEA && uno.tiempo(0) >= t), "217_reflejo_golpea_" + t);
         }
         servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.ReflejoLunar.class, jugador.getBoundingBox().inflate(60))
@@ -1080,7 +1082,10 @@ public final class Vistas {
             return;
         }
         ataca(accion);
-        for (int t : momentos) fotoAtaque(accion, t, nombre + "_" + t);
+        for (int t : momentos) {
+            fotoAtaque(accion, t, nombre + "_" + t);
+            if (nombre.equals("201_lluvia") && t == 45 || nombre.equals("207_plumas") && t == 45 || nombre.equals("208_meteoritos") && t == 46) cliente(() -> medirCuerpo = true, 0);
+        }
         espera(dura == 0 ? 0 : 30);
     }
 
@@ -1169,28 +1174,42 @@ public final class Vistas {
     private static void medirCuerpo(net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) {
         if (!medirCuerpo || evento.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
+        medirCuerpo = false;
+        // De cada clase que haya, una: el costo de las demás es el mismo.
+        var vistas = new java.util.HashSet<Class<?>>();
         for (var cual : mc.level.entitiesForRendering()) {
-            if (!(cual instanceof moonlight.cielo.celestial.Aelyra ella)) continue;
-            medirCuerpo = false;
-            int[] vertices = {0};
-            var cuanto = new long[200];
-            for (int n = 0; n < cuanto.length; n++) {
-                var hojas = new java.util.HashMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder>();
-                var memorias = new java.util.ArrayList<com.mojang.blaze3d.vertex.ByteBufferBuilder>();
-                net.minecraft.client.renderer.MultiBufferSource pinceles = tipo -> hojas.computeIfAbsent(tipo, t -> {
-                    var memoria = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 20);
-                    memorias.add(memoria);
-                    return new com.mojang.blaze3d.vertex.BufferBuilder(memoria, t.mode(), t.format());
-                });
-                long antes = System.nanoTime();
-                mc.getEntityRenderDispatcher().getRenderer(ella).render(ella, 0, 1, new com.mojang.blaze3d.vertex.PoseStack(), pinceles, 0xF000F0);
-                cuanto[n] = System.nanoTime() - antes;
-                memorias.forEach(com.mojang.blaze3d.vertex.ByteBufferBuilder::close);
-            }
-            java.util.Arrays.sort(cuanto);
-            System.out.println("CUERPO de Aelyra en la fase " + (ella.fase() + 1) + ": la mitad de las veces tarda menos de " + cuanto[100] / 1000 + " us; 9 de cada 10, menos de " + cuanto[180] / 1000 + " us");
-            return;
+            if (!cual.getClass().getPackageName().equals("moonlight.cielo.celestial") || !vistas.add(cual.getClass())) continue;
+            medirUno(cual);
         }
+    }
+
+    private static <T extends net.minecraft.world.entity.Entity> void medirUno(T quien) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var cuanto = new long[200];
+        int capas = 0;
+        long bytes = 0;
+        for (int n = 0; n < cuanto.length; n++) {
+            var hojas = new java.util.HashMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder>();
+            var memorias = new java.util.ArrayList<com.mojang.blaze3d.vertex.ByteBufferBuilder>();
+            net.minecraft.client.renderer.MultiBufferSource pinceles = tipo -> hojas.computeIfAbsent(tipo, t -> {
+                var memoria = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 21);
+                memorias.add(memoria);
+                return new com.mojang.blaze3d.vertex.BufferBuilder(memoria, t.mode(), t.format());
+            });
+            long antes = System.nanoTime();
+            mc.getEntityRenderDispatcher().getRenderer(quien).render(quien, 0, 1, new com.mojang.blaze3d.vertex.PoseStack(), pinceles, 0xF000F0);
+            cuanto[n] = System.nanoTime() - antes;
+            if (n == 0) {
+                capas = hojas.size();
+                for (var hoja : hojas.values()) try (var malla = hoja.build()) {
+                    if (malla != null) bytes += malla.drawState().vertexCount();
+                }
+            }
+            memorias.forEach(com.mojang.blaze3d.vertex.ByteBufferBuilder::close);
+        }
+        java.util.Arrays.sort(cuanto);
+        System.out.printf("CUERPO de %s%s: %d vértices en %d capas; la mitad de las veces tarda menos de %d us, y 9 de cada 10 menos de %d us%n", quien.getClass().getSimpleName(),
+            quien instanceof moonlight.cielo.celestial.Aelyra ella ? " en la fase " + (ella.fase() + 1) + ", " + ella.accion() : "", bytes, capas, cuanto[100] / 1000, cuanto[180] / 1000);
     }
 
     private void fotoTajo(int desde, String nombre) {
