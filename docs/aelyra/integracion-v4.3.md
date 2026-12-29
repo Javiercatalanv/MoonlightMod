@@ -36,11 +36,47 @@ Rama `feat/aelyra-fase2`, versión 1.0.0-beta.15-aelyra.9. Parte de `feat/aelyra
 
 ## 4. Rendimiento
 
-@RENDIMIENTO@
+Medido dentro del juego, en la máquina de pruebas de GitHub, que no tiene tarjeta gráfica. **Sirve para comparar, no para saber los FPS:** eso falta verlo en un computador normal.
+
+**En el juego de cada persona,** lo que tarda el procesador en preparar cada cuadro. A 60 FPS hay 16,7 ms por cuadro.
+
+| Qué se dibuja | Vértices | La mitad de las veces, menos de | 9 de cada 10, menos de |
+| --- | --- | --- | --- |
+| Aelyra fase II, quieta | 37.024 | 0,35 ms | 0,57 ms |
+| Aelyra fase III, quieta | 44.880 | 0,46 ms | 0,49 ms |
+| Plumas | 44.544 | 0,52 ms | 0,77 ms |
+| Meteoritos | 48.780 | 0,60 ms | 0,95 ms |
+| Lluvia, el peor caso | 64.608 | 1,14 ms | 1,55 ms |
+| Un serafín con su hilo de luz | 4.400 | 0,05 ms | 0,07 ms |
+| Un reflejo | 492 | 0,01 ms | 0,02 ms |
+
+Con la lluvia y cinco serafines a la vez son cerca de 1,4 ms. La pose se calcula una sola vez y sirve para el cuerpo, el brillo y las estelas.
+
+**En el servidor,** el tick entero. Hay 50 ms disponibles.
+
+| Situación, con cinco personas de prueba | Por tick |
+| --- | --- |
+| Sin pelea | 0,64 ms |
+| Aelyra y cuatro reflejos | 0,42 ms |
+| Aelyra y cinco serafines | 0,52 ms |
+
+La pelea no se nota: la diferencia entre las tres es ruido. En la ronda al azar del santuario, con ocho personas de prueba y 8.400 a 10.000 ticks de pelea, el promedio fue de 0,9 a 1,1 ms.
+
+**Descarga:** el JAR pasa de 2,5 a 4,3 MB.
 
 ## 5. Con shaders
 
-@SHADERS@
+Probado con Sodium 0.8.15 e Iris 1.8.14, y también sin nada.
+
+| Paquete | Resultado |
+| --- | --- |
+| Sin shaders | Bien |
+| BSL 10.1.10 | Bien. Los destellos de los serafines, muy de cerca, quedan casi blancos |
+| Complementary Reimagined 5.10.1 | Bien |
+| MakeUp 9.6 | Bien. **Los avisos del piso salen blancos** en todos los ataques, como ya pasaba: se distinguen por su forma |
+
+- **El cuerpo oscuro con BSL y Complementary quedó resuelto:** Aelyra y los serafines nunca se dibujan con menos de 9 de luz. No se tocó ninguna textura.
+- Photon se instaló, pero en la máquina de pruebas se ve igual que sin shaders. No cuenta como probado.
 
 ## 6. Dónde va cada sonido
 
@@ -77,11 +113,25 @@ Son 24. Si los 28 traen otros nombres no importa: se conectan por el momento. OG
 
 ## 7. Problemas pendientes
 
-@PENDIENTES@
+- **No se probó con dos personas reales,** ni en Windows, ni con una tarjeta gráfica. Los FPS no están medidos.
+- **Los sonidos son provisorios** y no se escucharon: donde corren las pruebas no hay audio.
+- **La fase III sigue vacía** desde el 50 % de vida: tajo y lluvia.
+- **Cuatro personas muy juntas contra cinco serafines** a veces reciben un rayo que no se podía prever: 1 de cada 500 en la simulación. Separarse lo evita.
+- **La danza cruza hasta 14 bloques.** Si alguien está más lejos, el corte no lo alcanza. Contra un pilar o el borde se detiene antes.
+- **Un serafín puede quedar detrás de un pilar.** Ahí su rayo se corta en la piedra y no pega.
+- **Al pasar a la fase III** se van los serafines que queden y ella no queda vulnerable. Es la decisión 23 del contrato.
 
 ## 8. Lo que falta de ChatGPT
 
-@FALTA@
+| Qué | Para qué |
+| --- | --- |
+| Los sonidos y la voz | La tabla de la sección 6 |
+| Revisar cuatro clips hechos aquí | `LLUVIA_LUNAR` y `GRAVEDAD` en `Aelyra-I.bbmodel`, `ATURDIDA` en `Aelyra-II.bbmodel` y `LLUVIA_LUNAR` en `Aelyra-III.bbmodel`. Se pueden rehacer con la misma duración |
+| Caída de cuatro y de seis alas | Usan la de la fase I, y las alas nuevas no caen |
+| Animación del serafín al cargar, disparar y morir | Solo trae `REPOSO`. Hoy se carga con luz y al morir se achica |
+| La luna del pecho del reflejo | De frente y de lejos **parece una sonrisa.** Girarla o cambiarla |
+| Reflejo de espaldas y de costado mientras corre | Revisar cómo se ve sobre skins claras y oscuras |
+| Ataques de la fase III | Cuando se propongan. Las energías de las manos ya están en el modelo |
 
 ## 9. Volver a exportar
 

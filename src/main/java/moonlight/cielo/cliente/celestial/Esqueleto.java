@@ -190,6 +190,10 @@ final class Esqueleto {
         pintar(caras, pose, pincel, luz, golpe, hueso -> color, false);
     }
 
+    void dibujar(PoseStack pose, VertexConsumer pincel, int luz, int golpe, Tono tono) {
+        pintar(caras, pose, pincel, luz, golpe, tono, false);
+    }
+
     /** El cuerpo que recibe la skin de alguien, en los modelos que lo traen. */
     void dibujarPiel(PoseStack pose, VertexConsumer pincel, int luz, int golpe, int color) {
         pintar(piel, pose, pincel, luz, golpe, hueso -> color, false);

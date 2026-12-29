@@ -98,5 +98,8 @@ for (const delgado of [false, true]) {
       h.skin.push(...cubo(e, g.origin, 64, null));
     }
   });
+  // La espada va en un hueso propio, para que se dibuje entera aunque el agua sea translúcida.
+  const brazo = huesos.findIndex(h => h.name === 'brazo_der'), armas = m.elements.filter(c => /filo|guarda/.test(c.name)).length * 6;
+  huesos.push({name: 'espada', parent: brazo, pivot: [0, 0, 0], rot: [0, 0, 0], visible: true, faces: huesos[brazo].faces.splice(-armas)});
   escribe('reflejo' + (delgado ? '_delgado' : ''), {bones: huesos, animations: clips(m)});
 }
