@@ -246,6 +246,7 @@ public final class FaseTresPrueba {
         var todos = List.of(una, dos);
         var pelea = new Encuentro[1];
         var de = new CerrojoLunar[1];
+        var tocaron = new ArrayList<ServerPlayer>();
         ServerPlayer[] quien = new ServerPlayer[2];
         int[] pega = {0};
         Runnable listos = () -> {
@@ -264,6 +265,11 @@ public final class FaseTresPrueba {
             de[0] = hay.getFirst();
             quien[0] = jaula(pelea[0], una) != null ? una : dos;
             quien[1] = quien[0] == una ? dos : una;
+            if (n == 0) {
+                // Por turno: nunca dos veces seguidas a la misma.
+                ayuda.assertTrue(tocaron.isEmpty() || tocaron.getLast() != quien[0], "encerró dos veces seguidas a la misma persona");
+                tocaron.add(quien[0]);
+            }
         };
         var pasos = empieza(ayuda, centro, pelea, todos);
         // Se queda adentro: un golpe, en el tick 136, y con el escudo arriba.

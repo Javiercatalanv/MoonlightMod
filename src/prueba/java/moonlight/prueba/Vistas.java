@@ -1317,18 +1317,75 @@ public final class Vistas {
 
     private ServerPlayer luna;
 
-    /** El video de los tres ataques, jugados: correr a la sombra, salir de la jaula, rescatar a alguien y esquivar los cuerpos. */
+    /** Hacia las barras de enfrente de la abertura, y ahí empuja hasta que le pase por delante. */
+    private void escapa(net.minecraft.client.player.LocalPlayer yo, moonlight.cielo.celestial.CerrojoLunar cerrojo, int t, double[] peor, int[] salio) {
+        var j = cerrojo.jaula();
+        double x = yo.getX() - j.centro().x, z = yo.getZ() - j.centro().z, lejos = Math.hypot(x, z);
+        if (t < 38) {
+            juego.options.keyUp.setDown(false);
+            return;
+        }
+        double a = Math.toRadians(j.inicial() + 200);
+        anda(yo, j.centro().x - Math.sin(a) * 8, j.centro().z + Math.cos(a) * 8, 1.5);
+        boolean abierta = moonlight.cielo.logica.celestial.Prision.pasa(j.inicial(), j.sentido(), t, moonlight.cielo.logica.celestial.Tajo.rumbo(x, z));
+        if (salio[0] == 0 && lejos > moonlight.cielo.logica.celestial.Prision.AFUERA) {
+            salio[0] = t;
+            System.out.printf("ETERNA prisión: detenida a %.3f del centro; salió en el tick %d, por la abertura: %b%n", peor[0], t, abierta);
+        } else if (salio[0] == 0 && !abierta) peor[0] = Math.max(peor[0], lejos);
+    }
+
+    /** Rodea la jaula hasta quedar frente al cerrojo, y le pega con la mano. */
+    private void rescata(net.minecraft.client.player.LocalPlayer yo, moonlight.cielo.celestial.CerrojoLunar cerrojo, int t, int[] pego) {
+        var medio = cerrojo.jaula().centro();
+        var lado = cerrojo.position().subtract(medio).normalize();
+        var meta = cerrojo.position().add(lado.scale(1.4));
+        var desde = yo.position().subtract(medio);
+        double giro = net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(lado.x, lado.z) - Math.atan2(desde.x, desde.z)));
+        if (Math.abs(giro) > 30) {
+            double a = Math.atan2(desde.x, desde.z) + Math.toRadians(Math.signum(giro) * 28);
+            meta = medio.add(Math.sin(a) * 5.4, 0, Math.cos(a) * 5.4);
+        }
+        anda(yo, meta.x, meta.z, 0.35);
+        if (!cerrojo.cerrada() || yo.position().distanceTo(cerrojo.position()) > 2.2) return;
+        yo.setYRot((float) Math.toDegrees(Math.atan2(-(cerrojo.getX() - yo.getX()), cerrojo.getZ() - yo.getZ())));
+        if (t - pego[0] < 14) return;
+        pego[0] = t;
+        juego.gameMode.attack(yo, cerrojo);
+        yo.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        System.out.println("ETERNA rescate: golpe en el tick " + t + ", llevaba " + cerrojo.jaula().golpes());
+    }
+
+    private void como(ServerPlayer quien, String texto) {
+        quien.getServer().getCommands().performPrefixedCommand(quien.createCommandSourceStack().withPermission(4), texto);
+    }
+
+    private boolean santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado cual) {
+        return moonlight.cielo.celestial.Acceso.estado(juego.getSingleplayerServer()) == cual;
+    }
+
+    /** El video de los tres ataques, jugados en una pelea de verdad: correr a la sombra, salir de la jaula, rescatar a alguien y esquivar. */
     private void eterna() {
         servidor((mundo, jugador) -> {
             orden("moonlight santuario construir");
-            jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario ver");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> {
+            como(jugador, "moonlight santuario entrar");
+            luna = amiga(jugador.getServer());
+            luna.setInvulnerable(true);
+            como(luna, "moonlight santuario entrar");
+            luna.hasChangedDimension();
         }, 160);
-        mirarSantuario(0, 0, 12, 180, 0);
-        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
-            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 20);
+        pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() != moonlight.cielo.logica.celestial.Accion.APARICION, () -> {}, 5));
         cliente(() -> juego.options.hideGui = true, 2);
         entraEterna();
-        servidor((mundo, jugador) -> orden("tick rate 4"), 4);
+        servidor((mundo, jugador) -> {
+            var a = moonlight.cielo.celestial.Santuario.centro().add(-3, 0, 12);
+            luna.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            orden("tick rate 4");
+        }, 4);
         double[] alta = {0, 36, 36, 0, 3};
         // El juicio desde arriba, y después corriendo a una sombra.
         ataca(LUZ);
@@ -1365,87 +1422,36 @@ public final class Vistas {
         toma(false, 186);
         actua(null);
         sana("juicio");
-        // La prisión: empuja las barras, espera la abertura y sale.
-        enArena(2, 14);
-        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON), 2);
+        // Dos prisiones, por turno: de una sale empujando las barras hasta que le pasa la abertura; la otra le toca a Luna y la abre a mano.
         var peor = new double[1];
         var salio = new int[1];
-        ataca(JAULA);
-        actua(yo -> {
-            var jaulas = alrededor(moonlight.cielo.celestial.CerrojoLunar.class);
-            if (jaulas.isEmpty()) {
-                juego.options.keyUp.setDown(false);
-                return;
-            }
-            var j = jaulas.getFirst().jaula();
-            int t = (int) jaulas.getFirst().tiempo(0);
-            double x = yo.getX() - j.centro().x, z = yo.getZ() - j.centro().z, lejos = Math.hypot(x, z);
-            if (t < 38) {
-                juego.options.keyUp.setDown(false);
-                peor[0] = salio[0] = 0;
-                return;
-            }
-            // Hacia las barras de enfrente de la abertura, y ahí se queda hasta que le pase por delante.
-            double a = Math.toRadians(j.inicial() + 200);
-            anda(yo, j.centro().x - Math.sin(a) * 8, j.centro().z + Math.cos(a) * 8, 1.5);
-            if (salio[0] == 0 && lejos > moonlight.cielo.logica.celestial.Prision.AFUERA) {
-                salio[0] = t;
-                boolean abierta = moonlight.cielo.logica.celestial.Prision.pasa(j.inicial(), j.sentido(), t, moonlight.cielo.logica.celestial.Tajo.rumbo(x, z));
-                System.out.printf("ETERNA prisión: detenida a %.3f del centro; salió en el tick %d, por la abertura: %b%n", peor[0], t, abierta);
-            } else if (salio[0] == 0 && !moonlight.cielo.logica.celestial.Prision.pasa(j.inicial(), j.sentido(), t, moonlight.cielo.logica.celestial.Tajo.rumbo(x, z))) peor[0] = Math.max(peor[0], lejos);
-        });
-        toma(false, 156);
-        actua(null);
-        sana("prisión");
-        // El rescate: la jaula le toca a Luna, y se abre con la mano.
-        servidor((mundo, jugador) -> {
-            luna = amiga(jugador.getServer());
-            var a = moonlight.cielo.celestial.Santuario.centro().add(-3, 0, 13);
-            luna.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
-            luna.hasChangedDimension();
-        }, 16);
-        enArena(10, 18);
-        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 2);
-        ataca(JAULA);
         var pego = new int[1];
-        actua(yo -> {
-            var jaulas = alrededor(moonlight.cielo.celestial.CerrojoLunar.class);
-            if (jaulas.isEmpty()) {
-                juego.options.keyUp.setDown(false);
-                return;
-            }
-            var cerrojo = jaulas.getFirst();
-            int t = (int) cerrojo.tiempo(0);
-            if (t < 14) {
-                pego[0] = 0;
-                return;
-            }
-            var medio = cerrojo.jaula().centro();
-            var lado = cerrojo.position().subtract(medio).normalize();
-            // Por afuera de la jaula, hasta quedar frente al cerrojo.
-            var meta2 = cerrojo.position().add(lado.scale(1.4));
-            var desde = yo.position().subtract(medio);
-            double giro = net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(lado.x, lado.z) - Math.atan2(desde.x, desde.z)));
-            if (Math.abs(giro) > 30) {
-                double a = Math.atan2(desde.x, desde.z) + Math.toRadians(Math.signum(giro) * 28);
-                meta2 = medio.add(Math.sin(a) * 5.4, 0, Math.cos(a) * 5.4);
-            }
-            anda(yo, meta2.x, meta2.z, 0.35);
-            if (!cerrojo.cerrada() || yo.position().distanceTo(cerrojo.position()) > 2.2) return;
-            yo.setYRot((float) Math.toDegrees(Math.atan2(-(cerrojo.getX() - yo.getX()), cerrojo.getZ() - yo.getZ())));
-            if (t - pego[0] < 14) return;
-            pego[0] = t;
-            juego.gameMode.attack(yo, cerrojo);
-            yo.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-            System.out.println("ETERNA rescate: golpe en el tick " + t + ", llevaba " + cerrojo.jaula().golpes());
-        });
-        toma(false, 156);
-        actua(null);
-        servidor((mundo, jugador) -> {
-            System.out.println("ETERNA rescate: Luna quedó con " + luna.getHealth() + " de " + luna.getMaxHealth());
-            jugador.getServer().getPlayerList().remove(luna);
-        }, 4);
-        sana("rescate");
+        for (int vez = 0; vez < 2; vez++) {
+            enArena(7, 16);
+            ataca(JAULA);
+            actua(yo -> {
+                var jaulas = alrededor(moonlight.cielo.celestial.CerrojoLunar.class);
+                if (jaulas.isEmpty()) {
+                    juego.options.keyUp.setDown(false);
+                    return;
+                }
+                var cerrojo = jaulas.getFirst();
+                int t = (int) cerrojo.tiempo(0);
+                var medio = cerrojo.jaula().centro();
+                if (t < 3) {
+                    peor[0] = pego[0] = 0;
+                    salio[0] = yo.position().distanceTo(medio) < 3 ? 0 : -1;
+                    juego.options.setCameraType(salio[0] == 0 ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                }
+                if (salio[0] >= 0) escapa(yo, cerrojo, t, peor, salio);
+                else if (t >= 14) rescata(yo, cerrojo, t, pego);
+            });
+            toma(false, 156);
+            actua(null);
+            servidor((mundo, jugador) -> System.out.println("ETERNA prisión: Luna quedó con " + luna.getHealth() + " de " + luna.getMaxHealth()), 1);
+            sana("prisión");
+        }
+        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 2);
         // Las órbitas: esquivando entre los cuerpos, y desde arriba.
         enArena(5, 17);
         ataca(ASTROS);
@@ -1490,7 +1496,10 @@ public final class Vistas {
         camara(alta);
         toma(false, 256);
         camara(null);
-        servidor((mundo, jugador) -> orden("tick rate 20"), 5);
+        servidor((mundo, jugador) -> {
+            orden("tick rate 20");
+            jugador.getServer().getPlayerList().remove(luna);
+        }, 5);
     }
 
     /** Solo eso, para probarlo con muchos paquetes de shaders sin esperar todo lo demás. */

@@ -56,10 +56,9 @@ jobs:
           set -o pipefail
           sudo modprobe sch_netem 2>/dev/null || sudo apt-get install -y -qq linux-modules-extra-$(uname -r) && sudo modprobe sch_netem
           for ms in 0 300; do bash herramientas/probar_red.sh $ms 2>&1 | tee -a /tmp/vistas.txt || mal=1; done
-          { echo '== servidor'; tail -80 /tmp/red_servidor.txt; echo '== cliente'; tail -120 /tmp/red_cliente.txt; } >> /tmp/red_todo.txt
-          mkdir -p /tmp/c && cp /tmp/red_todo.txt /tmp/c/ && [ -z "$mal" ]
+          [ -z "$mal" ] || { echo '== servidor'; tail -60 /tmp/red_servidor.txt; echo '== cliente'; tail -90 /tmp/red_cliente.txt; exit 1; }
       - name: Guardar capturas
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[red]') }}
         run: |
           mkdir -p /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
           if ls build/vistas/video/*.png > /dev/null 2>&1; then ffmpeg -loglevel error -framerate 30 -i build/vistas/video/%05d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart /tmp/c/video.mp4; fi

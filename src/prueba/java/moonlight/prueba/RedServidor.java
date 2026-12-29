@@ -4,8 +4,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import moonlight.cielo.celestial.Acceso;
 import moonlight.cielo.celestial.CerrojoLunar;
 import moonlight.cielo.celestial.Encuentro;
+import moonlight.cielo.celestial.MemoriaCelestial;
 import moonlight.cielo.celestial.Santuario;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.logica.celestial.Atraso;
@@ -82,6 +84,10 @@ public final class RedServidor {
         servidor.getCommands().performPrefixedCommand(servidor.createCommandSourceStack(), cual);
     }
 
+    private static void como(String cual) {
+        servidor.getCommands().performPrefixedCommand(ella().createCommandSourceStack().withPermission(4), cual);
+    }
+
     private static void ataque(Accion cual, String nombre, double x, double z) {
         paso(() -> true, () -> {
             var quien = ella();
@@ -106,19 +112,18 @@ public final class RedServidor {
             orden("gamerule doMobSpawning false");
             orden("difficulty normal");
             orden("moonlight santuario construir");
-            var quien = ella();
-            quien.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-            quien.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
-            var a = Santuario.centro().add(0, 0, 14);
-            quien.teleportTo(Santuario.mundo(servidor), a.x, a.y, a.z, 180, 0);
+            ella().setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            ella().getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            como("moonlight santuario abrir");
         });
+        paso(() -> Acceso.estado(servidor) == MemoriaCelestial.Estado.ABIERTO, () -> como("moonlight santuario entrar"));
         espera(200);
         // Minecraft mide la conexión cada quince segundos y la promedia: tarda un par de minutos en saberla.
         paso(() -> ella().connection.latency() >= pide * 0.85, () -> {
             System.out.println("RED conexión medida: " + ella().connection.latency() + " ms");
-            if (Encuentro.empezar(Santuario.mundo(servidor), Santuario.centro()) == null) throw new AssertionError("no apareció");
+            como("moonlight santuario invocar");
         });
-        espera(10);
+        paso(() -> Encuentro.actual() != null && Encuentro.actual().jefa().accion() != Accion.APARICION, () -> {});
         paso(() -> true, () -> orden("moonlight aelyra fase 3"));
         espera(50);
         ataque(Accion.JUICIO, "juicio_a_tiempo", 4, 16);

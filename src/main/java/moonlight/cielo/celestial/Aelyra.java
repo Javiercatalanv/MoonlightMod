@@ -152,7 +152,8 @@ public final class Aelyra extends Monster {
         if (!sirve(presa)) presa = encuentro.turno(position());
         if (presa != null) {
             mirar(presa.position(), 360);
-            encuentro.tocado(presa);
+            // El juicio y las órbitas no van contra nadie, y la prisión marca ella misma a quienes encierra.
+            if (accion != Accion.JUICIO && accion != Accion.ORBITAS && accion != Accion.PRISION) encuentro.tocado(presa);
         }
         getNavigation().stop();
         golpeados.clear();
