@@ -288,12 +288,12 @@ public final class Aelyra extends Monster {
         if (t == Gravedad.EMPIEZA) Escena.gravedadTira(this);
     }
 
-    /** El piso bajo esa persona: si va saltando, la zona no queda en el aire. */
+    /** El piso bajo esa persona: si va saltando o volando, la zona no queda en el aire. */
     private double suelo(ServerPlayer quien) {
         if (quien.onGround()) return quien.getY();
-        var toca = level().clip(new net.minecraft.world.level.ClipContext(quien.position().add(0, 0.1, 0), quien.position().subtract(0, Zona.ALTO, 0),
+        var toca = level().clip(new net.minecraft.world.level.ClipContext(quien.position().add(0, 0.1, 0), quien.position().subtract(0, 16, 0),
             net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, quien));
-        return toca.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? quien.getY() : toca.getLocation().y;
+        return toca.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? getY() : toca.getLocation().y;
     }
 
     private void tajo(int t) {

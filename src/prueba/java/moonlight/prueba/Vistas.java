@@ -66,6 +66,7 @@ public final class Vistas {
         if (System.getProperty("moonlight.vistas") == null) return;
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCielo(evento));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCuerpo(evento));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
             if (quieto) return;
@@ -919,6 +920,104 @@ public final class Vistas {
         }
     }
 
+    /** Los ataques nuevos de la fase I dentro del santuario, y cuánto arrastra de verdad la gravedad. */
+    private void faseUno() {
+        var lluvia = moonlight.cielo.logica.celestial.Accion.LLUVIA_LUNAR;
+        var gravedad = moonlight.cielo.logica.celestial.Accion.GRAVEDAD;
+        medirCuerpo = true;
+        anteAelyra(0, 13, 4, 10);
+        ataca(lluvia);
+        for (int t : new int[] {10, 24, 27, 45}) fotoAtaque(lluvia, t, "118_lluvia_" + t);
+        servidor((mundo, jugador) -> {}, 60);
+        mirarSantuario(0, 24, 6, 180, 72);
+        ataca(lluvia);
+        fotoAtaque(lluvia, 22, "118b_lluvia_desde_arriba");
+        servidor((mundo, jugador) -> {}, 90);
+        // Sobre las gradas del altar: el aviso tiene que seguir el relieve.
+        mirarSantuario(0, 5, -26, 180, 40);
+        ataca(lluvia);
+        fotoAtaque(lluvia, 20, "118c_lluvia_en_las_gradas");
+        servidor((mundo, jugador) -> {}, 90);
+        anteAelyra(0, 15, 5, 10);
+        ataca(gravedad);
+        for (int t : new int[] {20, 50, 70}) fotoAtaque(gravedad, t, "119_gravedad_" + t);
+        servidor((mundo, jugador) -> {}, 60);
+        anteAelyra(0, 1, 27, 10);
+        ataca(gravedad);
+        fotoAtaque(gravedad, 55, "119b_gravedad_desde_arriba");
+        servidor((mundo, jugador) -> {}, 60);
+        for (boolean camina : new boolean[] {false, true}) {
+            servidor((mundo, jugador) -> jugador.setGameMode(net.minecraft.world.level.GameType.SURVIVAL), 2);
+            anteAelyra(40, 5, 0, 15);
+            // Desde el tick 9 camina hacia afuera, como en la simulación.
+            cliente(() -> juego.player.setYRot(juego.player.getYRot() + 180), 1);
+            ataca(gravedad);
+            medir(gravedad, 9, camina);
+            cliente(() -> { if (camina) juego.options.keyUp.setDown(true); }, 0);
+            medir(gravedad, 31, camina);
+            medir(gravedad, 69, camina);
+            fotoAtaque(gravedad, 73, camina ? "119d_despues_de_caminar" : "119c_despues_de_quedarse");
+            cliente(() -> {
+                juego.options.keyUp.setDown(false);
+                System.out.println("GRAVEDAD " + (camina ? "caminando" : "quieta") + " quedó con vida " + juego.player.getHealth());
+            }, 40);
+            servidor((mundo, jugador) -> jugador.setHealth(20), 5);
+        }
+        servidor((mundo, jugador) -> jugador.setGameMode(net.minecraft.world.level.GameType.CREATIVE), 5);
+        // El pasillo todavía no lo usa ningún ataque: se pone a mano para ver que se dibuja.
+        anteAelyra(0, 13, 7, 10);
+        servidor((mundo, jugador) -> {
+            var ella = moonlight.cielo.celestial.Encuentro.actual().jefa();
+            try {
+                var nacen = ella.getClass().getDeclaredMethod("nacen", List.class);
+                nacen.setAccessible(true);
+                long ahora = ella.level().getGameTime();
+                nacen.invoke(ella, List.of(moonlight.cielo.logica.celestial.Zona.pasillo(9001, moonlight.cielo.logica.celestial.Accion.REPOSO, ella.getX(), ella.getY(), ella.getZ(), 35, 1.5, 14, ahora, 30, 4),
+                    moonlight.cielo.logica.celestial.Zona.pasillo(9002, moonlight.cielo.logica.celestial.Accion.REPOSO, ella.getX(), ella.getY(), ella.getZ(), -60, 1.5, 9, ahora, 60, 4)));
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }, 26);
+        foto("119e_pasillos");
+        servidor((mundo, jugador) -> {}, 60);
+    }
+
+    private void medir(moonlight.cielo.logica.celestial.Accion accion, int desde, boolean camina) {
+        pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() == accion && aelyra().tiempo(0) >= desde, () -> {
+            var d = juego.player.position().subtract(aelyra().estado().origen());
+            System.out.printf("GRAVEDAD %s en el tick %.0f está a %.2f bloques%n", camina ? "caminando" : "quieta", aelyra().tiempo(0), Math.hypot(d.x, d.z));
+        }, 0));
+    }
+
+    private static boolean medirCuerpo;
+
+    /** Cuánto le cuesta al procesador preparar el dibujo de Aelyra. No dice nada de la tarjeta gráfica. */
+    private static void medirCuerpo(net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) {
+        if (!medirCuerpo || evento.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        for (var cual : mc.level.entitiesForRendering()) {
+            if (!(cual instanceof moonlight.cielo.celestial.Aelyra ella)) continue;
+            medirCuerpo = false;
+            var cuanto = new long[200];
+            for (int n = 0; n < cuanto.length; n++) {
+                var hojas = new java.util.HashMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder>();
+                var memorias = new java.util.ArrayList<com.mojang.blaze3d.vertex.ByteBufferBuilder>();
+                net.minecraft.client.renderer.MultiBufferSource pinceles = tipo -> hojas.computeIfAbsent(tipo, t -> {
+                    var memoria = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 20);
+                    memorias.add(memoria);
+                    return new com.mojang.blaze3d.vertex.BufferBuilder(memoria, t.mode(), t.format());
+                });
+                long antes = System.nanoTime();
+                mc.getEntityRenderDispatcher().getRenderer(ella).render(ella, 0, 1, new com.mojang.blaze3d.vertex.PoseStack(), pinceles, 0xF000F0);
+                cuanto[n] = System.nanoTime() - antes;
+                memorias.forEach(com.mojang.blaze3d.vertex.ByteBufferBuilder::close);
+            }
+            java.util.Arrays.sort(cuanto);
+            System.out.println("CUERPO de Aelyra: la mitad de las veces tarda menos de " + cuanto[100] / 1000 + " us; 9 de cada 10, menos de " + cuanto[180] / 1000 + " us");
+            return;
+        }
+    }
+
     private void fotoTajo(int desde, String nombre) {
         // Dice en qué tick iba: la foto es del último cuadro dibujado, que puede ser algo anterior.
         cliente(() -> System.out.println("TAJO " + nombre + " desde " + (aelyra() == null ? "?" : aelyra().tiempo(0))), 0);
@@ -1052,6 +1151,17 @@ public final class Vistas {
         }, 0);
         fotoTajo(8, "tajo_8");
         fotoTajo(20, "tajo");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 60);
+        mirarSantuario(0, 5, 14, 180, 18);
+        for (var accion : new moonlight.cielo.logica.celestial.Accion[] {moonlight.cielo.logica.celestial.Accion.LLUVIA_LUNAR, moonlight.cielo.logica.celestial.Accion.GRAVEDAD}) {
+            servidor((mundo, jugador) -> {
+                orden("tick rate 2");
+                var pelea = moonlight.cielo.celestial.Encuentro.actual();
+                if (pelea != null) pelea.atacar(accion);
+            }, 0);
+            fotoAtaque(accion, 20, accion == moonlight.cielo.logica.celestial.Accion.GRAVEDAD ? "gravedad" : "lluvia");
+            servidor((mundo, jugador) -> orden("tick rate 20"), 100);
+        }
         servidor((mundo, jugador) -> {
             orden("tick rate 20");
             orden("moonlight aelyra fin");
@@ -1163,6 +1273,7 @@ public final class Vistas {
         foto("112b_invocacion_26");
         servidor((mundo, jugador) -> {}, 50);
         cuerpo("112");
+        faseUno();
         mirarSantuario(0, 0, 14, 180, 0);
         servidor((mundo, jugador) -> {
             var pelea = moonlight.cielo.celestial.Encuentro.actual();
