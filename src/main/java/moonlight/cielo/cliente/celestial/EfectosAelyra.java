@@ -17,6 +17,7 @@ import moonlight.cielo.logica.celestial.Lluvia;
 import moonlight.cielo.logica.celestial.Meteoritos;
 import moonlight.cielo.logica.celestial.Plumas;
 import moonlight.cielo.logica.celestial.Zona;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -318,12 +319,16 @@ final class EfectosAelyra {
         double quedan = falta * TRAMO, lejos = Meteoritos.AVISO - falta;
         // Entra desde lo alto creciendo, para que no aparezca de golpe.
         float entra = (float) Mth.clamp(lejos / 8, 0, 1);
+        // A quien lo tiene encima el fuego no le puede tapar por dónde salir.
+        var ojo = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double cerca = ojo.distanceTo(new Vec3(zona.x(), zona.y() + Meteorito.lugar(quedan).y() * METEORITO, zona.z()));
+        float claro = (float) Mth.clamp((cerca - 3) / 11, 0.12, 1);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(id * 73));
         pose.scale((float) METEORITO, (float) METEORITO, (float) METEORITO);
         if (entra > 0.3F) malla(pinceles.getBuffer(ROCA), pose, 0xFFFFFF, 1, salida -> Meteorito.roca(quedan, id, salida));
-        malla(pinceles.getBuffer(PLASMA), pose, 0xFFFFFF, entra * 0.85F, salida -> Meteorito.cola(quedan, id, salida));
-        malla(pinceles.getBuffer(HALO), pose, 0xFFFFFF, entra * 0.4F, salida -> Meteorito.halo(quedan, id, salida));
+        malla(pinceles.getBuffer(PLASMA), pose, 0xFFFFFF, entra * claro * 0.85F, salida -> Meteorito.cola(quedan, id, salida));
+        malla(pinceles.getBuffer(HALO), pose, 0xFFFFFF, entra * claro * 0.4F, salida -> Meteorito.halo(quedan, id, salida));
         pose.popPose();
     }
 
