@@ -77,16 +77,13 @@ final class FaseTres {
         if (queda > 0) {
             var piso = pinceles.getBuffer(Trazos.AVISO);
             // Mientras quema, el piso sin sombra se enciende: solo con los haces, desde el suelo no se notaba cuándo caía la luz.
-            // Con shaders no suma luz, porque cada paquete la aumenta a su manera: MakeUp dejaba todo blanco y Complementary casi no lo mostraba.
-            boolean paquete = moonlight.cielo.cliente.Shaders.activos();
-            if (quema && paquete) disco(piso, pose, 0, PlanoSantuario.RADIO - 1, 0.05, 48, Trazos.color(0xFFD27A, 0.62F));
+            // Es un velo de oro y no luz sumada: esa se veía gris sobre el azul, blanca en MakeUp y casi nada en Complementary.
+            if (quema) disco(piso, pose, 0, PlanoSantuario.RADIO - 1, 0.05, 48, Trazos.color(0xFFD27A, 0.62F));
             // Afuera, soles que crecen: ahí quema. Adentro, lunas: ahí se está a salvo.
             for (var s : soles) sol(piso, pose, s[0], s[1], 0.35 + 1.05 * crece, quema || t < Juicio.ULTIMO ? 0.75F * queda : (0.75F + 0.2F * Mth.sin(t * 0.9F)) * queda);
             for (var s : sombras) sombra(piso, pose, s, PISOS.get(s.numero()), t, queda);
         }
         if (t < fin) {
-            // Suma luz por debajo de las sombras: adentro no se ve.
-            if (quema && !moonlight.cielo.cliente.Shaders.activos()) disco(pinceles.getBuffer(Trazos.LUZ), pose, 0, PlanoSantuario.RADIO - 1, 0.05, 48, Trazos.luz(0xFFD27A, 0.50F));
             var luz = PincelIII.aire(pose, pinceles);
             SenalesIII.descarga(luz, t, ux, uz);
             var camara = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
