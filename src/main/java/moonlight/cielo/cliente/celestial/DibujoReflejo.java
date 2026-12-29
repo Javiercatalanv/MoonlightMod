@@ -81,12 +81,14 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
                 float t = quien.tiempo(parcial), hay = momento == Momento.DESHACE ? Mth.clamp(1 - t / Reflejo.DESHACE, 0, 1) : 1;
                 int espada = huesos.hueso("espada");
                 int golpe = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(quien.hurtTime > 0));
-                huesos.dibujarPiel(pose, pinceles.getBuffer(RenderType.entityTranslucent(piel(quien.dueno()).texture())), LightTexture.FULL_BRIGHT, golpe, Trazos.color(0x92CFF7, 0.95F * hay));
-                huesos.dibujar(pose, pinceles.getBuffer(FUERA), LightTexture.FULL_BRIGHT, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : 0.48F) * hay));
+                int v = Integer.getInteger("ml.reflejo", 0), lz = v == 2 ? LightTexture.pack(10, 10) : v == 3 ? LightTexture.pack(7, 7) : LightTexture.FULL_BRIGHT;
+                float br = v == 0 ? 1 : v == 1 ? 0.45F : v == 2 ? 0.3F : 0.2F, ag = v == 0 ? 0.48F : v == 1 ? 0.42F : 0.34F;
+                huesos.dibujarPiel(pose, pinceles.getBuffer(RenderType.entityTranslucent(piel(quien.dueno()).texture())), lz, golpe, Trazos.color(0x92CFF7, 0.95F * hay));
+                huesos.dibujar(pose, pinceles.getBuffer(v == 0 ? FUERA : RenderType.entityTranslucent(AGUA)), lz, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : ag) * hay));
                 float filo = momento == Momento.GOLPEA
                     ? 0.5F + 0.5F * suave(t / Reflejo.LEVANTA) * (1 - suave((t - Reflejo.LEVANTA) / 4))
                     : 0.5F;
-                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, hay * (hueso == espada ? filo : 1)));
+                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, br * hay * (hueso == espada ? filo : 1)));
                 if (momento == Momento.BUSCA && cuanto > 0.025F) {
                     salpicar(pose, pinceles, edad, Cuerpo.velocidad(cuanto) * suave(t / 3));
                 }

@@ -1177,6 +1177,40 @@ public final class Vistas {
         fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, 22, "regreso");
     }
 
+    private void compara() {
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 50);
+        anteAelyra(0, 8, 0, 6);
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque reflejo"), 0);
+        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.BUSCA), () -> {}, 2));
+        servidor((mundo, jugador) -> { orden("tick rate 5"); System.out.println("REFLEJOS " + jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.ReflejoLunar.class, jugador.getBoundingBox().inflate(60)).size()); }, 0);
+        junto(moonlight.cielo.celestial.ReflejoLunar.class, 12, 2.6, 0.1, 1);
+        servidor((mundo, jugador) -> orden("tick freeze"), 14);
+        for (int v = 0; v < 4; v++) {
+            int cual = v;
+            cliente(() -> System.setProperty("ml.reflejo", "" + cual), 14);
+            foto("reflejo_v" + v);
+        }
+        servidor((mundo, jugador) -> { orden("tick unfreeze"); orden("tick rate 20"); }, 60);
+        for (var paso : new Object[][] {{"LLUVIA_LUNAR", 20, 12}, {"METEORITOS", 34, 15}, {"DANZA", 14, 9}, {"DANZA", 92, 11}, {"PLUMAS", 15, 11}, {"TAJO_CRECIENTE", 18, 11}, {"GRAVEDAD", 40, 13}}) {
+            var accion = moonlight.cielo.logica.celestial.Accion.valueOf((String) paso[0]);
+            anteAelyra(0, (int) paso[2], 4, 8);
+            servidor((mundo, jugador) -> orden("tick rate 5"), 0);
+            ataca(accion);
+            pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() == accion && aelyra().tiempo(0) >= (int) paso[1], () -> {}, 0));
+            servidor((mundo, jugador) -> orden("tick freeze"), 20);
+            foto("aviso_" + ((String) paso[0]).toLowerCase() + "_" + paso[1]);
+            servidor((mundo, jugador) -> orden("tick unfreeze"), 0);
+            servidor((mundo, jugador) -> orden("tick rate 20"), 70);
+        }
+        // El rayo de un serafín.
+        anteAelyra(0, 14, 4, 6);
+        ataca(moonlight.cielo.logica.celestial.Accion.SERAFINES);
+        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= 16 && juego.level.getGameTime() - uno.rayo().nace() < 24), () -> {}, 0));
+        servidor((mundo, jugador) -> orden("tick freeze"), 20);
+        foto("aviso_rayo");
+        servidor((mundo, jugador) -> orden("tick unfreeze"), 5);
+    }
+
     /** Solo eso, para probarlo con muchos paquetes de shaders sin esperar todo lo demás. */
     private void soloEscudo() {
         servidor((mundo, jugador) -> {
@@ -1187,7 +1221,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
             jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
         cliente(() -> juego.options.hideGui = true, 2);
-        escudo();
+        compara();
         servidor((mundo, jugador) -> orden("tick rate 20"), 5);
     }
 
