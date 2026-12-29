@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.celestial.Aelyra;
@@ -161,7 +162,6 @@ final class EfectosAelyra {
             pose.pushPose();
             pose.translate(zona.x() - aqui.x, zona.y() - aqui.y, zona.z() - aqui.z);
             switch (zona.accion()) {
-                case LLUVIA_LUNAR -> cae(zona, falta, pose, pinceles);
                 case GRAVEDAD -> pesa(va, falta, pose, pinceles);
                 case PLUMAS -> vuelan(zona, va, pose, pinceles);
                 case METEORITOS -> desciende(zona, falta, pose, pinceles);
@@ -170,6 +170,7 @@ final class EfectosAelyra {
             }
             pose.popPose();
         }
+        caen(quien.zonas(), ahora, aqui, pose, pinceles);
         golpes.values().removeIf(golpe -> ahora - golpe.cuando > (golpe.zona.accion() == Accion.METEORITOS ? Meteorito.EFECTO : QUEDA) || golpe.cuando > ahora + 1);
         for (var golpe : golpes.values()) {
             pose.pushPose();
@@ -207,11 +208,13 @@ final class EfectosAelyra {
         for (int k = 0; k < 4; k++) Trazos.punto(pincel, pose, p[k].x - aqui.x, p[k].y - aqui.y, p[k].z - aqui.z, 0.5F, 0.5F, c[k]);
     }
 
-    private void lanza(PoseStack pose, MultiBufferSource pinceles) {
+    private void lanza(PoseStack pose, MultiBufferSource pinceles, boolean cuerpo) {
         // El modelo cuelga de su raíz, a bloque y medio.
+        pose.pushPose();
         pose.translate(0, -1.5, 0);
-        flecha.dibujar(pose, pinceles.getBuffer(FLECHA), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
-        flecha.brillar(pose, pinceles.getBuffer(FLECHA_BRILLO), hueso -> -1);
+        if (cuerpo) flecha.dibujar(pose, pinceles.getBuffer(FLECHA), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
+        else flecha.brillar(pose, pinceles.getBuffer(FLECHA_BRILLO), hueso -> -1);
+        pose.popPose();
     }
 
     /** La flecha que acaba de soltar el arco se pierde hacia arriba. */
@@ -225,30 +228,35 @@ final class EfectosAelyra {
         pose.mulPose(Axis.YP.rotationDegrees(90));
         Trazos.tubo(pinceles.getBuffer(Trazos.LUZ), pose, 0.09, 0, -0.6, -1.2 - Math.min(4.5, va * 2), Trazos.luz(0x5BF4FF, 0.8F * (1 - va / 9)), Trazos.luz(0, 0));
         pose.popPose();
-        lanza(pose, pinceles);
+        lanza(pose, pinceles, true);
+        lanza(pose, pinceles, false);
         pose.popPose();
     }
 
-    /** Una flecha de verdad por círculo. Llega al piso en el tick en que pega. */
-    private void cae(Zona zona, double falta, PoseStack pose, MultiBufferSource pinceles) {
-        if (falta > 13 || falta < -5) return;
-        double alto = Math.max(0, falta) * 1.9 + 1.25;
-        pose.pushPose();
-        pose.translate(0, alto, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(zona.numero() * 57 + (float) falta * 14));
-        if (falta > 0) {
-            var pincel = pinceles.getBuffer(Trazos.atlas("lluvia"));
-            int cuadro = Math.floorMod((int) Math.floor(-falta * 1.4), Trazos.CUADROS), color = Trazos.color(0xFFFFFF, (float) Math.min(1, (13 - falta) / 3));
-            // La estela del atlas, en cruz, con su punta sobre la punta de la flecha.
-            for (int k = 0; k < 2; k++) {
-                Trazos.parado(pincel, pose, 1.5, -1.5, 6.5, cuadro, color);
-                pose.mulPose(Axis.YP.rotationDegrees(90));
+    /** Una flecha de verdad por círculo. Llega al piso en el tick en que pega. Por capas: primero todas las estelas, después las flechas. */
+    private void caen(List<Zona> zonas, double ahora, Vec3 aqui, PoseStack pose, MultiBufferSource pinceles) {
+        for (int capa = 0; capa < 3; capa++) for (var zona : zonas) {
+            double falta = zona.nace() + zona.aviso() - ahora;
+            if (zona.accion() != Accion.LLUVIA_LUNAR || falta > 13 || falta < -5 || capa == 0 && falta <= 0) continue;
+            pose.pushPose();
+            pose.translate(zona.x() - aqui.x, zona.y() - aqui.y + Math.max(0, falta) * 1.9 + 1.25, zona.z() - aqui.z);
+            pose.mulPose(Axis.YP.rotationDegrees(zona.numero() * 57 + (float) falta * 14));
+            if (capa == 0) {
+                var pincel = pinceles.getBuffer(Trazos.atlas("lluvia"));
+                int cuadro = Math.floorMod((int) Math.floor(-falta * 1.4), Trazos.CUADROS), color = Trazos.color(0xFFFFFF, (float) Math.min(1, (13 - falta) / 3));
+                // La estela del atlas, en cruz, con su punta sobre la punta de la flecha.
+                for (int k = 0; k < 2; k++) {
+                    Trazos.parado(pincel, pose, 1.5, -1.5, 6.5, cuadro, color);
+                    pose.mulPose(Axis.YP.rotationDegrees(90));
+                }
+            } else {
+                if (falta < -2) pose.scale(1, (float) Math.max(0.05, 1 + (falta + 2) / 3), 1);
+                pose.mulPose(Axis.ZP.rotationDegrees(90));
+                pose.scale(1.15F, 1.15F, 1.15F);
+                lanza(pose, pinceles, capa == 1);
             }
-        } else if (falta < -2) pose.scale(1, (float) Math.max(0.05, 1 + (falta + 2) / 3), 1);
-        pose.mulPose(Axis.ZP.rotationDegrees(90));
-        pose.scale(1.15F, 1.15F, 1.15F);
-        lanza(pose, pinceles);
-        pose.popPose();
+            pose.popPose();
+        }
     }
 
     /** El sello en el piso, cristales que giran y se vienen hacia ella mientras atrae, y arriba una carga que crece. */
@@ -285,22 +293,18 @@ final class EfectosAelyra {
         if (crece <= 0 || sale > (Plumas.HASTA - Plumas.DESDE) / Plumas.RAPIDEZ + 1) return;
         double punta = Plumas.punta(Math.max(0, sale));
         float apaga = (float) Mth.clamp((Plumas.HASTA - punta) / 3 + 0.15, 0, 1);
-        var barbas = pinceles.getBuffer(Trazos.atlas("pluma"));
-        for (int l = 0; l < Plumas.LINEAS; l++) {
+        for (int capa = 0; capa < 3; capa++) for (int l = 0; l < Plumas.LINEAS; l++) {
             pose.pushPose();
             // +Z girado al rumbo de esa línea.
             pose.mulPose(Axis.YP.rotationDegrees(-(zona.rumbo() + l * 360F / Plumas.LINEAS)));
             pose.translate(0, 1.15 + (sale < 0 ? 0.12 * Math.sin(va * 0.4 + l) : 0), punta - largo / 2 * crece);
-            if (sale > 0) {
-                var luz = pinceles.getBuffer(Trazos.LUZ);
+            if (capa == 0 && sale > 0) {
                 double cola = Math.min(4.2, punta - Plumas.DESDE);
-                Trazos.tubo(luz, pose, 0.13, 0.01, -largo * 0.3, -largo * 0.3 - cola, Trazos.luz(0xC79BFF, 0.55F * apaga), Trazos.luz(0, 0));
-                pose.mulPose(Axis.ZP.rotationDegrees((float) (sale * 38 + l * 30)));
-                barbas = pinceles.getBuffer(Trazos.atlas("pluma"));
+                Trazos.tubo(pinceles.getBuffer(Trazos.LUZ), pose, 0.13, 0.01, -largo * 0.3, -largo * 0.3 - cola, Trazos.luz(0xC79BFF, 0.55F * apaga), Trazos.luz(0, 0));
             }
-            int cuadro = Math.floorMod((int) (va * 0.9) + l, Trazos.CUADROS);
-            Trazos.pluma(barbas, pinceles.getBuffer(Trazos.LUZ), pose, largo * crece, cuadro, apaga);
-            barbas = pinceles.getBuffer(Trazos.atlas("pluma"));
+            if (sale > 0) pose.mulPose(Axis.ZP.rotationDegrees((float) (sale * 38 + l * 30)));
+            if (capa == 1) Trazos.barbas(pinceles.getBuffer(Trazos.atlas("pluma")), pose, largo * crece, Math.floorMod((int) (va * 0.9) + l, Trazos.CUADROS), apaga);
+            if (capa == 2) Trazos.raquis(pinceles.getBuffer(Trazos.LUZ), pose, largo * crece, apaga);
             pose.popPose();
         }
     }

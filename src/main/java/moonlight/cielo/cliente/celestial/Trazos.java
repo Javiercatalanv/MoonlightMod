@@ -14,7 +14,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Las piezas con que se arman los efectos: láminas de los atlas de ChatGPT y volúmenes de verdad. Todo lleva textura y luz propia. */
+/**
+ * Las piezas con que se arman los efectos: láminas de los atlas de ChatGPT y volúmenes de verdad. Todo lleva textura y luz propia.
+ * Minecraft cierra un pincel al pedir otro: por eso cada pieza usa uno solo, y quien las junta dibuja por capas.
+ */
 final class Trazos {
     private static final ResourceLocation LISO = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     /** Suma luz a lo que hay detrás, y se ve por las dos caras. El color ya va multiplicado por su fuerza. */
@@ -113,28 +116,36 @@ final class Trazos {
         }
     }
 
-    /** Una pluma con cuerpo que apunta a +Z: dos barbas dobladas hacia arriba, curvadas a lo largo, y un raquis con grosor. */
-    static void pluma(VertexConsumer barbas, VertexConsumer raquis, PoseStack pose, double largo, int cuadro, float fuerza) {
+    private static double comba(double largo, double s) {
+        return -0.44 * largo * (s - 0.5) * (s - 0.5);
+    }
+
+    private static final int PARTES = 5;
+
+    /** Las barbas de una pluma que apunta a +Z: dobladas hacia arriba a cada lado y curvadas a lo largo. */
+    static void barbas(VertexConsumer pincel, PoseStack pose, double largo, int cuadro, float fuerza) {
         // En el atlas la pluma va en diagonal, de la base a la punta.
         float bu = 0.27F, bv = 0.86F, pu = 0.76F, pv = 0.11F, lu = 0.20F, lv = 0.13F;
-        int partes = 5, blanco = color(0xFFFFFF, fuerza);
-        for (int lado = -1; lado <= 1; lado += 2) for (int n = 0; n < partes; n++) {
-            for (int k = 0; k < 4; k++) {
-                float s = (n + (k == 1 || k == 2 ? 1 : 0)) / (float) partes, afuera = k < 2 ? 0 : 1;
-                double curva = -0.22 * largo * (s - 0.5) * (s - 0.5) * 2, x = lado * afuera * largo * 0.27, alza = afuera * largo * 0.11;
-                celda(barbas, pose, x, curva + alza, (s - 0.5) * largo, cuadro, bu + (pu - bu) * s + lado * afuera * lu, bv + (pv - bv) * s + lado * afuera * lv, blanco);
-            }
+        int blanco = color(0xFFFFFF, fuerza);
+        for (int lado = -1; lado <= 1; lado += 2) for (int n = 0; n < PARTES; n++) for (int k = 0; k < 4; k++) {
+            float s = (n + (k == 1 || k == 2 ? 1 : 0)) / (float) PARTES, afuera = k < 2 ? 0 : 1;
+            celda(pincel, pose, lado * afuera * largo * 0.27, comba(largo, s) + afuera * largo * 0.11, (s - 0.5) * largo, cuadro,
+                bu + (pu - bu) * s + lado * afuera * lu, bv + (pv - bv) * s + lado * afuera * lv, blanco);
         }
-        for (int n = 0; n < partes; n++) {
-            double s0 = n / (double) partes, s1 = (n + 1.0) / partes;
-            double y0 = -0.22 * largo * (s0 - 0.5) * (s0 - 0.5) * 2, y1 = -0.22 * largo * (s1 - 0.5) * (s1 - 0.5) * 2;
+    }
+
+    /** Y su raquis, con grosor, más fino hacia la punta. */
+    static void raquis(VertexConsumer pincel, PoseStack pose, double largo, float fuerza) {
+        for (int n = 0; n < PARTES; n++) {
+            double s0 = n / (double) PARTES, s1 = (n + 1.0) / PARTES, y0 = comba(largo, s0), y1 = comba(largo, s1);
+            double r0 = 0.035 * largo * (1 - 0.7 * s0), r1 = 0.035 * largo * (1 - 0.7 * s1);
             for (int g = 0; g < 4; g++) {
-                double a = g * Math.PI / 2, b = a + Math.PI / 2, r0 = 0.035 * largo * (1 - 0.7 * s0), r1 = 0.035 * largo * (1 - 0.7 * s1);
+                double a = g * Math.PI / 2, b = a + Math.PI / 2;
                 int tono = luz(g % 2 == 0 ? 0xFFF3C8 : 0xC79BFF, fuerza);
-                punto(raquis, pose, Math.cos(a) * r0, y0 + Math.sin(a) * r0, (s0 - 0.5) * largo, 0.5F, 0.5F, tono);
-                punto(raquis, pose, Math.cos(b) * r0, y0 + Math.sin(b) * r0, (s0 - 0.5) * largo, 0.5F, 0.5F, tono);
-                punto(raquis, pose, Math.cos(b) * r1, y1 + Math.sin(b) * r1, (s1 - 0.5) * largo, 0.5F, 0.5F, tono);
-                punto(raquis, pose, Math.cos(a) * r1, y1 + Math.sin(a) * r1, (s1 - 0.5) * largo, 0.5F, 0.5F, tono);
+                punto(pincel, pose, Math.cos(a) * r0, y0 + Math.sin(a) * r0, (s0 - 0.5) * largo, 0.5F, 0.5F, tono);
+                punto(pincel, pose, Math.cos(b) * r0, y0 + Math.sin(b) * r0, (s0 - 0.5) * largo, 0.5F, 0.5F, tono);
+                punto(pincel, pose, Math.cos(b) * r1, y1 + Math.sin(b) * r1, (s1 - 0.5) * largo, 0.5F, 0.5F, tono);
+                punto(pincel, pose, Math.cos(a) * r1, y1 + Math.sin(a) * r1, (s1 - 0.5) * largo, 0.5F, 0.5F, tono);
             }
         }
     }
