@@ -497,6 +497,7 @@ public final class SantuarioPrueba {
             que(es(Estado.PELEA), "otra pelea");
             que(Acceso.margen(beto.getUUID()) == 1200 && Acceso.margen(caro.getUUID()) == 1200, "en un encuentro nuevo el margen vuelve a estar completo");
         });
+        faseTres();
         despues("mueren todos", 80, () -> {
             var tridente = new net.minecraft.world.entity.projectile.ThrownTrident(santuario, ana, new ItemStack(Items.TRIDENT));
             tridente.setPos(8.5, Santuario.CENTRO.getY() + 0.5, 8.5);
@@ -532,6 +533,57 @@ public final class SantuarioPrueba {
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 1 completa");
             servidor.halt(false);
+        });
+    }
+
+    /** Dieciséis ataques seguidos de la fase III en la arena de verdad: cómo los reparte y qué queda después de cada uno. */
+    private void faseTres() {
+        var ataques = new java.util.ArrayList<moonlight.cielo.celestial.EstadoCelestial>();
+        var azarFase = new java.util.Random(9);
+        paso("pasa a la fase III", () -> Encuentro.actual().jefa().accion() != Accion.APARICION, () -> {
+            for (var quien : List.of(ana, beto)) quien.setInvulnerable(true);
+            que(orden("moonlight aelyra fase 3") == 1, "a la fase III");
+        });
+        paso("reparte los ataques de la fase III", () -> {
+            var jefa = Encuentro.actual().jefa();
+            var estado = jefa.estado();
+            int t = (int) jefa.tiempo(0);
+            var jaulas = santuario.getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, new AABB(Santuario.CENTRO).inflate(80));
+            que(jaulas.isEmpty() || jefa.accion() == Accion.PRISION, "quedó una jaula en " + jefa.accion());
+            if (estado.accion() == Accion.ORBITAS && t == Accion.ORBITAS.aviso + 1) que(jefa.position().subtract(Santuario.centro()).horizontalDistance() < 0.1, "no llegó al centro: " + jefa.position());
+            if (estado.accion().ejecuta > 0 && (ataques.isEmpty() || ataques.getLast().serie() != estado.serie())) {
+                if (moonlight.cielo.logica.celestial.Reparto.ESPECIALES.contains(estado.accion())) que(jefa.zonas().isEmpty(), "empezó " + estado.accion() + " con zonas en el piso");
+                if (estado.accion() == Accion.PRISION) que(jaulas.size() == 1, "con dos personas puso " + jaulas.size() + " jaulas");
+                ataques.add(estado);
+                // Las personas se mueven por toda la arena, también junto a los pilares.
+                for (var quien : List.of(ana, beto)) {
+                    double r = 46 * Math.sqrt(azarFase.nextDouble()), a = azarFase.nextDouble() * 2 * Math.PI;
+                    llevar(quien, santuario, Santuario.centro().add(Math.sin(a) * r, 0, Math.cos(a) * r));
+                }
+            }
+            return ataques.size() >= 16;
+        }, () -> {
+            var reparto = moonlight.cielo.logica.celestial.Reparto.ESPECIALES;
+            System.out.println("SANTUARIO fase III: " + ataques.stream().map(e -> e.accion() + "@" + (e.inicio() - ataques.getFirst().inicio())).toList());
+            que(!reparto.contains(ataques.getFirst().accion()), "empezó por un especial");
+            var ronda = new java.util.ArrayList<Accion>();
+            var termino = new java.util.HashMap<Accion, Long>();
+            int seguidos = 0;
+            for (var uno : ataques) {
+                if (!reparto.contains(uno.accion())) {
+                    seguidos++;
+                    continue;
+                }
+                que(seguidos > 0, "dos especiales seguidos");
+                seguidos = 0;
+                que(!ronda.contains(uno.accion()), "repitió " + uno.accion() + " antes de los tres");
+                ronda.add(uno.accion());
+                if (ronda.size() == 3) ronda.clear();
+                que(!termino.containsKey(uno.accion()) || uno.inicio() - termino.get(uno.accion()) >= moonlight.cielo.logica.celestial.Reparto.VUELVE, uno.accion() + " volvió muy pronto");
+                termino.put(uno.accion(), uno.inicio() + uno.accion().dura());
+            }
+            que(termino.size() == 3, "no usó los tres: " + termino.keySet());
+            for (var quien : List.of(ana, beto)) quien.setInvulnerable(false);
         });
     }
 

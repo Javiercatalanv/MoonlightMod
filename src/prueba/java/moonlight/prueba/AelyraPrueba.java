@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("moonlight_prueba")
 @PrefixGameTestTemplate(false)
 public final class AelyraPrueba {
-    private static BlockPos piso(GameTestHelper ayuda, boolean cargado) {
+    static BlockPos piso(GameTestHelper ayuda, boolean cargado) {
         var mundo = ayuda.getLevel();
         // Si la prueba anterior falló a medias, su pelea no se lleva a las que siguen.
         if (cargado && Encuentro.actual() != null) Encuentro.actual().terminar();
@@ -48,14 +48,14 @@ public final class AelyraPrueba {
     }
 
     @SuppressWarnings("removal")
-    private static ServerPlayer persona(GameTestHelper ayuda, Vec3 donde) {
+    static ServerPlayer persona(GameTestHelper ayuda, Vec3 donde) {
         var persona = ayuda.makeMockServerPlayerInLevel();
         persona.setGameMode(GameType.SURVIVAL);
         persona.teleportTo(ayuda.getLevel(), donde.x, donde.y, donde.z, 0, 0);
         return persona;
     }
 
-    private static void sacar(GameTestHelper ayuda, ServerPlayer... personas) {
+    static void sacar(GameTestHelper ayuda, ServerPlayer... personas) {
         for (var persona : personas) ayuda.getLevel().getServer().getPlayerList().remove(persona);
     }
 
@@ -352,7 +352,7 @@ public final class AelyraPrueba {
         System.out.printf("SERVIDOR %s: %.2f ms por tick, de 50%n", cuando, ayuda.getLevel().getServer().getAverageTickTimeNanos() / 1e6);
     }
 
-    private static <T extends net.minecraft.world.entity.Entity> List<T> cerca(Encuentro pelea, Class<T> cual) {
+    static <T extends net.minecraft.world.entity.Entity> List<T> cerca(Encuentro pelea, Class<T> cual) {
         return pelea.jefa().level().getEntitiesOfClass(cual, pelea.jefa().getBoundingBox().inflate(60), net.minecraft.world.entity.Entity::isAlive);
     }
 
