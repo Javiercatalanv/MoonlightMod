@@ -31,7 +31,7 @@ import org.joml.Vector3f;
  * esto. Todo sale de las zonas y del tiempo, así que quien se reconecta lo ve donde va; las estelas, de las articulaciones reales.
  */
 final class EfectosAelyra {
-    private static final RenderType ROCA = RenderType.entityCutoutNoCull(MoonLightCielo.id("textures/environment/meteorito_roca.png")),
+    private static final RenderType ROCA = RenderType.entityCutoutNoCull(MoonLightCielo.id("textures/entity/aelyra_meteorito_roca.png")),
         PLASMA = capa("plasma"), HALO = capa("halo"), DESTELLO = capa("impacto"), ONDA = capa("onda");
     private static final RenderType FLECHA = RenderType.entityCutoutNoCull(MoonLightCielo.id("textures/entity/flecha_lunar_v43.png")),
         FLECHA_BRILLO = RenderType.eyes(MoonLightCielo.id("textures/entity/flecha_lunar_v43_brillo.png"));
@@ -39,7 +39,9 @@ final class EfectosAelyra {
     private static final int QUEDA = 14;
     /** Cuánto dura la estela de una daga y cada cuánto se toma un punto, en ticks. */
     private static final float ESTELA = 5, CADA = 0.34F;
-    private static final double METEORITO = 1.75;
+    private static final double METEORITO = 1.5;
+    /** Los cometas del mod caen de más lejos: aquí se usa solo el final de su caída, para que se los vea venir. */
+    private static final double TRAMO = 0.5;
 
     private record Golpe(Zona zona, long cuando) {}
     private record Filo(double t, Vec3 pie, Vec3 punta) {}
@@ -59,7 +61,7 @@ final class EfectosAelyra {
     }
 
     private static RenderType capa(String cual) {
-        return RenderType.entityTranslucentEmissive(MoonLightCielo.id("textures/environment/meteorito_" + cual + ".png"));
+        return RenderType.entityTranslucentEmissive(MoonLightCielo.id("textures/entity/aelyra_meteorito_" + cual + ".png"));
     }
 
     // ------------------------------------------------------------- dónde está
@@ -313,19 +315,19 @@ final class EfectosAelyra {
     private static void desciende(Zona zona, double falta, PoseStack pose, MultiBufferSource pinceles) {
         if (falta <= 0) return;
         int id = zona.numero();
-        double lejos = Meteoritos.AVISO - falta;
+        double quedan = falta * TRAMO, lejos = Meteoritos.AVISO - falta;
         // Entra desde lo alto creciendo, para que no aparezca de golpe.
         float entra = (float) Mth.clamp(lejos / 8, 0, 1);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(id * 73));
         pose.scale((float) METEORITO, (float) METEORITO, (float) METEORITO);
-        if (entra > 0.3F) malla(pinceles.getBuffer(ROCA), pose, 0xB98A86, 1, salida -> Meteorito.roca(falta, id, salida));
-        malla(pinceles.getBuffer(PLASMA), pose, 0xFF9A3D, entra, salida -> Meteorito.cola(falta, id, salida));
-        malla(pinceles.getBuffer(HALO), pose, 0xFFB25A, entra * 0.8F, salida -> Meteorito.halo(falta, id, salida));
+        if (entra > 0.3F) malla(pinceles.getBuffer(ROCA), pose, 0xFFFFFF, 1, salida -> Meteorito.roca(quedan, id, salida));
+        malla(pinceles.getBuffer(PLASMA), pose, 0xFFFFFF, entra * 0.85F, salida -> Meteorito.cola(quedan, id, salida));
+        malla(pinceles.getBuffer(HALO), pose, 0xFFFFFF, entra * 0.4F, salida -> Meteorito.halo(quedan, id, salida));
         pose.popPose();
     }
 
-    /** Pasa una malla de `Meteorito` a la pose, teñida: conserva sus luces y sombras y cambia el color. */
+    /** Pasa una malla de `Meteorito` a la pose. De sus colores toma solo la luz y la sombra: el color lo pone la textura. */
     private static void malla(VertexConsumer pincel, PoseStack pose, int tinte, float fuerza, java.util.function.Consumer<moonlight.cielo.logica.Estela.Salida> forma) {
         float tr = (tinte >> 16 & 255) / 255F, tg = (tinte >> 8 & 255) / 255F, tb = (tinte & 255) / 255F;
         forma.accept((x, y, z, u, v, r, g, b, a) -> {
@@ -375,10 +377,10 @@ final class EfectosAelyra {
             case METEORITOS -> {
                 pose.pushPose();
                 pose.scale(0.62F, 0.62F, 0.62F);
-                malla(pinceles.getBuffer(ONDA), pose, 0xFFA04A, 1, salida -> Meteorito.onda(Meteorito.IMPACTO, va, salida));
-                malla(pinceles.getBuffer(DESTELLO), pose, 0xFFD9A0, 1, salida -> Meteorito.destello(Meteorito.IMPACTO, va, salida));
+                malla(pinceles.getBuffer(ONDA), pose, 0xFFFFFF, 1, salida -> Meteorito.onda(Meteorito.IMPACTO, va, salida));
+                malla(pinceles.getBuffer(DESTELLO), pose, 0xFFFFFF, 1, salida -> Meteorito.destello(Meteorito.IMPACTO, va, salida));
                 pose.scale(1.9F, 1.9F, 1.9F);
-                malla(pinceles.getBuffer(ROCA), pose, 0xB98A86, 1, salida -> Meteorito.esquirlas(Meteorito.IMPACTO, va, zona.numero(), salida));
+                malla(pinceles.getBuffer(ROCA), pose, 0xFFFFFF, 1, salida -> Meteorito.esquirlas(Meteorito.IMPACTO, va, zona.numero(), salida));
                 pose.popPose();
             }
             default -> {}

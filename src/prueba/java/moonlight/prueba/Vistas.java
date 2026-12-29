@@ -955,9 +955,12 @@ public final class Vistas {
             cuerpo("204_fase_II");
         }
         ataque(video, "tajo", 20, 8, 1.5, new int[] {18, 27, 31}, "205_tajo_II", 56);
-        ataque(video, "danza", 0, 9, 5, new int[] {10, 24, 27, 50, 53, 77, 100, 108, 111}, "206_danza", 136);
+        anteAelyra(0, 8, 0, 6);
+        camara(new double[] {13, 6, 9, 0, 5});
+        ataque(video, "danza", 0, 8, 0, new int[] {10, 23, 24, 27, 50, 53, 77, 100, 107, 111}, "206_danza", 136);
+        camara(null);
         ataque(video, "plumas", 0, 12, 3.5, new int[] {12, 21, 26, 34, 45}, "207_plumas", 96);
-        ataque(video, "meteoritos", 0, 17, 5, new int[] {12, 32, 44, 49, 52, 58}, "208_meteoritos", 88);
+        ataque(video, "meteoritos", 0, 17, 5, new int[] {12, 24, 32, 40, 46, 49, 52, 58}, "208_meteoritos", 88);
         ataque(video, "serafines", 0, 14, 3, new int[] {20, 38, 48}, "209_serafines", video ? 56 : 0);
         if (video) toma(false, 110);
         else {
@@ -1018,6 +1021,33 @@ public final class Vistas {
 
     private void medirAhora() {
         cliente(() -> medirCuerpo = true, 6);
+    }
+
+    /** Una cámara quieta en un lugar del mundo, aparte de la persona: para los ataques que van hacia ella. Con `null` vuelve a sus ojos. */
+    private void camara(double[] desde) {
+        if (desde == null) {
+            cliente(() -> juego.setCameraEntity(juego.player), 0);
+            servidor((mundo, jugador) -> orden("kill @e[type=armor_stand,tag=camara]"), 2);
+            return;
+        }
+        servidor((mundo, jugador) -> {
+            var ella = moonlight.cielo.celestial.Encuentro.actual().jefa().position();
+            var aqui = ella.add(desde[0], desde[1], desde[2]);
+            var hacia = ella.add(desde[3], 1.6, desde[4]).subtract(aqui);
+            float giro = (float) Math.toDegrees(Math.atan2(-hacia.x, hacia.z)), mira = (float) -Math.toDegrees(Math.atan2(hacia.y, Math.hypot(hacia.x, hacia.z)));
+            var parante = new net.minecraft.world.entity.decoration.ArmorStand(jugador.serverLevel(), aqui.x, aqui.y, aqui.z);
+            parante.setNoGravity(true);
+            parante.setInvisible(true);
+            parante.addTag("camara");
+            parante.moveTo(aqui.x, aqui.y - parante.getEyeHeight(), aqui.z, giro, mira);
+            parante.setYHeadRot(giro);
+            parante.setYBodyRot(giro);
+            jugador.serverLevel().addFreshEntity(parante);
+        }, 6);
+        cliente(() -> {
+            var parantes = alrededor(net.minecraft.world.entity.decoration.ArmorStand.class);
+            if (!parantes.isEmpty()) juego.setCameraEntity(parantes.getFirst());
+        }, 3);
     }
 
     private void ataque(boolean video, String cual, double grados, double lejos, double alto, int[] momentos, String nombre, int dura) {

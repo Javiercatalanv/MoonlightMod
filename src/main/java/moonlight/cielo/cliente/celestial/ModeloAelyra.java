@@ -20,6 +20,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
     private final int[] halos = new int[FASES.length];
     private int cuerpo;
     private float luna, brillo;
+    private boolean cae;
     /** Lo último que se dibujó, para partir de ahí. */
     private int deQuien = -1, serie = -1, desdeCuerpo = -1;
     private float[] desde;
@@ -64,6 +65,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         } else if (t >= MEZCLA) desde = null;
         cuerpos[cuerpo].posar();
         var accion = estado.accion();
+        cae = accion == Accion.CAIDA;
         float u = t / Math.max(1, accion.dura());
         float pulso = accion == Accion.CAMBIO_FASE ? Math.max(0, 1 - Math.abs(t - RELEVO) / 7F) : 0;
         if (accion == Accion.APARICION) pulso = Math.max(0, 1 - Math.abs(t - 26F) / 12F);
@@ -101,7 +103,8 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
 
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer pincel, int luz, int golpe, int color) {
-        cuerpos[cuerpo].dibujar(pose, pincel, luz, golpe, color);
+        // Minecraft tiñe de rojo a quien muere: su caída tiene su propia animación y se ve con sus colores.
+        cuerpos[cuerpo].dibujar(pose, pincel, luz, cae ? net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY : golpe, color);
     }
 
     void emitir(PoseStack pose, VertexConsumer pincel) {

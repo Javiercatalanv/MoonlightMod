@@ -213,6 +213,11 @@
     "entity/serafin_lunar": {"tamano":[256,256],"tipo":"definitiva"},
     "entity/serafin_lunar_brillo": {"tamano":[256,256],"tipo":"definitiva"},
     "entity/reflejo_lunar": {"tamano":[128,128],"tipo":"definitiva"},
-    "entity/reflejo_lunar_brillo": {"tamano":[128,128],"tipo":"definitiva"}
+    "entity/reflejo_lunar_brillo": {"tamano":[128,128],"tipo":"definitiva"},
+    "entity/aelyra_meteorito_roca": {"tamano":[64,64],"tipo":"definitiva"},
+    "entity/aelyra_meteorito_plasma": {"tamano":[128,32],"tipo":"definitiva"},
+    "entity/aelyra_meteorito_halo": {"tamano":[64,64],"tipo":"definitiva"},
+    "entity/aelyra_meteorito_impacto": {"tamano":[64,64],"tipo":"definitiva"},
+    "entity/aelyra_meteorito_onda": {"tamano":[64,64],"tipo":"definitiva"}
   }
 }
