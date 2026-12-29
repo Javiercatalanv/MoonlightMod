@@ -24,6 +24,7 @@ class PoseStack{
  Object last(){return null;}
 }
 class RenderType{static ResourceLocation entityTranslucentEmissive(ResourceLocation r){return r;}}
+class Trazos{static final ResourceLocation AVISO=new ResourceLocation(false); static float cuerpo(float f){return f;}}
 class Mth{
  static int clamp(int a,int b,int c){return Math.clamp(a,b,c);}
  static float clamp(float a,float b,float c){return Math.clamp(a,b,c);}
