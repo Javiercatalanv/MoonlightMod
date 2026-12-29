@@ -1,6 +1,6 @@
 # Integración de la entrega artística v4.3
 
-Rama `feat/aelyra-fase2`, versión 1.0.0-beta.15-aelyra.9. Parte de `feat/aelyra-fase1` (`00b6b60`). Los ataques están en `hito3.md` y las reglas en `contrato.md`.
+Rama `feat/aelyra-fase2`, versión 1.0.0-beta.15-aelyra.10. Parte de `feat/aelyra-fase1` (`00b6b60`). Los ataques están en `hito3.md` y las reglas en `contrato.md`.
 
 ## 1. Qué se integró
 
@@ -21,6 +21,12 @@ Rama `feat/aelyra-fase2`, versión 1.0.0-beta.15-aelyra.9. Parte de `feat/aelyra
 - **El atlas del arco** es el de `Arco-Tension.png`. Es idéntico al del arco, con los píxeles de la flecha montada agregados.
 - **La fase III** solo aporta su cuerpo y su transformación. Sigue con el tajo y la lluvia.
 - **Los meteoritos** reutilizan la malla de los cometas del mod, con las texturas llevadas a los colores del estudio (`fuego.py`). No tocan ningún bloque.
+
+### Los serafines, según lo que aprobó Javier
+
+- **El límite del 62,5 % se nota.** Al llegar, un escudo de placas doradas se cierra alrededor de Aelyra, la barra de vida pasa a dorado y un mensaje lo explica. Cada golpe que para lo enciende entero, suelta una onda y suena distinto. Dura los 2 segundos del aviso y se abre cuando llegan los serafines.
+- **En esos 2 segundos nada la hiere.** Antes la vida quedaba detenida sin mostrar por qué. Pegarle cuenta igual como participar en la pelea.
+- **Al pasar a la fase III, los serafines se deshacen.** Cada pieza de su cuerpo que desaparece sale como un cristal que viaja hasta el pecho de Aelyra mientras ella se transforma. Dura 44 ticks, 2,2 segundos, y termina con una onda. En ese rato no disparan ni reciben golpes, y ella no queda vulnerable.
 
 ## 3. Lo que se pidió comprobar
 
@@ -99,6 +105,10 @@ Todo pasa por `Voces.java`: **una línea por sonido**. Hoy son sonidos de Minecr
 | `METEORITO_CAE` | `aelyra_meteorito_golpe` | Cada impacto, cinco juntos |
 | `SERAFINES_AVISA` | `aelyra_serafines` | Empieza a llamarlos |
 | `SERAFINES_LLEGAN` | `aelyra_serafines_llegan` | Aparecen, 2 segundos después |
+| `AMPARO_EMPIEZA` | `aelyra_amparo` | **Nuevo.** Llegó al 62,5 % en la fase II y se cierra el escudo. Suena junto con `SERAFINES_AVISA` |
+| `AMPARO_PARA` | `aelyra_amparo_golpe` | **Nuevo.** El escudo para un golpe. Se repite hasta 4 veces por segundo: corto |
+| `SERAFINES_VUELVEN` | `serafines_vuelven` | **Nuevo.** Pasa a la fase III con serafines vivos y empiezan a deshacerse |
+| `ENERGIA_LLEGA` | `aelyra_energia` | **Nuevo.** Le llega lo último de su luz, 2,2 segundos después |
 | `SERAFIN_CARGA` | `serafin_carga` | El núcleo se carga por 1,5 segundos |
 | `SERAFIN_DISPARA` | `serafin_rayo` | El rayo |
 | `SERAFIN_CAE` | `serafin_cae` | Muere uno |
@@ -109,7 +119,7 @@ Todo pasa por `Voces.java`: **una línea por sonido**. Hoy son sonidos de Minecr
 | `REFLEJO_PEGA` | `reflejo_golpe` | Pega |
 | `REFLEJO_DESHACE` | `reflejo_deshace` | Se vuelve agua |
 
-Son 24. Si los 28 traen otros nombres no importa: se conectan por el momento. OGG mono a 44,1 kHz, con su origen anotado.
+Son 28, cuatro de ellos nuevos en esta versión. Si los 28 traen otros nombres no importa: se conectan por el momento. OGG mono a 44,1 kHz, con su origen anotado.
 
 ## 7. Problemas pendientes
 
@@ -119,7 +129,6 @@ Son 24. Si los 28 traen otros nombres no importa: se conectan por el momento. OG
 - **Cuatro personas muy juntas contra cinco serafines** a veces reciben un rayo que no se podía prever: 1 de cada 500 en la simulación. Separarse lo evita.
 - **La danza cruza hasta 14 bloques.** Si alguien está más lejos, el corte no lo alcanza. Contra un pilar o el borde se detiene antes.
 - **Un serafín puede quedar detrás de un pilar.** Ahí su rayo se corta en la piedra y no pega.
-- **Al pasar a la fase III** se van los serafines que queden y ella no queda vulnerable. Es la decisión 23 del contrato.
 
 ## 8. Lo que falta de ChatGPT
 
@@ -128,7 +137,7 @@ Son 24. Si los 28 traen otros nombres no importa: se conectan por el momento. OG
 | Los sonidos y la voz | La tabla de la sección 6 |
 | Revisar cuatro clips hechos aquí | `LLUVIA_LUNAR` y `GRAVEDAD` en `Aelyra-I.bbmodel`, `ATURDIDA` en `Aelyra-II.bbmodel` y `LLUVIA_LUNAR` en `Aelyra-III.bbmodel`. Se pueden rehacer con la misma duración |
 | Caída de cuatro y de seis alas | Usan la de la fase I, y las alas nuevas no caen |
-| Animación del serafín al cargar, disparar y morir | Solo trae `REPOSO`. Hoy se carga con luz y al morir se achica |
+| Animación del serafín al cargar, disparar, morir y volver a ella | Solo trae `REPOSO`. Hoy se carga con luz, al morir se achica y al volver se deshace pieza por pieza |
 | La luna del pecho del reflejo | De frente y de lejos **parece una sonrisa.** Girarla o cambiarla |
 | Reflejo de espaldas y de costado mientras corre | Revisar cómo se ve sobre skins claras y oscuras |
 | Ataques de la fase III | Cuando se propongan. Las energías de las manos ya están en el modelo |

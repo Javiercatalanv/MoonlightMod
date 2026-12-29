@@ -384,8 +384,8 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 19 | Ataques, tiempos, vida de 2.000 + 1.000, serafines y turnos | **Aprobados** para las pruebas iniciales |
 | 20 | `REFLEJO_LUNAR`: que exista y sus reglas | **Aprobado** |
 | 21 | Los tiempos del reflejo, y que se deshaga al llegar los serafines | **Hecho** como estaba propuesto; Javier pidió integrarlo así |
-| 22 | En la fase II la vida se detiene en el 62,5 % hasta que llama a los serafines | **Hecho.** Sin eso, un grupo fuerte se los saltaba |
-| 23 | Al pasar a la fase III se van los serafines y reflejos que queden, sin los 3 segundos vulnerable | **Hecho.** Falta que Javier lo confirme |
+| 22 | En la fase II la vida se detiene en el 62,5 % hasta que llama a los serafines | **Aprobado por Javier.** Con escudo dorado, barra dorada, mensaje y sonido propio; en esos 40 ticks nada la hiere |
+| 23 | Al pasar a la fase III se van los serafines y reflejos que queden, sin los 3 segundos vulnerable | **Aprobado por Javier.** Los serafines se deshacen en 44 ticks y su luz vuelve a ella mientras se transforma |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
