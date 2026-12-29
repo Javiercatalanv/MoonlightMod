@@ -869,6 +869,56 @@ public final class Vistas {
         return null;
     }
 
+    /** Se para a esa distancia de Aelyra, por ese lado, y la mira. */
+    private void anteAelyra(double grados, double lejos, double alto, int espera) {
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea == null) return;
+            var ella = pelea.jefa().position();
+            double a = Math.toRadians(grados);
+            var aqui = ella.add(-Math.sin(a) * lejos, alto, Math.cos(a) * lejos);
+            var hacia = ella.add(0, 2.4, 0).subtract(aqui.add(0, 1.62, 0));
+            jugador.getAbilities().flying = alto > 0;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, (float) grados + 180, (float) -Math.toDegrees(Math.atan2(hacia.y, Math.hypot(hacia.x, hacia.z))));
+        }, espera);
+    }
+
+    private void ataca(moonlight.cielo.logica.celestial.Accion accion) {
+        servidor((mundo, jugador) -> {
+            var pelea = moonlight.cielo.celestial.Encuentro.actual();
+            if (pelea != null) pelea.atacar(accion);
+        }, 0);
+    }
+
+    private void fotoAtaque(moonlight.cielo.logica.celestial.Accion accion, int desde, String nombre) {
+        cliente(() -> System.out.println("ATAQUE " + nombre + " desde " + (aelyra() == null ? "?" : aelyra().tiempo(0))), 0);
+        fotoCuando(() -> aelyra() != null && aelyra().accion() == accion && aelyra().tiempo(0) >= desde, nombre);
+    }
+
+    /** El cuerpo de cerca, y el tajo desde cuatro rumbos: el arma y el aviso tienen que ir hacia el mismo lado. */
+    private void cuerpo(String cual) {
+        for (var lado : new String[] {"frente", "lado", "atras"}) {
+            anteAelyra(lado.equals("frente") ? 0 : lado.equals("lado") ? 90 : 180, 7.5, 1, 1);
+            // Gira para mirar a la persona: quieta, con su propio rumbo.
+            servidor((mundo, jugador) -> {
+                var pelea = moonlight.cielo.celestial.Encuentro.actual();
+                if (pelea == null) return;
+                pelea.jefa().setNoAi(true);
+                pelea.jefa().setYRot(0);
+                pelea.jefa().yBodyRot = pelea.jefa().yHeadRot = 0;
+            }, 12);
+            foto(cual + "_cuerpo_" + lado);
+        }
+        servidor((mundo, jugador) -> { if (moonlight.cielo.celestial.Encuentro.actual() != null) moonlight.cielo.celestial.Encuentro.actual().jefa().setNoAi(false); }, 2);
+        for (int rumbo = 0; rumbo < 360; rumbo += 90) {
+            anteAelyra(rumbo, 9, 2.5, 8);
+            ataca(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
+            fotoTajo(26, cual + "_tajo_rumbo_" + rumbo);
+            servidor((mundo, jugador) -> {}, 40);
+        }
+    }
+
     private void fotoTajo(int desde, String nombre) {
         // Dice en qué tick iba: la foto es del último cuadro dibujado, que puede ser algo anterior.
         cliente(() -> System.out.println("TAJO " + nombre + " desde " + (aelyra() == null ? "?" : aelyra().tiempo(0))), 0);
@@ -1109,7 +1159,11 @@ public final class Vistas {
         mirarSantuario(0, 0, 14, 180, 0);
         servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 12);
         foto("112_invocacion");
-        servidor((mundo, jugador) -> {}, 70);
+        servidor((mundo, jugador) -> {}, 14);
+        foto("112b_invocacion_26");
+        servidor((mundo, jugador) -> {}, 50);
+        cuerpo("112");
+        mirarSantuario(0, 0, 14, 180, 0);
         servidor((mundo, jugador) -> {
             var pelea = moonlight.cielo.celestial.Encuentro.actual();
             if (pelea != null) pelea.atacar(moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE);
@@ -1149,6 +1203,7 @@ public final class Vistas {
         mirar(0, 0, -18, 0, 0);
         servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2), "moonlight aelyra aqui"), 25);
         foto("90_aelyra");
+        cuerpo("90");
         for (int vez = 0; vez < 2; vez++) {
             String como = vez == 0 ? "91_frente_" : "92_arriba_";
             if (vez == 1) {
