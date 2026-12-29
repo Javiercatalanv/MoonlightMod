@@ -196,6 +196,7 @@ public final class Aelyra extends Monster {
         // Al volver a la segunda, los serafines pueden venir de nuevo.
         compania.reiniciar();
         empezar(Accion.CAMBIO_FASE, cual);
+        descanso = DESCANSO;
         super.setHealth(cual == 0 ? VIDA_INTERNA : VIDA_INTERNA * PISOS[cual - 1]);
     }
 
