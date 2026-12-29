@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.mar.Mar;
@@ -30,15 +31,21 @@ public final class ComandosCelestiales {
                 if (donde == null || Encuentro.empezar(jugador.serverLevel(), donde) == null) return falla(contexto, "aelyra_no_cabe");
                 return 1;
             }))
-            .then(Commands.literal("ataque")
-                .then(Commands.literal("tajo").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.TAJO_CRECIENTE))))
-                .then(Commands.literal("lluvia").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.LLUVIA_LUNAR))))
-                .then(Commands.literal("gravedad").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.GRAVEDAD)))))
+            .then(ataques())
             .then(Commands.literal("fase").then(Commands.argument("cual", IntegerArgumentType.integer(1, 4)).executes(contexto ->
                 con(contexto, pelea -> pelea.fase(IntegerArgumentType.getInteger(contexto, "cual") - 1)))))
             .then(Commands.literal("vida").then(Commands.argument("puntos", FloatArgumentType.floatArg(1, 100_000)).executes(contexto ->
                 con(contexto, pelea -> pelea.vida(FloatArgumentType.getFloat(contexto, "puntos"))))))
             .then(Commands.literal("fin").executes(contexto -> con(contexto, Encuentro::terminar)));
+    }
+
+    /** Uno por ataque. Los de la fase II sirven en cualquiera, pero solo tienen su animación en la suya. */
+    private static LiteralArgumentBuilder<CommandSourceStack> ataques() {
+        var rama = Commands.literal("ataque");
+        Map.of("tajo", Accion.TAJO_CRECIENTE, "lluvia", Accion.LLUVIA_LUNAR, "gravedad", Accion.GRAVEDAD, "plumas", Accion.PLUMAS, "danza", Accion.DANZA,
+            "meteoritos", Accion.METEORITOS, "serafines", Accion.SERAFINES, "reflejo", Accion.REFLEJO_LUNAR).forEach((nombre, accion) ->
+            rama.then(Commands.literal(nombre).executes(contexto -> con(contexto, pelea -> pelea.atacar(accion)))));
+        return rama;
     }
 
     private static int probar(CommandContext<CommandSourceStack> contexto, Collection<ServerPlayer> personas) {

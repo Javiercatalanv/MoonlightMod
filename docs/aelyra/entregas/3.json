@@ -1,0 +1,77 @@
+{
+  "base": "eb0d9a7abc20fcd723297a10c2e86fd93d4038b0",
+  "texturas": {
+    "entity/aelyra_fx_lluvia": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_gravedad": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_pluma": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_danza": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_meteorito": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_serafines": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_espejo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_salpicadura": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_impacto": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_ascenso": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    }
+  },
+  "sonidos": {},
+  "textos": {}
+}

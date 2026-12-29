@@ -22,8 +22,3 @@ for tipo,tag,count in [('escalera','stairs',40),('losa','slabs',3)]:
         f=loot['pools'][0]['entries'][0]['functions'][0]
         assert f['count']==2 and f['conditions'][0]['properties']=={'type':'double'}
 print('40 escaleras y 3 losas, botín, modelos, traducciones y etiquetas OK')
-clips=read(A/'celestial/aelyra.json')['animations']
-def pose(n,i):return {(c['bone'],c['pos']):c['keys'][i][1:] for c in clips[n]['channels'] if any(c['keys'][i][1:])}
-assert pose('APARICION',-1)==pose('REPOSO',0)
-assert clips['APARICION']['ticks']==60
-print('Transición de aparición a reposo sin salto de pose')

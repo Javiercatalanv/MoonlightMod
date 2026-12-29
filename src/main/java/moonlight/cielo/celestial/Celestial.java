@@ -44,6 +44,14 @@ public final class Celestial {
         () -> EntityType.Builder.of(Aelyra::new, MobCategory.MONSTER).sized(1.2F, 4.5F).eyeHeight(4F).fireImmune().noSave().noSummon()
             .clientTrackingRange(12).build("aelyra"));
 
+    /** Como ella, no se guardan ni se pueden poner a mano: solo existen dentro de una pelea. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SerafinLunar>> SERAFIN = TIPOS.register("serafin_lunar",
+        () -> EntityType.Builder.of(SerafinLunar::new, MobCategory.MONSTER).sized(1.4F, 1.9F).eyeHeight(1.1F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(10).updateInterval(1).build("serafin_lunar"));
+    public static final DeferredHolder<EntityType<?>, EntityType<ReflejoLunar>> REFLEJO = TIPOS.register("reflejo_lunar",
+        () -> EntityType.Builder.of(ReflejoLunar::new, MobCategory.MONSTER).sized(0.6F, 1.8F).eyeHeight(1.62F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(10).updateInterval(2).build("reflejo_lunar"));
+
     /** No pasa a la vida siguiente: quien muere en la pelea ya salió de ella. */
     static final Supplier<AttachmentType<Regreso>> REGRESO = Registro.ADJUNTOS.register("regreso_celestial",
         () -> AttachmentType.builder(() -> Regreso.NINGUNO).serialize(Regreso.CODEC).build());
@@ -76,7 +84,11 @@ public final class Celestial {
         TIPOS.register(bus);
         ESTRUCTURAS.register(bus);
         PIEZAS.register(bus);
-        bus.addListener((EntityAttributeCreationEvent evento) -> evento.put(AELYRA.get(), Aelyra.atributos().build()));
+        bus.addListener((EntityAttributeCreationEvent evento) -> {
+            evento.put(AELYRA.get(), Aelyra.atributos().build());
+            evento.put(SERAFIN.get(), SerafinLunar.atributos().build());
+            evento.put(REFLEJO.get(), ReflejoLunar.atributos().build());
+        });
         NeoForge.EVENT_BUS.register(Encuentro.class);
         NeoForge.EVENT_BUS.register(Acceso.class);
         NeoForge.EVENT_BUS.register(Proteccion.class);

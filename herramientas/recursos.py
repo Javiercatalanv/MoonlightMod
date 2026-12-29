@@ -468,6 +468,8 @@ T = {
     "mensaje.moonlight_cielo.rey_fase2": ("El Moon King pelea sin guardarse nada", "The Moon King holds nothing back"),
     "mensaje.moonlight_cielo.rey_vencido": ("El Moon King cayó. Su alma quedó atrás.", "The Moon King has fallen. His soul remains."),
     "entity.moonlight_cielo.aelyra": ("Aelyra", "Aelyra"),
+    "entity.moonlight_cielo.serafin_lunar": ("Serafín Lunar", "Lunar Seraph"),
+    "entity.moonlight_cielo.reflejo_lunar": ("Reflejo Lunar", "Lunar Reflection"),
     "block.moonlight_cielo.altar_celestial": ("Altar Celestial", "Celestial Altar"),
     "item.moonlight_cielo.corona_dormida": ("Corona Dormida", "Dormant Crown"),
     "item.moonlight_cielo.corona_eclipse_eterno": ("Corona del Eclipse Eterno", "Crown of the Eternal Eclipse"),

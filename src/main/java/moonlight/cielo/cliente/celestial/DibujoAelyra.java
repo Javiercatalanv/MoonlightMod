@@ -11,18 +11,29 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
-    private static final ResourceLocation TEXTURA = MoonLightCielo.id("textures/entity/aelyra.png");
-    private static final RenderType BRILLO = RenderType.eyes(MoonLightCielo.id("textures/entity/aelyra_brillo.png"));
+    /** Un atlas por cuerpo. El del arco trae además la flecha montada. */
+    private static final ResourceLocation[] PIEL = {entidad("aelyra_arco_v43"), entidad("aelyra_dagas_v43"), entidad("aelyra_iii")};
+    private static final RenderType[] BRILLO = {RenderType.eyes(entidad("aelyra_arco_v43_brillo")), RenderType.eyes(entidad("aelyra_dagas_v43_brillo")), RenderType.eyes(entidad("aelyra_iii_brillo"))};
+    /** Con menos luz que esta, de noche algunos shaders la dejan casi negra. */
+    private static final int LUZ_MINIMA = 9;
+
+    private final EfectosAelyra efectos;
 
     private DibujoAelyra(EntityRendererProvider.Context contexto) {
         super(contexto, new ModeloAelyra(contexto.getResourceManager()), 0.9F);
+        efectos = new EfectosAelyra(contexto.getResourceManager());
         addLayer(new EyesLayer<Aelyra, ModeloAelyra>(this) {
-            @Override public RenderType renderType() { return BRILLO; }
+            @Override
+            public RenderType renderType() {
+                return BRILLO[getParentModel().cuerpo()];
+            }
 
             @Override
             public void render(PoseStack pose, MultiBufferSource pinceles, int luz, Aelyra quien,
@@ -32,33 +43,66 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
         });
     }
 
-    public static void registrar(IEventBus bus) {
-        bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> evento.registerBlockEntityRenderer(Celestial.VELA.get(), contexto -> new DibujoRitual()));
-        bus.addListener((EntityRenderersEvent.RegisterRenderers evento) ->
-            evento.registerEntityRenderer(Celestial.AELYRA.get(), DibujoAelyra::new));
+    static ResourceLocation entidad(String cual) {
+        return MoonLightCielo.id("textures/entity/" + cual + ".png");
     }
 
-    @Override public ResourceLocation getTextureLocation(Aelyra quien) { return TEXTURA; }
-    @Override protected float getFlipDegrees(Aelyra quien) { return 0; }
+    public static void registrar(IEventBus bus) {
+        bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> {
+            evento.registerBlockEntityRenderer(Celestial.VELA.get(), contexto -> new DibujoRitual());
+            evento.registerEntityRenderer(Celestial.AELYRA.get(), DibujoAelyra::new);
+            evento.registerEntityRenderer(Celestial.SERAFIN.get(), DibujoSerafin::new);
+            evento.registerEntityRenderer(Celestial.REFLEJO.get(), DibujoReflejo::new);
+        });
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(Aelyra quien) {
+        return PIEL[getModel().cuerpo()];
+    }
+
+    @Override
+    protected float getFlipDegrees(Aelyra quien) {
+        return 0;
+    }
+
+    @Override
+    protected int getBlockLightLevel(Aelyra quien, BlockPos donde) {
+        return Math.max(LUZ_MINIMA, super.getBlockLightLevel(quien, donde));
+    }
+
+    /** Durante un ataque mira hacia donde lo anunció. En la danza cambia de rumbo en cada corte. */
+    private static float rumbo(Aelyra quien, float giro) {
+        return quien.accion().ataca() && quien.accion() != Accion.DANZA ? quien.estado().rumbo() : giro;
+    }
 
     @Override
     protected void setupRotations(Aelyra quien, PoseStack pose, float edad, float giro, float parcial, float escala) {
-        float rumbo = quien.accion().ejecuta > 0 ? quien.estado().rumbo() : giro;
-        super.setupRotations(quien, pose, edad, rumbo, parcial, escala);
+        super.setupRotations(quien, pose, edad, rumbo(quien, giro), parcial, escala);
     }
 
     @Override
     public boolean shouldRender(Aelyra quien, Frustum vista, double x, double y, double z) {
-        return quien.accion() == Accion.TAJO_CRECIENTE || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z)
-            || (quien.shouldRender(x, y, z) && vista.isVisible(quien.getBoundingBox().inflate(4, 1.5, 4)));
+        // El aviso se tiene que ver aunque ella quede fuera de la pantalla.
+        return quien.accion() == Accion.TAJO_CRECIENTE || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z);
+    }
+
+    @Override
+    public Vec3 getRenderOffset(Aelyra quien, float parcial) {
+        return EfectosAelyra.lugar(quien, quien.level().getGameTime() + parcial, parcial).subtract(quien.getPosition(parcial));
     }
 
     @Override
     public void render(Aelyra quien, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
-        getModel().parcial(parcial);
+        double ahora = quien.level().getGameTime() + parcial;
+        var aqui = EfectosAelyra.lugar(quien, ahora, parcial);
+        efectos.seguir(quien, getModel(), rumbo(quien, net.minecraft.util.Mth.rotLerp(parcial, quien.yBodyRotO, quien.yBodyRot)), parcial);
+        getModel().preparar(quien, parcial);
         super.render(quien, giro, parcial, pose, pinceles, luz);
         DestellosAelyra.dibujar(quien, parcial, pose, pinceles);
+        if (!quien.isAlive()) return;
         AvisosCelestiales.dibujar(quien, parcial, pose, pinceles);
-        ZonasPiso.dibujar(quien, parcial, pose, pinceles);
+        ZonasPiso.dibujar(quien, quien.zonas(), aqui, ahora, pose, pinceles);
+        efectos.dibujar(quien, aqui, parcial, pose, pinceles);
     }
 }

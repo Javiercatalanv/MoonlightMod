@@ -8,9 +8,13 @@ import java.util.Set;
 import java.util.UUID;
 import moonlight.cielo.Sonidos;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Eleccion;
 import moonlight.cielo.logica.celestial.Gravedad;
 import moonlight.cielo.logica.celestial.Lluvia;
+import moonlight.cielo.logica.celestial.Meteoritos;
+import moonlight.cielo.logica.celestial.Plumas;
+import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,7 +32,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -48,12 +55,15 @@ public final class Aelyra extends Monster {
     private static final float DANO_TAJO = 12;
 
     Encuentro encuentro;
+    Compania compania;
     private float vida = 2000;
     private int descanso = 50;
     private boolean sinPiso;
     private ServerPlayer presa;
     private Accion anterior;
-    private int oleada, zonaNueva;
+    /** Por cuál oleada, abanico o corte va, según el ataque. */
+    private int paso;
+    private int zonaNueva;
     private final Set<UUID> golpeados = new HashSet<>();
     /** A quién ya le pegó cada zona: una sola vez por persona. */
     private final Set<Tocada> tocadas = new HashSet<>();
@@ -130,15 +140,24 @@ public final class Aelyra extends Monster {
         descanso = DESCANSO;
         anterior = accion;
         empezar(accion, fase());
+        paso = 0;
         switch (accion) {
             case TAJO_CRECIENTE -> playSound(Sonidos.AELYRA_AVISO.get(), 3, 1F);
-            case LLUVIA_LUNAR -> {
-                oleada = 0;
-                lluvia(0);
-            }
+            case LLUVIA_LUNAR -> lluvia(0);
             case GRAVEDAD -> {
                 nacen(List.of(Gravedad.estallido(zonaNueva, estado().inicio(), getX(), getY(), getZ())));
                 Escena.gravedadAvisa(this);
+            }
+            case PLUMAS -> plumas(0);
+            case DANZA -> danza(0);
+            case METEORITOS -> {
+                nacen(Meteoritos.caen(zonaNueva, estado().inicio(), lugares(), encuentro.centro.x, encuentro.centro.z, encuentro.correa() + Tajo.HASTA - Meteoritos.RADIO, new Random(estado().semilla())));
+                Escena.meteoritosAvisa(this);
+            }
+            case REFLEJO_LUNAR -> compania.reflejos(encuentro.porTurno(position()));
+            case SERAFINES -> {
+                compania.anunciarSerafines();
+                Escena.serafinesAvisa(this);
             }
             default -> {}
         }
@@ -166,6 +185,9 @@ public final class Aelyra extends Monster {
     /** Para probar: pasa a esa fase, de 0 a 3, con la vida con que empieza. */
     void fase(int cual) {
         borrarZonas();
+        compania.limpiar();
+        // Al volver a la segunda, los serafines pueden venir de nuevo.
+        compania = new Compania(encuentro, this);
         empezar(Accion.CAMBIO_FASE, cual);
         super.setHealth(cual == 0 ? VIDA_INTERNA : VIDA_INTERNA * PISOS[cual - 1]);
     }
@@ -183,20 +205,39 @@ public final class Aelyra extends Monster {
             discard();
             return;
         }
-        if (fase() < 3 && getHealth() <= piso() + 0.01F) {
+        compania.avanzar();
+        if (fase() < 3 && getHealth() <= VIDA_INTERNA * PISOS[fase()] + 0.01F) {
             getNavigation().stop();
             // Lo que estaba por caer ya no cae.
             borrarZonas();
+            compania.despedir();
             empezar(Accion.CAMBIO_FASE, fase() + 1);
             descanso = DESCANSO;
             playSound(Sonidos.AELYRA_FASE.get(), 4, 1F);
             encuentro.avisar("aelyra_fase" + fase());
+        } else if (faltanSerafines() && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.01F) {
+            atacar(Accion.SERAFINES);
+        } else if (compania.acabanDeVencerlos()) {
+            getNavigation().stop();
+            borrarZonas();
+            empezar(Accion.ATURDIDA, fase());
+            descanso = DESCANSO;
+            Escena.aturdida(this);
         }
         int t = (int) (level().getGameTime() - estado().inicio());
         switch (accion()) {
             case TAJO_CRECIENTE -> tajo(t);
             case LLUVIA_LUNAR -> lluvia(t);
             case GRAVEDAD -> gravedad(t);
+            case PLUMAS -> plumas(t);
+            case DANZA -> danza(t);
+            case SERAFINES -> {
+                quieta();
+                if (t == Accion.SERAFINES.aviso) {
+                    compania.serafines();
+                    Escena.serafinesLlegan(this);
+                }
+            }
             case REPOSO -> rondar();
             default -> quieta();
         }
@@ -231,7 +272,8 @@ public final class Aelyra extends Monster {
         else getNavigation().stop();
         if (--descanso > 0) return;
         var cercana = encuentro.masCerca(position());
-        var puede = Eleccion.posibles(fase(), lejos, Math.abs(presa.getY() - getY()) <= Tajo.ALTO, Math.hypot(cercana.getX() - getX(), cercana.getZ() - getZ()));
+        var puede = Eleccion.posibles(fase(), lejos, Math.abs(presa.getY() - getY()) <= Tajo.ALTO, Math.hypot(cercana.getX() - getX(), cercana.getZ() - getZ()),
+            compania.haySerafines() || compania.hayReflejos(), compania.puedeReflejar());
         var sigue = Eleccion.elegir(puede, anterior, random.nextDouble(), -descanso);
         if (sigue != null) atacar(sigue);
     }
@@ -258,10 +300,9 @@ public final class Aelyra extends Monster {
         for (var zona : zonas) {
             if (!zona.pegando(ahora)) continue;
             if (ahora == zona.nace() + zona.aviso()) Escena.golpeZona(this, zona);
-            float dano = zona.accion() == Accion.GRAVEDAD ? Gravedad.DANO : Lluvia.DANO;
             for (var persona : encuentro.presentes()) {
                 if (zona.golpea(ahora, persona.getX(), persona.getY(), persona.getZ()) && tocadas.add(new Tocada(zona.numero(), persona.getUUID()))) {
-                    persona.hurt(damageSources().mobAttack(this), dano);
+                    persona.hurt(damageSources().mobAttack(this), zona.dano());
                 }
             }
         }
@@ -271,15 +312,81 @@ public final class Aelyra extends Monster {
 
     private void lluvia(int t) {
         quieta();
-        while (oleada < Lluvia.OLEADAS && t >= Lluvia.sale(oleada)) {
+        while (paso < Lluvia.OLEADAS && t >= Lluvia.sale(paso)) {
             // Las de la oleada anterior que ya terminaron se van antes de que nazcan otras.
             long ahora = level().getGameTime();
             if (zonas().stream().anyMatch(zona -> zona.termino(ahora))) entityData.set(ZONAS, new ZonasCelestiales(zonas().stream().filter(zona -> !zona.termino(ahora)).toList()));
-            var personas = encuentro.porTurno(position()).stream().map(p -> new double[] {p.getX(), suelo(p), p.getZ()}).toList();
-            nacen(Lluvia.oleada(zonaNueva, estado().inicio() + Lluvia.sale(oleada), personas, encuentro.centro.x, encuentro.centro.z,
-                encuentro.correa() + Tajo.HASTA - Lluvia.RADIO, new Random(estado().semilla() + 31L * oleada)));
-            Escena.lluviaSuelta(this, oleada++);
+            nacen(Lluvia.oleada(zonaNueva, estado().inicio() + Lluvia.sale(paso), lugares(), encuentro.centro.x, encuentro.centro.z,
+                encuentro.correa() + Tajo.HASTA - Lluvia.RADIO, new Random(estado().semilla() + 31L * paso)));
+            Escena.lluviaSuelta(this, paso++);
         }
+    }
+
+    /** Dónde está cada persona, {x, y del piso, z}, primero las que llevan más tiempo sin ser el blanco. */
+    private List<double[]> lugares() {
+        return encuentro.porTurno(position()).stream().map(p -> new double[] {p.getX(), suelo(p), p.getZ()}).toList();
+    }
+
+    private void plumas(int t) {
+        quieta();
+        while (paso < Plumas.ABANICOS && t >= Plumas.sale(paso)) {
+            nacen(List.of(Plumas.abanico(zonaNueva, estado().inicio() + Plumas.sale(paso), paso, getX(), getY(), getZ(), estado().rumbo())));
+            Escena.plumasAvisa(this, paso++);
+        }
+    }
+
+    /** Cada corte sale de donde terminó el anterior, hacia otra persona. */
+    private void danza(int t) {
+        getNavigation().stop();
+        setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
+        long ahora = level().getGameTime();
+        Zona corte = null;
+        for (var zona : zonas()) if (zona.accion() == Accion.DANZA && zona.forma() == Zona.Forma.PASILLO) corte = zona;
+        if (corte != null) {
+            double a = Math.toRadians(corte.rumbo()), va = Danza.avance(corte, ahora) * corte.largo();
+            if (va > 0) {
+                double x = corte.x() - Math.sin(a) * va, z = corte.z() + Math.cos(a) * va;
+                if (Math.hypot(x - getX(), z - getZ()) > 0.001) setPos(x, pisoEn(x, z), z);
+            }
+        }
+        while (paso <= Danza.CORTES && t >= Danza.sale(paso)) {
+            long nace = estado().inicio() + Danza.sale(paso);
+            if (paso == Danza.CORTES) nacen(List.of(Danza.giro(zonaNueva, nace, getX(), getY(), getZ())));
+            else {
+                var hacia = paso == 0 && sirve(presa) ? presa : encuentro.turno(position());
+                if (hacia == null) hacia = presa;
+                double rumbo = hacia == null ? getYRot() : Tajo.rumbo(hacia.getX() - getX(), hacia.getZ() - getZ());
+                double largo = cabe(rumbo, Danza.largo(hacia == null ? 6 : Math.hypot(hacia.getX() - getX(), hacia.getZ() - getZ())));
+                if (hacia != null) encuentro.tocado(hacia);
+                setYRot((float) rumbo);
+                nacen(List.of(Danza.corte(zonaNueva, nace, getX(), getY(), getZ(), rumbo, largo)));
+            }
+            Escena.danzaAvisa(this, paso++);
+        }
+        yBodyRot = yHeadRot = getYRot();
+    }
+
+    /** Hasta dónde puede cruzar sin chocar con un pilar ni salirse de la zona de pelea. */
+    private double cabe(double rumbo, double quiere) {
+        double a = Math.toRadians(rumbo), borde = encuentro.correa() + Tajo.HASTA / 2;
+        var hacia = new Vec3(-Math.sin(a), 0, Math.cos(a));
+        var lado = new Vec3(hacia.z, 0, -hacia.x).scale(0.6);
+        for (int k = -1; k <= 1; k++) {
+            var de = position().add(0, 1.3, 0).add(lado.scale(k));
+            var toca = level().clip(new ClipContext(de, de.add(hacia.scale(quiere + 1)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (toca.getType() != HitResult.Type.MISS) quiere = Math.min(quiere, toca.getLocation().distanceTo(de) - 1);
+        }
+        while (quiere > 1 && position().add(hacia.scale(quiere)).subtract(encuentro.centro).multiply(1, 0, 1).length() > borde) quiere -= 0.5;
+        return Math.max(1, quiere);
+    }
+
+    private double pisoEn(double x, double z) {
+        var toca = level().clip(new ClipContext(new Vec3(x, getY() + 1.2, z), new Vec3(x, getY() - 3, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return toca.getType() == HitResult.Type.MISS || toca.isInside() ? getY() : toca.getLocation().y;
+    }
+
+    private boolean faltanSerafines() {
+        return fase() == 1 && !compania.serafinesLlamados();
     }
 
     private void gravedad(int t) {
@@ -291,9 +398,9 @@ public final class Aelyra extends Monster {
     /** El piso bajo esa persona: si va saltando o volando, la zona no queda en el aire. */
     private double suelo(ServerPlayer quien) {
         if (quien.onGround()) return quien.getY();
-        var toca = level().clip(new net.minecraft.world.level.ClipContext(quien.position().add(0, 0.1, 0), quien.position().subtract(0, 16, 0),
-            net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, quien));
-        return toca.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? getY() : toca.getLocation().y;
+        var toca = level().clip(new ClipContext(quien.position().add(0, 0.1, 0), quien.position().subtract(0, 16, 0),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, quien));
+        return toca.getType() == HitResult.Type.MISS ? getY() : toca.getLocation().y;
     }
 
     private void tajo(int t) {
@@ -311,7 +418,8 @@ public final class Aelyra extends Monster {
     // ------------------------------------------------------------- lo que recibe
 
     private float piso() {
-        return VIDA_INTERNA * PISOS[fase()];
+        // Mientras no llamó a los serafines no baja de la mitad de la fase II: un grupo fuerte no se los puede saltar.
+        return VIDA_INTERNA * (faltanSerafines() ? Serafines.LLAMA : PISOS[fase()]);
     }
 
     /** Ningún golpe se salta una fase. */
@@ -327,8 +435,8 @@ public final class Aelyra extends Monster {
             sinPiso = true;
             return super.hurt(origen, cuanto);
         }
-        if (accion() == Accion.CAMBIO_FASE || accion() == Accion.APARICION || origen.is(DamageTypes.IN_WALL) || origen.getEntity() == this) return false;
-        boolean dolio = super.hurt(origen, cuanto * VIDA_INTERNA / vida);
+        if (accion() == Accion.CAMBIO_FASE || accion() == Accion.APARICION || origen.is(DamageTypes.IN_WALL) || Compania.propio(origen.getEntity())) return false;
+        boolean dolio = super.hurt(origen, cuanto * VIDA_INTERNA / vida * (compania != null && compania.haySerafines() ? Serafines.ESCUDO : 1));
         if (dolio && encuentro != null && origen.getEntity() instanceof ServerPlayer jugador) encuentro.participa(jugador);
         return dolio;
     }
@@ -338,9 +446,16 @@ public final class Aelyra extends Monster {
         super.die(origen);
         if (!(level() instanceof ServerLevel mundo) || !dead) return;
         borrarZonas();
+        if (compania != null) compania.despedir();
         empezar(Accion.CAIDA, fase());
         mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 42, 0.6, 1.4, 0.6, 0.08);
         playSound(Sonidos.AELYRA_CAIDA.get(), 4, 1F);
+    }
+
+    /** Con seis alas abiertas mide once bloques: si solo contara su caja, desaparecería con las alas todavía en pantalla. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return new AABB(getX() - 6.25, getY() - 0.5, getZ() - 6.25, getX() + 6.25, getY() + 8.25, getZ() + 6.25);
     }
 
     /** Cae más lento que una criatura cualquiera. */

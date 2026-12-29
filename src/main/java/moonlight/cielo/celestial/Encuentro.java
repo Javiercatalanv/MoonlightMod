@@ -76,6 +76,7 @@ public final class Encuentro {
         jefa.yBodyRot = jefa.yHeadRot = jefa.getYRot();
         jefa.vida(Opciones.AELYRA_VIDA.get() + Opciones.AELYRA_POR_PERSONA.get() * Math.max(0, encuentro.presentes().size() - 1));
         jefa.encuentro = encuentro;
+        jefa.compania = new Compania(encuentro, jefa);
         if (!mundo.addFreshEntity(jefa)) return null;
         mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 2.2, donde.z, 36, 0.6, 1.4, 0.6, 0.08);
         return actual = encuentro;
@@ -258,6 +259,7 @@ public final class Encuentro {
 
     private void limpiar(boolean gano) {
         barra.removeAllPlayers();
+        jefa.compania.limpiar();
         if (!jefa.isRemoved()) jefa.discard();
         actual = null;
         recinto.cerrar(gano);

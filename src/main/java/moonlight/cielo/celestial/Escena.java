@@ -1,6 +1,8 @@
 package moonlight.cielo.celestial;
 
 import moonlight.cielo.Sonidos;
+import moonlight.cielo.logica.celestial.Danza;
+import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -98,36 +100,115 @@ final class Escena {
     }
 
     // ------------------------------------------------------------- los ataques de Aelyra
-    // PROVISORIO: sonidos de Minecraft, distintos en cada ataque, hasta que lleguen los definitivos.
+    // Los sonidos salen de `Voces`. Lo que se ve lo dibuja el cliente: aquí solo van algunas partículas que ayudan.
 
-    private static void suenaElla(Aelyra ella, SoundEvent que, float volumen, float tono) {
-        ella.playSound(que, volumen, tono);
+    private static void voz(net.minecraft.world.entity.Entity quien, Voces cual, float tono) {
+        quien.playSound(cual.que.get(), cual.volumen, cual.tono * tono);
+    }
+
+    private static void voz(ServerLevel mundo, Vec3 donde, Voces cual) {
+        mundo.playSound(null, donde.x, donde.y, donde.z, cual.que.get(), SoundSource.HOSTILE, cual.volumen, cual.tono);
     }
 
     /** Sale una oleada de la lluvia, de 0 a 3. */
     static void lluviaSuelta(Aelyra ella, int oleada) {
-        suenaElla(ella, SoundEvents.CROSSBOW_SHOOT, 3, 0.6F + 0.1F * oleada);
-        if (oleada == 0) suenaElla(ella, SoundEvents.CROSSBOW_LOADING_END.value(), 3, 0.5F);
+        if (oleada == 0) voz(ella, Voces.LLUVIA_TENSA, 1);
+        voz(ella, Voces.LLUVIA_SUELTA, 1 + 0.15F * oleada);
     }
 
     static void gravedadAvisa(Aelyra ella) {
-        suenaElla(ella, SoundEvents.RESPAWN_ANCHOR_CHARGE, 4, 0.5F);
+        voz(ella, Voces.GRAVEDAD_AVISA, 1);
     }
 
     static void gravedadTira(Aelyra ella) {
-        suenaElla(ella, SoundEvents.BEACON_DEACTIVATE, 4, 0.5F);
+        voz(ella, Voces.GRAVEDAD_TIRA, 1);
+    }
+
+    /** Se anuncia un abanico, de 0 a 2. */
+    static void plumasAvisa(Aelyra ella, int cual) {
+        voz(ella, Voces.PLUMAS_AVISA, 1 + 0.12F * cual);
+    }
+
+    /** Se anuncia un corte, de 0 a 2, o el giro, que es el 3. */
+    static void danzaAvisa(Aelyra ella, int cual) {
+        voz(ella, Voces.DANZA_AVISA, cual == Danza.CORTES ? 0.7F : 1 + 0.12F * cual);
+    }
+
+    static void meteoritosAvisa(Aelyra ella) {
+        voz(ella, Voces.METEORITOS_AVISA, 1);
+    }
+
+    static void serafinesAvisa(Aelyra ella) {
+        voz(ella, Voces.SERAFINES_AVISA, 1);
+    }
+
+    static void serafinesLlegan(Aelyra ella) {
+        voz(ella, Voces.SERAFINES_LLEGAN, 1);
+    }
+
+    static void aturdida(Aelyra ella) {
+        voz(ella, Voces.ATURDIDA, 1);
+    }
+
+    static void serafinCarga(SerafinLunar quien) {
+        voz(quien, Voces.SERAFIN_CARGA, 1);
+    }
+
+    static void serafinDispara(SerafinLunar quien) {
+        voz(quien, Voces.SERAFIN_DISPARA, 1);
+    }
+
+    static void serafinCae(SerafinLunar quien) {
+        if (!(quien.level() instanceof ServerLevel mundo)) return;
+        voz(mundo, quien.position(), Voces.SERAFIN_CAE);
+        chispas(mundo, ParticleTypes.END_ROD, quien.position().add(0, 0.9, 0), 24, 0.5, 0.5, 0.06);
+    }
+
+    static void reflejoAvisa(Aelyra ella) {
+        voz(ella, Voces.REFLEJO_AVISA, 1);
+    }
+
+    static void reflejoSurge(ReflejoLunar quien) {
+        voz(quien, Voces.REFLEJO_SURGE, 1);
+        agua(quien, 14);
+    }
+
+    static void reflejoLevanta(ReflejoLunar quien) {
+        voz(quien, Voces.REFLEJO_LEVANTA, 1);
+    }
+
+    static void reflejoPega(ReflejoLunar quien) {
+        voz(quien, Voces.REFLEJO_PEGA, 1);
+    }
+
+    static void reflejoDeshace(ReflejoLunar quien) {
+        voz(quien, Voces.REFLEJO_DESHACE, 1);
+        agua(quien, 20);
+    }
+
+    private static void agua(ReflejoLunar quien, int cuantas) {
+        if (quien.level() instanceof ServerLevel mundo) chispas(mundo, ParticleTypes.SPLASH, quien.position().add(0, 0.7, 0), cuantas, 0.3, 0.5, 0.1);
     }
 
     /** El primer tick en que pega una zona. */
-    static void golpeZona(Aelyra ella, moonlight.cielo.logica.celestial.Zona zona) {
+    static void golpeZona(Aelyra ella, Zona zona) {
         if (!(ella.level() instanceof ServerLevel mundo)) return;
         var donde = new Vec3(zona.x(), zona.y() + 0.2, zona.z());
-        if (zona.accion() == moonlight.cielo.logica.celestial.Accion.GRAVEDAD) {
-            mundo.playSound(null, donde.x, donde.y, donde.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 2, 0.7F);
-            chispas(mundo, ParticleTypes.END_ROD, donde, 40, zona.ancho() * 0.45, 0.3, 0.12);
-        } else {
-            mundo.playSound(null, donde.x, donde.y, donde.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 1.4F, 0.7F);
-            chispas(mundo, LUNA, donde, 6, 0.9, 0.2, 0);
+        switch (zona.accion()) {
+            case GRAVEDAD -> {
+                voz(mundo, donde, Voces.GRAVEDAD_GOLPE);
+                chispas(mundo, ParticleTypes.END_ROD, donde, 40, zona.ancho() * 0.45, 0.3, 0.12);
+            }
+            case PLUMAS -> voz(ella, Voces.PLUMAS_SALE, 1);
+            case DANZA -> voz(ella, zona.forma() == Zona.Forma.CIRCULO ? Voces.DANZA_GIRA : Voces.DANZA_CORTA, 1);
+            case METEORITOS -> {
+                voz(mundo, donde, Voces.METEORITO_CAE);
+                chispas(mundo, ParticleTypes.LAVA, donde, 10, 1.6, 0.2, 0);
+            }
+            default -> {
+                voz(mundo, donde, Voces.LLUVIA_GOLPE);
+                chispas(mundo, LUNA, donde, 6, 0.9, 0.2, 0);
+            }
         }
     }
 

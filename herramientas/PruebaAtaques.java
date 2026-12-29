@@ -4,9 +4,14 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Eleccion;
 import moonlight.cielo.logica.celestial.Gravedad;
 import moonlight.cielo.logica.celestial.Lluvia;
+import moonlight.cielo.logica.celestial.Meteoritos;
+import moonlight.cielo.logica.celestial.Plumas;
+import moonlight.cielo.logica.celestial.Reflejo;
+import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
 
@@ -37,6 +42,53 @@ final class PruebaAtaques {
     };
     private static final Ataque GRAVEDAD = (t, personas, azar) -> t == 0 ? List.of(Gravedad.estallido(0, 0, 0, 0, 0)) : List.of();
 
+    private static final Ataque PLUMAS = (t, personas, azar) -> {
+        for (int n = 0; n < Plumas.ABANICOS; n++) if (Plumas.sale(n) == t) return List.of(Plumas.abanico(n, t, n, 0, 0, 0, Tajo.rumbo(personas.getFirst()[0], personas.getFirst()[2])));
+        return List.of();
+    };
+    private static final Ataque METEORITOS = (t, personas, azar) -> t == 0 ? Meteoritos.caen(500, 0, personas, 0, 0, BORDE, azar) : List.of();
+
+    /** Cada corte sale de donde terminó el anterior, hacia la persona que sigue. */
+    private static Ataque danza() {
+        double[] lugar = {0, 0};
+        return (t, personas, azar) -> {
+            for (int n = 0; n <= Danza.CORTES; n++) {
+                if (Danza.sale(n) != t) continue;
+                if (n == Danza.CORTES) return List.of(Danza.giro(n, t, lugar[0], 0, lugar[1]));
+                var q = personas.get(n % personas.size());
+                double rumbo = Tajo.rumbo(q[0] - lugar[0], q[2] - lugar[1]), largo = Danza.largo(Math.hypot(q[0] - lugar[0], q[2] - lugar[1])), a = Math.toRadians(rumbo);
+                var corte = Danza.corte(n, t, lugar[0], 0, lugar[1], rumbo, largo);
+                lugar[0] -= Math.sin(a) * largo;
+                lugar[1] += Math.cos(a) * largo;
+                return List.of(corte);
+            }
+            return List.of();
+        };
+    }
+
+    private static Ataque serafines(int personasQueSon) {
+        int cuantos = Serafines.cuantos(personasQueSon);
+        return (t, personas, azar) -> {
+            var salen = new ArrayList<Zona>();
+            for (int n = 0; n < cuantos; n++) {
+                int va = t - Serafines.desfase(n, cuantos);
+                if (va < 0 || va % Serafines.CADA != 0) continue;
+                double a = 2 * Math.PI * n / cuantos + t * Serafines.GIRO, x = Math.sin(a) * Serafines.LEJOS, z = Math.cos(a) * Serafines.LEJOS;
+                var q = personas.get(azar.nextInt(personas.size()));
+                salen.add(Serafines.rayo(1000 + t * 10 + n, t, x, 0, z, Tajo.rumbo(q[0] - x, q[2] - z)));
+            }
+            return salen;
+        };
+    }
+
+    private static Ataque juntos(Ataque uno, Ataque otro) {
+        return (t, personas, azar) -> {
+            var salen = new ArrayList<>(uno.nacen(t, personas, azar));
+            salen.addAll(otro.nacen(t, personas, azar));
+            return salen;
+        };
+    }
+
     private static final double[][] RUMBOS = new double[25][2];
     static {
         for (int k = 0; k < 24; k++) RUMBOS[k + 1] = new double[] {Math.sin(k * Math.PI / 12), Math.cos(k * Math.PI / 12)};
@@ -62,7 +114,7 @@ final class PruebaAtaques {
             int ahora = t;
             zonas.removeIf(z -> z.termino(ahora));
             zonas.addAll(ataque.nacen(t, personas, azar));
-            que(zonas.size() <= Zona.MAXIMO, "hay " + zonas.size() + " zonas a la vez con " + personas.size() + " personas");
+            que(zonas.stream().filter(z -> z.accion() != Accion.SERAFINES).count() <= Zona.MAXIMO, "hay " + zonas.size() + " zonas a la vez con " + personas.size() + " personas");
             for (int n = 0; n < personas.size(); n++) {
                 var p = personas.get(n);
                 var sabe = zonas.stream().filter(z -> reaccion >= 0 && z.nace() + reaccion <= ahora).toList();
@@ -90,6 +142,8 @@ final class PruebaAtaques {
                 if (Math.hypot(x, z) > BORDE + 2) pena += 3;
                 for (var zona : sabe) {
                     if (!zona.pegando(t + k) && !zona.pegando(t + k + 1)) continue;
+                    // En un abanico pega solo el frente: se mira cuándo pasa por ahí.
+                    if (zona.forma() == Zona.Forma.ABANICO && !zona.golpea(t + k, x, 0, z) && !zona.golpea(t + k + 1, x, 0, z)) continue;
                     if (zona.dentro(x, z)) pena += 100.0 / k;
                     // Nadie calcula al milímetro: busca salir con un poco de espacio.
                     else for (int b = 0; b < 4; b++) if (zona.dentro(x + (b < 2 ? HOLGURA * (2 * b - 1) : 0), z + (b < 2 ? 0 : HOLGURA * (2 * b - 5)))) pena += 20.0 / k;
@@ -113,21 +167,27 @@ final class PruebaAtaques {
         return salen;
     }
 
-    private static void medir(String nombre, Ataque ataque, boolean tira, int dura, int veces) {
+    private static void medir(String nombre, java.util.function.IntFunction<Ataque> hacer, boolean tira, int dura, int veces) {
         for (int reaccion : new int[] {9, 14, 18, -1}) {
             var fila = new StringBuilder();
             for (int cuanta : new int[] {1, 4, 8}) {
                 int golpes = 0, todas = 0;
                 for (int n = 0; n < veces / cuanta + 1; n++) {
                     var azar = new Random(n * 31L + cuanta);
-                    golpes += golpeadas(ataque, gente(cuanta, cuanta == 4, 20, azar), tira, reaccion, dura, azar);
+                    golpes += golpeadas(hacer.apply(cuanta), gente(cuanta, cuanta == 4, desdeLejos(nombre), azar), tira, reaccion, dura, azar);
                     todas += cuanta;
                 }
                 fila.append(String.format("   %d: %5.1f %%", cuanta, 100.0 * golpes / todas));
-                if (reaccion == 9) que(golpes == 0, nombre + " le pega a " + golpes + " de " + todas + " que caminan, de a " + cuanta);
+                // Con cinco serafines a la vez se cruzan rayos que nadie vio venir: se acepta uno cada doscientas personas.
+                if (reaccion == 9) que(golpes <= (nombre.startsWith("SERAFINES") ? todas / 200 : 0), nombre + " le pega a " + golpes + " de " + todas + " que caminan, de a " + cuanta);
             }
             System.out.println(nombre + (reaccion < 0 ? " quietas      " : " reacción " + reaccion + (reaccion < 10 ? "   " : "  ")) + fila);
         }
+    }
+
+    /** La danza y las plumas se lanzan desde más cerca o más lejos que lo demás. */
+    private static double desdeLejos(String nombre) {
+        return nombre.startsWith("DANZA") ? Eleccion.TAJO : nombre.startsWith("PLUMAS") ? Eleccion.PLUMAS : 20;
     }
 
     public static void main(String[] nada) {
@@ -173,26 +233,72 @@ final class PruebaAtaques {
         var estalla = Gravedad.estallido(9, 500, 0, 0, 0);
         que(!estalla.pegando(569) && estalla.pegando(570) && estalla.pegando(571) && !estalla.pegando(572), "cuándo estalla la gravedad");
 
+        // Las plumas: el centro es seguro, y pega solo el frente, una vez por lugar.
+        for (int n = 0; n < Plumas.ABANICOS; n++) {
+            var abanico = Plumas.abanico(n, 0, n, 0, 0, 0, 20);
+            for (double g = 0; g < 360; g += 1.5) for (double r = 0.25; r < 31; r += 0.25) {
+                double a = Math.toRadians(g), x = -Math.sin(a) * r, z = Math.cos(a) * r;
+                int primero = -1, golpes = 0;
+                for (int t = 0; t < 60; t++) if (abanico.golpea(t, x, 0, z)) {
+                    if (primero < 0) primero = t;
+                    golpes++;
+                }
+                que(r >= Plumas.DESDE || golpes == 0, "las plumas pegan a " + r + " bloques");
+                que(golpes > 0 == abanico.dentro(x, z), "el frente no pasa por toda la línea, a " + r);
+                if (golpes > 0) que(golpes <= 2 && Math.abs(primero - Plumas.AVISO - (r - Plumas.DESDE) / Plumas.RAPIDEZ) < 1.01, "la pluma llega a destiempo a " + r);
+            }
+        }
+        que(!Plumas.abanico(0, 0, 0, 0, 0, 0, 0).dentro(0, 10 * 0) && Plumas.abanico(0, 0, 0, 0, 0, 0, 0).dentro(0, 10) && !Plumas.abanico(0, 0, 1, 0, 0, 0, 0).dentro(0, 10), "un abanico no cae en los huecos del otro");
+        que(Plumas.sale(Plumas.ABANICOS - 1) + Plumas.AVISO + Plumas.PEGA - 1 == Accion.PLUMAS.aviso + Accion.PLUMAS.ejecuta, "las plumas no terminan con su acción");
+
+        // La danza: el giro calza con la acción y el pasillo cubre su recorrido.
+        que(Danza.sale(Danza.CORTES) + Danza.GIRO_AVISO + Danza.GIRO_PEGA - 1 == Accion.DANZA.aviso + Accion.DANZA.ejecuta, "la danza no termina con su acción");
+        var corte = Danza.corte(1, 0, 0, 0, 0, 0, 10);
+        que(Danza.avance(corte, 21) == 0 && Danza.avance(corte, 24) == 0.5 && Danza.avance(corte, 26) == 1 && corte.pegando(22) && corte.pegando(26) && !corte.pegando(27), "cuándo cruza la danza");
+
+        // Los meteoritos: siempre cinco, sin encimarse y dentro de la plataforma.
+        for (int semilla = 0; semilla < 400; semilla++) for (int cuanta = 1; cuanta <= 12; cuanta++) {
+            var azar = new Random(semilla * 100L + cuanta);
+            var personas = gente(cuanta, semilla % 2 == 0, semilla % 5 == 0 ? 46 : 25, azar);
+            var caen = Meteoritos.caen(0, 0, personas, 0, 0, 45, azar);
+            que(caen.size() == Meteoritos.CUANTOS, "cayeron " + caen.size() + " meteoritos con " + cuanta + " personas");
+            que(Math.hypot(caen.getFirst().x() - personas.getFirst()[0], caen.getFirst().z() - personas.getFirst()[2]) < 1e-9, "el primero no va sobre quien le toca");
+            for (int a = 0; a < 5; a++) for (int b = 0; b < a; b++) que(Math.hypot(caen.get(a).x() - caen.get(b).x(), caen.get(a).z() - caen.get(b).z()) >= Meteoritos.SEPARA, "dos meteoritos encimados");
+        }
+
+        // Los serafines y los reflejos.
+        que(Serafines.cuantos(1) == 2 && Serafines.cuantos(2) == 3 && Serafines.cuantos(4) == 5 && Serafines.cuantos(8) == 5, "cuántos serafines vienen");
+        que(Reflejo.LEVANTA * CAMINA > 2.5 && Reflejo.LEVANTA + Reflejo.BAJA < Reflejo.CICLO, "del golpe de un reflejo se sale caminando");
+
         // La elección.
-        que(Eleccion.posibles(0, 5, true, 5).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR, Accion.GRAVEDAD)), "de cerca puede los tres");
-        que(Eleccion.posibles(0, 20, true, 20).equals(List.of(Accion.LLUVIA_LUNAR)), "de lejos solo la lluvia");
-        que(!Eleccion.posibles(1, 5, true, 5).contains(Accion.GRAVEDAD), "la gravedad es de la fase I");
-        que(!Eleccion.posibles(0, 5, false, 9).contains(Accion.TAJO_CRECIENTE), "el tajo no llega a otro piso");
+        que(Eleccion.posibles(0, 5, true, 5, false, true).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR, Accion.GRAVEDAD)), "de cerca puede los tres");
+        que(Eleccion.posibles(0, 20, true, 20, false, true).equals(List.of(Accion.LLUVIA_LUNAR)), "de lejos solo la lluvia");
+        que(!Eleccion.posibles(1, 5, true, 5, false, true).contains(Accion.GRAVEDAD), "la gravedad es de la fase I");
+        que(!Eleccion.posibles(0, 5, false, 9, false, true).contains(Accion.TAJO_CRECIENTE), "el tajo no llega a otro piso");
         que(Eleccion.elegir(List.of(Accion.LLUVIA_LUNAR), Accion.LLUVIA_LUNAR, 0, 0) == null, "repite sin esperar");
         que(Eleccion.elegir(List.of(Accion.LLUVIA_LUNAR), Accion.LLUVIA_LUNAR, 0, Eleccion.REPETIR) == Accion.LLUVIA_LUNAR, "no se queda sin atacar");
         var azar = new Random(1);
         Accion antes = null;
         Set<Accion> vistas = new HashSet<>();
         for (int n = 0; n < 200; n++) {
-            var sigue = Eleccion.elegir(Eleccion.posibles(0, 4, true, 4), antes, azar.nextDouble(), 0);
+            var sigue = Eleccion.elegir(Eleccion.posibles(0, 4, true, 4, false, true), antes, azar.nextDouble(), 0);
             que(sigue != null && sigue != antes, "repitió " + sigue);
             vistas.add(antes = sigue);
         }
         que(vistas.size() == 3, "no usa los tres");
+        que(Eleccion.posibles(1, 5, true, 5, false, true).size() == 6 && Eleccion.posibles(1, 5, true, 5, false, false).size() == 5, "los de la fase II");
+        que(Eleccion.posibles(1, 5, true, 5, true, true).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR)), "acompañada solo usa el tajo y la lluvia");
+        que(Eleccion.posibles(2, 5, true, 5, false, true).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR)), "la fase III todavía no tiene los suyos");
+        for (var accion : Accion.values()) que(accion.ataca() == List.of("TAJO_CRECIENTE", "LLUVIA_LUNAR", "GRAVEDAD", "PLUMAS", "DANZA", "METEORITOS", "SERAFINES", "REFLEJO_LUNAR").contains(accion.name()), "si ataca " + accion);
 
         int veces = nada.length > 0 ? Integer.parseInt(nada[0]) : 1500;
-        medir("LLUVIA  ", LLUVIA, false, Accion.LLUVIA_LUNAR.dura(), veces);
-        medir("GRAVEDAD", GRAVEDAD, true, Accion.GRAVEDAD.dura(), veces);
+        medir("LLUVIA              ", n -> LLUVIA, false, Accion.LLUVIA_LUNAR.dura(), veces);
+        medir("GRAVEDAD            ", n -> GRAVEDAD, true, Accion.GRAVEDAD.dura(), veces);
+        medir("PLUMAS              ", n -> PLUMAS, false, Accion.PLUMAS.dura(), veces);
+        medir("DANZA               ", n -> danza(), false, Accion.DANZA.dura(), veces);
+        medir("METEORITOS          ", n -> METEORITOS, false, Accion.METEORITOS.dura(), veces);
+        medir("SERAFINES           ", PruebaAtaques::serafines, false, 200, veces / 3);
+        medir("SERAFINES y LLUVIA  ", n -> juntos(serafines(n), LLUVIA), false, 130, veces / 3);
         System.out.println(hechas + " comprobaciones de los ataques pasaron");
     }
 }

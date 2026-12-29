@@ -7,6 +7,8 @@ import java.util.Random;
 /** La lluvia lunar: oleadas de círculos, uno sobre cada persona y otros sueltos alrededor. `docs/aelyra/hito3.py` lee estos números. */
 public final class Lluvia {
     public static final int OLEADAS = 4, CADA = 16, AVISO = Accion.LLUVIA_LUNAR.aviso, PEGA = 2;
+    /** Cuándo suelta la primera flecha en la fase I. Solo es dibujo: cada una llega con su oleada. */
+    public static final int SUELTA = 10;
     public static final double RADIO = 2.5;
     /**
      * Los sueltos de cada oleada, y cuántos círculos puede tener en total. Nunca hay más de dos oleadas en el piso, así que

@@ -11,7 +11,13 @@ public enum Accion {
     CAMBIO_FASE(3, 40, 0, 0),
     CAIDA(4, 50, 0, 0),
     LLUVIA_LUNAR(5, 26, 48, 20),
-    GRAVEDAD(6, 30, 40, 24);
+    GRAVEDAD(6, 30, 40, 24),
+    PLUMAS(7, 22, 59, 19),
+    DANZA(8, 22, 87, 30),
+    METEORITOS(9, 50, 10, 30),
+    SERAFINES(10, 40, 0, 20),
+    REFLEJO_LUNAR(17, 40, 20, 20),
+    ATURDIDA(18, 60, 0, 0);
 
     public final int numero, aviso, ejecuta, recupera;
 
@@ -24,6 +30,11 @@ public enum Accion {
 
     public int dura() {
         return aviso + ejecuta + recupera;
+    }
+
+    /** Si es algo que lanza contra quienes pelean. */
+    public boolean ataca() {
+        return this == TAJO_CRECIENTE || numero >= LLUVIA_LUNAR.numero && this != ATURDIDA;
     }
 
     /** Si aquí no se conoce, reposo: así un cliente nunca se cae por un número. */

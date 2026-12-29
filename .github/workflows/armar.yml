@@ -43,7 +43,7 @@ jobs:
       - name: Arte de Aelyra
         run: |
           python3 arte/aelyra/verificar.py
-          (cd arte/aelyra && node comprobar.cjs)
+          node arte/aelyra/fases/comprobar.cjs
           python3 arte/aelyra/prueba_aviso.py build/aviso
       - name: Compilar
         run: ./gradlew --console=plain build

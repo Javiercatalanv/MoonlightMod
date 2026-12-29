@@ -88,6 +88,8 @@
   "mensaje.moonlight_cielo.rey_fase2": "El Moon King pelea sin guardarse nada",
   "mensaje.moonlight_cielo.rey_vencido": "El Moon King cayó. Su alma quedó atrás.",
   "entity.moonlight_cielo.aelyra": "Aelyra",
+  "entity.moonlight_cielo.serafin_lunar": "Serafín Lunar",
+  "entity.moonlight_cielo.reflejo_lunar": "Reflejo Lunar",
   "block.moonlight_cielo.altar_celestial": "Altar Celestial",
   "item.moonlight_cielo.corona_dormida": "Corona Dormida",
   "item.moonlight_cielo.corona_eclipse_eterno": "Corona del Eclipse Eterno",

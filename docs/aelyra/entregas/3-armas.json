@@ -1,0 +1,49 @@
+{
+  "base": "4852eaadec8221499faa378aa2082ba77d340226",
+  "texturas": {
+    "entity/aelyra_arco_v43": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_arco_v43_brillo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_dagas_v43": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_dagas_v43_brillo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/flecha_lunar_v43": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/flecha_lunar_v43_brillo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    }
+  },
+  "sonidos": {},
+  "textos": {}
+}
