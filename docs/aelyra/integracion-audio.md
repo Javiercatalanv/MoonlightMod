@@ -96,7 +96,7 @@ Con la reacción de referencia, 0,3 s más 150 ms de conexión, **no apareció n
 | Cinco rondas del santuario en un servidor | Cada persona recibe la presentación una vez, termina antes del primer ataque, y quien vuelve no la oye otra vez |
 | **Lo que sale de verdad por el motor de sonido** | Se grabó una pelea a velocidad real, sin saturar: pico de −6,7 dB. Lo que no avisa daño baja a la mitad mientras habla y los avisos no |
 | Que la voz sobresalga | Entre 6 y 12 dB por encima de lo demás, en la banda del habla |
-| El escudo con tres shaders y sin ellos | Fotos en `aelyra-con-shaders.jpg` |
+| El escudo con tres shaders y sin ellos | Fotos en `aelyra-con-shaders.jpg`. Con el juego congelado apareció que el dorado se iba a morado en el instante del golpe: quedó corregido |
 | Los ataques | 13,2 millones de comprobaciones de tiempos, formas y salidas |
 
 **Requiere una prueba manual en el computador de Javier:**
@@ -108,7 +108,7 @@ Con la reacción de referencia, 0,3 s más 150 ms de conexión, **no apareció n
 5. Cancelar con `/moonlight aelyra fin` a mitad de una frase: tiene que callarse.
 6. FPS con tarjeta gráfica, y Windows.
 
-**El video** se graba en cámara lenta y sin sonido. Su pista se armó después con lo que el juego anotó y las mismas reglas de volumen y distancia (`herramientas/mezcla_video.py`): los tiempos son los del juego, pero no es una grabación directa.
+**El video** se graba en cámara lenta y sin sonido. Su pista se armó después con lo que el juego anotó y las mismas reglas de volumen y distancia (`herramientas/mezcla_video.py`): los tiempos son los del juego, pero no es una grabación directa. La directa es `aelyra-audio-real.mp3`: lo que salió del motor de Minecraft a velocidad normal, con la música y todo lo demás.
 
 ## 7. Problemas pendientes
 

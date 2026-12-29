@@ -950,7 +950,7 @@ public final class Vistas {
         }, 160);
         mirarSantuario(0, 0, 12, 180, 0);
         servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
-            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
+            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), video ? 5 : 40);
         cliente(() -> juego.options.hideGui = true, 2);
         if (video && !AUDIO) servidor((mundo, jugador) -> orden("tick rate 4"), 4);
         if (!video) medirCuerpo = true;
