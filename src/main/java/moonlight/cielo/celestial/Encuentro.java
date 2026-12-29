@@ -63,7 +63,7 @@ public final class Encuentro {
 
     /** Aparece ahí, mirando a quien tenga más cerca. Nada si ya hay una pelea, si no cabe o si el mundo está en pacífico. */
     public static Encuentro empezar(ServerLevel mundo, Vec3 donde) {
-        return empezar(mundo, donde, Recinto.LIBRE);
+        return empezar(mundo, donde, mundo.dimension() == Santuario.LLAVE ? Recinto.SANTUARIO : Recinto.LIBRE);
     }
 
     static Encuentro empezar(ServerLevel mundo, Vec3 donde, Recinto recinto) {
@@ -72,7 +72,7 @@ public final class Encuentro {
         if (jefa == null) return null;
         jefa.moveTo(donde.x, donde.y, donde.z, 0, 0);
         if (!mundo.noCollision(jefa)) return null;
-        var encuentro = new Encuentro(mundo, donde, jefa, recinto);
+        var encuentro = new Encuentro(mundo, recinto.pilares() ? Santuario.centro() : donde, jefa, recinto);
         var cerca = encuentro.masCerca(donde);
         if (cerca != null) jefa.setYRot((float) Tajo.rumbo(cerca.getX() - donde.x, cerca.getZ() - donde.z));
         jefa.yBodyRot = jefa.yHeadRot = jefa.getYRot();

@@ -7,6 +7,24 @@ interface Recinto {
     /** En cualquier parte: sin arena, sin límites y sin nada que limpiar. */
     Recinto LIBRE = new Recinto() {};
 
+    /** El santuario, sin las reglas de la pelea de verdad: para probar un ataque con un comando. */
+    Recinto SANTUARIO = new Recinto() {
+        @Override
+        public double alcance() {
+            return 90;
+        }
+
+        @Override
+        public double correa() {
+            return 34;
+        }
+
+        @Override
+        public boolean pilares() {
+            return true;
+        }
+    };
+
     /** A cuántos bloques del centro todavía se está peleando. */
     default double alcance() {
         return 40;

@@ -104,12 +104,13 @@ public final class FaseTresPrueba {
 
     /** Un lugar a esa distancia del borde de una sombra: hacia adentro si es positiva. */
     private static Vec3 borde(int cual, double adentro) {
-        var s = Juicio.sombras(cual).stream().filter(una -> una.largo() > 40).findFirst().orElseThrow();
-        double a = Math.toRadians(s.rumbo()), lado = s.ancho() - adentro;
-        // El medio de la faja, lejos de las demás sombras.
-        for (double va = 10; va < s.largo() - 2; va += 0.5) {
-            double x = s.x() - Math.sin(a) * va + Math.cos(a) * lado, z = s.z() + Math.cos(a) * va + Math.sin(a) * lado;
-            if (Math.hypot(x, z) < 34 && Juicio.protege(x, z, cual) == adentro > 0) return new Vec3(x, 0, z);
+        for (var s : Juicio.sombras(cual)) {
+            double a = Math.toRadians(s.rumbo()), lado = s.ancho() - adentro;
+            // El medio de la faja, y que no caiga en otra sombra.
+            for (double va = 10; va < s.largo() - 2; va += 0.5) {
+                double x = s.x() - Math.sin(a) * va + Math.cos(a) * lado, z = s.z() + Math.cos(a) * va + Math.sin(a) * lado;
+                if (Math.hypot(x, z) < 34 && Juicio.protege(x, z, cual) == adentro > 0) return new Vec3(x, 0, z);
+            }
         }
         throw new AssertionError("no hay un borde a " + adentro);
     }
