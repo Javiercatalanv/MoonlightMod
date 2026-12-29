@@ -1803,11 +1803,19 @@ public final class Vistas {
                 if (t < 3) {
                     peor[0] = pego[0] = 0;
                     salio[0] = yo.position().distanceTo(medio) < 3 ? 0 : -1;
-                    juego.options.setCameraType(salio[0] == 0 ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    juego.options.setCameraType(salio[0] == 0 || va == 2 ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 }
                 if (salio[0] >= 0) escapa(yo, cerrojo, t, peor, salio);
                 else if (va == 1 && t >= 14) rescata(yo, cerrojo, t, pego);
-                else gira(yo, medio.x, medio.z, 8);
+                else {
+                    // La que estalla se mira de cerca y desde los ojos: por detrás, la tapaba quien juega.
+                    if (yo.position().distanceTo(medio) > 7.5) anda(yo, medio.x, medio.z, 7);
+                    else {
+                        juego.options.keyUp.setDown(false);
+                        gira(yo, medio.x, medio.z, 8);
+                    }
+                    yo.setXRot(6);
+                }
             });
             toma(false, va == 0 ? 104 : va == 1 ? 140 : 156);
             actua(null);

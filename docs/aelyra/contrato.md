@@ -10,7 +10,7 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
 | 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
-| 4 · Fase III | **Los tres ataques, programados y probados** con dibujos y sonidos provisionales. Reglas en `hito4.md`, resultado en `implementacion-fase3.md`, integración en `puntos-de-integracion.md`. Falta el arte definitivo y que Javier los juegue |
+| 4 · Fase III | **Los tres ataques, con su arte definitivo:** animaciones, cerrojo, cuerpos celestes, efectos, entrada y sonidos. Reglas en `hito4.md`, resultado en `integracion-hito4.md`. Falta que Javier los juegue y resolver los derechos de audio |
 | 5 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -320,7 +320,7 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Criatura | `serafin_lunar`, `reflejo_lunar`. `pluma_lunar` no hizo falta | 3, hechos |
 | Criatura | `cerrojo_lunar`, una por jaula. Lleva los datos de la jaula en `JaulaCelestial` | 4, hecho |
 | Daño | `resplandor`: el Juicio y el estallido de la jaula. Ignora los escudos | 4, hecho |
-| Sonidos | Los 15 de la fase III, con archivos provisionales: `puntos-de-integracion.md` | 4, registrados |
+| Sonidos | Los 15 de la fase III: `aelyra_juicio_*`, `aelyra_prision_*` y `aelyra_orbitas_*` | 4, hechos |
 | Criatura | `rey_espectral`, `caballero_espectral` | 5 |
 | Bloque | `sello_lunar` | 5 |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
@@ -406,19 +406,21 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 26 | Derechos de las voces de VoiceCaster | Pendiente. Revisarlos antes de publicar |
 | 28 | Las alas tapan la cara en la derrota de la fase III | **Decisión artística de Javier.** Se queda así |
 | 29 | Los avisos del piso no son emisivos y cada ataque tiene su propia figura | **Hecho** en la aelyra.13. En MakeUp conservan color y dibujo |
-| 30 | Color del cielo por fase con shaders | Pendiente. ChatGPT principal estudia una alternativa |
+| 30 | Color del cielo por fase con shaders | **Parcial.** Con shaders se dibuja una banda baja en el horizonte. El color de arriba lo decide cada paquete |
 | 31 | Fase III: tiempos, daño, geometría y reparto de los tres ataques | **Aprobado y hecho.** `hito4.md` |
 | 32 | Fase III: escudo solo contra las órbitas, borde tranquilo, sombra de obeliscos y tres golpes al cerrojo | **Aprobado y hecho** |
 | 33 | La luz del Juicio elige su dirección según dónde está la gente, y cada persona se juzga con lo que veía | **Hecho.** No cambia tiempos ni medidas |
-| 34 | Las animaciones del Arte 07 se estiran por tramos hasta que lleguen las definitivas | **Hecho.** `Coreografia` |
+| 34 | Las animaciones del Arte 07 se estiran por tramos hasta que lleguen las definitivas | **Terminado.** Llegaron con 190, 160 y 270 ticks; `Coreografia` se borró |
+| 35 | La entrada: la luz baja del altar y Aelyra aparece de a poco, dentro de los mismos 60 ticks | **Hecho,** diseño de ChatGPT principal. `EntradaLunar` |
+| 36 | Mientras quema el Juicio, el piso sin sombra se enciende | **Hecho** por Claude: solo con los haces, desde el suelo no se notaba cuándo caía la luz |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
-1. Javier juega la fase III, ojalá con otra persona, y dice qué se siente injusto, lento o confuso.
-2. El segundo ChatGPT entrega los tres clips con los tiempos aprobados y el modelo del cerrojo; el principal, los efectos, los cuerpos celestes y los 15 sonidos. Todo sobre `feat/aelyra-fase3`.
-3. Claude los une y repite las pruebas.
-4. Siguen pendientes la entrada cinematográfica, el cielo con shaders y los derechos de voces y sonidos. La fase IV no empieza todavía.
+1. Javier juega la fase III en su computador, ojalá con otra persona, y dice qué se siente injusto, lento o confuso, y qué sonido molesta o falta.
+2. Medir los FPS en un computador normal, sobre todo en las órbitas: son lo único que pesa más que antes.
+3. Resolver los derechos de voces y sonidos. Sin eso no se publica.
+4. La fase IV no empieza todavía.
 
 ## 14. El santuario (hito 2)
 

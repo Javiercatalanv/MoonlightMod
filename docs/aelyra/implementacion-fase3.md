@@ -2,7 +2,7 @@
 
 Rama `feat/aelyra-fase3`, versión 1.0.0-beta.15-aelyra.14. Sale de aelyra.13, que queda intacta. No se tocó `main` ni se publicó nada. La presentación sigue en 60 ticks.
 
-**Los tres ataques funcionan enteros, con las cinco decisiones y los tiempos aprobados.** Los dibujos y sonidos son provisionales.
+**Los tres ataques funcionan enteros, con las cinco decisiones y los tiempos aprobados.** Este informe es de aelyra.14, con dibujos y sonidos provisionales. Los definitivos llegaron en aelyra.15: `integracion-hito4.md`.
 
 ## 1. Qué hace el juego
 
@@ -108,7 +108,7 @@ Fotos con Complementary, BSL y MakeUp, y sin ninguno. Los tres ataques se leen e
 
 **Cuando lleguen los definitivos** no hay que tocar código: un clip que ya dura 190, 160 o 270 se usa tal cual. Las revisiones aceptan solo la duración provisional o la aprobada.
 
-## 7. Qué es provisional
+## 7. Qué era provisional en aelyra.14
 
 - **Dibujos:** `FaseTres` (Juicio y órbitas) y `DibujoCerrojo` (jaula y cerrojo). Son figuras simples hechas en código, sin texturas. Las sombras seguras llevan **lunas** y el piso que quema lleva **soles**: se distinguen sin color.
 - **Sonidos:** los 15 eventos ya existen y suenan en su momento, con archivos de otros sonidos del mod.

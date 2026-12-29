@@ -70,8 +70,8 @@ Mono, OGG, sin voces encima. Largo máximo contando la cola.
 
 ### Lo demás
 
-- **Entrada cinematográfica:** la presentación sigue en 60 ticks y el primer ataque en el 110. No se tocó.
-- **Ambiente compatible con shaders:** sigue pendiente de su estudio.
+- **Entrada cinematográfica:** llegó en aelyra.15. La presentación sigue en 60 ticks y el primer ataque en el 110.
+- **Ambiente compatible con shaders:** llegó en aelyra.15, como una banda baja en el horizonte.
 - **Derechos de distribución:** por cada voz y efecto, de dónde sale, con qué plan o licencia se hizo, si permite redistribuirlo dentro de un mod gratis y si pide crédito. **Sin eso no se publica.**
 
 ## 3. Claude
