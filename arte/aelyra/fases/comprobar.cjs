@@ -58,7 +58,7 @@ for (const f of ['reflejo', 'reflejo_delgado']) {const m = lee(C + f + '.json');
 const serafin = lee(C + 'serafin.json');
 assert(serafin.bones.some(b => b.name === 'nucleo'));
 // Sus clips duran lo que dice el juego.
-const reglas = fs.readFileSync(path.join(__dirname, '../../../src/main/java/moonlight/cielo/logica/celestial/Serafines.java'), 'utf8'), de = n => +reglas.match(new RegExp('\\b' + n + ' = (\\d+)'))[1];
-const apaga = +fs.readFileSync(path.join(__dirname, '../../../src/main/java/moonlight/cielo/logica/celestial/Zona.java'), 'utf8').match(/APAGA = (\d+)/)[1];
+const reglas = fs.readFileSync(__dirname + '/../../../src/main/java/moonlight/cielo/logica/celestial/Serafines.java', 'utf8'), de = n => +reglas.match(new RegExp('\\b' + n + ' = (\\d+)'))[1];
+const apaga = +fs.readFileSync(__dirname + '/../../../src/main/java/moonlight/cielo/logica/celestial/Zona.java', 'utf8').match(/APAGA = (\d+)/)[1];
 for (const [n, t] of [['CARGA', de('AVISO')], ['DISPARO', de('PEGA') + apaga], ['REGRESO', de('VUELVE')], ['CAIDA', 20]]) assert.equal(serafin.animations[n].ticks, t, 'serafín ' + n);
 console.log('Serafín y las dos medidas del reflejo, bien');
