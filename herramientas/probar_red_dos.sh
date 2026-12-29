@@ -1,0 +1,53 @@
+#!/bin/bash
+# Un servidor y dos juegos: rescatarse, compartir jaula, y desconectarse a mitad de un ataque y volver.   bash herramientas/probar_red_dos.sh 100
+cd "$(dirname "$0")/.."
+ms=${1:-100}
+srv=$PWD/build/red
+rm -rf "$srv"; mkdir -p "$srv"
+echo 'eula=true' > "$srv/eula.txt"
+printf 'online-mode=false\nmax-tick-time=-1\nlevel-type=minecraft\\:flat\nview-distance=8\nsimulation-distance=6\nspawn-protection=0\nserver-port=25598\nserver-ip=127.0.0.1\n' > "$srv/server.properties"
+sudo tc qdisc del dev lo root 2>/dev/null
+if [ "$ms" -gt 0 ]; then
+    sudo tc qdisc add dev lo root handle 1: prio && sudo tc qdisc add dev lo parent 1:3 handle 30: netem delay $((ms / 2))ms limit 20000
+    for lado in dport sport; do sudo tc filter add dev lo protocol ip parent 1:0 prio 1 u32 match ip $lado 25598 0xffff flowid 1:3; done
+fi
+export MOONLIGHT_RED_MS=$ms MOONLIGHT_RED_DOS=true
+./gradlew --console=plain --quiet pruebaClasses
+timeout 1100 ./gradlew --no-daemon --console=plain runRed > /tmp/red_servidor.txt 2>&1 &
+for n in $(seq 240); do sleep 1; grep -qa 'Done (' /tmp/red_servidor.txt && break; done
+for quien in Sol Luna; do
+    cli=$PWD/build/redcliente$quien; mkdir -p "$cli"
+    printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\nmaxFps:15\ngraphicsMode:0\nparticles:2\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\nlang:es_es\n' > "$cli/options.txt"
+    MOONLIGHT_RED_QUIEN=$quien timeout 1000 xvfb-run -a -s "-screen 0 480x270x24" ./gradlew --no-daemon --console=plain --project-cache-dir /tmp/gradle_$quien runRedCliente > /tmp/red_$quien.txt 2>&1 &
+    sleep 25
+done
+for n in $(seq 900); do sleep 1; grep -qaE 'RED completo|AssertionError|Stopping server' /tmp/red_servidor.txt && break; done
+sleep 3
+for p in $(pgrep java); do case "$(readlink /proc/$p/cwd)" in "$srv"|"$PWD"/build/redcliente*) kill -9 $p;; esac; done
+sudo tc qdisc del dev lo root 2>/dev/null
+echo "== RED con dos personas y $ms ms"
+for quien in servidor Sol Luna; do grep -ah 'RED ' /tmp/red_$quien.txt | sed -E "s/\[[^]]*(thread|INFO|STDOUT)[^]]*\]:? ?//g; s/^/$quien · /" | cut -c1-200; done
+python3 - <<'P'
+import re
+s, sol, luna = (open(f'/tmp/red_{x}.txt', errors='replace').read() for x in ('servidor', 'Sol', 'Luna'))
+r = {n: (q, a, b) for n, q, a, b in re.findall(r'RED dos (\w+)\|([^|]*)\|Sol (\[[^]]*\])\|Luna (\[[^]]*\])', s)}
+def que(si, texto):
+    print(('bien: ' if si else 'RED failed at: ') + texto)
+    return bool(si)
+bien = que({'rescate_1', 'rescate_2', 'juntas', 'vuelve_prision', 'vuelve_orbitas'} <= set(r), f'se jugó todo: {sorted(r)}')
+if bien:
+    una, otra = (r[f'rescate_{n}'][0].split() for n in (1, 2))
+    bien &= que({una[0], otra[0]} == {'Sol', 'Luna'}, f'les tocó una vez a cada una: {una[0]} y {otra[0]}')
+    for n, (quien, t) in enumerate((una, otra), 1):
+        bien &= que(30 < int(t) < 136 and r[f'rescate_{n}'][1:] == ('[]', '[]'), f'la otra abrió la jaula de {quien} en el tick {t}, y nadie recibió daño')
+    bien &= que(r['juntas'][0] == '2' and r['juntas'][1] == '[]' and len(eval(r['juntas'][2])) == 1, f"las dos en la misma jaula: Sol salió sin daño y Luna, que se quedó, recibió uno: {r['juntas'][2]}")
+    bien &= que('sin ella la jaula se abrió' in s, 'al desconectarse Sol la jaula se abrió sola')
+    vuelve = re.findall(r'RED Sol volvió: ve (\w+) en el tick (\d+), presa: (\w+)', sol)
+    bien &= que(len(vuelve) == 2 and all(p == 'false' for *_, p in vuelve), f'volvió dos veces y no quedó presa: {vuelve}')
+    bien &= que(r['vuelve_prision'][0] == 'true', 'al volver sigue siendo parte de la pelea')
+    ve = re.findall(r'cliente Sol: en su pantalla la tocaron en (\[[^]]*\])', sol)
+    van = [x for x in eval(r['vuelve_orbitas'][1]) if x < 228]
+    bien &= que(vuelve and vuelve[-1][0] == 'ORBITAS', 'al volver ve las órbitas en el tick en que van')
+    if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}')
+raise SystemExit(0 if bien else 1)
+P

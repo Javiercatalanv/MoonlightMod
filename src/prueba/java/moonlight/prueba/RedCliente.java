@@ -33,7 +33,10 @@ public final class RedCliente {
 
     public RedCliente() {
         if (!"cliente".equals(System.getProperty("moonlight.red"))) return;
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> {
+            if (Boolean.getBoolean("moonlight.red.dos")) tickDos();
+            else tick();
+        });
     }
 
     private void anda(LocalPlayer yo, double x, double z, double basta) {
@@ -71,6 +74,94 @@ public final class RedCliente {
             }
             default -> juego.options.keyUp.setDown(false);
         }
+    }
+
+    // ------------------------------------------------------------- con dos personas
+
+    private int prisiones, orbitas, seFue = -1, pego;
+    private boolean volvio;
+
+    private void tickDos() {
+        var yo = juego.player;
+        if (yo == null || juego.level == null) {
+            // Tres segundos afuera y vuelve a entrar, como cualquiera.
+            if (seFue > 0 && --seFue == 0) {
+                var servidor = new net.minecraft.client.multiplayer.ServerData("red", "127.0.0.1:25598", net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), juego,
+                    net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(servidor.ip), servidor, false, null);
+                volvio = true;
+            }
+            return;
+        }
+        if (juego.screen != null && !(juego.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) juego.setScreen(null);
+        boolean sol = yo.getGameProfile().getName().equals("Sol");
+        Aelyra ella = null;
+        CerrojoLunar cerrojo = null;
+        for (var cual : juego.level.entitiesForRendering()) {
+            if (cual instanceof Aelyra una) ella = una;
+            if (cual instanceof CerrojoLunar una) cerrojo = una;
+        }
+        if (ella == null) return;
+        int t = (int) ella.tiempo(0);
+        if (ella.estado().serie() != serie) {
+            boolean primera = serie == -1 && volvio;
+            serie = ella.estado().serie();
+            if (!primera && ella.accion() == Accion.PRISION) prisiones++;
+            if (!primera && ella.accion() == Accion.ORBITAS) orbitas++;
+            cruzo = -1;
+            pego = 0;
+            toques.clear();
+        }
+        if (volvio) {
+            volvio = false;
+            System.out.println("RED Sol volvió: ve " + ella.accion() + " en el tick " + t + ", presa: " + Encierro.preso() + ", a " + (int) yo.position().distanceTo(ella.position()) + " bloques de ella");
+        }
+        juego.options.keyUp.setDown(false);
+        if (ella.accion() == Accion.ORBITAS) {
+            var centro = ella.estado().origen();
+            if (Astros.golpea(t, yo.getX() - centro.x, 0, yo.getZ() - centro.z, Astros.fase(ella.estado().semilla())) && (toques.isEmpty() || t >= toques.getLast() + Astros.RESPIRO)) toques.add(t);
+            if (t == Astros.FIN + 1) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": en su pantalla la tocaron en " + toques);
+            if (sol && t == 70) irse();
+            return;
+        }
+        if (ella.accion() != Accion.PRISION || cerrojo == null) return;
+        var j = cerrojo.jaula();
+        double x = yo.getX() - j.centro().x, z = yo.getZ() - j.centro().z, lejos = Math.hypot(x, z);
+        if (Encierro.preso()) {
+            if (sol && prisiones == 3 && t >= 38) {
+                double a = Math.toRadians(j.inicial() + 200);
+                anda(yo, j.centro().x - Math.sin(a) * 7, j.centro().z + Math.cos(a) * 7, 0.6);
+            }
+            if (sol && prisiones >= 4 && t >= 50 && seFue < 0) irse();
+            return;
+        }
+        if (cruzo < 0 && lejos > Prision.AFUERA && t > 40 && t < Prision.ESTALLA && prisiones == 3) {
+            cruzo = t;
+            System.out.println("RED cliente " + yo.getGameProfile().getName() + ": salió en el tick " + t + ", por la abertura: " + Prision.pasa(j.inicial(), j.sentido(), t, Tajo.rumbo(x, z)));
+        }
+        if (prisiones > 2 || !cerrojo.cerrada() && t >= Prision.CIERRA || t < 14) return;
+        // Rodea la jaula hasta el cerrojo y le pega con la mano.
+        var medio = j.centro();
+        var lado = cerrojo.position().subtract(medio).normalize();
+        var meta = cerrojo.position().add(lado.scale(1.4));
+        double giro = Mth.wrapDegrees(Math.toDegrees(Math.atan2(lado.x, lado.z) - Math.atan2(x, z)));
+        if (Math.abs(giro) > 30) {
+            double a = Math.atan2(x, z) + Math.toRadians(Math.signum(giro) * 28);
+            meta = medio.add(Math.sin(a) * 5.4, 0, Math.cos(a) * 5.4);
+        }
+        anda(yo, meta.x, meta.z, 0.35);
+        if (!cerrojo.cerrada() || yo.position().distanceTo(cerrojo.position()) > 2.2 || t - pego < 12) return;
+        pego = t;
+        juego.gameMode.attack(yo, cerrojo);
+        System.out.println("RED cliente " + yo.getGameProfile().getName() + ": golpe en el tick " + t);
+    }
+
+    private void irse() {
+        System.out.println("RED Sol se desconecta");
+        seFue = 60;
+        serie = -1;
+        juego.level.disconnect();
+        juego.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
     }
 
     /** Espera a un paso de la sombra y entra justo entonces. */

@@ -35,6 +35,10 @@ public final class RedServidor {
     private static int desde;
     private static final List<Integer> golpes = new ArrayList<>();
     private static boolean presa;
+    /** Con dos personas de verdad: Sol y Luna, cada una en su juego. */
+    private static final boolean DOS = Boolean.getBoolean("moonlight.red.dos");
+    private static final java.util.Map<String, List<Integer>> SUYOS = new java.util.HashMap<>();
+    private static final java.util.Map<String, Float> VIDAS = new java.util.HashMap<>();
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post evento) {
@@ -44,7 +48,8 @@ public final class RedServidor {
             pasos = new ArrayDeque<>();
             armar();
         }
-        mira();
+        if (DOS) miraDos();
+        else mira();
         var paso = pasos.peek();
         if (paso != null && paso.cuando.getAsBoolean()) {
             pasos.poll();
@@ -106,7 +111,141 @@ public final class RedServidor {
         paso(() -> Encuentro.actual().jefa().tiempo(0) >= cual.dura() - 2, () -> System.out.println("RED resultado " + nombre + "|" + golpes + "|" + presa));
     }
 
+    private static ServerPlayer de(String nombre) {
+        return servidor.getPlayerList().getPlayerByName(nombre);
+    }
+
+    private static CerrojoLunar jaula() {
+        var hay = Santuario.mundo(servidor).getEntitiesOfClass(CerrojoLunar.class, new AABB(Santuario.CENTRO).inflate(60));
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    private static void lleva(String quien, double x, double z) {
+        var a = Santuario.centro().add(x, 0, z);
+        de(quien).teleportTo(Santuario.mundo(servidor), a.x, a.y, a.z, 180, 0);
+        de(quien).setHealth(de(quien).getMaxHealth());
+        VIDAS.put(quien, de(quien).getHealth());
+    }
+
+    /** Cada golpe, a quién y en qué tick de su pantalla. */
+    private static void miraDos() {
+        if (Encuentro.actual() == null) return;
+        int t = (int) Encuentro.actual().jefa().tiempo(0);
+        for (var quien : List.of("Sol", "Luna")) {
+            var persona = de(quien);
+            if (persona == null) continue;
+            if (persona.getHealth() < VIDAS.getOrDefault(quien, 0F)) {
+                SUYOS.computeIfAbsent(quien, n -> new ArrayList<>()).add(t - Atraso.ticks(persona.connection.latency()));
+                System.out.printf("RED servidor: %s pegó %.1f a %s en el tick %d%n", Encuentro.actual().jefa().accion(), VIDAS.get(quien) - persona.getHealth(), quien, t);
+            }
+            VIDAS.put(quien, persona.getHealth());
+        }
+    }
+
+    private static void resultado(String nombre, Object que) {
+        System.out.println("RED dos " + nombre + "|" + que + "|Sol " + SUYOS.getOrDefault("Sol", List.of()) + "|Luna " + SUYOS.getOrDefault("Luna", List.of()));
+    }
+
+    private static void armarDos() {
+        paso(() -> de("Sol") != null && de("Luna") != null && de("Sol").tickCount > 40 && de("Luna").tickCount > 40, () -> {
+            orden("gamerule doMobSpawning false");
+            orden("difficulty normal");
+            orden("moonlight santuario construir");
+            for (var quien : List.of("Sol", "Luna")) {
+                de(quien).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                de(quien).getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            }
+            como("moonlight santuario abrir");
+        });
+        paso(() -> Acceso.estado(servidor) == MemoriaCelestial.Estado.ABIERTO, () -> {
+            for (var quien : List.of("Sol", "Luna")) servidor.getCommands().performPrefixedCommand(de(quien).createCommandSourceStack().withPermission(4), "moonlight santuario entrar");
+        });
+        espera(260);
+        paso(() -> List.of("Sol", "Luna").stream().allMatch(n -> de(n).connection.latency() >= Integer.getInteger("moonlight.red.ms", 0) * 0.7), () -> como("moonlight santuario invocar"));
+        paso(() -> Encuentro.actual() != null && Encuentro.actual().jefa().accion() != Accion.APARICION, () -> {});
+        paso(() -> true, () -> orden("moonlight aelyra fase 3"));
+        espera(50);
+        // Dos rescates: una queda encerrada y la otra la abre con la mano. Después les toca al revés.
+        for (int vez = 1; vez <= 2; vez++) {
+            int van = vez;
+            var presa = new String[1];
+            paso(() -> true, () -> {
+                lleva("Sol", -6, 15);
+                lleva("Luna", 6, 15);
+            });
+            espera(30);
+            paso(() -> true, () -> {
+                SUYOS.clear();
+                Encuentro.actual().atacar(Accion.PRISION);
+            });
+            paso(() -> jaula() != null && !jaula().jaula().presos().isEmpty(), () -> {
+                presa[0] = jaula().jaula().presos().contains(de("Sol").getId()) ? "Sol" : "Luna";
+                System.out.println("RED encerrada: " + presa[0]);
+            });
+            var abrio = new int[1];
+            paso(() -> jaula() == null || jaula().jaula().abierta() != 0, () -> abrio[0] = jaula() == null ? -1 : (int) (jaula().jaula().abierta() - jaula().jaula().inicio()));
+            paso(() -> Encuentro.actual().jefa().tiempo(0) >= 158, () -> resultado("rescate_" + van, presa[0] + " " + abrio[0]));
+        }
+        // Las dos en la misma jaula: Sol sale por la abertura y Luna se queda.
+        paso(() -> true, () -> {
+            lleva("Sol", 0, 15);
+            lleva("Luna", 0.8, 15.4);
+        });
+        espera(30);
+        paso(() -> true, () -> {
+            SUYOS.clear();
+            System.out.println("RED juntas");
+            Encuentro.actual().atacar(Accion.PRISION);
+        });
+        var juntas = new int[1];
+        paso(() -> jaula() != null && Encuentro.actual().jefa().tiempo(0) >= 48, () -> juntas[0] = jaula().jaula().presos().size());
+        paso(() -> Encuentro.actual().jefa().tiempo(0) >= 158, () -> resultado("juntas", juntas[0]));
+        // Sol se desconecta encerrada y vuelve.
+        paso(() -> true, () -> {
+            lleva("Sol", -6, 15);
+            lleva("Luna", 14, 24);
+        });
+        espera(30);
+        paso(() -> true, () -> {
+            for (int n = 0; n < 9; n++) {
+                Encuentro.actual().atacar(Accion.PRISION);
+                if (jaula() != null && jaula().jaula().centro().distanceTo(de("Sol").position()) < 3) break;
+            }
+            SUYOS.clear();
+            System.out.println("RED se va en la prisión");
+        });
+        paso(() -> de("Sol") == null, () -> System.out.println("RED servidor: Sol se fue en el tick " + (int) Encuentro.actual().jefa().tiempo(0)));
+        espera(6);
+        paso(() -> true, () -> System.out.println("RED servidor: sin ella la jaula " + (jaula() == null || jaula().jaula().abierta() != 0 ? "se abrió" : "sigue cerrada")));
+        paso(() -> de("Sol") != null, () -> VIDAS.put("Sol", de("Sol").getHealth()));
+        espera(100);
+        paso(() -> true, () -> resultado("vuelve_prision", Encuentro.actual() != null && Encuentro.actual().presentes().contains(de("Sol"))));
+        // Y a mitad de las órbitas.
+        paso(() -> true, () -> {
+            lleva("Sol", 0, 17.5);
+            lleva("Luna", 14, 40);
+        });
+        espera(60);
+        paso(() -> true, () -> {
+            SUYOS.clear();
+            System.out.println("RED se va en las órbitas");
+            Encuentro.actual().atacar(Accion.ORBITAS);
+        });
+        paso(() -> de("Sol") == null, () -> System.out.println("RED servidor: Sol se fue en el tick " + (int) Encuentro.actual().jefa().tiempo(0)));
+        paso(() -> de("Sol") != null, () -> VIDAS.put("Sol", de("Sol").getHealth()));
+        paso(() -> Encuentro.actual().jefa().tiempo(0) >= 262, () -> resultado("vuelve_orbitas", ""));
+        espera(40);
+        paso(() -> true, () -> {
+            System.out.println("RED completo");
+            servidor.halt(false);
+        });
+    }
+
     private static void armar() {
+        if (DOS) {
+            armarDos();
+            return;
+        }
         int pide = Integer.getInteger("moonlight.red.ms", 0);
         paso(() -> ella() != null && ella().tickCount > 40, () -> {
             orden("gamerule doMobSpawning false");

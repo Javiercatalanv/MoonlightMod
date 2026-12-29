@@ -71,7 +71,8 @@ jobs:
           set -o pipefail
           sudo modprobe sch_netem 2>/dev/null || sudo apt-get install -y -qq linux-modules-extra-$(uname -r) && sudo modprobe sch_netem
           for ms in 0 300; do bash herramientas/probar_red.sh $ms 2>&1 | tee -a /tmp/vistas.txt || mal=1; done
-          [ -z "$mal" ] || { echo '== servidor'; tail -60 /tmp/red_servidor.txt; echo '== cliente'; tail -90 /tmp/red_cliente.txt; exit 1; }
+          bash herramientas/probar_red_dos.sh 100 2>&1 | tee -a /tmp/vistas.txt || mal=1
+          [ -z "$mal" ] || { echo '== servidor'; tail -60 /tmp/red_servidor.txt; echo '== cliente'; tail -40 /tmp/red_cliente.txt; for q in Sol Luna; do echo "== $q"; tail -50 /tmp/red_$q.txt; done; exit 1; }
       - name: Guardar capturas
         if: ${{ always() && !contains(github.event.head_commit.message, '[red]') && !contains(github.event.head_commit.message, '[medir]') }}
         run: |

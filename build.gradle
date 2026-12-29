@@ -81,6 +81,7 @@ neoForge {
             loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
             systemProperty 'moonlight.red', 'servidor'
             systemProperty 'moonlight.red.ms', System.getenv('MOONLIGHT_RED_MS') ?: '0'
+            systemProperty 'moonlight.red.dos', System.getenv('MOONLIGHT_RED_DOS') ?: 'false'
             gameDirectory = file('build/red')
         }
         redCliente {
@@ -88,8 +89,9 @@ neoForge {
             sourceSet = sourceSets.prueba
             loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
             systemProperty 'moonlight.red', 'cliente'
-            gameDirectory = file('build/redcliente')
-            programArguments.addAll '--width', '640', '--height', '360', '--quickPlayMultiplayer', '127.0.0.1:25598'
+            systemProperty 'moonlight.red.dos', System.getenv('MOONLIGHT_RED_DOS') ?: 'false'
+            gameDirectory = file('build/redcliente' + (System.getenv('MOONLIGHT_RED_QUIEN') ?: ''))
+            programArguments.addAll '--username', System.getenv('MOONLIGHT_RED_QUIEN') ?: 'Dev', '--width', '640', '--height', '360', '--quickPlayMultiplayer', '127.0.0.1:25598'
         }
         // Lo usa herramientas/probar_actualizador.sh.
         pelado {

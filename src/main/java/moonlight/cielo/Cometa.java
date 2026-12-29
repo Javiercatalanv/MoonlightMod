@@ -94,7 +94,8 @@ public final class Cometa {
         // Al partir no se anuncia nada: solo cuando de verdad cambió la noche.
         boolean cambio = dicho != null;
         dicho = ahora;
-        PacketDistributor.sendToAllPlayers(ahora);
+        // Los jugadores que ponen otros mods o las pruebas no tienen el mod del otro lado: mandarles esto cerraba el servidor.
+        for (var persona : servidor.getPlayerList().getPlayers()) if (persona.connection.hasChannel(Red.Estado.TIPO)) PacketDistributor.sendToPlayer(persona, ahora);
         if (cambio && ahora.noche() == ahora.largo()) {
             servidor.getPlayerList().broadcastSystemMessage(
                 Component.translatable("mensaje.moonlight_cielo.esta_noche").withStyle(ChatFormatting.LIGHT_PURPLE), false);
