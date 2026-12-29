@@ -9,7 +9,8 @@ Al día con el **hito 2**, que está en la rama `feat/aelyra-santuario` y no en 
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
 | 1 · Duelo mínimo | Programado, con arena temporal y modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta el modelo de Aelyra y que Javier lo juegue |
-| 3 en adelante | Sin empezar |
+| 3 · Fases I y II | Solo la propuesta: `hito3.md`. Falta que Javier la apruebe |
+| 4 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
 
@@ -166,9 +167,11 @@ Una derrota limpia todo y vuelve directo a `DORMIDO`: no hay un estado aparte.
 | --- | --- |
 | **Muerte** | Reaparece en su cama. No vuelve a esta pelea, pero si los demás ganan la victoria también es suya |
 | **Sus cosas** | Aparecen flotando sobre el altar de afuera, con su experiencia. Solo las toma su dueño y no desaparecen nunca. También un tridente que quedó clavado |
-| **Desconexión** | Cada persona tiene 60 segundos para volver, y sigue en la pelea. Pasado ese tiempo abandonó: no vuelve a entrar ni se le cuenta la victoria |
-| **Vencen mientras alguien está desconectado** | Si vuelve dentro de sus 60 segundos la victoria también es suya, aunque el santuario ya se haya cerrado |
-| **Irse sin desconectarse** | Por ejemplo con un comando: los mismos 60 segundos. Para volver se toca el altar de afuera |
+| **Desconexión** | Cada persona tiene **60 segundos en total por pelea**, sumando todas sus desconexiones. Mientras está adentro no corren. Al volver se le dice cuánto le queda. Cuando se acaban abandonó: no vuelve a entrar ni se le cuenta la victoria |
+| **Cuándo vuelven a ser 60** | Solo al empezar un encuentro nuevo |
+| **La vida de Aelyra** | Se calcula con quienes empiezan y no baja si alguien abandona |
+| **Vencen mientras alguien está desconectado** | Si vuelve con el margen que le quedaba, la victoria también es suya, aunque el santuario ya se haya cerrado |
+| **Irse sin desconectarse** | Por ejemplo con un comando: gasta el mismo margen. Para volver se toca el altar de afuera |
 | **Derrota** | 10 segundos sin nadie en pie. Mientras a alguien vivo le quede margen para volver, se le espera. También si el mundo pasa a pacífico |
 | **Se cierra el servidor** | Parte en `DORMIDO`. La gente vuelve a su lugar y lo que quedó en el piso aparece en el altar. Lo mismo si se corta de golpe |
 | **Otra corona** | Hay un solo santuario: recibe un aviso y no pasa nada |
@@ -351,18 +354,20 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 9 | Casco del rey en vez del alma | Para después, como dice el plan |
 | 10 | Licencia de la voz de «ARISE» | Pendiente. Revisar que el plan de ElevenLabs con que se hizo permita publicarla, y si pide nombrarlos |
 | 11 | Jefes actuales que no se reinician (3.2) | Pendiente, aparte de Aelyra |
-| 12 | Desconexiones y recompensa | **Aprobado y hecho:** 60 segundos para volver; quien abandona pierde el derecho |
+| 12 | Desconexiones y recompensa | **Aprobado y hecho:** 60 segundos para volver, en total por persona y por pelea; quien abandona pierde el derecho |
 | 13 | De dónde sale el altar | **Aprobado y hecho:** está en unas ruinas del Mar de la Luna. Ya no se fabrica |
 | 14 | El capítulo «Las dieciséis gemas» | **Aprobado y hecho:** se abre la primera vez que cada persona entra al santuario. Antes dice «Un lugar por descubrir» |
 | 15 | Mover los dos pilares del norte a (±31, −32) | **Hecho,** como propuso ChatGPT. Abre la vista a los anillos y no estorba la pelea |
-| 16 | Margen de 60 segundos que se renueva en cada desconexión | Pendiente. Hoy se puede salir y entrar varias veces, lo que serviría para esquivar los golpes grandes de los hitos 4 y 5. Propongo un total por pelea |
+| 16 | El margen no se renueva en cada desconexión | **Aprobado y hecho** |
+| 18 | Vida de Aelyra cuando alguien abandona | **Aprobado:** no baja |
+| 19 | Ataques, tiempos y vida del hito 3 | Pendiente: `hito3.md`, sección 8 |
 | 17 | Gradas y losas de cuarzo liso junto al mármol nuevo | Pendiente de ChatGPT: se ven más amarillas que el resto |
 
 ## 13. Siguiente paso
 
 1. Javier recorre el santuario y juega una pelea completa, ojalá con otra persona.
 2. ChatGPT entrega el modelo de Aelyra con sus cinco animaciones: reposo, aparición, tajo, cambio de fase y caída.
-3. Con el visto bueno de Javier se empieza el hito 3: los ataques de las fases I y II.
+3. Javier aprueba o corrige la propuesta del hito 3, en `hito3.md`. Con eso se empieza a programar.
 
 ## 14. El santuario (hito 2)
 
@@ -458,6 +463,7 @@ Integrado por completo. La lógica no mira nada de esto, así que se puede segui
 1. **Todo lo del cielo lleva textura,** aunque sea una blanca. Los paquetes de shaders reemplazan por su propio cielo lo que se dibuja sin textura: así desaparecían los anillos.
 2. **El shader con textura y color descarta lo que tenga menos de 10 % de opacidad.** Para un brillo que se desvanece, usar el que solo lleva textura.
 3. **El degradado de fondo lo decide el paquete de shaders.** No puede llevar información.
+4. **Un color que importe no puede ir solo en el cielo.** BSL pasa de noche todo el cielo a un tono. Por eso, con shaders activos, los anillos se dibujan otra vez como parte del mundo (`CieloSantuario.colorear`). La Luna sigue tomando el tono del paquete.
 
 | Momento en `Escena` | Cuándo se llama |
 | --- | --- |
@@ -495,7 +501,6 @@ El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso
 - **Versiones:** el servidor y todos los jugadores necesitan la misma versión del mod. Sodium 0.8.15 pide NeoForge 21.1.262 o posterior; el mod funciona con la 21.1.233 y con la 21.1.269.
 - **Mods de tumbas:** quien muere adentro no deja tumba; sus cosas van al altar. Uno que vacíe el inventario antes de que el juego suelte los objetos podría dejar la tumba adentro.
 - **En un jugador o en una partida abierta a la red local,** si se va quien la abrió se cierra todo, y la pelea se pierde.
-- **La vida de Aelyra** se calcula con quienes empiezan. Si alguien se va, no baja.
 - **Los premios** no existen todavía. Las victorias se cuentan desde ya, así que quien gane ahora queda anotado.
 - **Aelyra sigue teniendo un solo ataque:** en una arena de este tamaño la pelea se siente vacía hasta el hito 3.
 

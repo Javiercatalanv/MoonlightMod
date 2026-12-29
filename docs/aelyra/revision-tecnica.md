@@ -21,9 +21,20 @@ Probado con Sodium 0.8.15, Iris 1.8.14 y NeoForge 21.1.269. Se repite con `[shad
 | --- | --- | --- | --- |
 | Sin paquete | Bien | Bien | Bien |
 | MakeUp Ultra Fast 9.6b | Bien, con la Luna más brillante | Lo reemplaza | Bien. Sale casi blanco |
-| BSL 10.1.10 | Se ven, pero **todas las gemas quedan celestes** | Lo reemplaza | Bien, muy visible |
-| Complementary Reimagined 5.10.1 | Bien, con colores algo más apagados | Lo reemplaza | Bien |
+| BSL 10.1.10 | Bien: cada gema con su color. La Luna queda celeste | Lo reemplaza | Bien, muy visible |
+| Complementary Reimagined 5.10.1 | Bien, y ahora más vivos | Lo reemplaza | Bien |
 | Photon 1.4 | No se pudo probar: no arranca sin tarjeta gráfica | | |
+
+### Por qué BSL las volvía todas iguales
+
+BSL trae una opción, `SKY_DESATURATION`, que de noche mezcla **todo el cielo** a un solo tono. Las gemas eran cielo.
+
+Se probaron cuatro formas de dibujarlas como parte del mundo. Una conservó los 16 colores en los tres paquetes, y además los pilares y el trono las tapan bien; las otras tres las dejaban iguales, doradas o blancas. Quedó así:
+
+- Sin shaders no cambia nada.
+- Con un paquete activo, los anillos se dibujan otra vez encima de los del cielo. Se le pregunta a Iris si hay uno; el mod no depende de él.
+- Una gema que pasa por detrás de la Luna toma el tono de BSL justo mientras asoma por el borde, y ahí recupera el suyo.
+- Con una distancia de visión de 6 chunks o menos, la niebla del paquete podría apagarlas. No se probó.
 
 Que cada paquete ponga su propio fondo es normal y no se puede evitar desde el mod. Por eso el color de una gema no puede ser información que haga falta para jugar.
 
@@ -48,6 +59,5 @@ Revisado y bien desde antes: dos coronas a la vez, morir todos en el mismo momen
 
 ## 4. Sin resolver
 
-- **El margen de 60 segundos se renueva** en cada desconexión. Decisión 16 del contrato.
-- **La vida de Aelyra no baja** si alguien se va en plena pelea.
+- **Cada vez que alguien se conecta** Minecraft lo protege unos segundos. Con el margen acumulativo sirve de poco para esquivar, pero existe.
 - Falta una pelea con dos personas reales.
