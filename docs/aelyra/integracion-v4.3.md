@@ -82,6 +82,8 @@ Probado con Sodium 0.8.15 e Iris 1.8.14, y también sin nada.
 | MakeUp 9.6 | Bien. **Los avisos del piso salen blancos** en todos los ataques, como ya pasaba: se distinguen por su forma |
 
 - **El cuerpo oscuro con BSL y Complementary quedó resuelto:** Aelyra y los serafines nunca se dibujan con menos de 9 de luz. No se tocó ninguna textura.
+- **El escudo del límite:** con BSL se ve dorado y claro. Con Complementary queda tenue y se nota sobre todo al recibir un golpe. Con MakeUp brilla casi blanco y tapa a Aelyra esos 2 segundos. La barra dorada y el mensaje se ven igual con todos.
+- **El regreso de la luz** se ve bien con los tres.
 - Photon se instaló, pero en la máquina de pruebas se ve igual que sin shaders. No cuenta como probado.
 
 ## 6. Dónde va cada sonido
