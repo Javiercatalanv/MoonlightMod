@@ -31,10 +31,20 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
     static final class Cuerpo extends EntityModel<ReflejoLunar> {
         private final Esqueleto ancho, delgado;
         Esqueleto huesos;
+        private final float[] reposo;
+
+        private static float velocidad(float fuerza) {
+            return suave((fuerza - 0.025F) / 0.39F);
+        }
+
 
         Cuerpo(Esqueleto ancho, Esqueleto delgado) {
             this.ancho = huesos = ancho;
             this.delgado = delgado;
+            // Ambas anchuras usan el mismo orden de huesos.
+            ancho.quieto();
+            ancho.sumar("CORRER", 0);
+            reposo = ancho.suma.clone();
         }
 
         @Override
@@ -48,7 +58,10 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
                 case SURGE -> huesos.sumar("SURGIR", t * 24 / Reflejo.SURGE);
                 case GOLPEA -> huesos.sumar("GOLPE", t < Reflejo.LEVANTA ? t * 10 / Reflejo.LEVANTA : 10 + t - Reflejo.LEVANTA);
                 case DESHACE -> huesos.sumar("DISOLVER", t * 16 / Reflejo.DESHACE);
-                default -> huesos.sumar("CORRER", fuerza > 0.06F ? edad : 0);
+                case BUSCA -> {
+                    huesos.sumar("CORRER", edad);
+                    huesos.mezclar(reposo, velocidad(fuerza) * suave(t / 3));
+                }
             }
             huesos.posar();
         }
@@ -68,11 +81,37 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
                 float t = quien.tiempo(parcial), hay = momento == Momento.DESHACE ? Mth.clamp(1 - t / Reflejo.DESHACE, 0, 1) : 1;
                 int espada = huesos.hueso("espada");
                 int golpe = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(quien.hurtTime > 0));
-                huesos.dibujarPiel(pose, pinceles.getBuffer(RenderType.entityTranslucent(piel(quien.dueno()).texture())), LightTexture.FULL_BRIGHT, golpe, Trazos.color(0xA6DEFA, 0.95F * hay));
-                huesos.dibujar(pose, pinceles.getBuffer(FUERA), LightTexture.FULL_BRIGHT, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : 0.38F) * hay));
-                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, hay));
+                huesos.dibujarPiel(pose, pinceles.getBuffer(RenderType.entityTranslucent(piel(quien.dueno()).texture())), LightTexture.FULL_BRIGHT, golpe, Trazos.color(0x92CFF7, 0.95F * hay));
+                huesos.dibujar(pose, pinceles.getBuffer(FUERA), LightTexture.FULL_BRIGHT, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : 0.48F) * hay));
+                float filo = momento == Momento.GOLPEA
+                    ? 0.5F + 0.5F * suave(t / Reflejo.LEVANTA) * (1 - suave((t - Reflejo.LEVANTA) / 4))
+                    : 0.5F;
+                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, hay * (hueso == espada ? filo : 1)));
+                if (momento == Momento.BUSCA && cuanto > 0.025F) {
+                    salpicar(pose, pinceles, edad, Cuerpo.velocidad(cuanto) * suave(t / 3));
+                }
             }
         });
+    }
+
+    /** Coordenadas locales de MobRenderer. Dos apoyos por ciclo de doce ticks. */
+    private static void salpicar(PoseStack pose, MultiBufferSource pinceles, float edad, float velocidad) {
+        if (velocidad < 0.05F) return;
+        float paso = edad / 6;
+        int apoyo = Mth.floor(paso);
+        double lado = (apoyo & 1) == 0 ? 1 : -1;
+        var pincel = pinceles.getBuffer(Trazos.SOLIDO);
+        for (int i = 0; i < 4; i++) {
+            double t = (paso - apoyo - i * 0.048) / 0.84;
+            if (t <= 0 || t >= 1) continue;
+            double arco = 4 * t * (1 - t);
+            double r = velocidad * (0.014 + 0.011 * (i % 2)) * arco;
+            pose.pushPose();
+            pose.translate(lado * (0.12 + t * (0.16 + 0.08 * i)), 1.45 - arco * (0.12 + 0.045 * i),
+                0.04 + t * velocidad * (0.88 - 0.14 * i));
+            Trazos.cristal(pincel, pose, r, 1.7 * r, 0xFFDDFFFF, 0xFF269DDD);
+            pose.popPose();
+        }
     }
 
     /** La skin que este juego tenga de esa persona; si ya no está conectada, una de las de siempre. */
@@ -122,6 +161,7 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
         }
         boolean sale = momento == Momento.SURGE, cae = momento == Momento.DESHACE;
         if (sale || cae) {
+            Filigranas.agua(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), t / (sale ? Reflejo.SURGE : Reflejo.DESHACE), sale, r);
             int cuadro = (int) (t * 16 / (sale ? Reflejo.SURGE : Reflejo.DESHACE));
             for (int k = 0; k < 3 && cuadro < Trazos.CUADROS; k++) {
                 Trazos.parado(pinceles.getBuffer(Trazos.atlas("salpicadura")), pose, 1.15, -0.28, 2.02, cuadro, -1);

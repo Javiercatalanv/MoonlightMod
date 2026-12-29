@@ -44,6 +44,10 @@ jobs:
         run: |
           python3 arte/aelyra/verificar.py
           node arte/aelyra/fases/comprobar.cjs
+          # Los efectos y el ambiente del santuario: que ningún vértice salga mal en todo su recorrido.
+          javac -d /tmp/fx -sourcepath src/main/java arte/aelyra/fx/*.java
+          java -cp /tmp/fx moonlight.cielo.cliente.celestial.PruebaFX > /dev/null
+          java -cp /tmp/fx moonlight.cielo.cliente.celestial.Vista06
           python3 arte/aelyra/prueba_aviso.py build/aviso
       - name: Compilar
         run: ./gradlew --console=plain build

@@ -45,6 +45,10 @@ public final class Orbitas {
     // Dos planos orbitales. Proyección ortográfica local para mantener la Luna circular.
     // El signo de profundidad se conserva en cada mitad, incluso al precesar.
     public static void dibujar(double t, boolean frente, Punto p) {
+        dibujar(t, frente, indice -> 1, 0, p);
+    }
+
+    public static void dibujar(double t, boolean frente, java.util.function.IntToDoubleFunction brillo, double regreso, Punto p) {
         // Intercalar por capas para que una cinta no atraviese una gema en un cruce.
         for (int capa = 0; capa < 2; capa++) for (int k = 0; k < 2; k++) {
             double giro = Math.toRadians((k == 0 ? 14 : -32) + 6 * Math.sin(t * Math.PI / 60 + k));
@@ -69,14 +73,26 @@ public final class Orbitas {
                 if ((Math.sin(a) < .085) != frente) continue;
                 double x = radio*Math.cos(a), y = radio*inclinacion*Math.sin(a);
                 double u = x*c-y*s, v = x*s+y*c;
-                int tono = colorGema(k * 8 + j);
+                int indice = k*8+j;
+                double luz = brillo.applyAsDouble(indice);
+                int tono = tinte(colorGema(indice), luz);
+                if (indice==15 && regreso>0) {
+                    rombo(p,u,v,5.8+regreso,((int)(regreso*52)<<24) | (tono&0xffffff));
+                    rombo(p,u,v,4.6,((int)(regreso*95)<<24) | (tono&0xffffff));
+                }
                 rombo(p,u,v,3.85,0x50000000 | (tono & 0xffffff));
                 rombo(p,u,v,2.65,0xff713b28);
-                rombo(p,u,v,2.36,0xffffcf72);
+                rombo(p,u,v,2.36,tinte(0xffffcf72,.6+.4*luz));
                 rombo(p,u,v,1.96,tono);
-                rombo(p,u-.25,v+.36,.55,0xdbffffff);
+                rombo(p,u-.25,v+.36,.55,tinte(0xdbffffff,luz*luz));
             }
         }
+    }
+
+    private static int tinte(int argb, double k) {
+        if (k==1) return argb;
+        return (argb&0xff000000) | (int)Math.round((argb>>16&255)*k)<<16 |
+            (int)Math.round((argb>>8&255)*k)<<8 | (int)Math.round((argb&255)*k);
     }
 
     private static void cinta(Punto p,double x,double y,double u,double v,double ancho,int color) {

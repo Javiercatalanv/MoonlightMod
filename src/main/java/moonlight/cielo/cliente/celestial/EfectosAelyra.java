@@ -105,7 +105,7 @@ final class EfectosAelyra {
         izquierda.removeIf(filo -> ahora - filo.t > ESTELA);
         float t = quien.tiempo(parcial);
         var accion = quien.accion();
-        if (corta(accion, t) && Math.min(estado.fase(), 2) == 1) {
+        if (ahora > ultimo && corta(accion, t) && Math.min(estado.fase(), 2) == 1) {
             double desde = Math.max(ultimo, ahora - 2);
             int pasos = Math.max(1, Mth.ceil((ahora - desde) / CADA));
             for (int n = 1; n <= pasos; n++) {
@@ -192,9 +192,17 @@ final class EfectosAelyra {
     private static void estela(ArrayDeque<Filo> filos, int claro, int oscuro, Vec3 aqui, double ahora, PoseStack pose, MultiBufferSource pinceles) {
         if (filos.size() < 2) return;
         var pincel = pinceles.getBuffer(Trazos.LUZ);
+        var luz = Trazos.filigrana(pincel, pose);
         Filo antes = null;
         for (var filo : filos) {
-            if (antes != null) {
+            if (antes != null && filo.t - antes.t <= CADA * 1.5 && antes.punta.distanceTo(filo.punta) < 4) {
+                // Una chispa por intervalo, sin depender de los FPS.
+                if (Math.floor(antes.t * 1.5) != Math.floor(filo.t * 1.5)) {
+                    var p = filo.pie.subtract(aqui);
+                    var q = filo.punta.subtract(aqui);
+                    Filigranas.daga(luz, new Meteorito.Punto(p.x,p.y,p.z), new Meteorito.Punto(q.x,q.y,q.z), filo.t, ahora - filo.t, claro);
+                }
+                cinta(pincel, pose, aqui, antes, filo, .66, .70, Trazos.luz(claro, .42F * fuerza(ahora-antes.t)), Trazos.luz(claro, .42F * fuerza(ahora-filo.t)), 0xFF000000, 0xFF000000);
                 float a = fuerza(ahora - antes.t), b = fuerza(ahora - filo.t);
                 cinta(pincel, pose, aqui, antes, filo, 0.30, 1, Trazos.luz(oscuro, 0), Trazos.luz(oscuro, 0), Trazos.luz(oscuro, a * 0.75F), Trazos.luz(oscuro, b * 0.75F));
                 cinta(pincel, pose, aqui, antes, filo, 0.86, 1.02, Trazos.luz(claro, a * 0.25F), Trazos.luz(claro, b * 0.25F), Trazos.luz(claro, a), Trazos.luz(claro, b));
@@ -289,6 +297,7 @@ final class EfectosAelyra {
             pose.popPose();
         }
         double carga = Math.max(0, va - Gravedad.EMPIEZA) / (Gravedad.ESTALLA - Gravedad.EMPIEZA);
+        if (carga > 0) Filigranas.gravedad(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), carga, Gravedad.RADIO);
         if (carga > 0) Trazos.cupula(pinceles.getBuffer(Trazos.LUZ), pose, Gravedad.RADIO * (1 - 0.72 * carga), 0x7C5CFF, (float) (0.10 + 0.34 * carga));
     }
 
@@ -306,6 +315,7 @@ final class EfectosAelyra {
             pose.translate(0, 1.15 + (sale < 0 ? 0.12 * Math.sin(va * 0.4 + l) : 0), punta - largo / 2 * crece);
             if (capa == 0 && sale > 0) {
                 double cola = Math.min(4.2, punta - Plumas.DESDE);
+                Filigranas.pluma(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), sale, l, cola, apaga);
                 Trazos.tubo(pinceles.getBuffer(Trazos.LUZ), pose, 0.13, 0.01, -largo * 0.3, -largo * 0.3 - cola, Trazos.luz(0xC79BFF, 0.55F * apaga), Trazos.luz(0, 0));
             }
             if (sale > 0) pose.mulPose(Axis.ZP.rotationDegrees((float) (sale * 38 + l * 30)));
@@ -324,11 +334,17 @@ final class EfectosAelyra {
         float entra = (float) Mth.clamp(lejos / 8, 0, 1);
         // A quien lo tiene encima el fuego no le puede tapar por dónde salir.
         var ojo = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        double cerca = ojo.distanceTo(new Vec3(zona.x(), zona.y() + Meteorito.lugar(quedan).y() * METEORITO, zona.z()));
+        var centro = Meteorito.lugar(quedan);
+        double giro = Math.toRadians(id * 73);
+        double cerca = ojo.distanceTo(new Vec3(
+            zona.x() + (centro.x()*Math.cos(giro) + centro.z()*Math.sin(giro))*METEORITO,
+            zona.y() + centro.y()*METEORITO,
+            zona.z() + (centro.z()*Math.cos(giro) - centro.x()*Math.sin(giro))*METEORITO));
         float claro = (float) Mth.clamp((cerca - 3) / 11, 0.12, 1);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(id * 73));
         pose.scale((float) METEORITO, (float) METEORITO, (float) METEORITO);
+        Filigranas.fuego(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), quedan, id, entra * claro);
         if (entra > 0.3F) malla(pinceles.getBuffer(ROCA), pose, 0xFFFFFF, 1, salida -> Meteorito.roca(quedan, id, salida));
         malla(pinceles.getBuffer(PLASMA), pose, 0xFFFFFF, entra * claro * 0.85F, salida -> Meteorito.cola(quedan, id, salida));
         malla(pinceles.getBuffer(HALO), pose, 0xFFFFFF, entra * claro * 0.4F, salida -> Meteorito.halo(quedan, id, salida));
@@ -384,6 +400,7 @@ final class EfectosAelyra {
             }
             case METEORITOS -> {
                 pose.pushPose();
+                if (va < 22) Filigranas.incendio(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), va, zona.numero());
                 pose.scale(0.62F, 0.62F, 0.62F);
                 malla(pinceles.getBuffer(ONDA), pose, 0xFFFFFF, 1, salida -> Meteorito.onda(Meteorito.IMPACTO, va, salida));
                 malla(pinceles.getBuffer(DESTELLO), pose, 0xFFFFFF, 1, salida -> Meteorito.destello(Meteorito.IMPACTO, va, salida));

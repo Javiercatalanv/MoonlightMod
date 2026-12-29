@@ -86,7 +86,7 @@ for (const delgado of [false, true]) {
     for (const l of ['north', 'south', 'up', 'down']) q.faces[l].uv[2] -= 1;
     return q;
   };
-  for (const c of m.elements) {const q = engorda(angosta(c), /filo|guarda/.test(c.name) ? 0 : .32); Object.assign(c, q);}
+  for (const c of m.elements) {const q = engorda(angosta(c), /filo|guarda/.test(c.name) ? 0 : c.name === 'rostro' ? .57 : .32); Object.assign(c, q);}
   const base = leer('Reflejo-Lunar'), propios = new Map(base.elements.map(c => [c.uuid, angosta(c)]));
   const huesos = arbol(m, pixeles(T + 'reflejo_lunar_brillo.png'), (h, c, g) => {
     if (/filo|guarda/.test(c.name) || !PIEL[g.name]) return;

@@ -6,6 +6,9 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Random;
+import moonlight.cielo.celestial.Aelyra;
+import moonlight.cielo.celestial.Santuario;
+import net.minecraft.world.phys.AABB;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.cliente.CieloCliente;
 import moonlight.cielo.cliente.Shaders;
@@ -65,10 +68,18 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         return false;
     }
 
+    private static AmbienteSantuario ambiente(ClientLevel mundo, float parcial, double tiempo) {
+        for (var a : mundo.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(60))) {
+            if (!a.isRemoved()) return AmbienteSantuario.muestra(a.fase(), a.accion(), a.tiempo(parcial), tiempo);
+        }
+        return AmbienteSantuario.NORMAL;
+    }
+
     @Override
     public boolean renderSky(ClientLevel mundo, int ticks, float parcial, Matrix4f matriz, Camera camara, Matrix4f proyeccion, boolean niebla,
         Runnable ponerNiebla) {
         double tiempo = Orbitas.reloj(mundo.getGameTime(), parcial);
+        var luz = ambiente(mundo, parcial, tiempo);
         float fase = (float) (tiempo * Math.PI / 2);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -79,32 +90,32 @@ public final class CieloSantuario extends DimensionSpecialEffects {
             var c = CIELO[franja + (punta < 2 ? 0 : 1)];
             double giro = (n + (punta == 1 || punta == 2 ? 1 : 0)) * Math.PI * 2 / VUELTA, alto = Math.toRadians(c[0]);
             domo.addVertex(matriz, (float) (Math.cos(alto) * Math.sin(giro)) * 100, (float) Math.sin(alto) * 100, (float) (Math.cos(alto) * Math.cos(giro)) * 100)
-                .setColor(c[1], c[2], c[3], 1F);
+                .setColor(luz.cielo(c[1],1), luz.cielo(c[2],2), luz.cielo(c[3],3), 1F);
         }
         BufferUploader.drawWithShader(domo.buildOrThrow());
         CieloCliente.sumarLuz();
         try {
             CieloCliente.pintar(ESTRELLA, matriz, salida -> {
-                for (var e : ESTRELLAS) Estela.astro(e[0], e[1], e[2], e[3] * (0.8F + 0.2F * Mth.sin(fase + e[5])), (int) e[4], salida);
+                for (var e : ESTRELLAS) Estela.astro(e[0], e[1], e[2], e[3] * luz.estrellas() * (0.8F + 0.2F * Mth.sin(fase + e[5])), (int) e[4], salida);
             });
             // La opacidad del disco oculta los segmentos traseros y las estrellas.
             RenderSystem.defaultBlendFunc();
-            anillos(matriz, tiempo, false);
+            anillos(matriz, tiempo, luz, false);
             luna(matriz);
-            anillos(matriz, tiempo, true);
+            anillos(matriz, tiempo, luz, true);
         } finally {
             CieloCliente.dejarDeSumar();
         }
         return true;
     }
 
-    private static void anillos(Matrix4f matriz, double tiempo, boolean frente) {
+    private static void anillos(Matrix4f matriz, double tiempo, AmbienteSantuario luz, boolean frente) {
         // Con una textura blanca, aunque el color ya viene en la malla: los paquetes de shaders reemplazan por su propio cielo
         // todo lo que se dibuja sin textura, y los anillos no se veían.
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BLANCO);
         var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        Orbitas.dibujar(tiempo, frente, (x, y, color) ->
+        Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), (x, y, color) ->
             malla.addVertex(matriz, (float)x, (float)(100 * Orbitas.SEN + y * Orbitas.COS),
                 (float)(-100 * Orbitas.COS + y * Orbitas.SEN)).setUv(.5F, .5F)
                 .setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, color >>> 24));
@@ -115,13 +126,17 @@ public final class CieloSantuario extends DimensionSpecialEffects {
     private static final double ASOMA = 30.5, LIBRE = 33;
 
     /**
-     * Solo con shaders: los anillos otra vez, encima de los del cielo y como parte del mundo. BSL, entre otros, pasa de noche
+     * Pilares en todos los clientes. Solo con shaders: los anillos otra vez, encima de los del cielo y como parte del mundo. BSL, entre otros, pasa de noche
      * todo el cielo a un solo tono, y las dieciséis gemas quedaban iguales. Aquí conservan su color, y los pilares las tapan.
      */
     public static void colorear(RenderLevelStageEvent evento) {
         var mundo = Minecraft.getInstance().level;
-        if (mundo == null || !(mundo.effects() instanceof CieloSantuario) || !Shaders.activos()) return;
-        double tiempo = Orbitas.reloj(mundo.getGameTime(), evento.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (mundo == null || !(mundo.effects() instanceof CieloSantuario)) return;
+        float parcial = evento.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double tiempo = Orbitas.reloj(mundo.getGameTime(), parcial);
+        var luz = ambiente(mundo, parcial, tiempo);
+        if (luz.presencia() > 0) pilares(luz, tiempo, evento.getCamera().getPosition());
+        if (!Shaders.activos()) return;
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -133,7 +148,7 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         var cuadro = new double[8];
         for (boolean frente : new boolean[] {false, true}) {
             var va = new int[1];
-            Orbitas.dibujar(tiempo, frente, (x, y, color) -> {
+            Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), (x, y, color) -> {
                 cuadro[va[0] * 2] = x;
                 cuadro[va[0] * 2 + 1] = y;
                 if (++va[0] < 4) return;
@@ -153,6 +168,27 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+    }
+
+    private static void pilares(AmbienteSantuario luz, double tiempo, Vec3 camara) {
+        var centro = Santuario.centro().subtract(camara);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        try {
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, BLANCO);
+            var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            luz.pilares(tiempo, (x,y,z,rgb,f) -> malla.addVertex((float)(centro.x+x), (float)(centro.y+y), (float)(centro.z+z))
+                .setUv(.5F,.5F).setColor(rgb>>16&255,rgb>>8&255,rgb&255,(int)Math.round(255*f)));
+            BufferUploader.drawWithShader(malla.buildOrThrow());
+        } finally {
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+            RenderSystem.disableBlend();
+        }
     }
 
     private static void luna(Matrix4f matriz) {

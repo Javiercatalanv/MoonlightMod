@@ -71,6 +71,10 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         if (accion == Accion.APARICION) pulso = Math.max(0, 1 - Math.abs(t - 26F) / 12F);
         brillo = 0.56F + 0.44F * pulso;
         // Vulnerable se nota también en que se apaga.
+        if (cae) {
+            float fin = Mth.clamp((u - 0.36F) / 0.64F, 0, 1);
+            brillo *= 1 - fin * fin * (3 - 2 * fin);
+        }
         if (accion == Accion.ATURDIDA && u < 1) brillo *= 0.35F + 0.25F * Mth.sin(t * 0.5F);
         luna = accion == Accion.CAIDA ? 0.74F * (1 - Math.min(1, u * u * (3 - 2 * u))) : 0.74F + 0.26F * pulso;
     }

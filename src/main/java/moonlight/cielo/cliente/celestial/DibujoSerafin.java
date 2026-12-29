@@ -31,7 +31,8 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
     static final class Cuerpo extends EntityModel<SerafinLunar> {
         final Esqueleto huesos;
         final int nucleo;
-        float carga;
+        float carga, tiempo;
+        String accion;
 
         Cuerpo(Esqueleto huesos) {
             this.huesos = huesos;
@@ -43,6 +44,7 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
             huesos.quieto();
             // Cada uno aletea a su tiempo; el rayo no depende de esto.
             huesos.sumar("REPOSO", edad + quien.getId() * 23);
+            if (accion != null) huesos.sumar(accion, tiempo);
             huesos.posar();
         }
 
@@ -91,7 +93,11 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
     @Override
     protected void scale(SerafinLunar quien, PoseStack pose, float parcial) {
         float nace = Mth.clamp((quien.tickCount + parcial) / ENTRA, 0.02F, 1), k = nace * nace * (3 - 2 * nace);
-        if (quien.deathTime > 0) k *= Math.max(0.02F, 1 - (quien.deathTime + parcial) / CAE);
+        if (quien.deathTime > 0) {
+            // Deja leer el quiebre de las alas antes de encoger el cuerpo.
+            float t = Mth.clamp((quien.deathTime + parcial - 7) / (CAE - 7), 0, 1);
+            k *= Math.max(0.02F, 1 - t * t * (3 - 2 * t));
+        }
         pose.scale(k, k, k);
     }
 
@@ -101,6 +107,21 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
         double ahora = quien.level().getGameTime() + parcial, va = rayo == null ? -1 : ahora - rayo.nace();
         getModel().carga = rayo == null ? 0 : (float) Mth.clamp(va / rayo.aviso(), 0, 1);
         float vuelve = quien.vuelve() ? quien.volviendo(parcial) : -1;
+        // El modelo se comparte. Calcular de nuevo la pose para cada entidad, incluso en reposo.
+        var cuerpo = getModel();
+        cuerpo.accion = null;
+        cuerpo.tiempo = 0;
+        if (!quien.isAlive()) {
+            cuerpo.accion = "CAIDA";
+            cuerpo.tiempo = quien.deathTime + parcial;
+        } else if (vuelve >= 0) {
+            cuerpo.accion = "REGRESO";
+            cuerpo.tiempo = vuelve;
+        } else if (rayo != null && va >= 0) {
+            boolean carga = va < rayo.aviso();
+            cuerpo.accion = carga ? "CARGA" : "DISPARO";
+            cuerpo.tiempo = (float) (carga ? va : va - rayo.aviso());
+        }
         getModel().huesos.deshecho = vuelve < 0 ? 0 : Mth.clamp(vuelve / Serafines.DESHACE, 0, 1);
         super.render(quien, giro, parcial, pose, pinceles, luz);
         getModel().huesos.deshecho = 0;

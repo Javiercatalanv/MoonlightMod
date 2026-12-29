@@ -62,6 +62,10 @@ final class Trazos {
         return 0xFF000000 | Math.round((rgb >> 16 & 255) * f) << 16 | Math.round((rgb >> 8 & 255) * f) << 8 | Math.round((rgb & 255) * f);
     }
 
+    static Filigranas.Luz filigrana(VertexConsumer pincel, PoseStack pose) {
+        return (p, rgb, f) -> punto(pincel, pose, p.x(), p.y(), p.z(), .5F, .5F, luz(rgb, (float) f));
+    }
+
     static void punto(VertexConsumer pincel, PoseStack pose, double x, double y, double z, float u, float v, int color) {
         pincel.addVertex(pose.last(), (float) x, (float) y, (float) z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, 1, 0);

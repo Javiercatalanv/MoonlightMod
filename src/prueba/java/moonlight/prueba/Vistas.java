@@ -968,7 +968,9 @@ public final class Vistas {
         ataque(video, "lluvia", 25, 6, 0.6, new int[] {5, 9, 14, 24}, "200_arco_cerca", 0);
         ataque(video, "lluvia", video ? 24 : 0, video ? 9.5 : 13, video ? 2 : 4, new int[] {24, 27, 45}, "201_lluvia", 94);
         ataque(video, "gravedad", 0, 14, 4, new int[] {20, 55, 71, 75}, "202_gravedad", 90);
+        ambiente(video, "I");
         cambio(video, 2, "203_de_I_a_II");
+        ambiente(video, "II");
         if (!video) {
             medirAhora();
             cuerpo("204_fase_II");
@@ -1018,6 +1020,27 @@ public final class Vistas {
             }, 6);
             foto("212_serafin_de_cerca");
             medirAhora();
+            // Sus gestos: cargar, disparar, y el quiebre de las alas al caer uno solo.
+            for (int t : new int[] {24, 32}) {
+                pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() < 6), () -> {}, 0));
+                servidor((mundo, jugador) -> {
+                    var uno = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60)).stream().filter(s -> s.rayo() != null).findFirst().orElse(null);
+                    if (uno == null) return;
+                    double a = Math.toRadians(uno.rayo().rumbo() + 48);
+                    var aqui = uno.position().add(-Math.sin(a) * 3.2, -0.4, Math.cos(a) * 3.2);
+                    jugador.getAbilities().flying = true;
+                    jugador.onUpdateAbilities();
+                    jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, uno.rayo().rumbo() + 48 + 180, 2);
+                }, 0);
+                fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= t && juego.level.getGameTime() - uno.rayo().nace() < t + 4), "212_serafin_gesto_" + t);
+                espera(20);
+            }
+            junto(moonlight.cielo.celestial.SerafinLunar.class, 25, 3.2, -0.4, 4);
+            servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(4)).stream().limit(1)
+                .forEach(uno -> uno.hurt(mundo.damageSources().playerAttack(jugador), 100)), 0);
+            for (int t : new int[] {5, 11}) fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.deathTime >= t), "212_serafin_cae_" + t);
+            espera(30);
+            anteAelyra(0, 13, 2.5, 6);
         }
         servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60))
             .forEach(uno -> uno.hurt(mundo.damageSources().playerAttack(jugador), 100)), 0);
@@ -1045,6 +1068,13 @@ public final class Vistas {
             }, 4);
             foto("216_reflejo_de_cerca");
             medirAhora();
+            // Corriendo, de costado y de espaldas: persigue a la persona, que se aleja.
+            for (int lado : new int[] {75, 165}) {
+                anteAelyra(lado, 16, 0, 26);
+                junto(moonlight.cielo.celestial.ReflejoLunar.class, lado, 3.4, 0.1, 2);
+                foto("216_reflejo_lado_" + lado);
+            }
+            junto(moonlight.cielo.celestial.ReflejoLunar.class, 0, 2, 0, 4);
             for (int t : new int[] {8, 14}) fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.GOLPEA && uno.tiempo(0) >= t), "217_reflejo_golpea_" + t);
         }
         servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.ReflejoLunar.class, jugador.getBoundingBox().inflate(60))
@@ -1068,13 +1098,51 @@ public final class Vistas {
             medirAhora();
             cuerpo("220_fase_III");
         }
+        ambiente(video, "III");
+        if (!video) medirCielo("con la fase III");
         ataque(video, "lluvia", 15, 11, 3, new int[] {24, 42}, "221_lluvia_III", video ? 60 : 0);
         espera(60);
+        cae(video, "III");
+        for (int fase = 2; fase >= 1; fase--) {
+            int cual = fase;
+            servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
+                jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 5);
+            if (fase == 2) servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 45);
+            else espera(10);
+            cae(video, fase == 2 ? "II" : "I");
+        }
         servidor((mundo, jugador) -> orden("tick rate 20"), 5);
-        anteAelyra(0, 9, 1, 6);
-        servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), video ? 0 : 24);
-        if (!video) foto("222_caida");
-        espera(60);
+    }
+
+    /** El santuario de lejos, con el cielo y los pilares de esa fase. */
+    private void ambiente(boolean video, String fase) {
+        anteAelyra(0, 30, 3, video ? 3 : 14);
+        if (video) toma(false, 44);
+        else foto("300_ambiente_" + fase);
+    }
+
+    /** Su derrota en esa fase, de frente y un poco de costado. */
+    private void cae(boolean video, String fase) {
+        anteAelyra(28, 8, 1.2, 6);
+        servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), 0);
+        if (video) toma(false, 54);
+        else for (int t : new int[] {10, 24, 38, 47}) fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAIDA, t, "222_caida_" + fase + "_" + t);
+        espera(70);
+    }
+
+    /** Se para junto a esa criatura, a `lejos` bloques y por ese lado de donde ella mira, y la mira. */
+    private <T extends net.minecraft.world.entity.LivingEntity> void junto(Class<T> cual, double grados, double lejos, double alto, int espera) {
+        servidor((mundo, jugador) -> {
+            var todos = jugador.serverLevel().getEntitiesOfClass(cual, jugador.getBoundingBox().inflate(60), net.minecraft.world.entity.LivingEntity::isAlive);
+            if (todos.isEmpty()) return;
+            var uno = todos.getFirst();
+            double a = Math.toRadians(uno.getYRot() + grados);
+            var aqui = uno.position().add(-Math.sin(a) * lejos, alto, Math.cos(a) * lejos);
+            var hacia = uno.position().add(0, uno.getBbHeight() * 0.6, 0).subtract(aqui.add(0, 1.62, 0));
+            jugador.getAbilities().flying = true;
+            jugador.onUpdateAbilities();
+            jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, (float) Math.toDegrees(Math.atan2(-hacia.x, hacia.z)), (float) -Math.toDegrees(Math.atan2(hacia.y, Math.hypot(hacia.x, hacia.z))));
+        }, espera);
     }
 
     /** El escudo del límite, de lejos y de cerca, un golpe que para, y el regreso de los serafines. Termina en cámara lenta. */

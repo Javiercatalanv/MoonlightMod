@@ -55,5 +55,10 @@ for (let t = 0; t <= lluvia.ticks; t += .25) {
 assert(tensa > 8.9 && peor < .06, 'la cuerda no llega a la muesca: ' + peor);
 console.log('Cuerda y flecha juntas en todo el clip: a lo más', peor.toFixed(3), 'píxeles');
 for (const f of ['reflejo', 'reflejo_delgado']) {const m = lee(C + f + '.json'); assert(m.bones.filter(b => b.skin).length === 6); assert(m.bones.every(b => !b.skin || b.skin.length === 12));}
-assert(lee(C + 'serafin.json').bones.some(b => b.name === 'nucleo'));
+const serafin = lee(C + 'serafin.json');
+assert(serafin.bones.some(b => b.name === 'nucleo'));
+// Sus clips duran lo que dice el juego.
+const reglas = fs.readFileSync(path.join(__dirname, '../../../src/main/java/moonlight/cielo/logica/celestial/Serafines.java'), 'utf8'), de = n => +reglas.match(new RegExp('\\b' + n + ' = (\\d+)'))[1];
+const apaga = +fs.readFileSync(path.join(__dirname, '../../../src/main/java/moonlight/cielo/logica/celestial/Zona.java'), 'utf8').match(/APAGA = (\d+)/)[1];
+for (const [n, t] of [['CARGA', de('AVISO')], ['DISPARO', de('PEGA') + apaga], ['REGRESO', de('VUELVE')], ['CAIDA', 20]]) assert.equal(serafin.animations[n].ticks, t, 'serafín ' + n);
 console.log('Serafín y las dos medidas del reflejo, bien');

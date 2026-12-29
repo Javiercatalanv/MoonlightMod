@@ -2,7 +2,7 @@
 
 Parte de los gestos del estudio v4.3 de ChatGPT (sus poses clave), cambia solo CUÁNDO ocurre cada una, y agrega lo que faltaba:
   · fase I: tensar el arco y las cuatro sueltas de la lluvia, y la gravedad con dos alas
-  · fase II: ATURDIDA, y los clips de la fase I (tajo, cambio, caída) a la altura del reposo nuevo
+  · fase II: ATURDIDA, y los clips de la fase I (tajo, cambio) a la altura del reposo nuevo
   · fase III: los mismos clips prestados, para que nada quede sin animar
 
     python3 arte/aelyra/fases/ataques.py        reescribe los clips dentro de los .bbmodel; después, node exportar.cjs
@@ -284,11 +284,14 @@ if __name__ == '__main__':
     uno.pone('GRAVEDAD', sum(TIEMPOS['GRAVEDAD']), pesa)
     for nombre in ('LLUVIA_LUNAR', 'GRAVEDAD', 'PLUMAS', 'DANZA', 'METEORITOS', 'SERAFINES', 'ATURDIDA'): dos.pone(nombre, sum(TIEMPOS[nombre]), gesto(dos, nombre))
     tres.pone('LLUVIA_LUNAR', sum(TIEMPOS['LLUVIA_LUNAR']), gesto(tres, 'LLUVIA_LUNAR', .8))
-    for nombre in ('TAJO_CRECIENTE', 'CAMBIO_FASE', 'CAIDA'):
+    # Las caídas propias de cada fase se conservan en sus modelos.
+    for nombre in ('TAJO_CRECIENTE', 'CAMBIO_FASE'):
         prestar(uno, dos, nombre)
         prestar(uno, tres, nombre)
     reflejo = round(dos.clip('REFLEJO_LUNAR')['length'] * 20)
     assert reflejo == sum(TIEMPOS['REFLEJO_LUNAR']), f'el reflejo del estudio dura {reflejo}'
+    from gestos import aplicar
+    aplicar(uno, dos, tres, TIEMPOS, numero)
     for m in (uno, dos, tres):
         m.guarda()
         print(m.archivo.stem, {a['name']: round(a['length'] * 20) for a in m.m['animations']})
