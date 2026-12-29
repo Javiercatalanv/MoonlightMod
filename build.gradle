@@ -74,6 +74,23 @@ neoForge {
             systemProperty 'moonlight.santuario', 'si'
             gameDirectory = file('build/santuario')
         }
+        // Un servidor y un juego aparte, con la conexión lenta entre los dos. Los usa herramientas/probar_red.sh.
+        red {
+            server()
+            sourceSet = sourceSets.prueba
+            loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
+            systemProperty 'moonlight.red', 'servidor'
+            systemProperty 'moonlight.red.ms', System.getenv('MOONLIGHT_RED_MS') ?: '0'
+            gameDirectory = file('build/red')
+        }
+        redCliente {
+            client()
+            sourceSet = sourceSets.prueba
+            loadedMods = [mods.moonlight_cielo, mods.moonlight_prueba]
+            systemProperty 'moonlight.red', 'cliente'
+            gameDirectory = file('build/redcliente')
+            programArguments.addAll '--width', '640', '--height', '360', '--quickPlayMultiplayer', '127.0.0.1:25598'
+        }
         // Lo usa herramientas/probar_actualizador.sh.
         pelado {
             client()

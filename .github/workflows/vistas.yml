@@ -29,7 +29,7 @@ jobs:
           bash herramientas/probar_shaders.sh 2>&1 | tee /tmp/vistas.txt
           ./gradlew --console=plain --quiet jar
       - name: Recorrer el juego
-        if: ${{ !contains(github.event.head_commit.message, '[shaders]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[shaders]') && !contains(github.event.head_commit.message, '[red]') }}
         env:
           LIBGL_ALWAYS_SOFTWARE: 1
           # Con "[solo aelyra]" o "[solo santuario]" en el mensaje, hace nada más que esa parte.
@@ -48,10 +48,20 @@ jobs:
           timeout 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain runVistas 2>&1 | tee /tmp/vistas.txt | tail -150
           ls build/vistas/screenshots/*.png || ls build/vistas/video/*.png | tail -1 || ls -la /tmp/audio.wav
           ./gradlew --console=plain --quiet jar
+      - name: Con la conexión lenta
+        if: ${{ contains(github.event.head_commit.message, '[red]') }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          set -o pipefail
+          sudo modprobe sch_netem 2>/dev/null || sudo apt-get install -y -qq linux-modules-extra-$(uname -r) && sudo modprobe sch_netem
+          for ms in 0 300; do bash herramientas/probar_red.sh $ms 2>&1 | tee -a /tmp/vistas.txt || mal=1; done
+          { echo '== servidor'; tail -80 /tmp/red_servidor.txt; echo '== cliente'; tail -120 /tmp/red_cliente.txt; } >> /tmp/red_todo.txt
+          mkdir -p /tmp/c && cp /tmp/red_todo.txt /tmp/c/ && [ -z "$mal" ]
       - name: Guardar capturas
         if: always()
         run: |
-          mkdir /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
+          mkdir -p /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
           if ls build/vistas/video/*.png > /dev/null 2>&1; then ffmpeg -loglevel error -framerate 30 -i build/vistas/video/%05d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart /tmp/c/video.mp4; fi
           cp build/libs/*.jar /tmp/c/ 2>/dev/null || true
           if [ -f /tmp/audio.wav ] && [ ! -f /tmp/c/video.mp4 ]; then ffmpeg -loglevel error -i /tmp/audio.wav -c:a flac /tmp/c/audio.flac || true; fi
