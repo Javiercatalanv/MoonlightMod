@@ -341,9 +341,9 @@ public final class AelyraPrueba {
     /** Ni bloques cambiados, ni objetos, ni experiencia. */
     private static void sinRastro(GameTestHelper ayuda, Encuentro pelea, BlockPos centro) {
         var mundo = ayuda.getLevel();
-        // Solo sobre este piso: el mundo de pruebas es de todas.
+        // Solo sobre este piso, y sin contar el libro que el mod le da a cada persona de prueba al entrar.
         var zona = new net.minecraft.world.phys.AABB(centro).inflate(26, 8, 26);
-        var objetos = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zona);
+        var objetos = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zona, o -> !o.getItem().is(moonlight.cielo.Registro.LIBRO.get()));
         ayuda.assertTrue(objetos.isEmpty(), "quedaron objetos: " + objetos.stream().map(o -> o.getItem() + " " + o.position().subtract(Vec3.atCenterOf(centro)) + " edad " + o.tickCount).toList());
         ayuda.assertTrue(mundo.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, zona).isEmpty(), "quedó experiencia");
         for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, 4, 20))) {
@@ -409,7 +409,7 @@ public final class AelyraPrueba {
             sinRastro(ayuda, pelea[0], piso);
             golpes.forEach(TreeSet::clear);
             var ella = pelea[0].jefa().position();
-            double[][] van = {{0, 7}, {-8, 0}, {3, -9}};
+            double[][] van = {{0, 6}, {-6, 0}, {3, -5}};
             for (int n = 0; n < 3; n++) {
                 lugares[n] = new double[] {ella.x + van[n][0], ella.z + van[n][1]};
                 todos.get(n).teleportTo(mundo, lugares[n][0], centro.y, lugares[n][1], 0, 0);
