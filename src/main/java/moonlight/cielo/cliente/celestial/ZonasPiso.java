@@ -54,7 +54,9 @@ final class ZonasPiso {
             PISOS.remove(quien.getId());
             return;
         }
-        var pincel = pinceles.getBuffer(PINCEL);
+        int v = Integer.getInteger("ml.aviso", 0);
+        TONO = v == 2 ? 0.4F : 1;
+        var pincel = pinceles.getBuffer(v == 1 ? Trazos.VIDRIO : v == 3 ? RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/misc/white.png")) : PINCEL);
         for (var zona : zonas) {
             float va = (float) (ahora - zona.nace());
             if (va < 0) continue;
@@ -313,8 +315,9 @@ final class ZonasPiso {
         return Mth.lerp((float) (lugar - abajo), piso[abajo][g], piso[abajo + 1][g]);
     }
 
+    private static float TONO = 1;
     private static void vertice(PoseStack pose, VertexConsumer pincel, double x, double y, double z, float[] color, float fuerza) {
-        pincel.addVertex(pose.last(), (float) x, (float) y, (float) z).setColor(color[0], color[1], color[2], fuerza).setUv(0.5F, 0.5F)
+        pincel.addVertex(pose.last(), (float) x, (float) y, (float) z).setColor(color[0] * TONO, color[1] * TONO, color[2] * TONO, fuerza).setUv(0.5F, 0.5F)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 }
