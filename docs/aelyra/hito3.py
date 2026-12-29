@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Simulación de los ataques propuestos para el hito 3 (fases I y II de Aelyra). Nada de esto está en el juego.
+"""Simulación de los ataques de la fase II de Aelyra, que todavía no están en el juego, y los dibujos de las dos fases.
+
+La fase I ya está programada y la mide `herramientas/PruebaAtaques.java` con las mismas clases que usa el juego. Aquí la lluvia
+y la gravedad se leen de esas clases, para que los dibujos y las combinaciones no queden con números viejos. Cada ataque de la
+fase II pasa a esa prueba cuando se programe.
 
 Cada persona reacciona 9 ticks después de que aparece el aviso (0,3 s de reacción y 150 ms de conexión) y CAMINA, sin correr,
 saltar ni usar escudo. Se cuenta a cuántas les pega cada ataque, desde muchos lugares y con muchas semillas.
@@ -7,13 +11,23 @@ saltar ni usar escudo. Se cuenta a cuántas les pega cada ataque, desde muchos l
     python3 docs/aelyra/hito3.py            los números y los dibujos (unos 6 minutos)
     python3 docs/aelyra/hito3.py dibujo     solo hito3_fase1.svg y hito3_fase2.svg
 """
-import math, random, sys
+import math, os, random, re, sys
 
 CAMINA, REACCION, ARENA = .2158, 9, 50
 
 # ---------------------------------------------------------------- las propuestas, en ticks y bloques
-LLUVIA = dict(oleadas=4, cada=16, aviso=26, radio=2.5, sueltas=9, lejos=14, separa=6.5, dano=8)
-GRAVEDAD = dict(aviso=30, tira=40, fuerza=.10, desde=18, radio=6, dano=14)
+AQUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def java(clase):
+    """Los números de una clase de `logica/celestial`."""
+    s = open(f'{AQUI}/../../src/main/java/moonlight/cielo/logica/celestial/{clase}.java', encoding='utf-8').read()
+    return {n: float(v) for n, v in re.findall(r'\b([A-Z_]+) = ([\d.]+)[,;]', s)} | {n: [int(x) for x in v.split(', ')] for n, v in re.findall(r'\b([A-Z_]+)\(\d+, (\d+, \d+, \d+)\)', s)}
+
+
+_a, _l, _g = java('Accion'), java('Lluvia'), java('Gravedad')
+LLUVIA = dict(oleadas=int(_l['OLEADAS']), cada=int(_l['CADA']), aviso=_a['LLUVIA_LUNAR'][0], pega=int(_l['PEGA']), radio=_l['RADIO'], sueltas=int(_l['SUELTOS']), tope=int(_l['POR_OLEADA']), lejos=_l['LEJOS'], separa=_l['SEPARA'])
+GRAVEDAD = dict(aviso=_a['GRAVEDAD'][0], tira=_a['GRAVEDAD'][1], pega=int(_g['PEGA']), fuerza=_g['FUERZA'], desde=_g['DESDE'], radio=_g['RADIO'])
 PLUMAS = dict(oleadas=3, cada=18, aviso=22, lineas=12, medio=.5, desde=3, hasta=30, rapidez=1.2, dano=7)
 DANZA = dict(cortes=3, aviso=22, pasa=4, medio=1.5, largo=14, sigue=3, giro_aviso=28, giro_radio=4, dano=10, dano_giro=10)
 METEORITOS = dict(cuantos=5, aviso=50, radio=5, separa=12, lejos=20, dano=18)
@@ -89,13 +103,13 @@ def lluvia(t, personas, azar, p=LLUVIA):
     puntos = []
     for q in personas:                                   # una por persona, salvo que ya le toque la de al lado
         if all(math.dist(q, o) >= p['separa'] for o in puntos): puntos.append(q)
-    repartir(puntos, len(puntos) + p['sueltas'], personas[0], p['lejos'], p['separa'], azar)
-    return [Zona(t, t + p['aviso'], t + p['aviso'] + 1, circulo(x, z, p['radio'])) for x, z in puntos]
+    repartir(puntos, min(p['tope'], len(puntos) + p['sueltas']), personas[0], p['lejos'], p['separa'], azar)
+    return [Zona(t, t + p['aviso'], t + p['aviso'] + p['pega'] - 1, circulo(x, z, p['radio'])) for x, z in puntos]
 
 
 def gravedad(t, personas, azar, p=GRAVEDAD):
     fin = p['aviso'] + p['tira']
-    if t == 0: return [Zona(0, fin, fin + 1, circulo(0, 0, p['radio']))]
+    if t == 0: return [Zona(0, fin, fin + p['pega'] - 1, circulo(0, 0, p['radio']))]
 
 
 def tiron(x, z, t, p=GRAVEDAD):
@@ -113,7 +127,8 @@ def plumas(t, personas, azar, p=PLUMAS):
     def f(x, z, tt):
         r = math.hypot(x, z)
         va = p['desde'] + (tt - sale) * p['rapidez']
-        if not va - p['rapidez'] - .4 <= r <= va: return False
+        # Nunca más adentro de donde empieza la línea: ese centro es el lugar seguro, y se dibuja.
+        if r < p['desde'] or not va - p['rapidez'] - .4 <= r <= va: return False
         d = (math.atan2(x, z) - giro + paso / 2) % paso - paso / 2
         return abs(math.sin(d) * r) <= p['medio']
     return [Zona(t, sale, sale + int((p['hasta'] - p['desde']) / p['rapidez']), f)]
@@ -141,8 +156,9 @@ def meteoritos(t, personas, azar, p=METEORITOS):
     if t: return
     puntos = []
     for q in personas:
-        if all(math.dist(q, o) >= p['separa'] for o in puntos): puntos.append(q)
-    repartir(puntos, max(p['cuantos'], len(puntos)), personas[0], p['lejos'], p['separa'], azar)
+        # Siempre cinco: con más personas les toca a las que llevan más tiempo sin ser el blanco.
+        if len(puntos) < p['cuantos'] and all(math.dist(q, o) >= p['separa'] for o in puntos): puntos.append(q)
+    repartir(puntos, p['cuantos'], personas[0], p['lejos'], p['separa'], azar)
     return [Zona(0, p['aviso'], p['aviso'] + 1, circulo(x, z, p['radio'])) for x, z in puntos]
 
 
@@ -278,10 +294,8 @@ def dibujo():
           ('Serafines', '2 y uno más por persona, hasta 5. Un rayo cada 3 s', 'Mientras quede uno, ella recibe la mitad del daño.',
            [('a', '#e9d8ff', 0, 0, 0, 10, '')] + [('l', '#e9d8ff', .4, sx, sz, math.atan2(q[0] - sx, q[1] - sz), RAYO['medio'], 0, 34, '') for (sx, sz), q in zip(ser[:2], (yo, vecino))]
            + [('s', '#c79bff', 0, *q, '') for q in ser] + [('p', '', 0, *yo, ''), ('p', '', 0, *vecino, '')])]
-    import os
-    aqui = os.path.dirname(os.path.abspath(__file__))
-    hoja(aqui + '/hito3_fase1.svg', 'Fase I: ataques nuevos (propuesta)', f1, 2)
-    hoja(aqui + '/hito3_fase2.svg', 'Fase II: ataques nuevos (propuesta)', f2, 2)
+    hoja(AQUI + '/hito3_fase1.svg', 'Fase I: ataques nuevos', f1, 2)
+    hoja(AQUI + '/hito3_fase2.svg', 'Fase II: ataques nuevos (propuesta)', f2, 2)
 
 
 if __name__ == '__main__':

@@ -1,21 +1,21 @@
 # Aelyra: contrato técnico
 
-Al día con el **hito 2**, que está en la rama `feat/aelyra-santuario` y no en `main`.
+Al día con la **fase I del hito 3**, que está en la rama `feat/aelyra-fase1` y no en `main`.
 
 ## 0. Cómo va
 
 | Hito | Estado |
 | --- | --- |
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
-| 1 · Duelo mínimo | Programado, con arena temporal y modelo provisorio. Falta que Javier lo juegue y el modelo de ChatGPT |
-| 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta el modelo de Aelyra y que Javier lo juegue |
-| 3 · Fases I y II | Solo la propuesta: `hito3.md`. Falta que Javier la apruebe |
+| 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
+| 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
+| 3 · Fases I y II | **Fase I programada;** falta que Javier la juegue. La fase II está aprobada y sin programar, salvo `REFLEJO_LUNAR`, que espera sus tiempos. Todo en `hito3.md` |
 | 4 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
 
 - **Base:** `main`, commit `c7c0468`, versión 1.0.0-beta.15, que ya incluye ARISE. Las mediciones se hicieron en la beta 14. Minecraft 1.21.1, NeoForge 21.1.233, Java 21.
-- **Ramas:** `feat/aelyra-juego` (hito 1) y `feat/aelyra-santuario` (hito 2, sale de la anterior).
+- **Ramas,** cada una sale de la anterior: `feat/aelyra-juego` (hito 1), `feat/aelyra-santuario` (hito 2), `feat/aelyra-margen` (reconexión y shaders) y `feat/aelyra-fase1` (modelo y fase I).
 - **Medido** quiere decir comprobado en un Minecraft real. **Leído** quiere decir que sale del código y no se reprodujo.
 
 ## 1. Estado de la base
@@ -127,14 +127,19 @@ src/main/java/moonlight/cielo/
     ArenaTemporal.java       el disco de pruebas
     Regreso.java             dónde estaba cada persona antes de entrar
     ComandosCelestiales.java los comandos de prueba
-    ataque/                  un archivo por ataque, desde el hito 3; por ahora el tajo va en Aelyra
+    ZonasCelestiales.java    las zonas del piso, el otro dato que viaja al cliente
   logica/celestial/          cuentas puras, sin Minecraft: tiempos y zonas de cada ataque
-    Accion.java  Tajo.java
+    Accion.java  Tajo.java   qué hace y cuánto dura; el tajo
+    Zona.java                un lugar del piso que avisa y después pega: círculo o pasillo
+    Lluvia.java  Gravedad.java  dónde y cuándo nace cada zona, y sus números
+    Eleccion.java            qué ataque sigue
     PlanoSantuario.java      el plano: qué material va en cada lugar
     PlanoRuinas.java         el plano de las ruinas del altar
   cliente/celestial/         solo cliente. ChatGPT, sobre la interfaz de la sección 6
-    DibujoAelyra.java        dibujo y modelo; hoy un cuerpo liso provisorio que ChatGPT reemplaza
-    AvisosCelestiales.java   las zonas sobre el piso
+    DibujoAelyra.java        dibujo de Aelyra. Con `ModeloAelyra` y `DestellosAelyra`, de ChatGPT
+    AvisosCelestiales.java   el aviso del tajo
+    ZonasPiso.java           el aviso de las demás zonas
+    Tiron.java               lo que arrastra la gravedad, en el juego de cada persona
     CieloSantuario.java      el cielo de la dimensión, de ChatGPT
     Ritual.java  DibujoRitual.java  la luna, la gema y el haz del altar abierto, de ChatGPT
     Orbitas.java             los dos anillos y las dieciséis gemas, de ChatGPT
@@ -146,7 +151,7 @@ Reglas:
 
 1. El módulo no cambia a `MoonKing`, `MoonKnight`, `Eclipse`, `Cometa` ni `Memoria`.
 2. Lo mínimo fuera del módulo: una línea en `Registro`, los comandos, los sonidos, el libro y hacer públicas las piezas de modelo.
-3. Un ataque nuevo es un archivo en `logica/celestial`, otro en `celestial/ataque` y su dibujo. No se agranda `Aelyra.java`.
+3. Un ataque nuevo es un archivo en `logica/celestial` que hace zonas. `Aelyra.java` solo decide cuándo nacen y a quién le pegan.
 4. Aelyra y todo lo que ella crea **no se guardan en el mundo**. Si el servidor se cae, no puede quedar nada suelto.
 
 ## 5. Ciclo de la pelea
@@ -199,6 +204,8 @@ empieza a ver a Aelyra, así que reconectarse no necesita nada especial. Viaja *
 | `semilla` | entero | De aquí salen las posiciones al azar, iguales en ambos lados |
 | `objetivos` | hasta 8 id | A quién va dirigido, si corresponde |
 
+**Las zonas** van en un segundo dato, `ZONAS`: hasta 24, cada una con número, ataque, forma, lugar, rumbo, medidas, tick en que nace, ticks de aviso y ticks en que pega. Se usa cuando el lugar depende de dónde está la gente en ese momento. Viaja cuando nace o se borra alguna. El tajo no lo usa.
+
 Las duraciones no viajan: están en `logica/celestial/Accion`, que tienen los dos lados. La vida tampoco: ya la sincroniza Minecraft.
 
 ### Reglas
@@ -208,7 +215,8 @@ Las duraciones no viajan: están en `logica/celestial/Accion`, que tienen los do
 3. El dibujo del aviso llama a la **misma cuenta** (`Tajo`) que usa el servidor para el daño. No se repiten números en el cliente ni en las texturas.
 4. Si `t` pasa del final, el cliente vuelve a reposo aunque no haya llegado otra acción.
 5. El aviso se ve completo sin partículas ni shaders. Las partículas son adorno.
-6. Se golpea según el **centro de los pies** de la persona. El borde dibujado es el borde real.
+6. Lo que arrastra a una persona lo calcula su propio juego (`Tiron`), sin tocar su velocidad. El daño sigue siendo del servidor.
+7. Se golpea según el **centro de los pies** de la persona. El borde dibujado es el borde real.
 
 ### Acciones reservadas
 
@@ -221,10 +229,13 @@ El número no cambia nunca, y las nuevas van al final.
 | 2 | `TAJO_CRECIENTE` | I | 1 |
 | 3 | `CAMBIO_FASE` | todas | 1 |
 | 4 | `CAIDA` | IV | 1 |
-| 5 a 9 | `LLUVIA_LUNAR`, `GRAVEDAD`, `PLUMAS`, `DANZA`, `METEORITOS` | I y II | 3 |
+| 5 | `LLUVIA_LUNAR` | I y II | 3, hecho |
+| 6 | `GRAVEDAD` | I | 3, hecho |
+| 7 a 9 | `PLUMAS`, `DANZA`, `METEORITOS` | II | 3 |
 | 10 | `SERAFINES` | II | 3 |
 | 11 a 13 | `JUICIO`, `PRISION`, `ORBITAS` | III | 4 |
 | 14 a 16 | `ARISE`, `SELLOS`, `SUPERNOVA` | IV | 5 |
+| 17 | `REFLEJO_LUNAR` | II | 3 |
 
 ### El modelo
 
@@ -270,15 +281,15 @@ Falta ver en el juego si 2,6 ticks se siente justo. Si no, el aviso sube a 28.
 | --- | --- |
 | `/moonlight aelyra probar [jugadores]` | Arma la arena, lleva a quien lo pide o a los jugadores nombrados, y empieza |
 | `/moonlight aelyra aqui` | Empieza la pelea donde uno está, sin arena. Pide un lugar abierto |
-| `/moonlight aelyra ataque tajo` | Lanza el tajo ya |
+| `/moonlight aelyra ataque <tajo, lluvia o gravedad>` | Lanza ese ataque ya |
 | `/moonlight aelyra fase <1 a 4>` | Salta a esa fase |
 | `/moonlight aelyra vida <puntos>` | Cambia la vida de esa pelea |
 | `/moonlight aelyra fin` | La termina, borra la arena y devuelve a todos |
 
-**Vida:** 1.200, más 600 por persona extra. Se cambia en `serverconfig/moonlight_cielo-server.toml`, con `aelyra_vida` y `aelyra_vida_por_persona`. Con la espada
+**Vida:** 2.000, más 1.000 por persona extra. Se cambia en `serverconfig/moonlight_cielo-server.toml`, con `aelyra_vida_base` y `aelyra_vida_extra`. Los nombres son nuevos a propósito: un mundo de pruebas anterior no se queda con los 1.200. Con la espada
 del Eclipse son unos 50 segundos de golpes seguidos en solitario; pegando un tercio del tiempo, cerca de 2 minutos y medio. Puede quedar corto para un jefe final.
 
-**Aspecto provisorio:** un cuerpo humano liso de 4,5 bloques, con texturas de Minecraft. Los sonidos son los del Moon King. No hay ningún recurso nuevo que reemplazar.
+**Aspecto:** el modelo de la fase I de ChatGPT, con 886 cubos y cinco animaciones. En las fases siguientes todavía se ve igual.
 
 ## 9. Identificadores
 
@@ -289,11 +300,13 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Criatura | `aelyra` | 1 |
 | Objeto | `corona_dormida`, `corona_eclipse_eterno` | 2 |
 | Bloque | `altar_celestial` | 2 |
-| Criatura | `serafin_lunar`, `pluma_lunar` | 3 |
+| Criatura | `serafin_lunar`, `reflejo_lunar`. `pluma_lunar` no hizo falta | 3 |
 | Criatura | `rey_espectral`, `caballero_espectral` | 5 |
 | Bloque | `sello_lunar` | 5 |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
-| Sonidos, para después | `aelyra_aparece`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_herida`, `aelyra_fase`, `aelyra_cae` | 3 a 5 |
+| Sonidos | `aelyra_aparicion`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_fase`, `aelyra_caida` | 3, hechos |
+| Sonidos, por hacer | `aelyra_lluvia`, `aelyra_lluvia_golpe`, `aelyra_gravedad`, `aelyra_gravedad_tira`, `aelyra_gravedad_golpe`, `aelyra_reflejo`, `aelyra_herida` | 3 |
+| Bloque | `marmol_pulido_escalera`, `marmol_pulido_losa` | 3, hechos |
 | Bloques | `marmol_celestial`, `marmol_pulido`, `ladrillos_celestiales`, `marmol_cincelado`, `columna_celestial`, `oro_divino`, `piedra_firmamento`, `incrustacion_astral`, `luminaria_celestial`, `roca_celestial_antigua`, `cara_obelisco`, `glifo_lunar` | 2 |
 | Dibujo del altar | `vela_altar` | 2 |
 | Texturas | `entity/aelyra`, `entity/aelyra_brillo`, `entity/aelyra_fx_*` | 1 |
@@ -302,7 +315,7 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 
 ## 10. Cómo entrega ChatGPT
 
-**Se parte desde la rama `feat/aelyra-santuario`, no desde `main`:** ahí está el arte ya integrado, y el cuerpo provisorio de Aelyra que hay que reemplazar. El trabajo va en `feat/aelyra-arte`.
+**Se parte desde la rama `feat/aelyra-fase1`, no desde `main`:** ahí está el arte ya integrado, con el modelo de la fase I. El trabajo va en `feat/aelyra-arte`.
 
 Archivos nuevos en su ruta definitiva. Lo que va dentro de archivos compartidos llega aparte, en `docs/aelyra/entregas/<hito>.json`, y lo fusiona Claude Code:
 
@@ -360,14 +373,17 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 15 | Mover los dos pilares del norte a (±31, −32) | **Hecho,** como propuso ChatGPT. Abre la vista a los anillos y no estorba la pelea |
 | 16 | El margen no se renueva en cada desconexión | **Aprobado y hecho** |
 | 18 | Vida de Aelyra cuando alguien abandona | **Aprobado:** no baja |
-| 19 | Ataques, tiempos y vida del hito 3 | Pendiente: `hito3.md`, sección 8 |
-| 17 | Gradas y losas de cuarzo liso junto al mármol nuevo | Pendiente de ChatGPT: se ven más amarillas que el resto |
+| 19 | Ataques, tiempos, vida de 2.000 + 1.000, serafines y turnos | **Aprobados** para las pruebas iniciales |
+| 20 | `REFLEJO_LUNAR`: que exista y sus reglas | **Aprobado** |
+| 21 | Los tiempos del reflejo, y que se deshaga al llegar los serafines | Pendiente: `hito3.md`, sección 1 |
+| 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
-1. Javier recorre el santuario y juega una pelea completa, ojalá con otra persona.
-2. ChatGPT entrega el modelo de Aelyra con sus cinco animaciones: reposo, aparición, tajo, cambio de fase y caída.
-3. Javier aprueba o corrige la propuesta del hito 3, en `hito3.md`. Con eso se empieza a programar.
+1. Javier juega la fase I, ojalá con otra persona, y dice si algo se siente injusto, lento o confuso.
+2. Javier aprueba o corrige los tiempos del reflejo lunar.
+3. ChatGPT entrega las animaciones y los sonidos de la lluvia y la gravedad, el arco, las dagas y el serafín.
+4. Con eso se programa la fase II, de a un ataque.
 
 ## 14. El santuario (hito 2)
 
@@ -475,7 +491,7 @@ Integrado por completo. La lógica no mira nada de esto, así que se puede segui
 | `vence`, `derrota` | Termina la pelea |
 | `seCierra`, `devuelve` | Se cierra; llegan cosas al altar |
 
-**Todavía de Minecraft:** gradas y losas de cuarzo, faroles de mar, vidrio celeste, cadenas, hojas de azalea y amatista. Y el cuerpo de Aelyra, que sigue siendo provisorio.
+**Todavía de Minecraft:** faroles de mar, vidrio celeste, cadenas, hojas de azalea y amatista.
 
 ## 17. Pruebas del hito 2
 
@@ -502,7 +518,7 @@ El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso
 - **Mods de tumbas:** quien muere adentro no deja tumba; sus cosas van al altar. Uno que vacíe el inventario antes de que el juego suelte los objetos podría dejar la tumba adentro.
 - **En un jugador o en una partida abierta a la red local,** si se va quien la abrió se cierra todo, y la pelea se pierde.
 - **Los premios** no existen todavía. Las victorias se cuentan desde ya, así que quien gane ahora queda anotado.
-- **Aelyra sigue teniendo un solo ataque:** en una arena de este tamaño la pelea se siente vacía hasta el hito 3.
+- **Desde el 75 % de vida Aelyra tiene solo dos ataques,** el tajo y la lluvia, hasta que se programe la fase II.
 
 ## 19. Propuesta para el hito 5: las gemas se apagan
 
