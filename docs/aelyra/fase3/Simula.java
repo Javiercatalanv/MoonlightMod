@@ -243,6 +243,7 @@ public final class Simula {
             double nx = x + va[0] * CAMINA, nz = z + va[1] * CAMINA;
             if (cabe(nx, nz) && Math.hypot(nx, nz) > 0.9) {x = nx; z = nz;}
             if (Math.hypot(x, z) < 4.5 && Orbitas.pega(t)) cerca[0]++;
+            if (DIBUJA >= 0) System.out.printf(java.util.Locale.ROOT, "orbita %d %d %.2f %.2f %b%n", DIBUJA, t, x, z, Orbitas.golpea(x, z, t, semilla, 0) >= 0);
             if (inmune > 0) inmune--;
             else if (Orbitas.pega(t) && Orbitas.golpea(x, z, t, semilla, 0) >= 0) {golpes++; inmune = Orbitas.RESPIRO;}
         }
@@ -318,8 +319,53 @@ public final class Simula {
         }
     }
 
+    // ------------------------------------------------------------- para dibujarlo
+
+    /** Lo que hacen unas cuantas personas en cada ataque, tick por tick: lo usa `dibuja.py`. */
+    static void traza() {
+        for (int k = 0; k < PlanoSantuario.PILARES + PlanoSantuario.OBELISCOS; k++) {
+            int[] p = k < PlanoSantuario.PILARES ? PlanoSantuario.pilar(k) : PlanoSantuario.obelisco(k - PlanoSantuario.PILARES);
+            System.out.println((k < PlanoSantuario.PILARES ? "pilar " : "obelisco ") + p[0] + " " + p[1]);
+        }
+        int rumbo = 120;
+        var d = camino(k -> Juicio.sombra(en(k / N), en(k % N), rumbo) && adentro(en(k / N), en(k % N), rumbo));
+        double[][] gente = {{2, 6}, {-14, 20}, {30, 10}, {-34, -8}, {8, -22}, {20, 38}};
+        for (int n = 0; n < gente.length; n++) {
+            double x = gente[n][0], z = gente[n][1];
+            for (int t = 0; t < Juicio.AVISO + Juicio.QUEMA + Juicio.RECUPERA; t++) {
+                int i = (int) Math.round(x / PASO) + N / 2, j = (int) Math.round(z / PASO) + N / 2;
+                if (t >= 9 + n * 2 && !adentro(x, z, rumbo)) {
+                    double menos = 1e9, tx = x, tz = z;
+                    for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) {
+                        int u = i + a, v = j + b;
+                        if (u < 0 || v < 0 || u >= N || v >= N || !LIBRE[u * N + v]) continue;
+                        double pena = d[u * N + v] + Math.hypot(en(u) - x, en(v) - z);
+                        if (pena < menos - 1e-6 && Math.hypot(en(u) - x, en(v) - z) > 0.1) {menos = pena; tx = en(u); tz = en(v);}
+                    }
+                    double l = Math.max(1e-6, Math.hypot(tx - x, tz - z)), k = Math.min(1, CAMINA / l);
+                    x += (tx - x) * k;
+                    z += (tz - z) * k;
+                }
+                System.out.printf(java.util.Locale.ROOT, "juicio %d %d %.2f %.2f %b%n", n, t, x, z, Juicio.sombra(x, z, rumbo));
+            }
+        }
+        var azar = new Random(5);
+        double[][] ronda = {{3, 2}, {12, -6}, {-20, 10}, {6, 30}};
+        for (int n = 0; n < ronda.length; n++) {
+            DIBUJA = n;
+            orbita(ronda[n][0], ronda[n][1], n == 0 ? 1 : 0, 9, 0.13, azar, new int[1]);
+        }
+        DIBUJA = -1;
+    }
+
+    static int DIBUJA = -1;
+
     public static void main(String[] cual) {
         for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) LIBRE[i * N + j] = cabe(en(i), en(j));
+        if (cual.length > 0) {
+            traza();
+            return;
+        }
         juicio();
         prision();
         orbitas();

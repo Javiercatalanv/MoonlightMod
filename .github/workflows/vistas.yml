@@ -22,7 +22,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: 1
           # Con "[escudo]" además, solo el escudo de Aelyra y el regreso de sus serafines.
-          ESCENAS: ${{ contains(github.event.head_commit.message, '[escudo]') && 'escudo' || 'shaders' }}
+          ESCENAS: ${{ contains(github.event.head_commit.message, '[avisos]') && 'avisos' || contains(github.event.head_commit.message, '[escudo]') && 'escudo' || 'shaders' }}
         run: |
           mkdir -p build/vistas
           printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:8\nsimulationDistance:5\nguiScale:2\nmaxFps:30\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\nlang:es_es\n' > build/vistas/options.txt

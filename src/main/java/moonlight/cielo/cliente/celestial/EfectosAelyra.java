@@ -298,7 +298,8 @@ final class EfectosAelyra {
         }
         double carga = Math.max(0, va - Gravedad.EMPIEZA) / (Gravedad.ESTALLA - Gravedad.EMPIEZA);
         if (carga > 0) Filigranas.gravedad(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), carga, Gravedad.RADIO);
-        if (carga > 0) Trazos.cupula(pinceles.getBuffer(Trazos.LUZ), pose, Gravedad.RADIO * (1 - 0.72 * carga), 0x7C5CFF, (float) (0.10 + 0.34 * carga));
+        // MakeUp la volvía una bola blanca que tapaba a Aelyra.
+        if (carga > 0) Trazos.cupula(pinceles.getBuffer(Trazos.LUZ), pose, Gravedad.RADIO * (1 - 0.72 * carga), 0x7C5CFF, (float) (0.10 + 0.34 * carga) * (moonlight.cielo.cliente.Shaders.activos() ? 0.22F : 1));
     }
 
     /** Doce plumas con cuerpo por abanico. La punta de cada una es la punta que pega. */

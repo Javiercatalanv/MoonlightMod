@@ -80,13 +80,17 @@ final class DibujoReflejo extends MobRenderer<ReflejoLunar, DibujoReflejo.Cuerpo
                 if (momento == Momento.CHARCO) return;
                 float t = quien.tiempo(parcial), hay = momento == Momento.DESHACE ? Mth.clamp(1 - t / Reflejo.DESHACE, 0, 1) : 1;
                 int espada = huesos.hueso("espada");
+                // Con shaders el agua no es emisiva y sus luces bajan: BSL y MakeUp la hacían brillar tanto que no se reconocía la skin.
+                boolean paquete = moonlight.cielo.cliente.Shaders.activos();
+                var agua = paquete ? RenderType.entityTranslucent(AGUA) : FUERA;
+                float luces = paquete ? 0.55F : 1;
                 int golpe = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(quien.hurtTime > 0));
                 huesos.dibujarPiel(pose, pinceles.getBuffer(RenderType.entityTranslucent(piel(quien.dueno()).texture())), LightTexture.FULL_BRIGHT, golpe, Trazos.color(0x92CFF7, 0.95F * hay));
-                huesos.dibujar(pose, pinceles.getBuffer(FUERA), LightTexture.FULL_BRIGHT, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : 0.48F) * hay));
+                huesos.dibujar(pose, pinceles.getBuffer(agua), LightTexture.FULL_BRIGHT, golpe, hueso -> Trazos.color(0xFFFFFF, (hueso == espada ? 0.96F : 0.48F) * hay));
                 float filo = momento == Momento.GOLPEA
                     ? 0.5F + 0.5F * suave(t / Reflejo.LEVANTA) * (1 - suave((t - Reflejo.LEVANTA) / 4))
                     : 0.5F;
-                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, hay * (hueso == espada ? filo : 1)));
+                huesos.brillar(pose, pinceles.getBuffer(BRILLO), hueso -> Trazos.luz(0xFFFFFF, luces * hay * (hueso == espada ? filo : 1)));
                 if (momento == Momento.BUSCA && cuanto > 0.025F) {
                     salpicar(pose, pinceles, edad, Cuerpo.velocidad(cuanto) * suave(t / 3));
                 }
