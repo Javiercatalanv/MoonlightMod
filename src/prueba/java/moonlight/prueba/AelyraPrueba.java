@@ -341,8 +341,11 @@ public final class AelyraPrueba {
     /** Ni bloques cambiados, ni objetos, ni experiencia. */
     private static void sinRastro(GameTestHelper ayuda, Encuentro pelea, BlockPos centro) {
         var mundo = ayuda.getLevel();
-        ayuda.assertTrue(cerca(pelea, net.minecraft.world.entity.item.ItemEntity.class).isEmpty(), "quedaron objetos");
-        ayuda.assertTrue(cerca(pelea, net.minecraft.world.entity.ExperienceOrb.class).isEmpty(), "quedó experiencia");
+        // Solo sobre este piso: el mundo de pruebas es de todas.
+        var zona = new net.minecraft.world.phys.AABB(centro).inflate(26, 8, 26);
+        var objetos = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zona);
+        ayuda.assertTrue(objetos.isEmpty(), "quedaron objetos: " + objetos.stream().map(o -> o.getItem() + " " + o.position().subtract(Vec3.atCenterOf(centro)) + " edad " + o.tickCount).toList());
+        ayuda.assertTrue(mundo.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, zona).isEmpty(), "quedó experiencia");
         for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, 4, 20))) {
             boolean piso = donde.getY() < centro.getY();
             ayuda.assertTrue(piso ? mundo.getBlockState(donde).is(Blocks.STONE) : mundo.isEmptyBlock(donde), "cambió " + donde.subtract(centro) + " a " + mundo.getBlockState(donde));
