@@ -447,7 +447,7 @@ public final class Vistas {
             santuario();
             return;
         }
-        if ("escudo".equals(System.getenv("MOONLIGHT_SOLO")) || "avisos".equals(System.getenv("MOONLIGHT_SOLO"))) {
+        if ("escudo".equals(System.getenv("MOONLIGHT_SOLO")) || "avisos".equals(System.getenv("MOONLIGHT_SOLO")) || "eternafotos".equals(System.getenv("MOONLIGHT_SOLO"))) {
             soloEscudo("avisos".equals(System.getenv("MOONLIGHT_SOLO")));
             return;
         }
@@ -1278,11 +1278,18 @@ public final class Vistas {
                 jugador.setGameMode(GameType.CREATIVE);
                 orden("tick rate 5");
             }, 0);
+            servidor((mundo, jugador) -> {
+                var a = moonlight.cielo.celestial.Santuario.centro();
+                moonlight.cielo.celestial.Encuentro.actual().jefa().setPos(a.x, a.y, a.z);
+            }, 4);
             if (paso[2] == null) enArena(4, 16);
+            // La cámara va primero: con algunos shaders el juego va tan lento que el ataque se pasa mientras se acomoda.
+            else camara((double[]) paso[2]);
+            var antes = new int[1];
+            cliente(() -> antes[0] = aelyra().estado().serie(), 0);
             ataca(accion);
-            pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() == accion && aelyra().tiempo(0) >= (int) paso[1] - 6, () -> {}, 0));
-            if (paso[2] != null) camara((double[]) paso[2]);
-            else servidor((mundo, jugador) -> {
+            pasos.add(new Paso(() -> aelyra() != null && aelyra().estado().serie() != antes[0] && aelyra().accion() == accion && aelyra().tiempo(0) >= (int) paso[1] - 2, () -> {}, 0));
+            if (paso[2] == null) servidor((mundo, jugador) -> {
                 // Se aparta para ver la jaula entera, desde donde está el cerrojo.
                 var jaulas = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, jugador.getBoundingBox().inflate(40));
                 if (jaulas.isEmpty()) return;
@@ -1293,7 +1300,7 @@ public final class Vistas {
                 jugador.getAbilities().flying = true;
                 jugador.onUpdateAbilities();
                 jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, (float) Math.toDegrees(Math.atan2(-hacia.x, hacia.z)), (float) -Math.toDegrees(Math.atan2(hacia.y, hacia.horizontalDistance())));
-            }, 3);
+            }, 0);
             servidor((mundo, jugador) -> orden("tick freeze"), 16);
             foto((String) paso[3]);
             servidor((mundo, jugador) -> orden("tick unfreeze"), 0);
@@ -1512,7 +1519,8 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
             jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
         cliente(() -> juego.options.hideGui = true, 2);
-        if (avisos) avisos();
+        if ("eternafotos".equals(System.getenv("MOONLIGHT_SOLO"))) eternaFotos();
+        else if (avisos) avisos();
         else escudo();
         servidor((mundo, jugador) -> orden("tick rate 20"), 5);
     }
