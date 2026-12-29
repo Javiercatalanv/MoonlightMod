@@ -135,6 +135,8 @@ Javier ya aprobó los tiempos, salvo los de `REFLEJO_LUNAR`. Las duraciones son 
 - Un sonido de aviso **distinto para cada ataque**, que se reconozca sin mirar. Los de la lluvia y la gravedad son provisorios, de Minecraft, y están juntos en `Escena`: `lluviaSuelta`, `gravedadAvisa`, `gravedadTira` y `golpeZona`.
 - La voz «DESCEND», con el origen y la licencia de quien la haga.
 - El arco, las dagas, el segundo par de alas y el serafín: cuerpo, textura y reposo.
+- **El cuerpo queda oscuro con BSL y Complementary,** sobre todo la cara y el vestido: de noche esos paquetes iluminan poco a las criaturas. Se arregla subiendo el brillo propio en `aelyra_brillo`. Con MakeUp y sin shaders se ve bien.
+- **Al empezar un ataque la pose salta** desde donde vaya el reposo al primer cuadro del clip. Convendría mezclarlas por unos 4 ticks en `ModeloAelyra`.
 - El reflejo: cómo se ve el agua sobre la skin, el charco, cómo sale y cómo se deshace.
 
 ## 6. Orden y pruebas
