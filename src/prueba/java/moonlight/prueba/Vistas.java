@@ -969,8 +969,10 @@ public final class Vistas {
         ataque(video, "lluvia", video ? 24 : 0, video ? 9.5 : 13, video ? 2 : 4, new int[] {24, 27, 45}, "201_lluvia", 94);
         ataque(video, "gravedad", 0, 14, 4, new int[] {20, 55, 71, 75}, "202_gravedad", 90);
         ambiente(video, "I");
+        if (!video) medirCielo("con la fase I");
         cambio(video, 2, "203_de_I_a_II");
         ambiente(video, "II");
+        if (!video) medirCielo("con la fase II");
         if (!video) {
             medirAhora();
             cuerpo("204_fase_II");
@@ -1022,17 +1024,21 @@ public final class Vistas {
             medirAhora();
             // Sus gestos: cargar, disparar, y el quiebre de las alas al caer uno solo.
             for (int t : new int[] {24, 32}) {
-                pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() < 6), () -> {}, 0));
+                var cual = new int[] {-1};
+                // El que acaba de empezar a cargar, y siempre el mismo.
+                pasos.add(new Paso(() -> {
+                    alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().filter(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() < 5).findFirst().ifPresent(uno -> cual[0] = uno.getId());
+                    return cual[0] >= 0;
+                }, () -> {}, 0));
                 servidor((mundo, jugador) -> {
-                    var uno = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60)).stream().filter(s -> s.rayo() != null).findFirst().orElse(null);
-                    if (uno == null) return;
-                    double a = Math.toRadians(uno.rayo().rumbo() + 48);
-                    var aqui = uno.position().add(-Math.sin(a) * 3.2, -0.4, Math.cos(a) * 3.2);
+                    if (!(jugador.serverLevel().getEntity(cual[0]) instanceof moonlight.cielo.celestial.SerafinLunar uno) || uno.rayo() == null) return;
+                    double a = Math.toRadians(uno.rayo().rumbo() + 40);
+                    var aqui = uno.position().add(-Math.sin(a) * 3.4, -0.6, Math.cos(a) * 3.4);
                     jugador.getAbilities().flying = true;
                     jugador.onUpdateAbilities();
-                    jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, uno.rayo().rumbo() + 48 + 180, 2);
+                    jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, uno.rayo().rumbo() + 220, 4);
                 }, 0);
-                fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= t && juego.level.getGameTime() - uno.rayo().nace() < t + 4), "212_serafin_gesto_" + t);
+                fotoCuando(() -> !(juego.level.getEntity(cual[0]) instanceof moonlight.cielo.celestial.SerafinLunar uno) || uno.rayo() == null || juego.level.getGameTime() - uno.rayo().nace() >= t, "212_serafin_gesto_" + t);
                 espera(20);
             }
             junto(moonlight.cielo.celestial.SerafinLunar.class, 25, 3.2, -0.4, 4);
@@ -1536,6 +1542,8 @@ public final class Vistas {
         fotoTajo(20, "tajo");
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         mirarSantuario(0, 5, 14, 180, 18);
+        ambiente(false, "I");
+        mirarSantuario(0, 5, 14, 180, 18);
         for (var accion : new moonlight.cielo.logica.celestial.Accion[] {moonlight.cielo.logica.celestial.Accion.LLUVIA_LUNAR, moonlight.cielo.logica.celestial.Accion.GRAVEDAD}) {
             servidor((mundo, jugador) -> {
                 orden("tick rate 2");
@@ -1548,6 +1556,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
         anteAelyra(0, 8, 1.5, 10);
         foto("fase_dos");
+        ambiente(false, "II");
         for (var paso : new Object[][] {{"danza", 50}, {"plumas", 27}, {"meteoritos", 46}, {"serafines", 48}, {"reflejo", 52}}) {
             // Los que van hacia la persona se miran de costado.
             boolean aparte = paso[0].equals("danza") || paso[0].equals("reflejo");
@@ -1577,6 +1586,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         anteAelyra(0, 8, 1.5, 10);
         foto("fase_tres");
+        ambiente(false, "III");
         servidor((mundo, jugador) -> {
             orden("tick rate 20");
             orden("moonlight aelyra fin");
