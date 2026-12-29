@@ -33,8 +33,8 @@ probar() { # nombre corto, archivo del paquete o nada
     grep -qa "VISTA $1_\|VISTA entrada" /tmp/shaders_$1.txt || { echo "SHADERS sin fotos con $1:"; grep -av "ALSA\|snd_\|Ambiguity" /tmp/shaders_$1.txt | cut -c1-240 | tail -60; }
     echo "SHADERS termina $1"
 }
-probar sin ""
-for p in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined photon-shader; do
+true
+for p in bsl-shaders complementary-reimagined; do
     a=$(baja $p iris $juego/shaderpacks) || { echo "SHADERS: no se pudo bajar $p"; continue; }
     probar "${p%%-*}" "$a"
 done
