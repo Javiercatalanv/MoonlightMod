@@ -67,6 +67,8 @@ public final class Vistas {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCielo(evento));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCuerpo(evento));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post evento) -> detener(evento.getServer()));
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post evento) -> cronometrar());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> {
             if (actor != null && juego.player != null && juego.level != null) actor.accept(juego.player);
         });
@@ -450,6 +452,21 @@ public final class Vistas {
         if ("escudo".equals(System.getenv("MOONLIGHT_SOLO")) || "avisos".equals(System.getenv("MOONLIGHT_SOLO")) || "eternafotos".equals(System.getenv("MOONLIGHT_SOLO"))) {
             soloEscudo("avisos".equals(System.getenv("MOONLIGHT_SOLO")));
             return;
+        }
+        switch (String.valueOf(System.getenv("MOONLIGHT_SOLO"))) {
+            case "hitofotos" -> {
+                hitoFotos();
+                return;
+            }
+            case "medir" -> {
+                medirCuadros();
+                return;
+            }
+            case "audio3" -> {
+                audioTres();
+                return;
+            }
+            default -> {}
         }
         if (AUDIO) {
             fases(true);
@@ -1235,10 +1252,15 @@ public final class Vistas {
         yo.setYRot(yo.getYRot() + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(giro - yo.getYRot()), -40, 40));
     }
 
+    private static void gira(net.minecraft.client.player.LocalPlayer yo, double x, double z, float cuanto) {
+        float giro = (float) Math.toDegrees(Math.atan2(-(x - yo.getX()), z - yo.getZ()));
+        yo.setYRot(yo.getYRot() + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(giro - yo.getYRot()), -cuanto, cuanto));
+    }
+
     private void actua(java.util.function.Consumer<net.minecraft.client.player.LocalPlayer> hacer) {
         cliente(() -> {
             actor = hacer;
-            if (hacer == null) juego.options.keyUp.setDown(false);
+            if (hacer == null) for (var tecla : new net.minecraft.client.KeyMapping[] {juego.options.keyUp, juego.options.keyRight, juego.options.keyDown, juego.options.keyLeft}) tecla.setDown(false);
         }, 0);
     }
 
@@ -1310,8 +1332,8 @@ public final class Vistas {
     }
 
     /** Alguien más en la arena: no lo mueve nadie, pero está de verdad en el servidor. */
-    private static ServerPlayer amiga(net.minecraft.server.MinecraftServer servidor) {
-        var quien = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("Luna".getBytes()), "Luna");
+    private static ServerPlayer amiga(net.minecraft.server.MinecraftServer servidor, String nombre) {
+        var quien = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(nombre.getBytes()), nombre);
         var datos = net.minecraft.server.network.CommonListenerCookie.createInitial(quien, false);
         var persona = new ServerPlayer(servidor, servidor.overworld(), quien, datos.clientInformation());
         var conexion = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
@@ -1328,8 +1350,10 @@ public final class Vistas {
     private void escapa(net.minecraft.client.player.LocalPlayer yo, moonlight.cielo.celestial.CerrojoLunar cerrojo, int t, double[] peor, int[] salio) {
         var j = cerrojo.jaula();
         double x = yo.getX() - j.centro().x, z = yo.getZ() - j.centro().z, lejos = Math.hypot(x, z);
-        if (t < 38) {
+        if (t < 38 || salio[0] > 0 && lejos > 6) {
+            // Al salir se da vuelta a mirar la jaula.
             juego.options.keyUp.setDown(false);
+            if (salio[0] > 0) gira(yo, j.centro().x, j.centro().z, 14);
             return;
         }
         double a = Math.toRadians(j.inicial() + 200);
@@ -1370,6 +1394,304 @@ public final class Vistas {
         return moonlight.cielo.celestial.Acceso.estado(juego.getSingleplayerServer()) == cual;
     }
 
+    // ------------------------------------------------------------- momentos exactos
+
+    private interface Camara {
+        /** {ojo, hacia dónde mira}. */
+        Vec3[] desde(moonlight.cielo.celestial.Aelyra ella);
+    }
+
+    /** Un instante de un ataque: la foto, o nada más que algo que pasa. `siempre`: también con shaders. */
+    private record Momento(int tick, String nombre, boolean siempre, Camara camara, Runnable pasa) {}
+
+    private static Momento foto(int tick, String nombre, boolean siempre, Camara camara) {
+        return new Momento(tick, nombre, siempre, camara, null);
+    }
+
+    private static Momento pasa(int tick, Runnable que) {
+        return new Momento(tick, null, true, null, que);
+    }
+
+    private volatile int detenerEn = -1;
+    private volatile moonlight.cielo.logica.celestial.Accion detenerDe;
+    private volatile boolean detenido;
+
+    /** En el servidor, para que sea el tick exacto aunque el dibujo vaya lento. */
+    private void detener(net.minecraft.server.MinecraftServer servidor) {
+        var pelea = moonlight.cielo.celestial.Encuentro.actual();
+        if (detenerEn < 0 || pelea == null || pelea.jefa().accion() != detenerDe || pelea.jefa().tiempo(0) < detenerEn) return;
+        servidor.tickRateManager().setFrozen(true);
+        detenerEn = -1;
+        detenido = true;
+    }
+
+    private static Vec3 arena(double x, double y, double z) {
+        return moonlight.cielo.celestial.Santuario.centro().add(x, y, z);
+    }
+
+    private static void mira(ServerPlayer quien, Vec3 ojo, Vec3 hacia) {
+        var d = hacia.subtract(ojo);
+        quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(quien.getServer()), ojo.x, ojo.y - 1.62, ojo.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+    }
+
+    private static final boolean CON_SHADERS = System.getenv("MOONLIGHT_PREFIJO") != null;
+
+    /** Corre un ataque y lo detiene en cada momento. */
+    private void momentos(moonlight.cielo.logica.celestial.Accion accion, EnServidor empieza, Momento... todos) {
+        servidor((mundo, jugador) -> empieza.hacer(mundo, jugador), 0);
+        for (var uno : todos) {
+            if (CON_SHADERS && !uno.siempre) continue;
+            servidor((mundo, jugador) -> {
+                detenido = false;
+                detenerDe = accion;
+                detenerEn = uno.tick;
+                jugador.getServer().tickRateManager().setFrozen(false);
+            }, 0);
+            pasos.add(new Paso(() -> detenido, () -> {}, 0));
+            servidor((mundo, jugador) -> {
+                if (uno.pasa != null) uno.pasa.run();
+                if (uno.camara == null) return;
+                var c = uno.camara.desde(moonlight.cielo.celestial.Encuentro.actual().jefa());
+                mira(jugador, c[0], c[1]);
+            }, uno.nombre == null ? 0 : 26);
+            if (uno.nombre == null) continue;
+            cliente(() -> System.out.printf("HITO %s: el servidor en %d, la pantalla en %.0f%n", uno.nombre, uno.tick, aelyra() == null ? -1 : aelyra().tiempo(0)), 0);
+            foto(uno.nombre);
+        }
+        servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(false), 4);
+    }
+
+    private ServerPlayer sol;
+
+    private static moonlight.cielo.celestial.CerrojoLunar cerrojo(ServerPlayer cerca) {
+        var hay = cerca.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, new net.minecraft.world.phys.AABB(moonlight.cielo.celestial.Santuario.CENTRO).inflate(60));
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    /** Lanza la prisión hasta que le toque a esa persona, y con la abertura girando hacia ese lado (0: cualquiera). */
+    private static void encierra(ServerPlayer aQuien, int sentido) {
+        for (int n = 0; n < 60; n++) {
+            moonlight.cielo.celestial.Encuentro.actual().atacar(JAULA);
+            var hay = cerrojo(aQuien);
+            if (hay != null && hay.jaula().centro().distanceTo(aQuien.position()) < 3 && (sentido == 0 || hay.jaula().sentido() == sentido)) return;
+        }
+        System.out.println("HITO: nunca le tocó la jaula");
+    }
+
+    /** El punto de la jaula a ese rumbo y distancia de su centro. */
+    private static Vec3 junto(moonlight.cielo.celestial.CerrojoLunar cual, double rumbo, double lejos, double alto) {
+        double a = Math.toRadians(rumbo);
+        return cual.jaula().centro().add(-Math.sin(a) * lejos, alto, Math.cos(a) * lejos);
+    }
+
+    private void golpeaElCerrojo() {
+        var cual = cerrojo(luna);
+        var quien = cual.jaula().centro().distanceTo(luna.position()) < 3 ? sol : luna;
+        var afuera = junto(cual, cual.jaula().inicial() + 180 + 38, 5.2, 0);
+        quien.teleportTo(quien.serverLevel(), afuera.x, afuera.y, afuera.z, 0, 0);
+        quien.attack(cual);
+        System.out.println("HITO: golpe al cerrojo, van " + cual.jaula().golpes());
+    }
+
+    private void entraConDos() {
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario ver");
+        }, 160);
+        servidor((mundo, jugador) -> {
+            luna = amiga(jugador.getServer(), "Luna");
+            sol = amiga(jugador.getServer(), "Sol");
+            for (var quien : List.of(luna, sol)) {
+                quien.setInvulnerable(true);
+                var a = arena(quien == luna ? -9 : 9, 0, 20);
+                quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
+                quien.hasChangedDimension();
+            }
+        }, 20);
+        cliente(() -> juego.options.hideGui = true, 2);
+    }
+
+    /** Aparece en el centro, como cuando la invocan. */
+    private void aparece(ServerPlayer jugador) {
+        var a = arena(0, 0, 9);
+        jugador.setGameMode(GameType.CREATIVE);
+        jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
+        como(jugador, "moonlight aelyra aqui");
+        jugador.setGameMode(GameType.SPECTATOR);
+    }
+
+    /** Lo que pide revisar la integración del Hito 4, en su tick exacto. */
+    private void hitoFotos() {
+        entraConDos();
+        momentos(moonlight.cielo.logica.celestial.Accion.APARICION, (mundo, jugador) -> aparece(jugador),
+            foto(5, "entrada_05", false, ella -> new Vec3[] {arena(7, 6, 24), arena(0, 10, -12)}), foto(13, "entrada_13", true, ella -> new Vec3[] {arena(7, 6, 24), arena(0, 10, -12)}),
+            foto(20, "entrada_20", false, ella -> new Vec3[] {arena(5, 2.5, 13), arena(0, 3.4, 0)}), foto(28, "entrada_28", true, ella -> new Vec3[] {arena(5, 2.5, 13), arena(0, 3.4, 0)}),
+            foto(45, "entrada_45", false, ella -> new Vec3[] {arena(5, 2.5, 13), arena(0, 3.4, 0)}));
+        espera(25);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 50);
+        Camara alta = ella -> new Vec3[] {arena(0, 36, 36), arena(0, 1.6, 3)}, suelo = ella -> new Vec3[] {arena(7, 1.7, 21), arena(-1, 2, 0)};
+        Camara estrella = ella -> {
+            double a = Math.toRadians(moonlight.cielo.logica.celestial.Juicio.RUMBOS[moonlight.cielo.logica.celestial.Juicio.cual(ella.estado().semilla())]);
+            return new Vec3[] {arena(-Math.sin(a) * 12, 1.7, Math.cos(a) * 12 + 6), arena(Math.sin(a) * 40, 25, -Math.cos(a) * 40 + 6)};
+        };
+        Camara gradas = ella -> grada(ella, true), gradaObelisco = ella -> grada(ella, false);
+        momentos(LUZ, (mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().atacar(LUZ),
+            foto(60, "juicio_060", true, alta), foto(70, "juicio_gradas_pilar", true, gradas), foto(71, "juicio_gradas_obelisco", false, gradaObelisco), foto(85, "juicio_estrella", true, estrella),
+            foto(109, "juicio_109", false, suelo), foto(110, "juicio_110", false, suelo), foto(122, "juicio_quema", true, alta), foto(124, "juicio_quema_suelo", true, suelo),
+            foto(139, "juicio_139", false, suelo), foto(140, "juicio_140", false, suelo));
+        espera(30);
+        Camara costado = ella -> {
+            var c = cerrojo(luna);
+            return new Vec3[] {junto(c, c.jaula().inicial() + 180 + 52, 7.4, 3.2), c.jaula().centro().add(0, 1, 0)};
+        }, frente = ella -> {
+            var c = cerrojo(luna);
+            return new Vec3[] {junto(c, c.jaula().inicial() + 180, 5.9, 1.5), junto(c, c.jaula().inicial() + 180, 3.35, 0.85)};
+        }, adentro = ella -> {
+            // Desde adentro, mirando la salida: el cerrojo queda detrás, fuera de la pantalla.
+            var c = cerrojo(luna);
+            double abre = moonlight.cielo.logica.celestial.Prision.abertura(c.jaula().inicial(), c.jaula().sentido(), ella.tiempo(0));
+            return new Vec3[] {junto(c, abre + 180, 1.6, 1.62), junto(c, abre, 3, 0.9)};
+        };
+        momentos(JAULA, (mundo, jugador) -> encierra(luna, 1), foto(20, "prision_020", true, costado), foto(45, "prision_frente", true, frente), foto(50, "prision_abertura_derecha", true, adentro),
+            pasa(64, this::golpeaElCerrojo), foto(68, "prision_golpe_1", true, frente), pasa(84, this::golpeaElCerrojo), foto(88, "prision_golpe_2", true, frente),
+            pasa(104, this::golpeaElCerrojo), foto(109, "prision_abierta", true, costado));
+        servidor((mundo, jugador) -> {}, 60);
+        servidor((mundo, jugador) -> {
+            for (var quien : List.of(luna, sol)) {
+                var a = arena(quien == luna ? -9 : 9, 0, 20);
+                quien.teleportTo(quien.serverLevel(), a.x, a.y, a.z, 180, 0);
+            }
+        }, 4);
+        momentos(JAULA, (mundo, jugador) -> encierra(luna, -1), foto(50, "prision_abertura_izquierda", true, adentro), foto(75, "prision_cerrada", true, costado), foto(125, "prision_apura", true, costado),
+            foto(135, "prision_135", false, costado), foto(136, "prision_136", false, costado), foto(139, "prision_estalla", true, costado));
+        espera(40);
+        momentos(ASTROS, (mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().atacar(ASTROS),
+            foto(30, "orbitas_030", true, alta), foto(59, "orbitas_059", false, astro(0, 7)), foto(60, "orbitas_060", false, astro(0, 7)),
+            foto(100, "astro_plenilunio", true, astro(0, 6.2)), foto(100, "astro_crepusculo", true, astro(1, 6.2)), foto(100, "astro_estrella", true, astro(2, 6.2)), foto(100, "orbitas_100", true, alta),
+            foto(130, "orbitas_130", false, alta), foto(155, "orbitas_155", true, ella -> new Vec3[] {arena(9, 7, 16), arena(0, 1.6, 1)}), foto(170, "orbitas_170", false, alta), foto(200, "orbitas_200", false, alta),
+            foto(229, "orbitas_229", false, alta), foto(230, "orbitas_230", false, alta));
+        if (CON_SHADERS) return;
+        // Recargar los recursos, como con F3 y T, y que todo siga.
+        espera(60);
+        var recarga = new java.util.concurrent.CompletableFuture<?>[1];
+        cliente(() -> recarga[0] = juego.reloadResourcePacks(), 0);
+        pasos.add(new Paso(() -> recarga[0] != null && recarga[0].isDone() && juego.getOverlay() == null, () -> System.out.println("HITO: recursos recargados, con error: " + recarga[0].isCompletedExceptionally()), 40));
+        momentos(ASTROS, (mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().atacar(ASTROS), foto(100, "recarga_orbitas", true, alta));
+        espera(20);
+        momentos(JAULA, (mundo, jugador) -> encierra(luna, 0), foto(45, "recarga_prision", true, frente));
+    }
+
+    /** Donde empieza la sombra: las gradas del pilar o del obelisco. */
+    private static Vec3[] grada(moonlight.cielo.celestial.Aelyra ella, boolean pilar) {
+        var s = moonlight.cielo.logica.celestial.Juicio.sombras(moonlight.cielo.logica.celestial.Juicio.cual(ella.estado().semilla())).stream()
+            .filter(una -> una.numero() < moonlight.cielo.logica.celestial.PlanoSantuario.PILARES == pilar).filter(una -> una.largo() > 25).findFirst().orElseThrow();
+        double a = Math.toRadians(s.rumbo()), ux = -Math.sin(a), uz = Math.cos(a);
+        return new Vec3[] {arena(s.x() + ux * 11 + uz * 5, 5, s.z() + uz * 11 - ux * 5), arena(s.x() + ux * 2.5, 0.4, s.z() + uz * 2.5)};
+    }
+
+    /** De frente a uno de los cuerpos del segundo anillo, a la altura de los ojos. Sus tres primeros son uno de cada clase. */
+    private static Camara astro(int cual, double lejos) {
+        return ella -> {
+            var p = moonlight.cielo.logica.celestial.Astros.cuerpo(1, cual, ella.tiempo(0), moonlight.cielo.logica.celestial.Astros.fase(ella.estado().semilla()));
+            double r = Math.hypot(p[0], p[1]), k = (r + lejos) / r;
+            return new Vec3[] {arena(p[0] * k, 2.6, p[1] * k), arena(p[0], 1.2, p[1])};
+        };
+    }
+
+    // ------------------------------------------------------------- los cuadros
+
+    private static final List<Double> CUADROS = new java.util.ArrayList<>();
+    private static boolean cronometra;
+    private static long ultimoCuadro;
+
+    private static void cronometrar() {
+        if (!cronometra) return;
+        org.lwjgl.opengl.GL11.glFinish();
+        long ya = System.nanoTime();
+        if (ultimoCuadro != 0) CUADROS.add((ya - ultimoCuadro) / 1e6);
+        ultimoCuadro = ya;
+    }
+
+    /** Lo mismo en las dos versiones: el mismo lugar, el mismo tick y los cuerpos en las mismas posiciones. */
+    private void medirCuadros() {
+        entraConDos();
+        servidor((mundo, jugador) -> aparece(jugador), 90);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 60);
+        cliente(() -> {
+            juego.options.framerateLimit().set(260);
+            juego.options.enableVsync().set(false);
+        }, 5);
+        Camara alta = ella -> new Vec3[] {arena(0, 36, 36), arena(0, 1.6, 3)}, suelo = ella -> new Vec3[] {arena(6, 1.7, 31), arena(0, 2, 0)};
+        medirCuadros("quieta_alta", null, 0, alta);
+        medirCuadros("quieta_suelo", null, 0, suelo);
+        medirCuadros("orbitas_avisan_alta", ASTROS, 50, alta);
+        medirCuadros("orbitas_alta", ASTROS, 100, alta);
+        medirCuadros("orbitas_suelo", ASTROS, 100, suelo);
+        medirCuadros("juicio_alta", LUZ, 120, alta);
+        medirCuadros("prision_suelo", JAULA, 70, suelo);
+    }
+
+    private void medirCuadros(String nombre, moonlight.cielo.logica.celestial.Accion accion, int tick, Camara camara) {
+        if (accion != null) {
+            servidor((mundo, jugador) -> {
+                moonlight.cielo.celestial.Encuentro.actual().jefa().getRandom().setSeed(42);
+                moonlight.cielo.celestial.Encuentro.actual().atacar(accion);
+                detenido = false;
+                detenerDe = accion;
+                detenerEn = tick;
+            }, 0);
+            pasos.add(new Paso(() -> detenido, () -> {}, 0));
+        } else servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 0);
+        servidor((mundo, jugador) -> {
+            var c = camara.desde(moonlight.cielo.celestial.Encuentro.actual().jefa());
+            mira(jugador, c[0], c[1]);
+        }, 60);
+        cliente(() -> {
+            CUADROS.clear();
+            ultimoCuadro = 0;
+            cronometra = true;
+        }, 0);
+        pasos.add(new Paso(() -> CUADROS.size() >= 260 || CUADROS.stream().mapToDouble(d -> d).sum() > 25_000, () -> {
+            cronometra = false;
+            var orden = CUADROS.stream().mapToDouble(d -> d).sorted().toArray();
+            System.out.printf(java.util.Locale.ROOT, "CUADROS|%s|%d|%.2f|%.2f|%.2f|%.2f%n", nombre, orden.length, java.util.Arrays.stream(orden).average().orElse(0), orden[orden.length / 2], orden[orden.length * 95 / 100], orden[orden.length * 99 / 100]);
+            medirCuerpo = true;
+        }, 8));
+        servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(false), 40);
+    }
+
+    // ------------------------------------------------------------- los quince sonidos, a su velocidad
+
+    private void audioTres() {
+        entraConDos();
+        servidor((mundo, jugador) -> aparece(jugador), 90);
+        servidor((mundo, jugador) -> {
+            orden("moonlight aelyra fase 3");
+            // Dos más, para que haya cuatro jaulas a la vez.
+            for (int n = 0; n < 3; n++) {
+                var quien = amiga(jugador.getServer(), "Estrella" + n);
+                quien.setInvulnerable(true);
+                var a = arena(-12 + 12 * n, 0, n == 1 ? 30 : 8);
+                quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
+                quien.hasChangedDimension();
+            }
+            mira(jugador, arena(0, 1.7, 14), arena(0, 2, 0));
+        }, 60);
+        for (var accion : new moonlight.cielo.logica.celestial.Accion[] {LUZ, JAULA, ASTROS}) {
+            ataca(accion);
+            toma(false, accion.dura() + 10);
+            espera(30);
+        }
+        // Un golpe y una salida.
+        servidor((mundo, jugador) -> encierra(luna, 0), 0);
+        cliente(() -> {
+            tomando = true;
+            System.out.printf(java.util.Locale.ROOT, "TOMA|0|160|%d%n", System.currentTimeMillis());
+        }, 50);
+        for (int n = 0; n < 3; n++) servidor((mundo, jugador) -> golpeaElCerrojo(), 14);
+        espera(60);
+    }
+
     /** El video de los tres ataques, jugados en una pelea de verdad: correr a la sombra, salir de la jaula, rescatar a alguien y esquivar. */
     private void eterna() {
         servidor((mundo, jugador) -> {
@@ -1379,17 +1701,27 @@ public final class Vistas {
         pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
         servidor((mundo, jugador) -> {
             como(jugador, "moonlight santuario entrar");
-            luna = amiga(jugador.getServer());
+            luna = amiga(jugador.getServer(), "Luna");
             luna.setInvulnerable(true);
             como(luna, "moonlight santuario entrar");
             luna.hasChangedDimension();
         }, 160);
-        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 20);
-        pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() != moonlight.cielo.logica.celestial.Accion.APARICION, () -> {}, 5));
         cliente(() -> juego.options.hideGui = true, 2);
+        // La entrada, desde donde queda quien la invoca.
+        servidor((mundo, jugador) -> {
+            var a = arena(-6, 0, 17);
+            luna.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            jugador.setGameMode(GameType.SURVIVAL);
+            mira(jugador, arena(4, 1.62, 19), arena(0, 6.5, -4));
+            orden("tick rate 4");
+        }, 8);
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 0);
+        toma(false, 78);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() != moonlight.cielo.logica.celestial.Accion.APARICION, () -> {}, 5));
         entraEterna();
         servidor((mundo, jugador) -> {
-            var a = moonlight.cielo.celestial.Santuario.centro().add(-3, 0, 12);
+            var a = arena(-3, 0, 12);
             luna.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
             orden("tick rate 4");
         }, 4);
@@ -1397,12 +1729,21 @@ public final class Vistas {
         // El juicio desde arriba, y después corriendo a una sombra.
         ataca(LUZ);
         camara(alta);
-        toma(false, 186);
+        toma(false, 160);
         camara(null);
         sana(null);
         enArena(3, 15);
         cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 2);
-        ataca(LUZ);
+        servidor((mundo, jugador) -> {
+            // Que tenga que correr un poco.
+            var d = jugador.position().subtract(arena(0, 0, 0));
+            for (int n = 0; n < 40; n++) {
+                var pelea = moonlight.cielo.celestial.Encuentro.actual();
+                pelea.atacar(LUZ);
+                double camino = moonlight.cielo.logica.celestial.Juicio.camino(d.x, d.z, moonlight.cielo.logica.celestial.Juicio.cual(pelea.jefa().estado().semilla()));
+                if (camino > 5) break;
+            }
+        }, 0);
         var meta = new double[1][];
         actua(yo -> {
             var ella = aelyra();
@@ -1426,16 +1767,18 @@ public final class Vistas {
             if (meta[0] != null) anda(yo, meta[0][0], meta[0][1], 0.3);
             if (t == 109) System.out.println("ETERNA juicio: a la sombra " + moonlight.cielo.logica.celestial.Juicio.protege(x, z, cual));
         });
-        toma(false, 186);
+        toma(false, 160);
         actua(null);
         sana("juicio");
         // Dos prisiones, por turno: de una sale empujando las barras hasta que le pasa la abertura; la otra le toca a Luna y la abre a mano.
         var peor = new double[1];
         var salio = new int[1];
         var pego = new int[1];
-        for (int vez = 0; vez < 2; vez++) {
+        for (int vez = 0; vez < 3; vez++) {
+            int va = vez;
             enArena(7, 16);
-            ataca(JAULA);
+            // La primera a la persona; las otras a Luna. La última nadie la abre, y estalla.
+            servidor((mundo, jugador) -> encierra(va == 0 ? jugador : luna, 0), 0);
             actua(yo -> {
                 var jaulas = alrededor(moonlight.cielo.celestial.CerrojoLunar.class);
                 if (jaulas.isEmpty()) {
@@ -1451,50 +1794,53 @@ public final class Vistas {
                     juego.options.setCameraType(salio[0] == 0 ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 }
                 if (salio[0] >= 0) escapa(yo, cerrojo, t, peor, salio);
-                else if (t >= 14) rescata(yo, cerrojo, t, pego);
+                else if (va == 1 && t >= 14) rescata(yo, cerrojo, t, pego);
+                else gira(yo, medio.x, medio.z, 8);
             });
-            toma(false, 156);
+            toma(false, va == 0 ? 104 : va == 1 ? 140 : 156);
             actua(null);
             servidor((mundo, jugador) -> System.out.println("ETERNA prisión: Luna quedó con " + luna.getHealth() + " de " + luna.getMaxHealth()), 1);
             sana("prisión");
         }
-        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK), 2);
-        // Las órbitas: esquivando entre los cuerpos, y desde arriba.
+        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON), 2);
+        // Las órbitas: esquivando entre los cuerpos sin dejar de mirarla, y desde arriba.
         enArena(5, 17);
         ataca(ASTROS);
-        var va = new double[2];
+        var va = new int[] {-1};
         actua(yo -> {
             var ella = aelyra();
+            var teclas = new net.minecraft.client.KeyMapping[] {juego.options.keyUp, juego.options.keyRight, juego.options.keyDown, juego.options.keyLeft};
             if (ella == null || ella.accion() != ASTROS) return;
             int t = (int) ella.tiempo(0);
             var centro = ella.estado().origen();
+            gira(yo, centro.x, centro.z, 6);
             double fase = moonlight.cielo.logica.celestial.Astros.fase(ella.estado().semilla()), x = yo.getX() - centro.x, z = yo.getZ() - centro.z;
-            if (t < 12 || t >= moonlight.cielo.logica.celestial.Astros.FIN) {
-                juego.options.keyUp.setDown(false);
-                return;
-            }
-            if (t % 2 == 0) {
+            if (t < 12 || t >= moonlight.cielo.logica.celestial.Astros.FIN) va[0] = -1;
+            else if (t % 2 == 0) {
+                // Las ocho direcciones que dan las teclas, o quedarse.
                 double menos = 1e9;
-                for (int g = -1; g < 24; g++) for (int para : new int[] {60, 12}) {
-                    double ux = g < 0 ? 0 : Math.sin(g * Math.PI / 12), uz = g < 0 ? 0 : Math.cos(g * Math.PI / 12), pena = g < 0 ? 0 : 0.02, px = x, pz = z;
+                for (int g = -1; g < 8; g++) for (int para : new int[] {60, 12}) {
+                    double a = Math.toRadians(yo.getYRot() + g * 45), ux = g < 0 ? 0 : -Math.sin(a), uz = g < 0 ? 0 : Math.cos(a), pena = g < 0 ? 0 : 0.02, px = x, pz = z;
                     for (int k = 1; k <= 50; k++) {
                         if (k <= para) {
-                            px += ux * 0.216;
-                            pz += uz * 0.216;
+                            px += ux * 0.21;
+                            pz += uz * 0.21;
                         }
-                        if (Math.hypot(px, pz) < 3) pena += 0.3;
-                        for (int s = 0; s <= 2; s += 2) if (moonlight.cielo.logica.celestial.Astros.pega(t + k + s) && moonlight.cielo.logica.celestial.Astros.toca(px, pz, t + k + s, fase, 0.4) >= 0) pena += 60.0 / k;
+                        if (Math.hypot(px, pz) < 5 || Math.hypot(px, pz) > 36) pena += 0.3;
+                        for (int s = 0; s <= 2; s += 2) if (moonlight.cielo.logica.celestial.Astros.pega(t + k + s) && moonlight.cielo.logica.celestial.Astros.toca(px, pz, t + k + s, fase, 0.5) >= 0) pena += 60.0 / k;
                     }
                     if (pena < menos) {
                         menos = pena;
-                        va[0] = ux;
-                        va[1] = uz;
+                        va[0] = g;
                     }
                 }
             }
-            anda(yo, yo.getX() + va[0] * 3, yo.getZ() + va[1] * 3, 0.5);
+            for (int n = 0; n < 4; n++) {
+                int d = va[0] < 0 ? 4 : Math.floorMod(va[0] - n * 2, 8);
+                teclas[n].setDown(va[0] >= 0 && (d <= 1 || d == 7));
+            }
         });
-        toma(false, 266);
+        toma(false, 240);
         actua(null);
         sana("órbitas");
         cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON), 2);
@@ -1529,7 +1875,7 @@ public final class Vistas {
     // En el video el juego va lento y sin sonido: se anota qué suena, cuándo y desde dónde, y `herramientas/mezcla_video.py` arma la pista.
     // Con "audio" el juego va a su velocidad y lo que sale por OpenAL se guarda en un archivo.
 
-    private static final boolean AUDIO = "audio".equals(System.getenv("MOONLIGHT_SOLO"));
+    private static final boolean AUDIO = String.valueOf(System.getenv("MOONLIGHT_SOLO")).startsWith("audio");
     private boolean tomando;
 
     private void anota(net.neoforged.neoforge.client.event.sound.PlaySoundEvent evento) {

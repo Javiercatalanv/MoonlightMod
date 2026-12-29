@@ -27,7 +27,7 @@ probar() { # nombre corto, archivo del paquete o nada
     rm -rf $juego/saves
     printf 'enableShaders=%s\nshaderPack=%s\ndisableUpdateMessage=true\n' "$([ -n "$2" ] && echo true || echo false)" "$2" > $juego/config/iris.properties
     echo "SHADERS empieza $1 ($2)"
-    MOONLIGHT_SOLO=${ESCENAS:-shaders} MOONLIGHT_PREFIJO="$1_" timeout ${LIMITE:-720} xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain "-Pneo_version=$neo" runVistas > /tmp/shaders_$1.txt 2>&1
+    MOONLIGHT_SOLO=${ESCENAS:-shaders} MOONLIGHT_PREFIJO="$1_" timeout ${LIMITE:-1000} xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain "-Pneo_version=$neo" runVistas > /tmp/shaders_$1.txt 2>&1
     grep -aE "VISTA|TAJO|CIELO|Using shaderpack|shader|Shader|OpenGL error|GL_INVALID|Exception|Crash|moonlight.*(ERROR|WARN)" /tmp/shaders_$1.txt | grep -av "ALSA\|punycode" | cut -c1-220 | sort | uniq -c | sort -rn | head -45
     # Si no hubo ninguna foto, algo impidió abrir el juego.
     grep -qa "VISTA $1_\|VISTA entrada" /tmp/shaders_$1.txt || { echo "SHADERS sin fotos con $1:"; grep -av "ALSA\|snd_\|Ambiguity" /tmp/shaders_$1.txt | cut -c1-240 | tail -60; }
@@ -35,7 +35,7 @@ probar() { # nombre corto, archivo del paquete o nada
 }
 probar sin ""
 # ESCENAS=escudo hace solo el escudo y el regreso de la luz; Photon ahí se ve como sin shaders.
-for p in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined $([[ "$ESCENAS" = escudo || "$ESCENAS" = avisos || "$ESCENAS" = eternafotos ]] || echo photon-shader); do
+for p in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined $([[ "$ESCENAS" = escudo || "$ESCENAS" = avisos || "$ESCENAS" = eternafotos || "$ESCENAS" = hitofotos ]] || echo photon-shader); do
     a=$(baja $p iris $juego/shaderpacks) || { echo "SHADERS: no se pudo bajar $p"; continue; }
     probar "${p%%-*}" "$a"
 done

@@ -82,7 +82,9 @@ final class SenalesIII {
             if(j%3==0){
                 double cen=a+paso*1.5,ancho=j==0||j==57?.041:.019;
                 barra(m,cen,ancho,radio,alto,TINTA,t<Prision.CIERRA?.36:.85);
-                barra(m,cen,ancho*.5,radio-.024,alto,j==0||j==57?ORO:VIOLETA,t<Prision.CIERRA?.42:.82);
+                // El color va por las dos caras: solo por dentro, quien viene a rescatar veía las barras negras.
+                for(int cara=-1;cara<=1;cara+=2)
+                    barra(m,cen,ancho*.5,radio+cara*.024,alto,j==0||j==57?ORO:VIOLETA,t<Prision.CIERRA?.42:.82);
                 if(t>=Prision.APURA) barra(m,cen,ancho*1.35,radio+.04,alto*(t-Prision.APURA)/(Prision.ESTALLA-Prision.APURA),ORO,.82);
             }
         }

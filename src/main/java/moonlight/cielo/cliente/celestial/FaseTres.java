@@ -81,6 +81,10 @@ final class FaseTres {
             for (var s : sombras) sombra(piso, pose, s, PISOS.get(s.numero()), t, queda);
         }
         if (t < fin) {
+            // Mientras quema, el piso sin sombra se enciende. Solo con los haces, desde el suelo no se notaba cuándo caía la luz.
+            // Suma luz por debajo de las sombras: adentro no se ve. Con shaders va menos, porque ellos ya la aumentan.
+            if (quema) disco(pinceles.getBuffer(Trazos.LUZ), pose, 0, PlanoSantuario.RADIO - 1, 0.05, 48,
+                Trazos.luz(0xFFD27A, moonlight.cielo.cliente.Shaders.activos() ? 0.30F : 0.50F));
             var luz = PincelIII.aire(pose, pinceles);
             SenalesIII.descarga(luz, t, ux, uz);
             var camara = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
