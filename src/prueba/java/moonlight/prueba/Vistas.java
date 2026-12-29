@@ -1085,8 +1085,11 @@ public final class Vistas {
         limite();
         servidor((mundo, jugador) -> orden("tick rate 3"), 0);
         fotoAtaque(llama, 16, "amparo");
+        // Con shaders un cuadro tarda más que un tick, y el destello del golpe dura ocho.
+        servidor((mundo, jugador) -> orden("tick rate 1"), 0);
         insiste();
-        fotoCuando(() -> aelyra() != null && juego.level.getGameTime() - aelyra().paro() <= 3, "amparo_golpe");
+        fotoCuando(() -> aelyra() != null && juego.level.getGameTime() - aelyra().paro() >= 2 && juego.level.getGameTime() - aelyra().paro() < 6, "amparo_golpe");
+        servidor((mundo, jugador) -> orden("tick rate 3"), 0);
         anteAelyra(35, 6.5, 0.4, 0);
         fotoAtaque(llama, 34, "amparo_cerca");
         servidor((mundo, jugador) -> orden("tick rate 20"), 0);
