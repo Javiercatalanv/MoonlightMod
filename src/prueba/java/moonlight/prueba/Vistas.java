@@ -1436,13 +1436,21 @@ public final class Vistas {
 
     private static final boolean CON_SHADERS = System.getenv("MOONLIGHT_PREFIJO") != null;
 
+    private static void alCentro() {
+        var a = arena(0, 0, 0);
+        moonlight.cielo.celestial.Encuentro.actual().jefa().setPos(a.x, a.y, a.z);
+    }
+
     /** Corre un ataque y lo detiene en cada momento. */
     private void momentos(moonlight.cielo.logica.celestial.Accion accion, EnServidor empieza, Momento... todos) {
-        servidor((mundo, jugador) -> empieza.hacer(mundo, jugador), 0);
+        servidor((mundo, jugador) -> {
+            if (accion != moonlight.cielo.logica.celestial.Accion.APARICION) alCentro();
+            empieza.hacer(mundo, jugador);
+        }, 0);
         for (var uno : todos) {
             if (CON_SHADERS && !uno.siempre) continue;
+            cliente(() -> detenido = false, 0);
             servidor((mundo, jugador) -> {
-                detenido = false;
                 detenerDe = accion;
                 detenerEn = uno.tick;
                 jugador.getServer().tickRateManager().setFrozen(false);
@@ -1493,31 +1501,34 @@ public final class Vistas {
         System.out.println("HITO: golpe al cerrojo, van " + cual.jaula().golpes());
     }
 
-    private void entraConDos() {
+    private void entraConDos(String... masGente) {
         servidor((mundo, jugador) -> {
             orden("moonlight santuario construir");
-            como(jugador, "moonlight santuario ver");
-        }, 160);
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
         servidor((mundo, jugador) -> {
+            como(jugador, "moonlight santuario entrar");
             luna = amiga(jugador.getServer(), "Luna");
             sol = amiga(jugador.getServer(), "Sol");
-            for (var quien : List.of(luna, sol)) {
+            var todas = new java.util.ArrayList<>(List.of(luna, sol));
+            for (var nombre : masGente) todas.add(amiga(jugador.getServer(), nombre));
+            for (var quien : todas) {
                 quien.setInvulnerable(true);
-                var a = arena(quien == luna ? -9 : 9, 0, 20);
-                quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
+                como(quien, "moonlight santuario entrar");
                 quien.hasChangedDimension();
+                int n = todas.indexOf(quien);
+                var a = n == 0 ? arena(-9, 0, 20) : n == 1 ? arena(9, 0, 20) : arena(-12 + 12 * (n - 2), 0, n == 3 ? 30 : 8);
+                quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
             }
-        }, 20);
+        }, 160);
         cliente(() -> juego.options.hideGui = true, 2);
     }
 
     /** Aparece en el centro, como cuando la invocan. */
     private void aparece(ServerPlayer jugador) {
-        var a = arena(0, 0, 9);
-        jugador.setGameMode(GameType.CREATIVE);
-        jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
-        como(jugador, "moonlight aelyra aqui");
         jugador.setGameMode(GameType.SPECTATOR);
+        como(luna, "moonlight santuario invocar");
     }
 
     /** Lo que pide revisar la integración del Hito 4, en su tick exacto. */
@@ -1633,15 +1644,23 @@ public final class Vistas {
 
     private void medirCuadros(String nombre, moonlight.cielo.logica.celestial.Accion accion, int tick, Camara camara) {
         if (accion != null) {
+            cliente(() -> detenido = false, 0);
             servidor((mundo, jugador) -> {
+                alCentro();
                 moonlight.cielo.celestial.Encuentro.actual().jefa().getRandom().setSeed(42);
                 moonlight.cielo.celestial.Encuentro.actual().atacar(accion);
-                detenido = false;
                 detenerDe = accion;
                 detenerEn = tick;
             }, 0);
             pasos.add(new Paso(() -> detenido, () -> {}, 0));
-        } else servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 0);
+        } else {
+            // Sin ningún ataque: si justo empezó uno, se espera a que termine.
+            pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() == moonlight.cielo.logica.celestial.Accion.REPOSO, () -> {}, 0));
+            servidor((mundo, jugador) -> {
+                alCentro();
+                jugador.getServer().tickRateManager().setFrozen(true);
+            }, 0);
+        }
         servidor((mundo, jugador) -> {
             var c = camara.desde(moonlight.cielo.celestial.Encuentro.actual().jefa());
             mira(jugador, c[0], c[1]);
@@ -1663,18 +1682,10 @@ public final class Vistas {
     // ------------------------------------------------------------- los quince sonidos, a su velocidad
 
     private void audioTres() {
-        entraConDos();
+        entraConDos("Estrella0", "Estrella1", "Estrella2"); // Para que haya cuatro jaulas a la vez.
         servidor((mundo, jugador) -> aparece(jugador), 90);
         servidor((mundo, jugador) -> {
             orden("moonlight aelyra fase 3");
-            // Dos más, para que haya cuatro jaulas a la vez.
-            for (int n = 0; n < 3; n++) {
-                var quien = amiga(jugador.getServer(), "Estrella" + n);
-                quien.setInvulnerable(true);
-                var a = arena(-12 + 12 * n, 0, n == 1 ? 30 : 8);
-                quien.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, 0);
-                quien.hasChangedDimension();
-            }
             mira(jugador, arena(0, 1.7, 14), arena(0, 2, 0));
         }, 60);
         for (var accion : new moonlight.cielo.logica.celestial.Accion[] {LUZ, JAULA, ASTROS}) {
