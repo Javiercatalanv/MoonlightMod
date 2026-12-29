@@ -72,6 +72,15 @@ final class ZonasPiso {
             }
             if (zona.accion() == Accion.GRAVEDAD) atrae(pose, pincel, zona, piso, va, apaga);
             if (zona.accion() == Accion.METEORITOS && !pega) mira(pose, pincel, zona, piso, llena);
+            if (!pega) switch (zona.accion()) {
+                case LLUVIA_LUNAR -> punta(pose, pincel, zona, piso, llena);
+                case DANZA -> {
+                    if (zona.forma() == Zona.Forma.PASILLO) flechas(pose, pincel, zona, piso, va);
+                    else filos(pose, pincel, zona, piso, va);
+                }
+                case SERAFINES -> puntos(pose, pincel, zona, piso, va);
+                default -> {}
+            }
             pose.popPose();
         }
     }
@@ -155,6 +164,55 @@ final class ZonasPiso {
             vertice(pose, pincel, ux * fin - uz * ancho, y, uz * fin + ux * ancho, CLARO, 0.95F);
             vertice(pose, pincel, ux * d, y, uz * d, CLARO, 0.95F);
         }
+    }
+
+    /** La lluvia: una punta de flecha de cuatro lados que se achica hasta clavarse en el centro. */
+    private static void punta(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, float llena) {
+        double r = zona.ancho() * (0.62 - 0.34 * llena);
+        for (int g = 0; g < 4; g++) {
+            double a = g * Math.PI / 2, b = a + Math.PI / 4;
+            float y = alto(piso, 0, 0) + 0.085F;
+            // Cada rayo es un rombo largo: el centro queda marcado por los cuatro.
+            cuatro(pose, pincel, y, SOMBRA, 0.92F, 0, 0, Math.sin(b) * r * 0.26, Math.cos(b) * r * 0.26, Math.sin(a) * r, Math.cos(a) * r, Math.sin(a - Math.PI / 4) * r * 0.26, Math.cos(a - Math.PI / 4) * r * 0.26);
+        }
+    }
+
+    /** El corte de las dagas: flechas que corren hacia donde va a cruzar. */
+    private static void flechas(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, float va) {
+        double giro = Math.toRadians(zona.rumbo()), ux = -Math.sin(giro), uz = Math.cos(giro), m = zona.ancho() * 0.62, cada = 2.4, corre = va * 0.16 % cada;
+        for (double d = corre; d < zona.largo() - 0.9; d += cada) {
+            if (d < 0.4) continue;
+            float y = alto(piso, d / zona.largo() * (piso.length - 1), 0) + 0.085F;
+            for (int s = -1; s <= 1; s += 2) {
+                double px = ux * (d + 0.8), pz = uz * (d + 0.8), qx = ux * d + uz * s * m, qz = uz * d - ux * s * m;
+                cuatro(pose, pincel, y, SOMBRA, 0.92F, px, pz, qx, qz, qx - ux * 0.42, qz - uz * 0.42, px - ux * 0.42, pz - uz * 0.42);
+            }
+        }
+    }
+
+    /** El giro de las dagas: tres filos curvos que dan vueltas. */
+    private static void filos(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, float va) {
+        double r = zona.ancho();
+        for (int f = 0; f < 3; f++) for (int n = 0; n < 7; n++) {
+            double k0 = n / 7.0, k1 = (n + 1) / 7.0, a0 = f * 2 * Math.PI / 3 + va * 0.12 + k0 * 1.5, a1 = a0 + 1.5 / 7, r0 = r * (0.30 + 0.52 * k0), r1 = r * (0.30 + 0.52 * k1);
+            double g0 = 0.10 + 0.34 * Math.sin(Math.PI * k0), g1 = 0.10 + 0.34 * Math.sin(Math.PI * k1);
+            float y = alto(piso, (r0 / r) * (piso.length - 1), 0) + 0.085F;
+            cuatro(pose, pincel, y, SOMBRA, 0.92F, Math.sin(a0) * r0, Math.cos(a0) * r0, Math.sin(a1) * r1, Math.cos(a1) * r1, Math.sin(a1) * (r1 + g1), Math.cos(a1) * (r1 + g1), Math.sin(a0) * (r0 + g0), Math.cos(a0) * (r0 + g0));
+        }
+    }
+
+    /** El rayo de un serafín: una línea de rombos por el medio, sin flechas. Así no se confunde con el corte de las dagas. */
+    private static void puntos(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, float va) {
+        double giro = Math.toRadians(zona.rumbo()), ux = -Math.sin(giro), uz = Math.cos(giro);
+        for (double d = 1.4; d < zona.largo() - 0.6; d += 1.8) {
+            float y = alto(piso, d / zona.largo() * (piso.length - 1), 0) + 0.085F;
+            double l = 0.42, w = 0.24, x = ux * d, z = uz * d;
+            cuatro(pose, pincel, y, SOMBRA, 0.92F, x - ux * l, z - uz * l, x + uz * w, z - ux * w, x + ux * l, z + uz * l, x - uz * w, z + ux * w);
+        }
+    }
+
+    private static void cuatro(PoseStack pose, VertexConsumer pincel, float y, float[] color, float fuerza, double... p) {
+        for (int k = 0; k < 4; k++) vertice(pose, pincel, p[k * 2], y, p[k * 2 + 1], color, fuerza);
     }
 
     // ------------------------------------------------------------- el abanico
