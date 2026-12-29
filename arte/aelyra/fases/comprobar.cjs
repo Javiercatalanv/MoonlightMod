@@ -4,7 +4,9 @@ process.chdir(__dirname);
 const R = '../../../src/main/', C = R + 'resources/assets/moonlight_cielo/celestial/', lee = f => JSON.parse(fs.readFileSync(f));
 const dura = Object.fromEntries([...fs.readFileSync(R + 'java/moonlight/cielo/logica/celestial/Accion.java', 'utf8').matchAll(/([A-Z_]+)\(\d+, (\d+), (\d+), (\d+)\)/g)].map(([, n, ...d]) => [n, d.reduce((s, x) => s + +x, 0)]));
 assert(dura.DANZA === 139);
-const pide = {i: ['REPOSO', 'APARICION', 'TAJO_CRECIENTE', 'CAIDA', 'SALIDA_I', 'LLUVIA_LUNAR', 'GRAVEDAD'], ii: ['REPOSO', 'ENTRADA_II', 'SALIDA_II', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'PLUMAS', 'DANZA', 'METEORITOS', 'SERAFINES', 'REFLEJO_LUNAR', 'ATURDIDA', 'CAIDA'], iii: ['REPOSO', 'ENTRADA_III', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'CAMBIO_FASE', 'CAIDA']};
+const pide = {i: ['REPOSO', 'APARICION', 'TAJO_CRECIENTE', 'CAIDA', 'SALIDA_I', 'LLUVIA_LUNAR', 'GRAVEDAD'], ii: ['REPOSO', 'ENTRADA_II', 'SALIDA_II', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'PLUMAS', 'DANZA', 'METEORITOS', 'SERAFINES', 'REFLEJO_LUNAR', 'ATURDIDA', 'CAIDA'], iii: ['REPOSO', 'ENTRADA_III', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'CAMBIO_FASE', 'CAIDA', 'JUICIO', 'PRISION', 'ORBITAS']};
+// Los del Arte 07, que `Coreografia` estira hasta que lleguen con los tiempos aprobados. Entonces esto se borra.
+const provisional = {JUICIO: 130, PRISION: 92, ORBITAS: 160};
 const juego = {}, arboles = {};
 for (const f of ['i', 'ii', 'iii']) {
   const bb = lee('Aelyra-' + f.toUpperCase() + '.bbmodel'), j = juego[f] = lee(C + 'aelyra_' + f + '.json'), arbol = arboles[f] = {};
@@ -17,7 +19,7 @@ for (const f of ['i', 'ii', 'iii']) {
   for (const n of pide[f]) assert(j.animations[n], f + ' sin ' + n);
   for (const a of bb.animations) {
     const c = j.animations[a.name]; assert(c, a.name); assert.equal(c.ticks, Math.round(a.length * 20));
-    if (dura[a.name] && a.name !== 'REPOSO') assert.equal(c.ticks, dura[a.name], a.name + ' no dura lo del contrato');
+    if (dura[a.name] && a.name !== 'REPOSO' && c.ticks !== provisional[a.name]) assert.equal(c.ticks, dura[a.name], a.name + ' no dura lo del contrato');
     for (const p of c.channels) for (const [k, q] of p.keys.entries()) assert(q.every(Number.isFinite) && (!k || q[0] > p.keys[k - 1][0]));
   }
   // Todo clip que no sea la caída vuelve al primer cuadro del reposo.

@@ -39,7 +39,23 @@ public enum Voces {
     REFLEJO_SURGE("reflejo_surge", Sonidos.REFLEJO_SURGE::get, 1.5F, 1, false),
     REFLEJO_LEVANTA("reflejo_levanta", Sonidos.REFLEJO_LEVANTA::get, 1, 1, true),
     REFLEJO_PEGA("reflejo_golpe", Sonidos.REFLEJO_GOLPE::get, 1, 1, false),
-    REFLEJO_DESHACE("reflejo_deshace", Sonidos.REFLEJO_DESHACE::get, 1.5F, 1, false);
+    REFLEJO_DESHACE("reflejo_deshace", Sonidos.REFLEJO_DESHACE::get, 1.5F, 1, false),
+    // Fase III. Los archivos son provisionales: suenan con otros del mod hasta que lleguen los suyos (`PROVISIONAL`, en recursos.py).
+    JUICIO_AVISA("aelyra_juicio_aviso", Sonidos.AELYRA_JUICIO_AVISO::get, 4, 1, true),
+    JUICIO_ULTIMO("aelyra_juicio_ultimo", Sonidos.AELYRA_JUICIO_ULTIMO::get, 4, 1, true),
+    JUICIO_LUZ("aelyra_juicio_luz", Sonidos.AELYRA_JUICIO_LUZ::get, 4, 1, false),
+    PRISION_AVISA("aelyra_prision_aviso", Sonidos.AELYRA_PRISION_AVISO::get, 3, 1, true),
+    PRISION_CIERRA("aelyra_prision_cierra", Sonidos.AELYRA_PRISION_CIERRA::get, 3, 1, true),
+    PRISION_GIRA("aelyra_prision_gira", Sonidos.AELYRA_PRISION_GIRA::get, 2, 1, true),
+    PRISION_GOLPE("aelyra_prision_golpe", Sonidos.AELYRA_PRISION_GOLPE::get, 2, 1, false),
+    PRISION_ABRE("aelyra_prision_abre", Sonidos.AELYRA_PRISION_ABRE::get, 2.5F, 1, false),
+    PRISION_ESTALLA("aelyra_prision_estalla", Sonidos.AELYRA_PRISION_ESTALLA::get, 3, 1, false),
+    ORBITAS_AVISA("aelyra_orbitas_aviso", Sonidos.AELYRA_ORBITAS_AVISO::get, 4, 1, true),
+    ORBITAS_PARTE("aelyra_orbitas_parte", Sonidos.AELYRA_ORBITAS_PARTE::get, 4, 1, true),
+    ORBITAS_GIRA("aelyra_orbitas_gira", Sonidos.AELYRA_ORBITAS_GIRA::get, 3, 1, true),
+    ORBITAS_CAMBIA("aelyra_orbitas_cambia", Sonidos.AELYRA_ORBITAS_CAMBIA::get, 4, 1, true),
+    ORBITAS_GOLPE("aelyra_orbitas_golpe", Sonidos.AELYRA_ORBITAS_GOLPE::get, 2, 1, false),
+    ORBITAS_TERMINA("aelyra_orbitas_termina", Sonidos.AELYRA_ORBITAS_TERMINA::get, 3, 1, false);
 
     final String id;
     final Supplier<SoundEvent> que;

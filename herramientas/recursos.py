@@ -469,6 +469,7 @@ T = {
     "mensaje.moonlight_cielo.rey_vencido": ("El Moon King cayó. Su alma quedó atrás.", "The Moon King has fallen. His soul remains."),
     "entity.moonlight_cielo.aelyra": ("Aelyra", "Aelyra"),
     "entity.moonlight_cielo.serafin_lunar": ("Serafín Lunar", "Lunar Seraph"),
+    "entity.moonlight_cielo.cerrojo_lunar": ("Cerrojo Lunar", "Lunar Lock"),
     "entity.moonlight_cielo.reflejo_lunar": ("Reflejo Lunar", "Lunar Reflection"),
     "block.moonlight_cielo.altar_celestial": ("Altar Celestial", "Celestial Altar"),
     "item.moonlight_cielo.corona_dormida": ("Corona Dormida", "Dormant Crown"),
@@ -687,10 +688,35 @@ SONIDOS.update({
     "aelyra_voz_promesa": ('Aelyra · Cumpliste tu promesa.', 'Aelyra · You kept your promise.'),
     "aelyra_voz_esperanza": ('Aelyra · Nunca perdí la esperanza.', 'Aelyra · I never lost hope.'),
 })
+# Fase III. Mientras no llegue el archivo de cada uno suena otro del mod. Al llegar: dejar el .ogg con su nombre y borrar su línea de PROVISIONAL.
+SONIDOS.update({
+    "aelyra_juicio_aviso": ('Una estrella se asoma: busca la sombra de un pilar', 'A star rises: find a pillar’s shade'),
+    "aelyra_juicio_ultimo": ('La luz está por caer', 'The light is about to fall'),
+    "aelyra_juicio_luz": ('La luz del juicio barre el santuario', 'The light of judgment sweeps the sanctuary'),
+    "aelyra_prision_aviso": ('Se dibuja una jaula en el piso', 'A cage is drawn on the floor'),
+    "aelyra_prision_cierra": ('Se cierra una Prisión Lunar', 'A Lunar Prison closes'),
+    "aelyra_prision_gira": ('Las barras de la jaula giran', 'The cage’s bars turn'),
+    "aelyra_prision_golpe": ('Golpe al cerrojo lunar', 'The lunar lock is struck'),
+    "aelyra_prision_abre": ('Alguien sale de la Prisión Lunar', 'Someone escapes the Lunar Prison'),
+    "aelyra_prision_estalla": ('Estalla la Prisión Lunar', 'The Lunar Prison bursts'),
+    "aelyra_orbitas_aviso": ('Aparecen cuerpos celestes alrededor de Aelyra', 'Celestial bodies appear around Aelyra'),
+    "aelyra_orbitas_parte": ('Los cuerpos celestes empiezan a girar', 'The celestial bodies start to orbit'),
+    "aelyra_orbitas_gira": ('Giran los cuerpos celestes', 'Celestial bodies orbit'),
+    "aelyra_orbitas_cambia": ('Las órbitas están por cambiar', 'The orbits are about to shift'),
+    "aelyra_orbitas_golpe": ('Golpea un cuerpo celeste', 'A celestial body strikes'),
+    "aelyra_orbitas_termina": ('Los cuerpos celestes se apagan', 'The celestial bodies fade'),
+})
+PROVISIONAL = {"aelyra_juicio_aviso": "altar_carga", "aelyra_juicio_ultimo": "luna_fija", "aelyra_juicio_luz": "luna_haz", "aelyra_prision_aviso": "luna_carga", "aelyra_prision_cierra": "altar_cierre", "aelyra_prision_gira": "aelyra_gravedad_tira", "aelyra_prision_golpe": "aelyra_amparo_golpe", "aelyra_prision_abre": "fractura", "aelyra_prision_estalla": "aelyra_gravedad_golpe", "aelyra_orbitas_aviso": "aelyra_gravedad", "aelyra_orbitas_parte": "aelyra_plumas_salen", "aelyra_orbitas_gira": "aelyra_gravedad_tira", "aelyra_orbitas_cambia": "luna_fija", "aelyra_orbitas_golpe": "aelyra_meteorito_golpe", "aelyra_orbitas_termina": "aelyra_energia"}
+assert all(not (A / f"sounds/{n}.ogg").exists() for n in PROVISIONAL), "ya llegó un sonido que sigue como provisional"
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
-    "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
+    "sounds": [m(PROVISIONAL.get(n, n))] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
 for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
+
+# El daño de la fase III que ningún escudo para
+pon(D / "damage_type/resplandor.json", {"message_id": f"{ID}.resplandor", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1})
+pon(D.parent / "minecraft/tags/damage_type/bypasses_shield.json", {"values": [m("resplandor")]})
+T[f"death.attack.{ID}.resplandor"] = ("La luz de %2$s alcanzó a %1$s", "%1$s was judged by the light of %2$s")
 
 # Logros
 def logro(n, icono, titulo, texto, padre=None, pide=None, marco="task"):

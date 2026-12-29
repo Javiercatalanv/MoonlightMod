@@ -2,7 +2,10 @@ package moonlight.cielo.celestial;
 
 import moonlight.cielo.Sonidos;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Astros;
 import moonlight.cielo.logica.celestial.Danza;
+import moonlight.cielo.logica.celestial.Juicio;
+import moonlight.cielo.logica.celestial.Prision;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -130,6 +133,9 @@ final class Escena {
             case METEORITOS -> new Voces[] {Voces.METEORITOS_AVISA};
             case SERAFINES -> new Voces[] {Voces.SERAFINES_AVISA, Voces.AMPARO_EMPIEZA};
             case REFLEJO_LUNAR -> new Voces[] {Voces.REFLEJO_AVISA};
+            case JUICIO -> new Voces[] {Voces.JUICIO_AVISA, Voces.JUICIO_ULTIMO, Voces.JUICIO_LUZ};
+            case PRISION -> new Voces[] {Voces.PRISION_AVISA, Voces.PRISION_CIERRA, Voces.PRISION_GIRA};
+            case ORBITAS -> new Voces[] {Voces.ORBITAS_AVISA, Voces.ORBITAS_PARTE, Voces.ORBITAS_GIRA, Voces.ORBITAS_CAMBIA};
             default -> new Voces[0];
         };
         for (var cual : cuales) calla(mundo, cual.que.get().getLocation(), SoundSource.HOSTILE);
@@ -267,6 +273,62 @@ final class Escena {
 
     private static void agua(ReflejoLunar quien, int cuantas) {
         if (quien.level() instanceof ServerLevel mundo) chispas(mundo, ParticleTypes.SPLASH, quien.position().add(0, 0.7, 0), cuantas, 0.3, 0.5, 0.1);
+    }
+
+    // ------------------------------------------------------------- la fase III
+    // Cada momento de `docs/aelyra/hito4.md` es una línea de aquí. Los que giran suenan cada cuarenta ticks, que es lo que dura su vuelta.
+
+    private static final int VUELTA = 40;
+
+    static void juicioAvisa(Aelyra ella) {
+        voz(ella, Voces.JUICIO_AVISA, 1);
+    }
+
+    static void juicio(Aelyra ella, int t) {
+        if (t == Juicio.ULTIMO) voz(ella, Voces.JUICIO_ULTIMO, 1);
+        else if (t == Accion.JUICIO.aviso) voz(ella, Voces.JUICIO_LUZ, 1);
+    }
+
+    static void prisionAvisa(Aelyra ella) {
+        for (var jaula : ella.compania.jaulas()) voz(jaula, Voces.PRISION_AVISA, 1);
+    }
+
+    static void prision(Aelyra ella, int t) {
+        for (var jaula : ella.compania.jaulas()) {
+            if (jaula.jaula().abierta() != 0) continue;
+            if (t == Prision.CIERRA) voz(jaula, Voces.PRISION_CIERRA, 1);
+            else if (t == Prision.ESTALLA) {
+                voz(jaula, Voces.PRISION_ESTALLA, 1);
+                if (ella.level() instanceof ServerLevel mundo) chispas(mundo, ParticleTypes.END_ROD, jaula.jaula().centro().add(0, 0.6, 0), 24, 1.2, 0.6, 0.1);
+            }
+            if (t >= Prision.CIERRA && t < Prision.APURA && (t - Prision.CIERRA) % VUELTA == 0) voz(jaula, Voces.PRISION_GIRA, 1);
+        }
+    }
+
+    /** Un golpe al cerrojo, de 1 a 3: cada uno suena más alto. */
+    static void prisionGolpe(CerrojoLunar jaula, int van) {
+        voz(jaula, Voces.PRISION_GOLPE, 0.85F + 0.15F * van);
+        if (jaula.level() instanceof ServerLevel mundo) chispas(mundo, ORO, jaula.position().add(0, 0.9, 0), 6 * van, 0.25, 0.4, 0);
+    }
+
+    /** Alguien salió, o la abrieron. */
+    static void prisionAbre(CerrojoLunar jaula) {
+        voz(jaula, Voces.PRISION_ABRE, 1);
+    }
+
+    static void orbitasAvisa(Aelyra ella) {
+        voz(ella, Voces.ORBITAS_AVISA, 1);
+    }
+
+    static void orbitas(Aelyra ella, int t) {
+        if (t == Accion.ORBITAS.aviso) voz(ella, Voces.ORBITAS_PARTE, 1);
+        else if (t == Astros.BAJAN - Astros.ANUNCIA || t == Astros.VUELVEN - Astros.ANUNCIA) voz(ella, Voces.ORBITAS_CAMBIA, 1);
+        else if (t == Astros.FIN) voz(ella, Voces.ORBITAS_TERMINA, 1);
+        if (Astros.pega(t) && t < Astros.FIN - 10 && (t - Accion.ORBITAS.aviso) % VUELTA == 0) voz(ella, Voces.ORBITAS_GIRA, 1);
+    }
+
+    static void orbitasGolpea(ServerPlayer quien) {
+        voz(quien.serverLevel(), quien.position().add(0, 1, 0), Voces.ORBITAS_GOLPE);
     }
 
     /** El primer tick en que pega una zona. */

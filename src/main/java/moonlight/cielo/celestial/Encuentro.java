@@ -168,6 +168,10 @@ public final class Encuentro {
         return recinto.correa();
     }
 
+    boolean pilares() {
+        return recinto.pilares();
+    }
+
     boolean en(ServerLevel cual) {
         return cual == mundo;
     }

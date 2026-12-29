@@ -30,6 +30,7 @@ jobs:
           javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/main/java/moonlight/cielo/logica/celestial/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java
           java -cp /tmp/logica PruebaLogica
           java -cp /tmp/logica PruebaAtaques
+          java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaFaseTres rapido
           java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
       - name: Anillos del cielo
         run: |

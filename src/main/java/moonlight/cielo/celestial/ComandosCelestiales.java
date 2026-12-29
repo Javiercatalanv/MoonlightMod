@@ -42,8 +42,10 @@ public final class ComandosCelestiales {
     /** Uno por ataque. Los de la fase II sirven en cualquiera, pero solo tienen su animación en la suya. */
     private static LiteralArgumentBuilder<CommandSourceStack> ataques() {
         var rama = Commands.literal("ataque");
-        Map.of("tajo", Accion.TAJO_CRECIENTE, "lluvia", Accion.LLUVIA_LUNAR, "gravedad", Accion.GRAVEDAD, "plumas", Accion.PLUMAS, "danza", Accion.DANZA,
-            "meteoritos", Accion.METEORITOS, "serafines", Accion.SERAFINES, "reflejo", Accion.REFLEJO_LUNAR).forEach((nombre, accion) ->
+        var todos = new java.util.TreeMap<>(Map.of("tajo", Accion.TAJO_CRECIENTE, "lluvia", Accion.LLUVIA_LUNAR, "gravedad", Accion.GRAVEDAD, "plumas", Accion.PLUMAS, "danza", Accion.DANZA,
+            "meteoritos", Accion.METEORITOS, "serafines", Accion.SERAFINES, "reflejo", Accion.REFLEJO_LUNAR));
+        todos.putAll(Map.of("juicio", Accion.JUICIO, "prision", Accion.PRISION, "orbitas", Accion.ORBITAS));
+        todos.forEach((nombre, accion) ->
             rama.then(Commands.literal(nombre).executes(contexto -> con(contexto, pelea -> pelea.atacar(accion)))));
         return rama;
     }

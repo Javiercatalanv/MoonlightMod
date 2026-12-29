@@ -1,19 +1,26 @@
 package moonlight.cielo.celestial;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import moonlight.cielo.Sonidos;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Astros;
+import moonlight.cielo.logica.celestial.Atraso;
 import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Eleccion;
 import moonlight.cielo.logica.celestial.Gravedad;
+import moonlight.cielo.logica.celestial.Juicio;
 import moonlight.cielo.logica.celestial.Lluvia;
 import moonlight.cielo.logica.celestial.Meteoritos;
 import moonlight.cielo.logica.celestial.Plumas;
+import moonlight.cielo.logica.celestial.Prision;
+import moonlight.cielo.logica.celestial.Reparto;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
@@ -69,6 +76,13 @@ public final class Aelyra extends Monster {
     /** A quién ya le pegó cada zona: una sola vez por persona. */
     private final Set<Tocada> tocadas = new HashSet<>();
 
+    /** Los ataques de la fase III, desde que entra en ella. */
+    private Reparto reparto = new Reparto();
+    /** Desde qué tick de las órbitas otro cuerpo le puede pegar a esa persona. */
+    private final Map<UUID, Integer> respiro = new HashMap<>();
+    /** De dónde sale para ir al centro. */
+    private Vec3 sale = Vec3.ZERO;
+
     private record Tocada(int zona, UUID quien) {}
 
     public Aelyra(EntityType<? extends Aelyra> tipo, Level mundo) {
@@ -123,8 +137,12 @@ public final class Aelyra extends Monster {
     // ------------------------------------------------------------- la pelea
 
     private void empezar(Accion accion, int fase) {
+        empezar(accion, fase, position(), random.nextInt());
+    }
+
+    private void empezar(Accion accion, int fase, Vec3 origen, int semilla) {
         var antes = estado();
-        entityData.set(ESTADO, new EstadoCelestial(antes.serie() + 1, fase, accion, level().getGameTime(), position(), getYRot(), random.nextInt(),
+        entityData.set(ESTADO, new EstadoCelestial(antes.serie() + 1, fase, accion, level().getGameTime(), origen, getYRot(), semilla,
             presa == null ? List.of() : List.of(presa.getId())));
     }
 
@@ -141,7 +159,13 @@ public final class Aelyra extends Monster {
         borrarZonas();
         descanso = DESCANSO;
         anterior = accion;
-        empezar(accion, fase());
+        switch (accion) {
+            // Los dos cubren toda la arena: su punto es el centro, no ella.
+            case JUICIO -> empezar(accion, fase(), encuentro.centro, luz());
+            case ORBITAS -> empezar(accion, fase(), encuentro.centro, random.nextInt());
+            default -> empezar(accion, fase());
+        }
+        if (fase() == 2) reparto.lanza(accion, level().getGameTime(), random.nextDouble());
         paso = 0;
         switch (accion) {
             case TAJO_CRECIENTE -> playSound(Sonidos.AELYRA_AVISO.get(), 3, 1F);
@@ -160,6 +184,16 @@ public final class Aelyra extends Monster {
             case SERAFINES -> {
                 compania.anunciarSerafines();
                 Escena.serafinesAvisa(this);
+            }
+            case JUICIO -> Escena.juicioAvisa(this);
+            case ORBITAS -> {
+                respiro.clear();
+                sale = position();
+                Escena.orbitasAvisa(this);
+            }
+            case PRISION -> {
+                compania.encerrar(random);
+                Escena.prisionAvisa(this);
             }
             default -> {}
         }
@@ -195,6 +229,7 @@ public final class Aelyra extends Monster {
         else compania.limpiar();
         // Al volver a la segunda, los serafines pueden venir de nuevo.
         compania.reiniciar();
+        reparto = new Reparto();
         empezar(Accion.CAMBIO_FASE, cual);
         descanso = DESCANSO;
         super.setHealth(cual == 0 ? VIDA_INTERNA : VIDA_INTERNA * PISOS[cual - 1]);
@@ -244,6 +279,9 @@ public final class Aelyra extends Monster {
             case GRAVEDAD -> gravedad(t);
             case PLUMAS -> plumas(t);
             case DANZA -> danza(t);
+            case JUICIO -> juicio(t);
+            case ORBITAS -> orbitas(t);
+            case PRISION -> prision(t);
             case SERAFINES -> {
                 quieta();
                 if (t >= Accion.SERAFINES.aviso && !compania.serafinesLlegaron()) {
@@ -284,11 +322,86 @@ public final class Aelyra extends Monster {
         if (lejos > CERCA && position().distanceToSqr(destino) > 1) getNavigation().moveTo(destino.x, destino.y, destino.z, 1);
         else getNavigation().stop();
         if (--descanso > 0) return;
+        if (fase() == 2 && reparto.espera()) {
+            var especial = reparto.toca(level().getGameTime(), especiales(), random.nextDouble());
+            if (especial != null) {
+                // Nadie recibe uno de estos con algo todavía cayendo.
+                if (zonas().isEmpty()) atacar(especial);
+                return;
+            }
+        }
         var cercana = encuentro.masCerca(position());
         var puede = Eleccion.posibles(fase(), lejos, Math.abs(presa.getY() - getY()) <= Tajo.ALTO, Math.hypot(cercana.getX() - getX(), cercana.getZ() - getZ()),
             compania.haySerafines() || compania.hayReflejos(), compania.puedeReflejar());
         var sigue = Eleccion.elegir(puede, anterior, random.nextDouble(), -descanso);
         if (sigue != null) atacar(sigue);
+    }
+
+    // ------------------------------------------------------------- la fase III
+
+    /** Cuáles se pueden lanzar aquí y ahora. */
+    private List<Accion> especiales() {
+        var salen = new ArrayList<Accion>();
+        if (encuentro.pilares()) salen.add(Accion.JUICIO);
+        if (encuentro.correa() + Tajo.HASTA >= Astros.ARENA) salen.add(Accion.ORBITAS);
+        if (compania.puedeEncerrar()) salen.add(Accion.PRISION);
+        return salen;
+    }
+
+    /** Una semilla con la luz viniendo de donde a nadie le quede lejos una sombra. */
+    private int luz() {
+        var estan = encuentro.presentes().stream().map(p -> new double[] {p.getX() - encuentro.centro.x, p.getZ() - encuentro.centro.z}).toList();
+        int cual = Juicio.elige(estan, random.nextDouble());
+        return random.nextInt(1 << 24) * Juicio.RUMBOS.length + cual;
+    }
+
+    /** Lo que tardan en llegar aquí las cosas de esa persona, ida y vuelta: se la juzga con lo que estaba viendo. */
+    static int atraso(ServerPlayer quien) {
+        return Atraso.ticks(quien.connection.latency());
+    }
+
+    /** Un daño que ningún escudo para. */
+    DamageSource resplandor() {
+        return damageSources().source(Celestial.RESPLANDOR, this);
+    }
+
+    private void juicio(int t) {
+        quieta();
+        Escena.juicio(this, t);
+        var centro = estado().origen();
+        int cual = Juicio.cual(estado().semilla());
+        for (var persona : encuentro.presentes()) {
+            if (!Juicio.quema(t - atraso(persona)) || golpeados.contains(persona.getUUID()) || Juicio.protege(persona.getX() - centro.x, persona.getZ() - centro.z, cual)) continue;
+            // Si justo venía de otro golpe, Minecraft lo ignora: lo recibe apenas pueda.
+            if (persona.hurt(resplandor(), Juicio.DANO)) golpeados.add(persona.getUUID());
+        }
+    }
+
+    private void orbitas(int t) {
+        quieta();
+        var centro = estado().origen();
+        if (t <= Accion.ORBITAS.aviso) {
+            double k = Mth.clamp(t / (double) Accion.ORBITAS.aviso, 0, 1);
+            k = k * k * (3 - 2 * k);
+            double x = Mth.lerp(k, sale.x, centro.x), z = Mth.lerp(k, sale.z, centro.z);
+            setPos(x, t == Accion.ORBITAS.aviso ? centro.y : pisoEn(x, z), z);
+        }
+        Escena.orbitas(this, t);
+        double fase = Astros.fase(estado().semilla());
+        for (var persona : encuentro.presentes()) {
+            int u = t - atraso(persona);
+            var d = persona.position().subtract(centro);
+            if (t < respiro.getOrDefault(persona.getUUID(), 0) || !Astros.golpea(u, d.x, d.y, d.z, fase)) continue;
+            respiro.put(persona.getUUID(), t + Astros.RESPIRO);
+            persona.hurt(damageSources().mobAttack(this), Astros.DANO);
+            Escena.orbitasGolpea(persona);
+        }
+    }
+
+    /** Queda concentrada hasta el final, aunque todos salgan antes. Lo que pasa en cada jaula lo lleva su `CerrojoLunar`. */
+    private void prision(int t) {
+        quieta();
+        Escena.prision(this, t);
     }
 
     // ------------------------------------------------------------- las zonas
@@ -302,6 +415,7 @@ public final class Aelyra extends Monster {
 
     private void borrarZonas() {
         tocadas.clear();
+        if (compania != null) compania.soltar();
         if (!zonas().isEmpty()) entityData.set(ZONAS, ZonasCelestiales.NINGUNA);
     }
 

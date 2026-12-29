@@ -2,6 +2,7 @@ package moonlight.cielo.celestial;
 
 import java.util.ArrayList;
 import java.util.List;
+import moonlight.cielo.logica.celestial.Prision;
 import moonlight.cielo.logica.celestial.Reflejo;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
@@ -13,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** Quienes acompañan a Aelyra en una pelea: los serafines y los reflejos. Nunca están los dos a la vez, y se van con ella. */
+/** Lo que Aelyra trae a una pelea: serafines, reflejos y las jaulas de la fase III. Nunca hay dos clases a la vez, y se van con ella. */
 final class Compania {
     final Encuentro encuentro;
     final Aelyra jefa;
@@ -21,6 +22,7 @@ final class Compania {
     private final List<ReflejoLunar> reflejos = new ArrayList<>();
     /** Los que se están deshaciendo: ya no protegen ni disparan. */
     private final List<SerafinLunar> vuelven = new ArrayList<>();
+    private final List<CerrojoLunar> jaulas = new ArrayList<>();
     private boolean llegaron, vencidos;
     /** Desde qué tick puede volver a llamar a los reflejos. */
     private long libre;
@@ -131,7 +133,84 @@ final class Compania {
         return null;
     }
 
+    // ------------------------------------------------------------- las jaulas
+
+    private record Lugar(ServerPlayer quien, Vec3 centro) {}
+
+    /** Dónde irían ahora, por turno y sin que falte quien ayude. Dos personas muy juntas comparten una. */
+    private List<Lugar> lugares() {
+        var salen = new ArrayList<Lugar>();
+        var personas = encuentro.porTurno(jefa.position());
+        for (var persona : personas) {
+            if (salen.size() >= Prision.cuantas(personas.size())) break;
+            if (Math.hypot(persona.getX() - jefa.getX(), persona.getZ() - jefa.getZ()) > Prision.ALCANZA) continue;
+            if (salen.stream().anyMatch(otra -> otra.centro.subtract(persona.position()).horizontalDistance() < Prision.COMPARTEN)) continue;
+            var centro = centro(persona, salen);
+            if (centro != null) salen.add(new Lugar(persona, centro));
+        }
+        return salen;
+    }
+
+    /** En sus pies, o corrida lo justo para que no toque un pilar ni otra jaula. Quien está ahí siempre queda dentro del círculo. */
+    private Vec3 centro(ServerPlayer quien, List<Lugar> otras) {
+        double borde = encuentro.correa() + Tajo.HASTA - 1 - Prision.CERROJO;
+        for (double corre : new double[] {0, 0.8, 1.6, 2.4}) for (int g = 0; g < (corre == 0 ? 1 : 12); g++) {
+            double a = g * Math.PI / 6;
+            var piso = piso(quien.position().add(Math.sin(a) * corre, 0, Math.cos(a) * corre));
+            if (piso == null || Math.hypot(piso.x - encuentro.centro.x, piso.z - encuentro.centro.z) > borde) continue;
+            if (otras.stream().anyMatch(otra -> otra.centro.subtract(piso).horizontalDistance() < Prision.SEPARA)) continue;
+            if (cabe(piso)) return piso;
+        }
+        return null;
+    }
+
+    /** El piso bajo ese punto, hasta dieciséis bloques más abajo. */
+    private Vec3 piso(Vec3 desde) {
+        var toca = jefa.level().clip(new net.minecraft.world.level.ClipContext(desde.add(0, 0.6, 0), desde.subtract(0, 16, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+            net.minecraft.world.level.ClipContext.Fluid.NONE, jefa));
+        return toca.getType() == net.minecraft.world.phys.HitResult.Type.MISS || toca.isInside() ? null : toca.getLocation();
+    }
+
+    /** Si la vuelta entera tiene piso parejo y nada en el camino. */
+    private boolean cabe(Vec3 centro) {
+        var mundo = jefa.level();
+        for (int g = 0; g < 16; g++) {
+            double a = g * Math.PI / 8, x = centro.x + Math.sin(a) * Prision.CERROJO, z = centro.z + Math.cos(a) * Prision.CERROJO;
+            if (!mundo.noCollision(new net.minecraft.world.phys.AABB(x - 0.45, centro.y + 0.05, z - 0.45, x + 0.45, centro.y + 2, z + 0.45))) return false;
+            if (mundo.noCollision(new net.minecraft.world.phys.AABB(x - 0.2, centro.y - 0.6, z - 0.2, x + 0.2, centro.y - 0.05, z + 0.2))) return false;
+        }
+        double r = Prision.ADENTRO * 0.7;
+        return mundo.noCollision(new net.minecraft.world.phys.AABB(centro.x - r, centro.y + 0.05, centro.z - r, centro.x + r, centro.y + 2, centro.z + r));
+    }
+
+    boolean puedeEncerrar() {
+        return !lugares().isEmpty();
+    }
+
+    void encerrar(net.minecraft.util.RandomSource azar) {
+        soltar();
+        for (var lugar : lugares()) {
+            var nueva = Celestial.CERROJO.get().create(jefa.level());
+            if (nueva == null) continue;
+            nueva.preparar(this, lugar.centro, azar.nextFloat() * 360, azar.nextBoolean() ? 1 : -1);
+            if (!jefa.level().addFreshEntity(nueva)) continue;
+            jaulas.add(nueva);
+            encuentro.tocado(lugar.quien);
+        }
+    }
+
+    List<CerrojoLunar> jaulas() {
+        return List.copyOf(jaulas);
+    }
+
+    /** Se interrumpió: las jaulas desaparecen sin hacer daño. */
+    void soltar() {
+        jaulas.forEach(Entity::discard);
+        jaulas.clear();
+    }
+
     void avanzar() {
+        jaulas.removeIf(Entity::isRemoved);
         boolean habia = !reflejos.isEmpty();
         reflejos.removeIf(Entity::isRemoved);
         // Uno que se perdió sin que nadie lo venciera no cuenta como victoria.
@@ -163,6 +242,7 @@ final class Compania {
 
     /** Se acabó la pelea: no queda nadie. */
     void limpiar() {
+        soltar();
         serafines.forEach(Entity::discard);
         vuelven.forEach(Entity::discard);
         reflejos.forEach(Entity::discard);

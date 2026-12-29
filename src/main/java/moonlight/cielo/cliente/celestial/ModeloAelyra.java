@@ -31,7 +31,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             halos[n] = cuerpos[n].hueso("halo");
             for (var accion : Accion.values()) {
                 var clip = cuerpos[n].clip(accion.name());
-                if (clip != null && accion != Accion.REPOSO && clip.ticks() != accion.dura()) throw new IllegalStateException("Regenerar el clip de " + accion);
+                if (clip != null && accion != Accion.REPOSO && !Coreografia.sirve(accion, clip.ticks())) throw new IllegalStateException("Regenerar el clip de " + accion);
             }
         }
     }
@@ -98,6 +98,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         }
         var huesos = cuerpos[cuerpo];
         if (!huesos.tiene(clip)) clip = Accion.REPOSO.name();
+        else if (clip.equals(accion.name()) && accion != Accion.REPOSO) t = Coreografia.tick(accion, huesos.clip(clip).ticks(), t);
         huesos.quieto();
         huesos.sumar(clip, t);
     }

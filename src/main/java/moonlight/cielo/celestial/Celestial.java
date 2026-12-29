@@ -38,6 +38,8 @@ public final class Celestial {
         DATOS.register("estado_celestial", () -> EntityDataSerializer.forValueType(EstadoCelestial.CODEC));
     static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<ZonasCelestiales>> ZONAS =
         DATOS.register("zonas_celestiales", () -> EntityDataSerializer.forValueType(ZonasCelestiales.CODEC));
+    static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<JaulaCelestial>> JAULA =
+        DATOS.register("jaula_celestial", () -> EntityDataSerializer.forValueType(JaulaCelestial.CODEC));
 
     /** No se guarda en el mundo: si el servidor se cae, no puede quedar una suelta. Solo la trae un `Encuentro`. */
     public static final DeferredHolder<EntityType<?>, EntityType<Aelyra>> AELYRA = TIPOS.register("aelyra",
@@ -51,6 +53,15 @@ public final class Celestial {
     public static final DeferredHolder<EntityType<?>, EntityType<ReflejoLunar>> REFLEJO = TIPOS.register("reflejo_lunar",
         () -> EntityType.Builder.of(ReflejoLunar::new, MobCategory.MONSTER).sized(0.6F, 1.8F).eyeHeight(1.62F).fireImmune().noSave().noSummon()
             .clientTrackingRange(10).updateInterval(2).build("reflejo_lunar"));
+
+    /** El cerrojo de una Prisión Lunar, que lleva también los datos de su jaula. No se mueve: basta mandarlo una vez y cuando cambia. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CerrojoLunar>> CERROJO = TIPOS.register("cerrojo_lunar",
+        () -> EntityType.Builder.<CerrojoLunar>of(CerrojoLunar::new, MobCategory.MISC).sized(0.8F, 1.6F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(10).updateInterval(20).build("cerrojo_lunar"));
+
+    /** La luz del Juicio y el estallido de la jaula. Está en la etiqueta que ignora los escudos. */
+    static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> RESPLANDOR =
+        net.minecraft.resources.ResourceKey.create(Registries.DAMAGE_TYPE, MoonLightCielo.id("resplandor"));
 
     /** No pasa a la vida siguiente: quien muere en la pelea ya salió de ella. */
     static final Supplier<AttachmentType<Regreso>> REGRESO = Registro.ADJUNTOS.register("regreso_celestial",

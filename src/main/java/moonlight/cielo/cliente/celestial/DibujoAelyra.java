@@ -53,6 +53,7 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
             evento.registerEntityRenderer(Celestial.AELYRA.get(), DibujoAelyra::new);
             evento.registerEntityRenderer(Celestial.SERAFIN.get(), DibujoSerafin::new);
             evento.registerEntityRenderer(Celestial.REFLEJO.get(), DibujoReflejo::new);
+            evento.registerEntityRenderer(Celestial.CERROJO.get(), DibujoCerrojo::new);
         });
     }
 
@@ -84,7 +85,7 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
     @Override
     public boolean shouldRender(Aelyra quien, Frustum vista, double x, double y, double z) {
         // El aviso se tiene que ver aunque ella quede fuera de la pantalla.
-        return quien.accion() == Accion.TAJO_CRECIENTE || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z);
+        return quien.accion() == Accion.TAJO_CRECIENTE || quien.accion() == Accion.JUICIO || quien.accion() == Accion.ORBITAS || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z);
     }
 
     @Override
@@ -104,5 +105,6 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
         AvisosCelestiales.dibujar(quien, parcial, pose, pinceles);
         ZonasPiso.dibujar(quien, quien.zonas(), aqui, ahora, pose, pinceles);
         efectos.dibujar(quien, aqui, parcial, pose, pinceles);
+        FaseTres.dibujar(quien, aqui, parcial, pose, pinceles);
     }
 }

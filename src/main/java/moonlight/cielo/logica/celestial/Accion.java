@@ -16,6 +16,9 @@ public enum Accion {
     DANZA(8, 22, 87, 30),
     METEORITOS(9, 50, 10, 30),
     SERAFINES(10, 40, 0, 20),
+    JUICIO(11, 110, 30, 50),
+    PRISION(12, 30, 106, 24),
+    ORBITAS(13, 60, 170, 40),
     REFLEJO_LUNAR(17, 40, 20, 20),
     ATURDIDA(18, 60, 0, 0);
 

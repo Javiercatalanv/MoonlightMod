@@ -133,7 +133,7 @@ final class ZonasPiso {
         }
     }
 
-    private static void franja(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, double de, double a, double izq, double der, float sobre, float[] color, float fuerza) {
+    static void franja(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, double de, double a, double izq, double der, float sobre, float[] color, float fuerza) {
         double giro = Math.toRadians(zona.rumbo()), ux = -Math.sin(giro), uz = Math.cos(giro);
         int partes = piso.length - 1;
         for (int n = 0; n < partes; n++) {
@@ -272,7 +272,7 @@ final class ZonasPiso {
     }
 
     /** La altura del piso en cada punto de la zona, contada desde ella. */
-    private static float[][] medir(Entity quien, Zona zona) {
+    static float[][] medir(Entity quien, Zona zona) {
         if (zona.forma() == Zona.Forma.ABANICO) return medirLineas(quien, zona);
         boolean pasillo = zona.forma() == Zona.Forma.PASILLO;
         double hasta = pasillo ? zona.largo() : medido(zona), giro = Math.toRadians(zona.rumbo());
@@ -304,7 +304,7 @@ final class ZonasPiso {
         return toca.getType() == HitResult.Type.MISS || toca.isInside() ? 0 : (float) (toca.getLocation().y - zona.y());
     }
 
-    private static float alto(float[][] piso, double n, int g) {
+    static float alto(float[][] piso, double n, int g) {
         double lugar = Mth.clamp(n, 0, piso.length - 1);
         int abajo = Math.min(piso.length - 2, (int) lugar);
         return Mth.lerp((float) (lugar - abajo), piso[abajo][g], piso[abajo + 1][g]);

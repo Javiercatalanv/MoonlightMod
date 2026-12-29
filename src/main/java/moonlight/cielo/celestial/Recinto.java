@@ -17,6 +17,11 @@ interface Recinto {
         return 14;
     }
 
+    /** Si tiene los pilares y obeliscos del santuario, que dan sombra. */
+    default boolean pilares() {
+        return false;
+    }
+
     default boolean cuenta(ServerPlayer quien) {
         return true;
     }

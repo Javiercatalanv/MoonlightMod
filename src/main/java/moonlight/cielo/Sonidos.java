@@ -50,6 +50,22 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> REFLEJO_GOLPE = sonido("reflejo_golpe");
     public static final DeferredHolder<SoundEvent, SoundEvent> REFLEJO_DESHACE = sonido("reflejo_deshace");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_JUICIO_AVISO = sonido("aelyra_juicio_aviso");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_JUICIO_ULTIMO = sonido("aelyra_juicio_ultimo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_JUICIO_LUZ = sonido("aelyra_juicio_luz");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_AVISO = sonido("aelyra_prision_aviso");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_CIERRA = sonido("aelyra_prision_cierra");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_GIRA = sonido("aelyra_prision_gira");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_GOLPE = sonido("aelyra_prision_golpe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_ABRE = sonido("aelyra_prision_abre");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PRISION_ESTALLA = sonido("aelyra_prision_estalla");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_AVISO = sonido("aelyra_orbitas_aviso");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_PARTE = sonido("aelyra_orbitas_parte");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_GIRA = sonido("aelyra_orbitas_gira");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_CAMBIA = sonido("aelyra_orbitas_cambia");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_GOLPE = sonido("aelyra_orbitas_golpe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ORBITAS_TERMINA = sonido("aelyra_orbitas_termina");
+
     /** Lo que dice Aelyra. Las cuatro últimas esperan el regreso de Vaelkor. */
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_VOZ_ALMA = sonido("aelyra_voz_alma");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_VOZ_DESAFIO = sonido("aelyra_voz_desafio");

@@ -239,6 +239,11 @@ public final class Acceso {
         }
 
         @Override
+        public boolean pilares() {
+            return true;
+        }
+
+        @Override
         public boolean cuenta(ServerPlayer quien) {
             return enPie(memoria(), quien.getUUID());
         }
