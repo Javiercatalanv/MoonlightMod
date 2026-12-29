@@ -295,7 +295,7 @@ def dibujo():
            [('a', '#e9d8ff', 0, 0, 0, 10, '')] + [('l', '#e9d8ff', .4, sx, sz, math.atan2(q[0] - sx, q[1] - sz), RAYO['medio'], 0, 34, '') for (sx, sz), q in zip(ser[:2], (yo, vecino))]
            + [('s', '#c79bff', 0, *q, '') for q in ser] + [('p', '', 0, *yo, ''), ('p', '', 0, *vecino, '')])]
     hoja(AQUI + '/hito3_fase1.svg', 'Fase I: ataques nuevos', f1, 2)
-    hoja(AQUI + '/hito3_fase2.svg', 'Fase II: ataques nuevos (propuesta)', f2, 2)
+    hoja(AQUI + '/hito3_fase2.svg', 'Fase II: ataques nuevos', f2, 2)
 
 
 if __name__ == '__main__':

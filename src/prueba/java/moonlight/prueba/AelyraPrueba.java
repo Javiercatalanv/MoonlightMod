@@ -334,6 +334,11 @@ public final class AelyraPrueba {
         }).thenSucceed();
     }
 
+    /** Cuánto tarda en promedio un tick entero del servidor, en los últimos cien. */
+    private static void medida(GameTestHelper ayuda, String cuando) {
+        System.out.printf("SERVIDOR %s: %.2f ms por tick, de 50%n", cuando, ayuda.getLevel().getServer().getAverageTickTimeNanos() / 1e6);
+    }
+
     private static <T extends net.minecraft.world.entity.Entity> List<T> cerca(Encuentro pelea, Class<T> cual) {
         return pelea.jefa().level().getEntitiesOfClass(cual, pelea.jefa().getBoundingBox().inflate(60), net.minecraft.world.entity.Entity::isAlive);
     }
@@ -528,6 +533,7 @@ public final class AelyraPrueba {
         double[] corre = {0};
         var golpe = mundo.damageSources().playerAttack(todos.getFirst());
         ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            medida(ayuda, "con cinco personas y sin pelea");
             pelea[0] = Encuentro.empezar(mundo, centro);
             ayuda.assertTrue(pelea[0] != null, "no apareció");
         }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> pelea[0].fase(1))
@@ -568,6 +574,7 @@ public final class AelyraPrueba {
             }
             ayuda.assertTrue(golpes[0] >= 3, "van " + golpes[0] + " golpes");
         }).thenExecute(() -> {
+            medida(ayuda, "con cinco personas, Aelyra y sus cuatro reflejos");
             var copia = cerca(pelea[0], ReflejoLunar.class).getFirst();
             copia.invulnerableTime = 0;
             ayuda.assertTrue(copia.hurt(golpe, 19) && copia.isAlive(), "no tenía 20 de vida");
@@ -593,7 +600,8 @@ public final class AelyraPrueba {
             boolean juntos = !cerca(pelea[0], SerafinLunar.class).isEmpty() && !cerca(pelea[0], ReflejoLunar.class).isEmpty();
             ayuda.assertTrue(!juntos, "coinciden serafines y reflejos");
             ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).size() == Serafines.MAXIMO, "todavía no llegan los cinco");
-        }).thenExecute(() -> {
+        }).thenExecuteFor(100, () -> todos.forEach(p -> p.setHealth(20))).thenExecute(() -> {
+            medida(ayuda, "con cinco personas, Aelyra y sus cinco serafines");
             // Se acaba la pelea y no queda nadie.
             pelea[0].terminar();
             ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).isEmpty() && cerca(pelea[0], ReflejoLunar.class).isEmpty(), "quedaron sueltos");

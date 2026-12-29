@@ -4,9 +4,8 @@
 | --- | --- |
 | Formas, tiempos y daño | **Aprobados por Javier** para las pruebas iniciales |
 | La base: zonas, avisos, elección y turnos | **Programada** |
-| Fase I: tajo, lluvia lunar y gravedad | **Programada.** Falta que Javier la juegue |
-| Fase II | Aprobada, sin programar |
-| `REFLEJO_LUNAR` | Pedido por Javier. Sus tiempos están propuestos en la sección 1 y **faltan de aprobar** |
+| Fase I: tajo, lluvia lunar y gravedad | **Programada** |
+| Fase II: danza, plumas, meteoritos, serafines y reflejo lunar | **Programada.** Falta que Javier la juegue |
 
 ![Fase I](hito3_fase1.svg)
 
@@ -49,7 +48,7 @@ Dos personas a menos de 6,5 bloques comparten el círculo de la lluvia, y a meno
 - Aparecen una sola vez por combate.
 - Sin botín, sin experiencia, no se guardan con el mundo y desaparecen con la pelea.
 
-### El reflejo lunar (propuesta)
+### El reflejo lunar
 
 Aelyra levanta el brazo y lo baja, como el Moon King cuando llama a sus sombras, y del piso salen copias de agua de quienes pelean.
 
@@ -76,18 +75,19 @@ Aelyra levanta el brazo y lo baja, como el Moon King cuando llama a sus sombras,
 
 ## 2. ¿Se pueden esquivar?
 
-`herramientas/PruebaAtaques.java` mide la fase I y `hito3.py` la fase II. Las dos simulan personas que **solo caminan**, con 0,3 s de reacción y 150 ms de conexión, desde muchos lugares, solas, cuatro juntas y ocho repartidas.
+`herramientas/PruebaAtaques.java` simula personas que **solo caminan**, con 0,3 s de reacción y 150 ms de conexión, desde muchos lugares, solas, cuatro juntas y ocho repartidas.
 
 | Ataque | Le pega a quien camina | Le pega a quien se queda quieto | Con 0,55 s de reacción | Con 0,75 s |
 | --- | --- | --- | --- | --- |
 | Lluvia lunar | A nadie | A todos | A nadie | A todos |
 | Gravedad | A nadie | A la mitad | A nadie | A nadie |
-| Plumas | A nadie | A casi la mitad | A nadie | A nadie |
-| Danza | A nadie | A todos | A nadie | A todos |
+| Plumas | A nadie | A casi todos: el primer abanico apunta a alguien | A nadie | A nadie |
+| Danza | A nadie | A todos | Al 1 % en grupo | A todos |
 | Meteoritos | A nadie | A todos | A nadie | A nadie |
-| Serafines, con y sin lluvia | A nadie | | A nadie | A nadie |
+| Serafines, solo o de a ocho | A nadie | A todos | A nadie | A nadie |
+| Cinco serafines contra cuatro personas juntas | Al 0,2 % | A casi todos | A nadie | A nadie |
 
-**La simulación y el juego usan exactamente las mismas ventanas,** porque son la misma clase: `Zona` dice cuándo pega y dónde, `Lluvia` y `Gravedad` cuándo nace cada una. La prueba no tiene números propios y corre en cada compilación. Además, dentro de Minecraft se comprueba que a quien se queda quieto le peguen en los ticks 26, 42, 58 y 74 de la lluvia y en el 70 de la gravedad, y en ninguno más. Cada ataque de la fase II pasa a esa misma prueba al programarse.
+**La simulación y el juego usan exactamente las mismas ventanas,** porque son la misma clase: `Zona` dice cuándo pega y dónde, `Lluvia`, `Plumas`, `Danza` y las demás cuándo nace cada una. La prueba no tiene números propios y corre en cada compilación. Además, dentro de Minecraft se comprueba que a quien se queda quieto le peguen en los ticks 26, 42, 58 y 74 de la lluvia, en el 70 de la gravedad, en el 50 de los meteoritos y en el 106 del giro, y en ninguno más.
 
 «Quieto» es una persona sola, partiendo desde un lugar al azar cerca de ella.
 
@@ -102,7 +102,7 @@ Es una cuenta, no una pelea: la simulación sabe exactamente hacia dónde ir. Si
 
 **La vida** es 2.000, más 1.000 por cada persona después de la primera. Pegándole un tercio del tiempo, cerca de un minuto por cada una de estas fases.
 
-**Mientras no esté la fase II,** desde el 75 % de vida Aelyra usa el tajo y la lluvia.
+**Mientras no esté la fase III,** desde el 50 % de vida Aelyra usa el tajo y la lluvia.
 
 ## 4. Cómo está construido
 
@@ -110,7 +110,7 @@ Es una cuenta, no una pelea: la simulación sabe exactamente hacia dónde ir. Si
 | --- | --- |
 | **Una clase por ataque** en `logica/celestial`, como `Tajo`, y `Aelyra` solo elige y avanza | Hecho para la fase I |
 | **Segundo dato sincronizado, `ZONAS`:** hasta 24 zonas con forma, lugar, giro, tick de inicio y tick del golpe | En la lluvia y en la danza cada paso apunta a donde está la gente en ese momento, y el cliente no lo puede adivinar. Quien se reconecta las ve igual. Viaja solo cuando nace o se borra alguna |
-| **Avisos en el piso para tres formas:** arco, círculo y pasillo | Hecho, en `ZonasPiso`. El pasillo espera a la danza y a los serafines. Mantienen el borde doble que se lee sobre el piso oscuro y el claro |
+| **Avisos en el piso para tres formas:** arco, círculo y pasillo | Hecho, en `ZonasPiso`, y una cuarta: el abanico de las plumas. Mantienen el borde doble que se lee sobre el piso oscuro y el claro |
 | **La atracción se calcula en el juego de cada persona** | El movimiento lo maneja el cliente; empujarlo desde el servidor cada tick se siente a tirones. El daño lo sigue decidiendo el servidor |
 | **Meteoritos propios** | Los del cometa dejan botín y rompen el terreno. Se reutiliza solo el dibujo; el golpe es una zona más y no toca bloques |
 | **`serafin_lunar`** como criatura | Necesita vida y que se le pueda pegar |
@@ -118,9 +118,9 @@ Es una cuenta, no una pelea: la simulación sabe exactamente hacia dónde ir. Si
 
 **Los shaders obligan a algo:** con MakeUp los avisos se ven blancos, sea cual sea su color. Cada ataque tiene que reconocerse por la **forma y el sonido**, y el color es solo ayuda.
 
-## 5. Lo que necesita ChatGPT
+## 5. Las animaciones
 
-Javier ya aprobó los tiempos, salvo los de `REFLEJO_LUNAR`. Las duraciones son en ticks, y cada animación dura exactamente el total. `LLUVIA_LUNAR` y `GRAVEDAD` ya existen en el juego: al agregar su clip con ese nombre a `aelyra.json` se usan solos. Mientras tanto Aelyra queda en reposo.
+Tiempos en ticks. Cada clip dura exactamente el total, y si no, el juego no abre. Están todas; las hechas aquí a partir del estudio se listan en `integracion-v4.3.md`.
 
 | Animación | Aviso | Ejecuta | Recupera | Total | Qué se ve |
 | --- | --- | --- | --- | --- | --- |
@@ -130,22 +130,15 @@ Javier ya aprobó los tiempos, salvo los de `REFLEJO_LUNAR`. Las duraciones son 
 | `PLUMAS` | 22 | 59 | 19 | 100 | Abre las cuatro alas en 22, 40 y 58 |
 | `METEORITOS` | 50 | 10 | 30 | 90 | Levanta un brazo y grita; lo baja en 50 |
 | `SERAFINES` | 40 | 0 | 20 | 60 | Llama hacia arriba |
-| `REFLEJO_LUNAR`, sin aprobar | 40 | 20 | 20 | 80 | Levanta el brazo, lo baja en 40 y las copias salen |
-
-- Un sonido de aviso **distinto para cada ataque**, que se reconozca sin mirar. Los de la lluvia y la gravedad son provisorios, de Minecraft, y están juntos en `Escena`: `lluviaSuelta`, `gravedadAvisa`, `gravedadTira` y `golpeZona`.
-- La voz «DESCEND», con el origen y la licencia de quien la haga.
-- El arco, las dagas, el segundo par de alas y el serafín: cuerpo, textura y reposo.
-- **El cuerpo queda oscuro con BSL y Complementary,** sobre todo la cara y el vestido: de noche esos paquetes iluminan poco a las criaturas. Se arregla subiendo el brillo propio en `aelyra_brillo`. Con MakeUp y sin shaders se ve bien.
-- **Al empezar un ataque la pose salta** desde donde vaya el reposo al primer cuadro del clip. Convendría mezclarlas por unos 4 ticks en `ModeloAelyra`.
-- El reflejo: cómo se ve el agua sobre la skin, el charco, cómo sale y cómo se deshace.
+| `REFLEJO_LUNAR` | 40 | 20 | 20 | 80 | Levanta el brazo, lo baja en 40 y las copias salen |
 
 ## 6. Orden y pruebas
 
 1. La base: `ZONAS`, las tres formas del aviso y el que elige ataques. El tajo tiene que quedar idéntico.
-2. Lluvia, y después gravedad. **Javier juega la fase I. Aquí estamos.**
-3. Danza, plumas y meteoritos, de a uno.
-4. Reflejo lunar.
-5. Serafines. **Javier juega la fase II.**
+2. Lluvia, y después gravedad. **Hecho.**
+3. Danza, plumas y meteoritos. **Hecho.**
+4. Reflejo lunar. **Hecho.**
+5. Serafines. **Hecho. Aquí estamos.** **Javier juega la fase II.**
 
 Cada ataque llega con sus pruebas: los bordes exactos, un golpe por persona, que servidor y cliente den la misma zona, y que haya salida desde todos los lugares. Además: los meteoritos no cambian ni un bloque ni dejan botín, y los serafines no quedan después de una derrota, una victoria o un cierre del servidor.
 
@@ -167,4 +160,4 @@ Cada ataque llega con sus pruebas: los bordes exactos, un golpe por persona, que
 | Vida de 2.000, más 1.000 por persona extra | **Aprobada** |
 | Serafines una vez por combate, mitad del daño mientras vivan y 3 segundos vulnerable después | **Aprobado** |
 | El blanco rota | **Aprobado** |
-| Tiempos del reflejo lunar, y que los reflejos se deshagan al llegar los serafines | Pendiente: sección 1 |
+| Tiempos del reflejo lunar, y que los reflejos se deshagan al llegar los serafines | **Hecho** como estaba propuesto |

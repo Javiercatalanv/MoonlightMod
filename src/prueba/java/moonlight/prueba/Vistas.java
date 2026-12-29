@@ -947,7 +947,7 @@ public final class Vistas {
         else medirCuerpo = true;
         // Fase I: el arco.
         ataque(video, "lluvia", 25, 6, 0.6, new int[] {5, 9, 14, 24}, "200_arco_cerca", 0);
-        ataque(video, "lluvia", 0, 13, 4, new int[] {24, 27, 45}, "201_lluvia", 94);
+        ataque(video, "lluvia", video ? 24 : 0, video ? 9.5 : 13, video ? 2 : 4, new int[] {24, 27, 45}, "201_lluvia", 94);
         ataque(video, "gravedad", 0, 14, 4, new int[] {20, 55, 71, 75}, "202_gravedad", 90);
         cambio(video, 2, "203_de_I_a_II");
         if (!video) {
@@ -961,7 +961,12 @@ public final class Vistas {
         camara(null);
         ataque(video, "plumas", 0, 12, 3.5, new int[] {12, 21, 26, 34, 45}, "207_plumas", 96);
         ataque(video, "meteoritos", 0, 17, 5, new int[] {12, 24, 32, 40, 46, 49, 52, 58}, "208_meteoritos", 88);
-        ataque(video, "serafines", 0, 14, 3, new int[] {20, 38, 48}, "209_serafines", video ? 56 : 0);
+        // En el video se mira de costado, con la persona a la vista: así se ve ir el rayo.
+        if (video) {
+            anteAelyra(0, 9, 0, 6);
+            camara(new double[] {15, 6, 10, 0, 4});
+        }
+        ataque(video, "serafines", 0, video ? 9 : 14, video ? 0 : 3, new int[] {20, 38, 48}, "209_serafines", video ? 56 : 0);
         if (video) toma(false, 110);
         else {
             anteAelyra(0, 15, 3.5, 4);
@@ -987,7 +992,12 @@ public final class Vistas {
             fotoAtaque(moonlight.cielo.logica.celestial.Accion.ATURDIDA, 25, "213b_vulnerable");
             espera(40);
         }
-        ataque(video, "reflejo", 0, 13, 2.5, new int[] {20, 38, 48, 56, 66}, "214_reflejo", video ? 150 : 0);
+        if (video) {
+            camara(null);
+            anteAelyra(0, 10, 0, 6);
+            camara(new double[] {7, 3, 13, 0, 7});
+        }
+        ataque(video, "reflejo", 0, video ? 10 : 13, video ? 0 : 2.5, new int[] {20, 38, 48, 56, 66}, "214_reflejo", video ? 150 : 0);
         if (!video) {
             fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.BUSCA), "215_reflejo_busca");
             servidor((mundo, jugador) -> {
@@ -1005,6 +1015,7 @@ public final class Vistas {
         if (video) toma(false, 16);
         else fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.tiempo(0) >= 4), "218_reflejo_se_deshace");
         espera(20);
+        if (video) camara(null);
         cambio(video, 3, "219_de_II_a_III");
         if (!video) {
             medirAhora();
