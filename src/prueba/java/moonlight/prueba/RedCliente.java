@@ -78,7 +78,7 @@ public final class RedCliente {
 
     // ------------------------------------------------------------- con dos personas
 
-    private int prisiones, orbitas, seFue = -1, pego;
+    private int seFue = -1, pego;
     private boolean volvio;
 
     private void tickDos() {
@@ -104,10 +104,7 @@ public final class RedCliente {
         if (ella == null) return;
         int t = (int) ella.tiempo(0);
         if (ella.estado().serie() != serie) {
-            boolean primera = serie == -1 && volvio;
             serie = ella.estado().serie();
-            if (!primera && ella.accion() == Accion.PRISION) prisiones++;
-            if (!primera && ella.accion() == Accion.ORBITAS) orbitas++;
             cruzo = -1;
             pego = 0;
             toques.clear();
@@ -116,30 +113,33 @@ public final class RedCliente {
             volvio = false;
             System.out.println("RED Sol volvió: ve " + ella.accion() + " en el tick " + t + ", presa: " + Encierro.preso() + ", a " + (int) yo.position().distanceTo(ella.position()) + " bloques de ella");
         }
+        // Lo que toca lo dice el servidor con el nivel.
+        int toca = yo.experienceLevel;
         juego.options.keyUp.setDown(false);
         if (ella.accion() == Accion.ORBITAS) {
             var centro = ella.estado().origen();
             if (Astros.golpea(t, yo.getX() - centro.x, 0, yo.getZ() - centro.z, Astros.fase(ella.estado().semilla())) && (toques.isEmpty() || t >= toques.getLast() + Astros.RESPIRO)) toques.add(t);
             if (t == Astros.FIN + 1) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": en su pantalla la tocaron en " + toques);
-            if (sol && t == 70) irse();
+            if (sol && toca == 4 && t >= 70 && t < 90) irse();
             return;
         }
         if (ella.accion() != Accion.PRISION || cerrojo == null) return;
         var j = cerrojo.jaula();
         double x = yo.getX() - j.centro().x, z = yo.getZ() - j.centro().z, lejos = Math.hypot(x, z);
         if (Encierro.preso()) {
-            if (sol && prisiones == 3 && t >= 38) {
+            if (sol && toca == 2 && t >= 38) {
                 double a = Math.toRadians(j.inicial() + 200);
                 anda(yo, j.centro().x - Math.sin(a) * 7, j.centro().z + Math.cos(a) * 7, 0.6);
             }
-            if (sol && prisiones >= 4 && t >= 50 && seFue < 0) irse();
+            if (sol && toca == 3 && t >= 50 && t < 70) irse();
             return;
         }
-        if (cruzo < 0 && lejos > Prision.AFUERA && t > 40 && t < Prision.ESTALLA && prisiones == 3) {
+        if (cruzo < 0 && lejos > Prision.AFUERA && t > 40 && t < Prision.ESTALLA && toca == 2) {
             cruzo = t;
             System.out.println("RED cliente " + yo.getGameProfile().getName() + ": salió en el tick " + t + ", por la abertura: " + Prision.pasa(j.inicial(), j.sentido(), t, Tajo.rumbo(x, z)));
         }
-        if (prisiones > 2 || !cerrojo.cerrada() && t >= Prision.CIERRA || t < 14) return;
+        // Quien está adentro del círculo se queda quieta para que la encierre.
+        if (toca != 1 || t < 14 || t < Prision.CIERRA + 4 && lejos < Prision.AFUERA) return;
         // Rodea la jaula hasta el cerrojo y le pega con la mano.
         var medio = j.centro();
         var lado = cerrojo.position().subtract(medio).normalize();

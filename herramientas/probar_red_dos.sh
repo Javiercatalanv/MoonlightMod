@@ -46,7 +46,7 @@ if bien:
     bien &= que(len(vuelve) == 2 and all(p == 'false' for *_, p in vuelve), f'volvió dos veces y no quedó presa: {vuelve}')
     bien &= que(r['vuelve_prision'][0] == 'true', 'al volver sigue siendo parte de la pelea')
     ve = re.findall(r'cliente Sol: en su pantalla la tocaron en (\[[^]]*\])', sol)
-    van = [x for x in eval(r['vuelve_orbitas'][1]) if x < 228]
+    van = [x for x in eval(r['vuelve_orbitas'][1]) if x < 228 and x > 90]
     bien &= que(vuelve and vuelve[-1][0] == 'ORBITAS', 'al volver ve las órbitas en el tick en que van')
     if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}')
 raise SystemExit(0 if bien else 1)

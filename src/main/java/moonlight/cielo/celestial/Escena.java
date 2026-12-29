@@ -290,15 +290,20 @@ final class Escena {
     }
 
     static void prisionAvisa(Aelyra ella) {
-        for (var jaula : ella.compania.jaulas()) voz(jaula, Voces.PRISION_AVISA, 1);
+        for (var jaula : ella.compania.jaulas()) voz(jaula, Voces.PRISION_AVISA, afinada(jaula));
+    }
+
+    /** Hasta cuatro jaulas suenan en el mismo tick: con el tono apenas distinto no se suman como un solo golpe, que llegaba a saturar. */
+    private static float afinada(CerrojoLunar jaula) {
+        return 0.97F + 0.02F * Math.floorMod(jaula.getId(), 4);
     }
 
     static void prision(Aelyra ella, int t) {
         for (var jaula : ella.compania.jaulas()) {
             if (jaula.jaula().abierta() != 0) continue;
-            if (t == Prision.CIERRA) voz(jaula, Voces.PRISION_CIERRA, 1);
+            if (t == Prision.CIERRA) voz(jaula, Voces.PRISION_CIERRA, afinada(jaula));
             else if (t == Prision.ESTALLA) {
-                voz(jaula, Voces.PRISION_ESTALLA, 1);
+                voz(jaula, Voces.PRISION_ESTALLA, afinada(jaula));
                 if (ella.level() instanceof ServerLevel mundo) chispas(mundo, ParticleTypes.END_ROD, jaula.jaula().centro().add(0, 0.6, 0), 24, 1.2, 0.6, 0.1);
             }
             if (t >= Prision.CIERRA && t < Prision.APURA && (t - Prision.CIERRA) % VUELTA == 0) voz(jaula, Voces.PRISION_GIRA, 1);

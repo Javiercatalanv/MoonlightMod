@@ -40,7 +40,7 @@ public enum Voces {
     REFLEJO_LEVANTA("reflejo_levanta", Sonidos.REFLEJO_LEVANTA::get, 1, 1, true),
     REFLEJO_PEGA("reflejo_golpe", Sonidos.REFLEJO_GOLPE::get, 1, 1, false),
     REFLEJO_DESHACE("reflejo_deshace", Sonidos.REFLEJO_DESHACE::get, 1.5F, 1, false),
-    // Fase III. Los archivos son provisionales: suenan con otros del mod hasta que lleguen los suyos (`PROVISIONAL`, en recursos.py).
+    // Fase III.
     JUICIO_AVISA("aelyra_juicio_aviso", Sonidos.AELYRA_JUICIO_AVISO::get, 4, 1, true),
     JUICIO_ULTIMO("aelyra_juicio_ultimo", Sonidos.AELYRA_JUICIO_ULTIMO::get, 4, 1, true),
     JUICIO_LUZ("aelyra_juicio_luz", Sonidos.AELYRA_JUICIO_LUZ::get, 4, 1, false),

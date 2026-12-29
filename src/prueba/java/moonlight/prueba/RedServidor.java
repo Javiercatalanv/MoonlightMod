@@ -127,6 +127,20 @@ public final class RedServidor {
         VIDAS.put(quien, de(quien).getHealth());
     }
 
+    /** Le dice a los dos juegos qué toca ahora, con el nivel de experiencia: es lo único que ven sin agregar nada a la red. */
+    private static void toca(int que) {
+        for (var quien : List.of("Sol", "Luna")) if (de(quien) != null) de(quien).setExperienceLevels(que);
+    }
+
+    /** La prisión, hasta que el círculo salga donde está esa persona. */
+    private static void encierra(String quien) {
+        for (int n = 0; n < 12; n++) {
+            Encuentro.actual().atacar(Accion.PRISION);
+            if (jaula() != null && jaula().jaula().centro().distanceTo(de(quien).position()) < 2) return;
+        }
+        System.out.println("RED: nunca le tocó a " + quien);
+    }
+
     /** Cada golpe, a quién y en qué tick de su pantalla. */
     private static void miraDos() {
         if (Encuentro.actual() == null) return;
@@ -176,7 +190,8 @@ public final class RedServidor {
             espera(30);
             paso(() -> true, () -> {
                 SUYOS.clear();
-                Encuentro.actual().atacar(Accion.PRISION);
+                toca(1);
+                encierra(van == 1 ? "Sol" : "Luna");
             });
             paso(() -> jaula() != null && !jaula().jaula().presos().isEmpty(), () -> {
                 presa[0] = jaula().jaula().presos().contains(de("Sol").getId()) ? "Sol" : "Luna";
@@ -195,6 +210,7 @@ public final class RedServidor {
         paso(() -> true, () -> {
             SUYOS.clear();
             System.out.println("RED juntas");
+            toca(2);
             Encuentro.actual().atacar(Accion.PRISION);
         });
         var juntas = new int[1];
@@ -207,32 +223,37 @@ public final class RedServidor {
         });
         espera(30);
         paso(() -> true, () -> {
-            for (int n = 0; n < 9; n++) {
-                Encuentro.actual().atacar(Accion.PRISION);
-                if (jaula() != null && jaula().jaula().centro().distanceTo(de("Sol").position()) < 3) break;
-            }
+            toca(3);
+            encierra("Sol");
             SUYOS.clear();
             System.out.println("RED se va en la prisión");
         });
         paso(() -> de("Sol") == null, () -> System.out.println("RED servidor: Sol se fue en el tick " + (int) Encuentro.actual().jefa().tiempo(0)));
         espera(6);
         paso(() -> true, () -> System.out.println("RED servidor: sin ella la jaula " + (jaula() == null || jaula().jaula().abierta() != 0 ? "se abrió" : "sigue cerrada")));
-        paso(() -> de("Sol") != null, () -> VIDAS.put("Sol", de("Sol").getHealth()));
+        paso(() -> de("Sol") != null, () -> {
+            VIDAS.put("Sol", de("Sol").getHealth());
+            toca(0);
+        });
         espera(100);
         paso(() -> true, () -> resultado("vuelve_prision", Encuentro.actual() != null && Encuentro.actual().presentes().contains(de("Sol"))));
         // Y a mitad de las órbitas.
         paso(() -> true, () -> {
             lleva("Sol", 0, 17.5);
-            lleva("Luna", 14, 40);
+            lleva("Luna", -8, 28);
         });
         espera(60);
         paso(() -> true, () -> {
             SUYOS.clear();
             System.out.println("RED se va en las órbitas");
+            toca(4);
             Encuentro.actual().atacar(Accion.ORBITAS);
         });
         paso(() -> de("Sol") == null, () -> System.out.println("RED servidor: Sol se fue en el tick " + (int) Encuentro.actual().jefa().tiempo(0)));
-        paso(() -> de("Sol") != null, () -> VIDAS.put("Sol", de("Sol").getHealth()));
+        paso(() -> de("Sol") != null, () -> {
+            VIDAS.put("Sol", de("Sol").getHealth());
+            toca(0);
+        });
         paso(() -> Encuentro.actual().jefa().tiempo(0) >= 262, () -> resultado("vuelve_orbitas", ""));
         espera(40);
         paso(() -> true, () -> {
