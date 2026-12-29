@@ -443,6 +443,10 @@ public final class Vistas {
             santuario();
             return;
         }
+        if ("fases".equals(System.getenv("MOONLIGHT_SOLO")) || "video".equals(System.getenv("MOONLIGHT_SOLO"))) {
+            fases("video".equals(System.getenv("MOONLIGHT_SOLO")));
+            return;
+        }
         duelo();
         if ("aelyra".equals(System.getenv("MOONLIGHT_SOLO"))) return;
         cielo("0a_triza", 1, 13400 + 34);
@@ -920,6 +924,135 @@ public final class Vistas {
         }
     }
 
+    private static <T extends net.minecraft.world.entity.Entity> List<T> alrededor(Class<T> cual) {
+        var yo = net.minecraft.client.Minecraft.getInstance().player;
+        return yo.clientLevel.getEntitiesOfClass(cual, yo.getBoundingBox().inflate(60));
+    }
+
+    private void espera(int ticks) {
+        servidor((mundo, jugador) -> {}, ticks);
+    }
+
+    /** Todo lo que se ve en las fases I, II y III, con sus transformaciones. `video`: en vez de fotos, una sola toma por ataque. */
+    private void fases(boolean video) {
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario ver");
+        }, 160);
+        mirarSantuario(0, 0, 12, 180, 0);
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
+            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
+        cliente(() -> juego.options.hideGui = true, 2);
+        if (video) servidor((mundo, jugador) -> orden("tick rate 4"), 4);
+        else medirCuerpo = true;
+        // Fase I: el arco.
+        ataque(video, "lluvia", 25, 6, 0.6, new int[] {5, 9, 14, 24}, "200_arco_cerca", 0);
+        ataque(video, "lluvia", 0, 13, 4, new int[] {24, 27, 45}, "201_lluvia", 94);
+        ataque(video, "gravedad", 0, 14, 4, new int[] {20, 55, 71, 75}, "202_gravedad", 90);
+        cambio(video, 2, "203_de_I_a_II");
+        if (!video) {
+            medirAhora();
+            cuerpo("204_fase_II");
+        }
+        ataque(video, "tajo", 20, 8, 1.5, new int[] {18, 27, 31}, "205_tajo_II", 56);
+        ataque(video, "danza", 0, 9, 5, new int[] {10, 24, 27, 50, 53, 77, 100, 108, 111}, "206_danza", 136);
+        ataque(video, "plumas", 0, 12, 3.5, new int[] {12, 21, 26, 34, 45}, "207_plumas", 96);
+        ataque(video, "meteoritos", 0, 17, 5, new int[] {12, 32, 44, 49, 52, 58}, "208_meteoritos", 88);
+        ataque(video, "serafines", 0, 14, 3, new int[] {20, 38, 48}, "209_serafines", video ? 56 : 0);
+        if (video) toma(false, 110);
+        else {
+            anteAelyra(0, 15, 3.5, 4);
+            fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).size() >= 2, "210_serafines_llegaron");
+            for (int t : new int[] {8, 20, 28, 31, 33}) fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= t
+                && juego.level.getGameTime() - uno.rayo().nace() < t + 3), "211_rayo_" + t);
+            // Uno de cerca, cargando.
+            servidor((mundo, jugador) -> {
+                var uno = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60)).getFirst();
+                var ella = moonlight.cielo.celestial.Encuentro.actual().jefa().position();
+                var aqui = uno.position().add(uno.position().subtract(ella).multiply(1, 0, 1).normalize().scale(3.4)).add(1.2, -0.6, 0);
+                var hacia = uno.position().add(0, 1, 0).subtract(aqui.add(0, 1.62, 0));
+                jugador.teleportTo(jugador.serverLevel(), aqui.x, aqui.y, aqui.z, (float) Math.toDegrees(Math.atan2(-hacia.x, hacia.z)), (float) -Math.toDegrees(Math.atan2(hacia.y, Math.hypot(hacia.x, hacia.z))));
+            }, 6);
+            foto("212_serafin_de_cerca");
+        }
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, jugador.getBoundingBox().inflate(60))
+            .forEach(uno -> uno.hurt(mundo.damageSources().playerAttack(jugador), 100)), 0);
+        if (video) toma(false, 55);
+        else {
+            fotoAtaque(moonlight.cielo.logica.celestial.Accion.ATURDIDA, 3, "213_caen_los_serafines");
+            anteAelyra(15, 8, 1.5, 6);
+            fotoAtaque(moonlight.cielo.logica.celestial.Accion.ATURDIDA, 25, "213b_vulnerable");
+            espera(40);
+        }
+        ataque(video, "reflejo", 0, 13, 2.5, new int[] {20, 38, 48, 56, 66}, "214_reflejo", video ? 150 : 0);
+        if (!video) {
+            fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.BUSCA), "215_reflejo_busca");
+            servidor((mundo, jugador) -> {
+                var uno = jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.ReflejoLunar.class, jugador.getBoundingBox().inflate(60)).getFirst();
+                var aqui = uno.position().add(uno.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
+                jugador.getAbilities().flying = false;
+                jugador.onUpdateAbilities();
+                jugador.teleportTo(jugador.serverLevel(), aqui.x, uno.getY(), aqui.z, uno.getYRot() + 180, 6);
+            }, 4);
+            foto("216_reflejo_de_cerca");
+            for (int t : new int[] {8, 14}) fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.GOLPEA && uno.tiempo(0) >= t), "217_reflejo_golpea_" + t);
+        }
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.celestial.ReflejoLunar.class, jugador.getBoundingBox().inflate(60))
+            .forEach(uno -> uno.hurt(mundo.damageSources().playerAttack(jugador), 100)), 0);
+        if (video) toma(false, 16);
+        else fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.tiempo(0) >= 4), "218_reflejo_se_deshace");
+        espera(20);
+        cambio(video, 3, "219_de_II_a_III");
+        if (!video) {
+            medirAhora();
+            cuerpo("220_fase_III");
+        }
+        ataque(video, "lluvia", 15, 11, 3, new int[] {24, 42}, "221_lluvia_III", video ? 60 : 0);
+        espera(60);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 5);
+        anteAelyra(0, 9, 1, 6);
+        servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), video ? 0 : 24);
+        if (!video) foto("222_caida");
+        espera(60);
+    }
+
+    private void medirAhora() {
+        cliente(() -> medirCuerpo = true, 6);
+    }
+
+    private void ataque(boolean video, String cual, double grados, double lejos, double alto, int[] momentos, String nombre, int dura) {
+        anteAelyra(grados, lejos, alto, video ? 3 : 12);
+        var accion = switch (cual) {
+            case "tajo" -> moonlight.cielo.logica.celestial.Accion.TAJO_CRECIENTE;
+            case "gravedad" -> moonlight.cielo.logica.celestial.Accion.GRAVEDAD;
+            case "plumas" -> moonlight.cielo.logica.celestial.Accion.PLUMAS;
+            case "danza" -> moonlight.cielo.logica.celestial.Accion.DANZA;
+            case "meteoritos" -> moonlight.cielo.logica.celestial.Accion.METEORITOS;
+            case "serafines" -> moonlight.cielo.logica.celestial.Accion.SERAFINES;
+            case "reflejo" -> moonlight.cielo.logica.celestial.Accion.REFLEJO_LUNAR;
+            default -> moonlight.cielo.logica.celestial.Accion.LLUVIA_LUNAR;
+        };
+        if (video) {
+            if (dura == 0) return;
+            ataca(accion);
+            toma(false, dura);
+            return;
+        }
+        ataca(accion);
+        for (int t : momentos) fotoAtaque(accion, t, nombre + "_" + t);
+        espera(dura == 0 ? 0 : 30);
+    }
+
+    private void cambio(boolean video, int fase, String nombre) {
+        anteAelyra(0, 9.5, 2, video ? 3 : 12);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase " + fase), 0);
+        if (video) toma(false, 52);
+        else {
+            for (int t : new int[] {4, 11, 15, 17, 22, 30, 38}) fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, t, nombre + "_" + t);
+            espera(16);
+        }
+    }
+
     /** Los ataques nuevos de la fase I dentro del santuario, y cuánto arrastra de verdad la gravedad. */
     private void faseUno() {
         var lluvia = moonlight.cielo.logica.celestial.Accion.LLUVIA_LUNAR;
@@ -998,6 +1131,7 @@ public final class Vistas {
         for (var cual : mc.level.entitiesForRendering()) {
             if (!(cual instanceof moonlight.cielo.celestial.Aelyra ella)) continue;
             medirCuerpo = false;
+            int[] vertices = {0};
             var cuanto = new long[200];
             for (int n = 0; n < cuanto.length; n++) {
                 var hojas = new java.util.HashMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder>();
@@ -1013,7 +1147,7 @@ public final class Vistas {
                 memorias.forEach(com.mojang.blaze3d.vertex.ByteBufferBuilder::close);
             }
             java.util.Arrays.sort(cuanto);
-            System.out.println("CUERPO de Aelyra: la mitad de las veces tarda menos de " + cuanto[100] / 1000 + " us; 9 de cada 10, menos de " + cuanto[180] / 1000 + " us");
+            System.out.println("CUERPO de Aelyra en la fase " + (ella.fase() + 1) + ": la mitad de las veces tarda menos de " + cuanto[100] / 1000 + " us; 9 de cada 10, menos de " + cuanto[180] / 1000 + " us");
             return;
         }
     }
@@ -1162,6 +1296,32 @@ public final class Vistas {
             fotoAtaque(accion, 20, accion == moonlight.cielo.logica.celestial.Accion.GRAVEDAD ? "gravedad" : "lluvia");
             servidor((mundo, jugador) -> orden("tick rate 20"), 100);
         }
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
+        anteAelyra(0, 8, 1.5, 10);
+        foto("fase_dos");
+        for (var paso : new Object[][] {{"danza", 50}, {"plumas", 27}, {"meteoritos", 46}, {"serafines", 48}, {"reflejo", 52}}) {
+            anteAelyra(0, 12, 4, 6);
+            servidor((mundo, jugador) -> {
+                orden("tick rate 3");
+                orden("moonlight aelyra ataque " + paso[0]);
+            }, 0);
+            var accion = switch ((String) paso[0]) {
+                case "danza" -> moonlight.cielo.logica.celestial.Accion.DANZA;
+                case "plumas" -> moonlight.cielo.logica.celestial.Accion.PLUMAS;
+                case "meteoritos" -> moonlight.cielo.logica.celestial.Accion.METEORITOS;
+                case "serafines" -> moonlight.cielo.logica.celestial.Accion.SERAFINES;
+                default -> moonlight.cielo.logica.celestial.Accion.REFLEJO_LUNAR;
+            };
+            fotoAtaque(accion, (int) paso[1], (String) paso[0]);
+            if (paso[0].equals("serafines")) {
+                fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= 31), "rayo");
+                servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:serafin_lunar]"), 2);
+            }
+            servidor((mundo, jugador) -> orden("tick rate 20"), 90);
+        }
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 60);
+        anteAelyra(0, 8, 1.5, 10);
+        foto("fase_tres");
         servidor((mundo, jugador) -> {
             orden("tick rate 20");
             orden("moonlight aelyra fin");
