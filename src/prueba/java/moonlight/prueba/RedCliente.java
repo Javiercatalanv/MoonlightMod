@@ -92,12 +92,15 @@ public final class RedCliente {
             }
         }
         if (orilla == null) return;
-        if (t < entra) anda(yo, orilla[0], orilla[1], 0.12);
+        // Ya adentro se queda quieta: si siguiera, podría salir por el otro lado.
+        if (cruzo >= 0 && t > cruzo + 3) juego.options.keyUp.setDown(false);
+        else if (t < entra) anda(yo, orilla[0], orilla[1], 0.12);
         else anda(yo, adentro[0], adentro[1], 0.2);
         if (cruzo < 0 && t >= entra && Juicio.protege(x, z, cual)) {
             cruzo = t;
             System.out.println("RED cliente: pisó la sombra en el tick " + t + " de su pantalla");
         }
+        if (t == 138) System.out.println("RED cliente: al final de la luz seguía a la sombra: " + Juicio.protege(x, z, cual));
     }
 
     /** La primera vez sale antes de que se cierre; la segunda empuja las barras hasta que le pasa la abertura; la tercera se queda. */

@@ -41,7 +41,8 @@ if bien:
     bien &= que(r['prision_se_queda'][1] and len(r['prision_se_queda'][0]) == 1, 'se quedó y recibió un golpe')
     bien &= que(barras[1] < 2.62, f'empujó las barras y la detuvieron a {barras[1]} del centro')
     for n, ve in zip(('orbitas_quieta', 'orbitas_quieta_2'), tocan):
-        van = r[n][0]
+        # El último instante puede no alcanzar a dibujarse: el reloj de cada juego se corrige cada segundo.
+        van, ve = [x for x in r[n][0] if x < 228], [x for x in ve if x < 228]
         bien &= que(len(van) == len(ve) and all(abs(a - b) <= 2 for a, b in zip(van, ve)), f'{n}: en su pantalla la tocaron en {ve} y le pegaron en {van}')
 raise SystemExit(0 if bien else 1)
 P
