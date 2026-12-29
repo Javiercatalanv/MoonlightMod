@@ -71,7 +71,7 @@ Probado con Sodium 0.8.15 e Iris 1.8.14, y también sin nada.
 | Paquete | Resultado |
 | --- | --- |
 | Sin shaders | Bien |
-| BSL 10.1.10 | Bien. Los destellos de los serafines, muy de cerca, quedan casi blancos |
+| BSL 10.1.10 | Bien. Los destellos de los serafines, muy de cerca, quedan casi blancos, y el reflejo brilla tanto que la skin apenas se distingue |
 | Complementary Reimagined 5.10.1 | Bien |
 | MakeUp 9.6 | Bien. **Los avisos del piso salen blancos** en todos los ataques, como ya pasaba: se distinguen por su forma |
 
