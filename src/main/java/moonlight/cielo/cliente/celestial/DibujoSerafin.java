@@ -270,10 +270,16 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
             } else {
                 float queda = 1 - (float) Mth.clamp((pasa - rayo.pega()) / Zona.APAGA, 0, 1);
                 double abre = Math.min(1, 0.55 + pasa * 0.45) * (0.25 + 0.75 * queda);
-                Trazos.tubo(luz, pose, Serafines.MEDIO * abre, Serafines.MEDIO * abre, 0, largo, Trazos.luz(0x2F7BFF, 0.75F * queda), Trazos.luz(0x2F7BFF, 0.55F * queda));
-                Trazos.tubo(luz, pose, Serafines.MEDIO * 0.62 * abre, Serafines.MEDIO * 0.62 * abre, 0, largo, Trazos.luz(0x5BF4FF, 0.9F * queda), Trazos.luz(0x5BF4FF, 0.7F * queda));
-                Trazos.tubo(luz, pose, Serafines.MEDIO * 0.3 * abre, Serafines.MEDIO * 0.3 * abre, 0, largo, Trazos.luz(0xFFFFFF, queda), Trazos.luz(0xFFFFFF, 0.9F * queda));
-                bola(luz, pose, 0.9 * queda + 0.1, 0x9BEFFF, queda);
+                // Sale fino del núcleo y se abre en el primer bloque y medio: así no tapa al serafín ni el gesto con que dispara.
+                double boca = Math.min(1.5, largo);
+                for (int capa = 0; capa < 3; capa++) {
+                    double r = Serafines.MEDIO * (capa == 0 ? 1 : capa == 1 ? 0.62 : 0.3) * abre;
+                    int rgb = capa == 0 ? 0x2F7BFF : capa == 1 ? 0x5BF4FF : 0xFFFFFF;
+                    float cerca = capa == 0 ? 0.75F : capa == 1 ? 0.9F : 1, lejos = capa == 0 ? 0.55F : capa == 1 ? 0.7F : 0.9F;
+                    Trazos.tubo(luz, pose, r * 0.3, r, 0, boca, Trazos.luz(rgb, cerca * queda), Trazos.luz(rgb, cerca * queda));
+                    Trazos.tubo(luz, pose, r, r, boca, largo, Trazos.luz(rgb, cerca * queda), Trazos.luz(rgb, lejos * queda));
+                }
+                bola(luz, pose, 0.38 * queda + 0.06, 0x9BEFFF, 0.85F * queda);
             }
         });
     }
