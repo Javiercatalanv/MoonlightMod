@@ -37,6 +37,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class AelyraPrueba {
     private static BlockPos piso(GameTestHelper ayuda, boolean cargado) {
         var mundo = ayuda.getLevel();
+        // Si la prueba anterior falló a medias, su pelea no se lleva a las que siguen.
+        if (cargado && Encuentro.actual() != null) Encuentro.actual().terminar();
         var centro = ayuda.absolutePos(BlockPos.ZERO).above(150);
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced((centro.getX() >> 4) + x, (centro.getZ() >> 4) + z, cargado);
         if (cargado) for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, -1, 20))) {
@@ -371,7 +373,7 @@ public final class AelyraPrueba {
         }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
             pelea[0].atacar(Accion.PLUMAS);
             var de = pelea[0].jefa().estado().origen();
-            double[] grados = {0, 0, 15}, lejos = {9, 2, 9};
+            double[] grados = {0, 0, 15}, lejos = {8.9, 2, 8.9};
             for (int n = 0; n < 3; n++) {
                 var a = a(pelea[0].jefa().estado(), grados[n], lejos[n]);
                 lugares[n] = new double[] {a.x, a.z};
