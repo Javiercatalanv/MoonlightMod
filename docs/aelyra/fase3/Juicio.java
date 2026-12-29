@@ -8,6 +8,7 @@ final class Juicio {
     static final int AVISO = 110, QUEMA = 30, RECUPERA = 50;
     static final float DANO = 22;
     /** Hacia dónde viaja la luz, en grados: 90 es de oeste a este. Nunca viene del norte, donde está la Luna: ahí quedaría un hueco sin sombra en el medio. */
+    // En el mod el rumbo crece hacia el oeste, como `yRot`. La lista es simétrica: queda la misma.
     static final int[] RUMBOS = {90, 120, 240, 270};
     /** Lo que mide la sombra de un pilar de 28 bloques con la estrella a 27 grados, y la de un obelisco de 15. */
     static final double LARGO = 55, LARGO_OBELISCO = 29;

@@ -65,3 +65,18 @@ No se modificó ningún modelo, esqueleto, textura ni animación de la entrega.
 | Cielo por fase con shaders | Decidir si vale la pena una versión dibujada como parte del mundo, como ya se hace con los anillos |
 | Licencia de las voces y los efectos | Es lo único que impide publicar |
 | Fase III | Diseño de los ataques. No se programó nada |
+
+## 6. Lo que se corrigió después, en la aelyra.13
+
+Rama `feat/aelyra-fase3-contrato`. La aelyra.12 queda intacta en la suya.
+
+| Qué | Cómo quedó |
+| --- | --- |
+| Reflejo con BSL | Con shaders el agua ya no es emisiva y sus luces bajan a poco más de la mitad. **Se reconocen la cara, el pelo y la ropa** en BSL y MakeUp. Sin shaders no cambia |
+| Avisos con MakeUp | Ya no salen blancos. El relleno dejó de ser emisivo, y con shaders lleva más cuerpo |
+| Distinguirlos sin color | Lluvia, estrella de cuatro puntas. Corte de la danza, flechas que avanzan. Giro, aspas. Rayo, rombos. Meteorito, retícula. Gravedad, anillos. Tajo, tres arcos. Plumas, abanico |
+| Gravedad con MakeUp | La cúpula se veía como una bola blanca que tapaba a Aelyra. Con shaders no se dibuja; el piso avisa igual |
+| Derrota de la fase III | Sin cambios: es intencional |
+| Cielo por fase con shaders | Sin cambios: lo estudia ChatGPT principal |
+
+Ninguna corrección cambia daño, tiempos ni geometría. Las plumas en MakeUp siguen muy claras, y se distinguen por su forma.

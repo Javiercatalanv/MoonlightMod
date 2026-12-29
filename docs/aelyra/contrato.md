@@ -10,7 +10,8 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
 | 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
-| 4 en adelante | Sin empezar |
+| 4 · Fase III | **Contrato técnico propuesto y simulado,** en `hito4.md`. Espera la aprobación de Javier. No hay nada programado. Lo que necesita cada agente, en `hito4-recursos.md` |
+| 5 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
 
@@ -244,7 +245,9 @@ El número no cambia nunca, y las nuevas van al final.
 | 6 | `GRAVEDAD` | I | 3, hecho |
 | 7 a 9 | `PLUMAS`, `DANZA`, `METEORITOS` | II | 3, hecho |
 | 10 | `SERAFINES` | II | 3, hecho |
-| 11 a 13 | `JUICIO`, `PRISION`, `ORBITAS` | III | 4 |
+| 11 | `JUICIO`: 110, 30 y 50 ticks | III | 4, propuesto |
+| 12 | `PRISION`: 30, 106 y 24 ticks | III | 4, propuesto |
+| 13 | `ORBITAS`: 60, 170 y 40 ticks | III | 4, propuesto |
 | 14 a 16 | `ARISE`, `SELLOS`, `SUPERNOVA` | IV | 5 |
 | 17 | `REFLEJO_LUNAR` | II | 3, hecho |
 | 18 | `ATURDIDA`, los 3 segundos vulnerable | II | 3, hecho |
@@ -313,6 +316,7 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Objeto | `corona_dormida`, `corona_eclipse_eterno` | 2 |
 | Bloque | `altar_celestial` | 2 |
 | Criatura | `serafin_lunar`, `reflejo_lunar`. `pluma_lunar` no hizo falta | 3, hechos |
+| Criatura | `cerrojo_lunar`, una por jaula | 4, propuesto |
 | Criatura | `rey_espectral`, `caballero_espectral` | 5 |
 | Bloque | `sello_lunar` | 5 |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
@@ -396,14 +400,19 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 25 | Un serafín no dispara si encierra a alguien | **Hecho.** Salen los mismos rayos. `integracion-audio.md`, sección 5 |
 | 27 | El santuario cambia con la fase, y quince gemas se atenúan en la III | **Hecho,** diseño de ChatGPT. Regreso conserva su color. El apagado completo y el ARISE siguen en el hito 5 |
 | 26 | Derechos de las voces de VoiceCaster | Pendiente. Revisarlos antes de publicar |
+| 28 | Las alas tapan la cara en la derrota de la fase III | **Decisión artística de Javier.** Se queda así |
+| 29 | Los avisos del piso no son emisivos y cada ataque tiene su propia figura | **Hecho** en la aelyra.13. En MakeUp conservan color y dibujo |
+| 30 | Color del cielo por fase con shaders | Pendiente. ChatGPT principal estudia una alternativa |
+| 31 | Fase III: tiempos, daño, geometría y reparto de los tres ataques | **Propuesto.** `hito4.md` |
+| 32 | Fase III: las cinco preguntas de `hito4.md`, sección 10 | Pendiente de Javier |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
-1. Javier juega las fases I y II, ojalá con otra persona, y dice qué se siente injusto, lento o confuso.
-2. Alguien escucha los sonidos y las voces dentro del juego. Se midieron, pero nadie los oyó. La lista está en `integracion-audio.md`, sección 6.
-3. ChatGPT termina la entrada cinematográfica, sobre `feat/aelyra-arte06`.
-4. Con eso se propone el hito 4: la fase III.
+1. Javier aprueba o corrige el contrato de la fase III, `hito4.md`, y lo comparte con los dos ChatGPT junto a `hito4-recursos.md`.
+2. Con eso el segundo ChatGPT anima `JUICIO`, `PRISION` y `ORBITAS`, y el principal hace sus efectos y sonidos.
+3. Claude programa los ataques en el orden de la sección 11 de `hito4.md`, con dibujos provisionales mientras tanto.
+4. Sigue pendiente que Javier juegue las fases I y II con otra persona, y que alguien escuche el sonido dentro del juego.
 
 ## 14. El santuario (hito 2)
 

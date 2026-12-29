@@ -1,0 +1,41 @@
+== JUICIO  190 ticks
+luz hacia 90: sombra 19 % del piso; a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.6, el peor a 19.5 (100 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
+luz hacia 120: sombra 17 % del piso; a la sombra: mitad a 4.4 bloques, 9 de 10 a 11.1, el peor a 18.1 (93 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
+luz hacia 240: sombra 17 % del piso; a la sombra: mitad a 4.4 bloques, 9 de 10 a 11.1, el peor a 18.1 (93 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
+luz hacia 270: sombra 19 % del piso; a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.6, el peor a 19.5 (100 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
+cada sombra de pilar mide 6 por 55 bloques
+== PRISION  160 ticks
+con 0,45 s de reacción: sale caminando antes de que se cierre (avanza 4.5 de 3.3 bloques)
+con 0,70 s de reacción: sale caminando antes de que se cierre (avanza 3.5 de 3.3 bloques)
+con 0,90 s de reacción: queda adentro antes de que se cierre (avanza 2.6 de 3.3 bloques)
+adentro, elige por dónde salir, 0,45 s: sale el 93.9 %; la mitad en 26 ticks, 9 de 10 en 97
+adentro, elige por dónde salir, 0,70 s: sale el 88.3 %; la mitad en 30 ticks, 9 de 10 en 86
+adentro, elige por dónde salir, 0,90 s: sale el 84.6 %; la mitad en 34 ticks, 9 de 10 en 46
+adentro, persigue la abertura, 0,45 s: sale el 50.8 %; la mitad en 24 ticks, 9 de 10 en 34
+adentro, persigue la abertura, 0,70 s: sale el 51.0 %; la mitad en 28 ticks, 9 de 10 en 39
+adentro, persigue la abertura, 0,90 s: sale el 51.2 %; la mitad en 32 ticks, 9 de 10 en 43
+adentro, espera en el borde, 0,45 s: sale el 100.0 %; la mitad en 53 ticks, 9 de 10 en 88
+adentro, espera en el borde, 0,70 s: sale el 99.8 %; la mitad en 59 ticks, 9 de 10 en 93
+adentro, espera en el borde, 0,90 s: sale el 98.7 %; la mitad en 62 ticks, 9 de 10 en 96
+adentro, camina al azar, 0,45 s: sale el 72.6 %; la mitad en 52 ticks, 9 de 10 en 91
+adentro, camina al azar, 0,70 s: sale el 69.9 %; la mitad en 56 ticks, 9 de 10 en 93
+adentro, camina al azar, 0,90 s: sale el 68.1 %; la mitad en 59 ticks, 9 de 10 en 94
+adentro, se queda quieta, 0,45 s: sale el 0.0 %
+adentro, se queda quieta, 0,70 s: sale el 0.0 %
+adentro, se queda quieta, 0,90 s: sale el 0.0 %
+rescate: desde 28 bloques caminando y desde 35 corriendo alcanza a abrirla
+jaulas con 1 a 8 personas: 1, 1, 2, 3, 4, 4, 4, 4
+== ORBITAS  270 ticks, 23 cuerpos
+esquiva, 0,45 s: recibe algún golpe el 0.1 %, 0.00 en promedio, 1 como mucho
+esquiva, 0,70 s: recibe algún golpe el 0.0 %, 0.00 en promedio, 0 como mucho
+esquiva, 0,90 s: recibe algún golpe el 0.0 %, 0.00 en promedio, 0 como mucho
+esquiva pegada a ella, 0,45 s: recibe algún golpe el 9.5 %, 0.10 en promedio, 2 como mucho; le puede pegar el 70 % del tiempo
+esquiva pegada a ella, 0,70 s: recibe algún golpe el 8.7 %, 0.09 en promedio, 2 como mucho; le puede pegar el 71 % del tiempo
+esquiva pegada a ella, 0,90 s: recibe algún golpe el 8.6 %, 0.09 en promedio, 2 como mucho; le puede pegar el 73 % del tiempo
+camina sin mirar: recibe algún golpe el 75.0 %, 1.34 en promedio, 6 como mucho
+quieta: recibe algún golpe el 99.4 %, 1.55 en promedio, 4 como mucho
+== RITMO  uno o dos básicos entre dos especiales; los tres antes de repetir uno; y el mismo, 25 s después de que terminó
+fase de 45 s: juicio 0.8, prisión 0.8, órbitas 0.9 veces; 49 % del tiempo en especiales; en el 48 % de las peleas salen los tres; el mismo nunca vuelve antes de —
+fase de 72 s: juicio 1.3, prisión 1.3, órbitas 1.3 veces; 51 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
+fase de 120 s: juicio 2.1, prisión 2.1, órbitas 2.1 veces; 52 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
+fase de 180 s: juicio 3.2, prisión 3.2, órbitas 3.2 veces; 53 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
