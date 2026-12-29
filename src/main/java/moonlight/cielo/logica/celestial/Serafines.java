@@ -1,5 +1,7 @@
 package moonlight.cielo.logica.celestial;
 
+import java.util.List;
+
 /** Los serafines: cuántos vienen, dónde vuelan y su rayo. */
 public final class Serafines {
     public static final int MAXIMO = 5;
@@ -30,6 +32,22 @@ public final class Serafines {
     /** Los ticks que espera antes de su primer rayo: así no disparan todos juntos. */
     public static int desfase(int cual, int cuantos) {
         return CADA * cual / cuantos;
+    }
+
+    /** Cuánto puede esperar un rayo si en ese momento encerraría a alguien. Después se pierde, y dispara a la vuelta siguiente. */
+    public static final int ESPERA = 12;
+
+    /**
+     * El rayo hacia una de esas personas, empezando por `primera`, que no le quite a nadie su salida con lo que ya está en el piso.
+     * Nulo si ahora ninguno sirve.
+     */
+    public static Zona apunta(int numero, long ahora, double x, double y, double z, List<Salida.Persona> personas, int primera, List<Zona> hay) {
+        for (int n = 0; n < personas.size(); n++) {
+            var quien = personas.get((primera + n) % personas.size());
+            var rayo = rayo(numero, ahora, x, y, z, Tajo.rumbo(quien.x() - x, quien.z() - z));
+            if (Salida.justo(rayo, hay, personas, ahora)) return rayo;
+        }
+        return null;
     }
 
     public static Zona rayo(int numero, long nace, double x, double y, double z, double rumbo) {

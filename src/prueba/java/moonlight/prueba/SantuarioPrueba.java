@@ -12,6 +12,7 @@ import moonlight.cielo.celestial.Aelyra;
 import moonlight.cielo.celestial.AltarCelestialBloque;
 import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
+import moonlight.cielo.celestial.Frase;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import moonlight.cielo.celestial.Ruinas;
 import moonlight.cielo.celestial.Santuario;
@@ -70,6 +71,23 @@ public final class SantuarioPrueba {
                 && texto.getKey().equals("mensaje.moonlight_cielo." + clave)) numero = texto.getArgs().length == 0 ? 0 : ((Number) texto.getArgs()[0]).intValue();
         }
         return numero;
+    }
+
+    private record Dicha(Frase frase, long cuando) {}
+
+    private static final java.util.List<Dicha> dichas = new java.util.ArrayList<>();
+
+    @SubscribeEvent
+    static void dice(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity evento) {
+        if (!VA || evento.getLevel().isClientSide || evento.getSound() == null) return;
+        var frase = Frase.de(evento.getSound().value().getLocation());
+        if (frase != null) dichas.add(new Dicha(frase, evento.getLevel().getGameTime()));
+    }
+
+    /** Cuántas veces se le mandó esa frase desde que se conectó. */
+    private long oyo(ServerPlayer quien, Frase frase) {
+        return canales.get(quien.getUUID()).outboundMessages().stream().filter(enviado ->
+            enviado instanceof net.minecraft.network.protocol.game.ClientboundSoundEntityPacket suena && Frase.de(suena.getSound().value().getLocation()) == frase).count();
     }
 
     /** Cuánto le quita a Aelyra un golpe de 60. */
@@ -369,12 +387,20 @@ public final class SantuarioPrueba {
             que(!adentro(beto), "quien cayó no vuelve a esta pelea");
             limpiarAltar();
         });
+        paso("habla antes de su primer ataque", () -> Encuentro.actual().jefa().accion().ataca(), () -> {
+            var ataca = Encuentro.actual().jefa().estado().inicio();
+            que(dichas.size() == 2 && dichas.get(0).frase() == Frase.ALMA && dichas.get(1).frase() == Frase.DESAFIO, "se presenta: " + dichas);
+            que(dichas.get(1).cuando() >= dichas.get(0).cuando() + Frase.ALMA.habla, "una frase después de la otra");
+            que(dichas.get(1).cuando() + Frase.DESAFIO.habla <= ataca, "termina de hablar " + (ataca - dichas.get(1).cuando() - Frase.DESAFIO.habla) + " ticks antes de atacar");
+            for (var quien : List.of(ana, caro)) que(oyo(quien, Frase.ALMA) == 1 && oyo(quien, Frase.DESAFIO) == 1, quien.getScoreboardName() + " la oyó una sola vez");
+        });
         paso("alguien se desconecta y vuelve", () -> true, () -> {
             servidor.getPlayerList().remove(caro);
             caro = persona("Caro");
             caro.hasChangedDimension();
         });
         despues("sigue adentro", 30, () -> {
+            for (var frase : Frase.values()) que(oyo(caro, frase) == 0, "al volver no oye otra vez " + frase);
             que(adentro(caro) && es(Estado.PELEA), "volvió a la pelea");
             servidor.getPlayerList().remove(caro);
             matar(ana);

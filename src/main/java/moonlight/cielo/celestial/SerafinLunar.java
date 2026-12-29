@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import moonlight.cielo.logica.celestial.Salida;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
@@ -132,12 +133,18 @@ public final class SerafinLunar extends Monster {
         if (ahora < primero) return;
         var personas = compania.encuentro.presentes();
         if (personas.isEmpty()) return;
-        primero += Serafines.CADA * Math.max(1, (ahora - primero) / Serafines.CADA + 1);
-        var presa = personas.get(random.nextInt(personas.size()));
-        mirar((float) Tajo.rumbo(presa.getX() - getX(), presa.getZ() - getZ()));
-        tocados.clear();
         // El pasillo va por el piso, bajo el rayo.
-        entityData.set(RAYO, new ZonasCelestiales(List.of(Serafines.rayo(numero++, ahora, getX(), compania.jefa.getY(), getZ(), getYRot()))));
+        double piso = compania.jefa.getY();
+        var estan = personas.stream().map(p -> new Salida.Persona(p.getX(), piso, p.getZ(), p.getKnownMovement().x, p.getKnownMovement().z)).toList();
+        var nuevo = Serafines.apunta(numero, ahora, getX(), piso, getZ(), estan, random.nextInt(estan.size()), compania.peligros());
+        // Ahora encerraría a alguien: espera un poco.
+        if (nuevo == null && ahora - primero < Serafines.ESPERA) return;
+        primero += Serafines.CADA * Math.max(1, (ahora - primero) / Serafines.CADA + 1);
+        if (nuevo == null) return;
+        numero++;
+        mirar(nuevo.rumbo());
+        tocados.clear();
+        entityData.set(RAYO, new ZonasCelestiales(List.of(nuevo)));
         Escena.serafinCarga(this);
     }
 

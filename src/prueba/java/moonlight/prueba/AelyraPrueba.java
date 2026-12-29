@@ -623,6 +623,87 @@ public final class AelyraPrueba {
         }).thenSucceed();
     }
 
+    /** Lo que dijo cada vez, con el tick en que sonó. Lo oye el servidor, antes de mandarlo a cada persona. */
+    private record Dicho(moonlight.cielo.celestial.Frase frase, long cuando) {}
+
+    private static final class Oido {
+        final List<Dicho> dichos = new ArrayList<>();
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public void suena(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity evento) {
+            if (evento.getLevel().isClientSide || evento.getSound() == null) return;
+            var frase = moonlight.cielo.celestial.Frase.de(evento.getSound().value().getLocation());
+            if (frase == null) return;
+            dichos.add(new Dicho(frase, evento.getLevel().getGameTime()));
+            if (evento.getSource() != net.minecraft.sounds.SoundSource.VOICE) throw new IllegalStateException("no va por el volumen de las voces");
+        }
+
+        long veces(moonlight.cielo.celestial.Frase cual) {
+            return dichos.stream().filter(d -> d.frase == cual).count();
+        }
+
+        /** Que ninguna haya empezado antes de que se entendiera la anterior, y que las reservadas no suenen. */
+        String mal(boolean seCortan) {
+            for (int n = 0; n < dichos.size(); n++) {
+                if (dichos.get(n).frase.reservada) return "dijo una reservada: " + dichos.get(n);
+                if (!seCortan && n > 0 && dichos.get(n).cuando < dichos.get(n - 1).cuando + dichos.get(n - 1).frase.habla) return "se encimaron " + dichos.get(n - 1) + " y " + dichos.get(n);
+            }
+            return null;
+        }
+    }
+
+    @GameTest(template = "vacio", batch = "aelyra_voces", timeoutTicks = 30_000)
+    public static void aelyraDiceCadaFraseUnaVez(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = Vec3.atBottomCenterOf(piso(ayuda, true));
+        var todos = new ArrayList<>(List.of(persona(ayuda, centro.add(0, 0, 12)), persona(ayuda, centro.add(10, 0, 0)), persona(ayuda, centro.add(-10, 0, 0))));
+        var pelea = new Encuentro[1];
+        var oido = new Oido();
+        long[] antes = new long[1];
+        Runnable aguantan = () -> todos.forEach(p -> p.setHealth(20));
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(oido);
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenExecuteFor(45, aguantan).thenExecute(() -> {
+            ayuda.assertTrue(oido.veces(moonlight.cielo.celestial.Frase.DESAFIO) == 1 && oido.dichos.size() == 1, "al empezar dijo " + oido.dichos);
+            // Alguien se va y vuelve: no la oye de nuevo.
+            var vuelve = todos.removeLast();
+            sacar(ayuda, vuelve);
+            todos.add(persona(ayuda, centro.add(-10, 0, 0)));
+            pelea[0].fase(1);
+        }).thenExecuteFor(50, aguantan).thenExecute(() -> {
+            ayuda.assertTrue(oido.dichos.size() == 1, "después de una reconexión y un cambio de fase dijo " + oido.dichos);
+            pelea[0].atacar(Accion.REFLEJO_LUNAR);
+        }).thenExecuteFor(70, aguantan).thenExecute(() -> {
+            // Tres personas, tres copias, una sola frase.
+            ayuda.assertTrue(cerca(pelea[0], ReflejoLunar.class).size() == 3, "salieron " + cerca(pelea[0], ReflejoLunar.class).size() + " copias");
+            ayuda.assertTrue(oido.veces(moonlight.cielo.celestial.Frase.REFLEJO) == 1, "con el reflejo dijo " + oido.dichos);
+            pelea[0].atacar(Accion.SERAFINES);
+        }).thenExecuteFor(60, aguantan).thenExecute(() -> {
+            ayuda.assertTrue(oido.veces(moonlight.cielo.celestial.Frase.SERAFINES) == 1, "con los serafines dijo " + oido.dichos);
+            pelea[0].fase(2);
+            antes[0] = mundo.getGameTime();
+        }).thenExecuteFor(75, aguantan).thenExecute(() -> {
+            ayuda.assertTrue(oido.veces(moonlight.cielo.celestial.Frase.JUICIO) == 1, "al pasar a la III dijo " + oido.dichos);
+            long dijo = oido.dichos.getLast().cuando - antes[0];
+            ayuda.assertTrue(dijo >= 2 && dijo <= 6, "la dijo a los " + dijo + " ticks");
+            pelea[0].fase(3);
+        }).thenExecuteFor(75, aguantan).thenExecute(() -> {
+            ayuda.assertTrue(oido.mal(true) == null && oido.dichos.size() == 4, oido.mal(true) + " " + oido.dichos);
+            // La corta a mitad de una frase: no queda nada pendiente para después.
+            pelea[0].fase(2);
+        }).thenIdle(1).thenExecute(() -> {
+            pelea[0].terminar();
+            antes[0] = oido.dichos.size();
+        }).thenIdle(30).thenExecute(() -> {
+            ayuda.assertTrue(oido.dichos.size() == antes[0], "siguió hablando después de terminar: " + oido.dichos);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(oido);
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
     @GameTest(template = "vacio")
     public static void lasZonasDeAelyraViajanEnteras(GameTestHelper ayuda) {
         var zonas = new ArrayList<Zona>();

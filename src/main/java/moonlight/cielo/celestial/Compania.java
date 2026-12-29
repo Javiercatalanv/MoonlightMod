@@ -5,6 +5,7 @@ import java.util.List;
 import moonlight.cielo.logica.celestial.Reflejo;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
+import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +41,13 @@ final class Compania {
 
     boolean haySerafines() {
         return !serafines.isEmpty();
+    }
+
+    /** Todo lo que está anunciado en el piso: lo de ella y los rayos. */
+    List<Zona> peligros() {
+        var todos = new ArrayList<>(jefa.zonas());
+        for (var uno : serafines) if (uno.rayo() != null) todos.add(uno.rayo());
+        return todos;
     }
 
     boolean hayReflejos() {
@@ -145,6 +153,8 @@ final class Compania {
     void despedir() {
         List.copyOf(reflejos).forEach(ReflejoLunar::deshacer);
         if (!serafines.isEmpty()) Escena.serafinesVuelven(jefa);
+        // Un rayo que ya no va a salir no tiene por qué seguir cargándose.
+        if (!serafines.isEmpty() && jefa.level() instanceof ServerLevel mundo) Escena.calla(mundo, moonlight.cielo.Sonidos.SERAFIN_CARGA.getId(), net.minecraft.sounds.SoundSource.HOSTILE);
         serafines.forEach(SerafinLunar::volver);
         vuelven.addAll(serafines);
         serafines.clear();

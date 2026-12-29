@@ -11,6 +11,7 @@ import moonlight.cielo.logica.celestial.Lluvia;
 import moonlight.cielo.logica.celestial.Meteoritos;
 import moonlight.cielo.logica.celestial.Plumas;
 import moonlight.cielo.logica.celestial.Reflejo;
+import moonlight.cielo.logica.celestial.Salida;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
@@ -34,6 +35,11 @@ final class PruebaAtaques {
     /** Lo que nace en ese tick de la acción, como en `Aelyra`. */
     private interface Ataque {
         List<Zona> nacen(int t, List<double[]> personas, Random azar);
+
+        /** Con lo que ya está en el piso y hacia dónde va cada persona, por si lo mira antes de lanzar. */
+        default List<Zona> nacen(int t, List<double[]> personas, double[][] van, List<Zona> hay, Random azar) {
+            return nacen(t, personas, azar);
+        }
     }
 
     private static final Ataque LLUVIA = (t, personas, azar) -> {
@@ -66,27 +72,67 @@ final class PruebaAtaques {
         };
     }
 
+    /** Los que ven lo que hay en el piso. */
+    private interface Atento extends Ataque {
+        @Override
+        default List<Zona> nacen(int t, List<double[]> personas, Random azar) {
+            throw new IllegalStateException();
+        }
+
+        @Override
+        List<Zona> nacen(int t, List<double[]> personas, double[][] van, List<Zona> hay, Random azar);
+    }
+
+    private static int rayos, perdidos;
+
     private static Ataque serafines(int personasQueSon) {
         int cuantos = Serafines.cuantos(personasQueSon);
-        return (t, personas, azar) -> {
+        var primero = new int[cuantos];
+        for (int n = 0; n < cuantos; n++) primero[n] = Serafines.desfase(n, cuantos);
+        return (Atento) (t, personas, van, hay, azar) -> {
             var salen = new ArrayList<Zona>();
             for (int n = 0; n < cuantos; n++) {
-                int va = t - Serafines.desfase(n, cuantos);
-                if (va < 0 || va % Serafines.CADA != 0) continue;
+                if (t < primero[n]) continue;
                 double a = 2 * Math.PI * n / cuantos + t * Serafines.GIRO, x = Math.sin(a) * Serafines.LEJOS, z = Math.cos(a) * Serafines.LEJOS;
-                var q = personas.get(azar.nextInt(personas.size()));
-                salen.add(Serafines.rayo(1000 + t * 10 + n, t, x, 0, z, Tajo.rumbo(q[0] - x, q[2] - z)));
+                var estan = new ArrayList<Salida.Persona>();
+                for (int k = 0; k < personas.size(); k++) estan.add(new Salida.Persona(personas.get(k)[0], 0, personas.get(k)[2], van[k][0] * CAMINA, van[k][1] * CAMINA));
+                var todos = new ArrayList<>(hay);
+                todos.addAll(salen);
+                var rayo = Serafines.apunta(1000 + t * 10 + n, t, x, 0, z, estan, azar.nextInt(estan.size()), todos);
+                if (rayo == null && t - primero[n] < Serafines.ESPERA) continue;
+                primero[n] += Serafines.CADA;
+                if (rayo == null) perdidos++;
+                else {
+                    rayos++;
+                    salen.add(rayo);
+                }
             }
             return salen;
         };
     }
 
     private static Ataque juntos(Ataque uno, Ataque otro) {
-        return (t, personas, azar) -> {
-            var salen = new ArrayList<>(uno.nacen(t, personas, azar));
-            salen.addAll(otro.nacen(t, personas, azar));
+        return (Atento) (t, personas, van, hay, azar) -> {
+            var salen = new ArrayList<>(otro.nacen(t, personas, van, hay, azar));
+            var con = new ArrayList<>(hay);
+            con.addAll(salen);
+            salen.addAll(uno.nacen(t, personas, van, con, azar));
             return salen;
         };
+    }
+
+    /** Muchas personas contra los serafines: con poca gente, un golpe suelto parece un problema o no aparece ninguno. */
+    private static void muchas(String nombre, boolean lluvia, int gente) {
+        int golpes = 0, todas = 0;
+        for (int cuanta : new int[] {1, 2, 4, 8}) for (boolean juntas : new boolean[] {true, false}) for (int n = 0; n < gente / cuanta; n++) {
+            var azar = new Random(n * 31L + cuanta);
+            golpes += golpeadas(lluvia ? juntos(serafines(cuanta), LLUVIA) : serafines(cuanta), gente(cuanta, juntas, 20, azar), false, 9, lluvia ? 130 : 200, azar);
+            todas += cuanta;
+        }
+        System.out.printf("%s caminando: %d golpes en %d personas; %d rayos, %d perdidos por no encerrar a nadie%n", nombre, golpes, todas, rayos, perdidos);
+        que(golpes <= todas / 10_000 + 1, nombre + ": " + golpes + " golpes en " + todas);
+        que(perdidos * 1000L <= rayos, "se pierden " + perdidos + " rayos de " + rayos);
+        rayos = perdidos = 0;
     }
 
     private static final double[][] RUMBOS = new double[25][2];
@@ -113,7 +159,7 @@ final class PruebaAtaques {
         for (int t = 0; t < dura; t++) {
             int ahora = t;
             zonas.removeIf(z -> z.termino(ahora));
-            zonas.addAll(ataque.nacen(t, personas, azar));
+            zonas.addAll(ataque.nacen(t, personas, va, List.copyOf(zonas), azar));
             que(zonas.stream().filter(z -> z.accion() != Accion.SERAFINES).count() <= Zona.MAXIMO, "hay " + zonas.size() + " zonas a la vez con " + personas.size() + " personas");
             for (int n = 0; n < personas.size(); n++) {
                 var p = personas.get(n);
@@ -178,8 +224,7 @@ final class PruebaAtaques {
                     todas += cuanta;
                 }
                 fila.append(String.format("   %d: %5.1f %%", cuanta, 100.0 * golpes / todas));
-                // Con cinco serafines a la vez se cruzan rayos que nadie vio venir: se acepta uno cada doscientas personas.
-                if (reaccion == 9) que(golpes <= (nombre.startsWith("SERAFINES") ? todas / 200 : 0), nombre + " le pega a " + golpes + " de " + todas + " que caminan, de a " + cuanta);
+                if (reaccion == 9) que(golpes <= (nombre.startsWith("SERAFINES") ? 1 : 0), nombre + " le pega a " + golpes + " de " + todas + " que caminan, de a " + cuanta);
             }
             System.out.println(nombre + (reaccion < 0 ? " quietas      " : " reacción " + reaccion + (reaccion < 10 ? "   " : "  ")) + fila);
         }
@@ -299,6 +344,15 @@ final class PruebaAtaques {
         medir("METEORITOS          ", n -> METEORITOS, false, Accion.METEORITOS.dura(), veces);
         medir("SERAFINES           ", PruebaAtaques::serafines, false, 200, veces / 3);
         medir("SERAFINES y LLUVIA  ", n -> juntos(serafines(n), LLUVIA), false, 130, veces / 3);
+        rayos = perdidos = 0;
+        muchas("SERAFINES", false, veces * 4);
+        muchas("SERAFINES y LLUVIA", true, veces * 4);
+        // Entre dos rayos que pegan a la vez y a los dos lados no se lanza un tercero al medio.
+        var cerco = List.of(Zona.circulo(1, Accion.METEORITOS, 5.5, 0, 0, 5, 0, 30, 4), Zona.circulo(2, Accion.METEORITOS, -5.5, 0, 0, 5, 0, 30, 4));
+        var quieta = List.of(new Salida.Persona(0, 0, 0, 0, 0));
+        que(Salida.hay(0, 0, 0, 0, 0, cerco, 0), "entre dos círculos se puede quedar quieta");
+        que(!Salida.justo(Zona.pasillo(3, Accion.SERAFINES, 0, 0, -20, 0, 4, 40, 0, 30, 4), cerco, quieta, 0), "la encerró");
+        que(Salida.justo(Serafines.rayo(3, 0, 0, 0, -20, 0), List.of(), quieta, 0), "un rayo solo siempre se puede lanzar");
         System.out.println(hechas + " comprobaciones de los ataques pasaron");
     }
 }

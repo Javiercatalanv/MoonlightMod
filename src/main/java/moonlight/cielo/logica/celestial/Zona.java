@@ -39,6 +39,11 @@ public record Zona(int numero, Accion accion, Forma forma, double x, double y, d
         return new Zona(numero, accion, Forma.PASILLO, x, y, z, (float) rumbo, (float) medio, (float) largo, nace, aviso, pega);
     }
 
+    /** La misma, un poco más ancha. */
+    Zona conMargen(double cuanto) {
+        return new Zona(numero, accion, forma, x, y, z, rumbo, (float) (ancho + cuanto), largo, nace, aviso, pega);
+    }
+
     /** Si ese punto del mundo está sobre ella. El borde cuenta. */
     public boolean dentro(double px, double pz) {
         double dx = px - x, dz = pz - z;

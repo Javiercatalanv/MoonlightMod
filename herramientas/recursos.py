@@ -645,6 +645,48 @@ SONIDOS.update({
     "aelyra_fase": ('Aelyra cambia de fase', 'Aelyra changes phase'),
     "aelyra_caida": ('Aelyra cae', 'Aelyra falls'),
 })
+SONIDOS.update({
+    "aelyra_lluvia_tensa": ('Aelyra tensa el arco', 'Aelyra draws her bow'),
+    "aelyra_lluvia": ('Aelyra suelta la cuerda', 'Aelyra releases the bowstring'),
+    "aelyra_lluvia_golpe": ('Cae una lluvia de flechas', 'Arrows rain down'),
+    "aelyra_gravedad": ('Aelyra concentra la gravedad', 'Aelyra gathers gravity'),
+    "aelyra_gravedad_tira": ('La gravedad atrae', 'Gravity pulls inward'),
+    "aelyra_gravedad_golpe": ('Estalla la gravedad', 'Gravity erupts'),
+    "aelyra_plumas": ('Aelyra agita las alas', 'Aelyra beats her wings'),
+    "aelyra_plumas_salen": ('Ráfaga de plumas', 'Feathers rush past'),
+    "aelyra_danza": ('Aelyra desenvaina las dagas', 'Aelyra draws her daggers'),
+    "aelyra_danza_corte": ('Las dagas cortan el aire', 'Daggers slice through the air'),
+    "aelyra_danza_giro": ('Aelyra gira con las dagas', 'Aelyra spins with her daggers'),
+    "aelyra_descend": ('Aelyra ordena «¡Desciendan!» · Meteoritos', 'Aelyra commands “Descend!” · Meteors'),
+    "aelyra_meteorito_golpe": ('Chocan los meteoritos', 'Meteors crash'),
+    "aelyra_serafines": ('Aelyra invoca serafines', 'Aelyra summons seraphs'),
+    "aelyra_serafines_llegan": ('Aparece un serafín', 'A seraph appears'),
+    "aelyra_amparo": ('Se cierra el amparo de Aelyra', 'Aelyra’s shield closes'),
+    "aelyra_amparo_golpe": ('El amparo bloquea un golpe', 'Shield blocks a hit'),
+    "serafines_vuelven": ('Los serafines se vuelven luz', 'Seraphim turn to light'),
+    "aelyra_energia": ('Aelyra absorbe la luz', 'Aelyra absorbs the light'),
+    "serafin_carga": ('Un serafín carga su rayo', 'A seraph charges its beam'),
+    "serafin_rayo": ('El serafín dispara un rayo', 'Seraph fires a beam'),
+    "serafin_cae": ('Se desvanece un serafín', 'A seraph fades away'),
+    "aelyra_vulnerable": ('¡Aelyra es vulnerable!', 'Aelyra is vulnerable!'),
+    "aelyra_reflejo": ('Un reflejo surge del agua', 'A reflection rises from the water'),
+    "reflejo_surge": ('Surge un doble de agua', 'A water double emerges'),
+    "reflejo_levanta": ('El reflejo levanta su arma', 'Reflection raises its weapon'),
+    "reflejo_golpe": ('Golpe de agua', 'Water strikes'),
+    "reflejo_deshace": ('El reflejo vuelve al agua', 'Reflection dissolves into water'),
+})
+# Lo que dice Aelyra
+SONIDOS.update({
+    "aelyra_voz_alma": ('Aelyra · Llevas el alma de Vaelkor.', "Aelyra · You carry Vaelkor's soul."),
+    "aelyra_voz_desafio": ('Aelyra · Entonces, enfréntate a mí.', 'Aelyra · Then face me.'),
+    "aelyra_voz_serafines": ('Aelyra · ¡Serafines, a mi lado!', 'Aelyra · Seraphim, to my side!'),
+    "aelyra_voz_reflejo": ('Aelyra · Que las aguas recuerden.', 'Aelyra · Let the waters remember.'),
+    "aelyra_voz_juicio": ('Aelyra · Soy la última luz que verás.', 'Aelyra · I am the last light you will see.'),
+    "aelyra_voz_regreso": ('Aelyra · Una estrella aún brilla.', 'Aelyra · One star still burns.'),
+    "aelyra_voz_vaelkor": ('Aelyra · ¿Vaelkor?', 'Aelyra · Vaelkor?'),
+    "aelyra_voz_promesa": ('Aelyra · Cumpliste tu promesa.', 'Aelyra · You kept your promise.'),
+    "aelyra_voz_esperanza": ('Aelyra · Nunca perdí la esperanza.', 'Aelyra · I never lost hope.'),
+})
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
     "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})

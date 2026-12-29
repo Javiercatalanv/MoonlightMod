@@ -129,6 +129,7 @@ public final class Aelyra extends Monster {
 
     /** Lanza ese ataque ya, hacia quien le toque. */
     void atacar(Accion accion) {
+        if (accion() != Accion.REPOSO) Escena.interrumpe(this, accion());
         if (!sirve(presa)) presa = encuentro.turno(position());
         if (presa != null) {
             mirar(presa.position(), 360);
@@ -172,6 +173,7 @@ public final class Aelyra extends Monster {
     /** Entra en escena: por un momento no hace nada ni se la puede herir. */
     void aparecer() {
         empezar(Accion.APARICION, 0);
+        Escena.presenta(this);
     }
 
     void vida(float cuanta) {
@@ -185,6 +187,8 @@ public final class Aelyra extends Monster {
     /** Para probar: pasa a esa fase, de 0 a 3, con la vida con que empieza. */
     void fase(int cual) {
         borrarZonas();
+        Escena.interrumpe(this, accion());
+        Escena.cambia(this, cual);
         if (cual > fase()) compania.despedir();
         else compania.limpiar();
         // Al volver a la segunda, los serafines pueden venir de nuevo.
@@ -211,11 +215,12 @@ public final class Aelyra extends Monster {
             getNavigation().stop();
             // Lo que estaba por caer ya no cae.
             borrarZonas();
+            Escena.interrumpe(this, accion());
             boolean vuelven = compania.haySerafines();
             compania.despedir();
             empezar(Accion.CAMBIO_FASE, fase() + 1);
             descanso = DESCANSO;
-            playSound(Sonidos.AELYRA_FASE.get(), 4, 1F);
+            Escena.cambia(this, fase());
             encuentro.avisar(vuelven ? "aelyra_serafines_vuelven" : "aelyra_fase" + fase());
         } else if (faltanSerafines() && estado().accion() != Accion.SERAFINES && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.01F) {
             atacar(Accion.SERAFINES);
@@ -224,6 +229,7 @@ public final class Aelyra extends Monster {
         } else if (compania.acabanDeVencerlos()) {
             getNavigation().stop();
             borrarZonas();
+            Escena.interrumpe(this, accion());
             empezar(Accion.ATURDIDA, fase());
             descanso = DESCANSO;
             Escena.aturdida(this);
@@ -483,6 +489,7 @@ public final class Aelyra extends Monster {
         super.die(origen);
         if (!(level() instanceof ServerLevel mundo) || !dead) return;
         borrarZonas();
+        if (encuentro != null) Escena.interrumpe(this, accion());
         if (compania != null) compania.despedir();
         empezar(Accion.CAIDA, fase());
         mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 42, 0.6, 1.4, 0.6, 0.08);

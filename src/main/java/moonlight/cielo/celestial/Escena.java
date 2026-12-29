@@ -1,6 +1,7 @@
 package moonlight.cielo.celestial;
 
 import moonlight.cielo.Sonidos;
+import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.ChatFormatting;
@@ -107,13 +108,68 @@ final class Escena {
     }
 
     private static void voz(ServerLevel mundo, Vec3 donde, Voces cual) {
-        mundo.playSound(null, donde.x, donde.y, donde.z, cual.que.get(), SoundSource.HOSTILE, cual.volumen, cual.tono);
+        // Doce flechas o cinco meteoritos caen en el mismo tick: con el tono apenas distinto no se suman como un solo golpe.
+        mundo.playSound(null, donde.x, donde.y, donde.z, cual.que.get(), SoundSource.HOSTILE, cual.volumen, cual.tono * (0.95F + 0.1F * mundo.random.nextFloat()));
+    }
+
+    /** Deja de sonar para todos los que están en esa dimensión. */
+    static void calla(ServerLevel mundo, net.minecraft.resources.ResourceLocation cual, SoundSource canal) {
+        var orden = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(cual, canal);
+        for (var quien : mundo.players()) quien.connection.send(orden);
+    }
+
+    /** Se cortó lo que estaba haciendo: su aviso y su frase ya no valen. */
+    static void interrumpe(Aelyra ella, Accion que) {
+        if (!(ella.level() instanceof ServerLevel mundo)) return;
+        ella.encuentro.dialogo.cortar();
+        Voces[] cuales = switch (que) {
+            case LLUVIA_LUNAR -> new Voces[] {Voces.LLUVIA_TENSA, Voces.LLUVIA_SUELTA};
+            case GRAVEDAD -> new Voces[] {Voces.GRAVEDAD_AVISA, Voces.GRAVEDAD_TIRA};
+            case PLUMAS -> new Voces[] {Voces.PLUMAS_AVISA};
+            case DANZA -> new Voces[] {Voces.DANZA_AVISA};
+            case METEORITOS -> new Voces[] {Voces.METEORITOS_AVISA};
+            case SERAFINES -> new Voces[] {Voces.SERAFINES_AVISA, Voces.AMPARO_EMPIEZA};
+            case REFLEJO_LUNAR -> new Voces[] {Voces.REFLEJO_AVISA};
+            default -> new Voces[0];
+        };
+        for (var cual : cuales) calla(mundo, cual.que.get().getLocation(), SoundSource.HOSTILE);
+        if (que == Accion.TAJO_CRECIENTE) calla(mundo, Sonidos.AELYRA_AVISO.getId(), SoundSource.HOSTILE);
+    }
+
+    /** Se terminó sin que nadie gane: no queda nada sonando. */
+    static void calla(ServerLevel mundo, Dialogo dialogo) {
+        dialogo.cortar();
+        for (var cual : Voces.values()) calla(mundo, cual.que.get().getLocation(), SoundSource.HOSTILE);
+        for (var cual : java.util.List.of(Sonidos.AELYRA_AVISO, Sonidos.AELYRA_TAJO, Sonidos.AELYRA_FASE)) calla(mundo, cual.getId(), SoundSource.HOSTILE);
+        calla(mundo, Sonidos.AELYRA_APARICION.getId(), SoundSource.BLOCKS);
     }
 
     /** Sale una oleada de la lluvia, de 0 a 3. */
     static void lluviaSuelta(Aelyra ella, int oleada) {
         if (oleada == 0) voz(ella, Voces.LLUVIA_TENSA, 1);
-        voz(ella, Voces.LLUVIA_SUELTA, 1 + 0.15F * oleada);
+        // El disparo se oye a medio segundo de empezar, justo cuando suelta: con más tono se adelantaría.
+        voz(ella, Voces.LLUVIA_SUELTA, 1 + 0.04F * oleada);
+    }
+
+    /**
+     * La presentación en el santuario: reconoce el alma y desafía. Las dos caben antes de su primer ataque, que no llega hasta el
+     * tick 110: termina de hablar en el 102.
+     */
+    static void presenta(Aelyra ella) {
+        ella.encuentro.dialogo.cortar();
+        ella.encuentro.dialogo.decir(Frase.ALMA, 10, 0);
+        ella.encuentro.dialogo.decir(Frase.DESAFIO, 72, 6);
+    }
+
+    /** Sin santuario no hay presentación: solo desafía. Su primer ataque llega en el tick 50. */
+    static void desafia(Aelyra ella) {
+        ella.encuentro.dialogo.decir(Frase.DESAFIO, 10, 6);
+    }
+
+    /** Se transforma. Hacia la fase III termina de hablar en el tick 58, y no ataca hasta el 64. */
+    static void cambia(Aelyra ella, int fase) {
+        ella.playSound(Sonidos.AELYRA_FASE.get(), 4, 1F);
+        if (fase == 2) ella.encuentro.dialogo.decir(Frase.JUICIO, 3, 3);
     }
 
     static void gravedadAvisa(Aelyra ella) {
@@ -126,19 +182,22 @@ final class Escena {
 
     /** Se anuncia un abanico, de 0 a 2. */
     static void plumasAvisa(Aelyra ella, int cual) {
-        voz(ella, Voces.PLUMAS_AVISA, 1 + 0.12F * cual);
+        voz(ella, Voces.PLUMAS_AVISA, 1 + 0.04F * cual);
     }
 
     /** Se anuncia un corte, de 0 a 2, o el giro, que es el 3. */
     static void danzaAvisa(Aelyra ella, int cual) {
-        voz(ella, Voces.DANZA_AVISA, cual == Danza.CORTES ? 0.7F : 1 + 0.12F * cual);
+        voz(ella, Voces.DANZA_AVISA, cual == Danza.CORTES ? (float) Danza.AVISO / Danza.GIRO_AVISO : 1 + 0.04F * cual);
     }
 
+    /** La voz ya viene adentro: «DESCEND!» en el tick 6. */
     static void meteoritosAvisa(Aelyra ella) {
+        ella.encuentro.dialogo.ocupar(30);
         voz(ella, Voces.METEORITOS_AVISA, 1);
     }
 
     static void serafinesAvisa(Aelyra ella) {
+        ella.encuentro.dialogo.decir(Frase.SERAFINES, 0, 10);
         voz(ella, Voces.SERAFINES_AVISA, 1);
     }
 
@@ -182,7 +241,9 @@ final class Escena {
         chispas(mundo, ParticleTypes.END_ROD, quien.position().add(0, 0.9, 0), 24, 0.5, 0.5, 0.06);
     }
 
+    /** Una vez por invocación, sean cuantas sean las copias. */
     static void reflejoAvisa(Aelyra ella) {
+        ella.encuentro.dialogo.decir(Frase.REFLEJO, 0, 10);
         voz(ella, Voces.REFLEJO_AVISA, 1);
     }
 

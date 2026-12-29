@@ -45,12 +45,14 @@ public final class Encuentro {
     private int solos;
     private final Recinto recinto;
     private int vencida = -1;
+    final Dialogo dialogo;
 
     private Encuentro(ServerLevel mundo, Vec3 centro, Aelyra jefa, Recinto recinto) {
         this.recinto = recinto;
         this.mundo = mundo;
         this.centro = centro;
         this.jefa = jefa;
+        dialogo = new Dialogo(mundo);
         barra = new ServerBossEvent(jefa.getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_20);
     }
 
@@ -79,6 +81,7 @@ public final class Encuentro {
         jefa.compania = new Compania(encuentro, jefa);
         if (!mundo.addFreshEntity(jefa)) return null;
         mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 2.2, donde.z, 36, 0.6, 1.4, 0.6, 0.08);
+        Escena.desafia(jefa);
         return actual = encuentro;
     }
 
@@ -237,6 +240,7 @@ public final class Encuentro {
             else limpiar(gano);
             return;
         }
+        if (jefa.isAlive()) dialogo.avanzar(jefa);
         var personas = presentes();
         solos = personas.isEmpty() ? solos + 1 : 0;
         if (mundo.getDifficulty() == Difficulty.PEACEFUL || solos > recinto.paciencia()) {
@@ -260,6 +264,7 @@ public final class Encuentro {
     }
 
     private void limpiar(boolean gano) {
+        if (!gano) Escena.calla(mundo, dialogo);
         barra.removeAllPlayers();
         jefa.compania.limpiar();
         if (!jefa.isRemoved()) jefa.discard();

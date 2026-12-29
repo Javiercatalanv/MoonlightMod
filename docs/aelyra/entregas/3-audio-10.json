@@ -1,0 +1,119 @@
+{
+  "base": "ff8f05a4bed0f306951155a1543e628318d18731",
+  "texturas": {},
+  "textos": {},
+  "sonidos": {
+    "aelyra_lluvia_tensa": {
+      "es": "Aelyra tensa el arco",
+      "en": "Aelyra draws her bow"
+    },
+    "aelyra_lluvia": {
+      "es": "Aelyra suelta la cuerda",
+      "en": "Aelyra releases the bowstring"
+    },
+    "aelyra_lluvia_golpe": {
+      "es": "Cae una lluvia de flechas",
+      "en": "Arrows rain down"
+    },
+    "aelyra_gravedad": {
+      "es": "Aelyra concentra la gravedad",
+      "en": "Aelyra gathers gravity"
+    },
+    "aelyra_gravedad_tira": {
+      "es": "La gravedad atrae",
+      "en": "Gravity pulls inward"
+    },
+    "aelyra_gravedad_golpe": {
+      "es": "Estalla la gravedad",
+      "en": "Gravity erupts"
+    },
+    "aelyra_plumas": {
+      "es": "Aelyra agita las alas",
+      "en": "Aelyra beats her wings"
+    },
+    "aelyra_plumas_salen": {
+      "es": "Ráfaga de plumas",
+      "en": "Feathers rush past"
+    },
+    "aelyra_danza": {
+      "es": "Aelyra desenvaina las dagas",
+      "en": "Aelyra draws her daggers"
+    },
+    "aelyra_danza_corte": {
+      "es": "Las dagas cortan el aire",
+      "en": "Daggers slice through the air"
+    },
+    "aelyra_danza_giro": {
+      "es": "Aelyra gira con las dagas",
+      "en": "Aelyra spins with her daggers"
+    },
+    "aelyra_descend": {
+      "es": "Aelyra ordena «¡Desciendan!» · Meteoritos",
+      "en": "Aelyra commands “Descend!” · Meteors"
+    },
+    "aelyra_meteorito_golpe": {
+      "es": "Chocan los meteoritos",
+      "en": "Meteors crash"
+    },
+    "aelyra_serafines": {
+      "es": "Aelyra invoca serafines",
+      "en": "Aelyra summons seraphs"
+    },
+    "aelyra_serafines_llegan": {
+      "es": "Aparece un serafín",
+      "en": "A seraph appears"
+    },
+    "aelyra_amparo": {
+      "es": "Se cierra el amparo de Aelyra",
+      "en": "Aelyra’s shield closes"
+    },
+    "aelyra_amparo_golpe": {
+      "es": "El amparo bloquea un golpe",
+      "en": "Shield blocks a hit"
+    },
+    "serafines_vuelven": {
+      "es": "Los serafines se vuelven luz",
+      "en": "Seraphim turn to light"
+    },
+    "aelyra_energia": {
+      "es": "Aelyra absorbe la luz",
+      "en": "Aelyra absorbs the light"
+    },
+    "serafin_carga": {
+      "es": "Un serafín carga su rayo",
+      "en": "A seraph charges its beam"
+    },
+    "serafin_rayo": {
+      "es": "El serafín dispara un rayo",
+      "en": "Seraph fires a beam"
+    },
+    "serafin_cae": {
+      "es": "Se desvanece un serafín",
+      "en": "A seraph fades away"
+    },
+    "aelyra_vulnerable": {
+      "es": "¡Aelyra es vulnerable!",
+      "en": "Aelyra is vulnerable!"
+    },
+    "aelyra_reflejo": {
+      "es": "Un reflejo surge del agua",
+      "en": "A reflection rises from the water"
+    },
+    "reflejo_surge": {
+      "es": "Surge un doble de agua",
+      "en": "A water double emerges"
+    },
+    "reflejo_levanta": {
+      "es": "El reflejo levanta su arma",
+      "en": "Reflection raises its weapon"
+    },
+    "reflejo_golpe": {
+      "es": "Golpe de agua",
+      "en": "Water strikes"
+    },
+    "reflejo_deshace": {
+      "es": "El reflejo vuelve al agua",
+      "en": "Reflection dissolves into water"
+    }
+  }
+}

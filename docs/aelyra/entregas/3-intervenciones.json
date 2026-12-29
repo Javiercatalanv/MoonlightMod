@@ -1,0 +1,44 @@
+{
+  "base": "4852eaadec8221499faa378aa2082ba77d340226",
+  "texturas": {},
+  "textos": {},
+  "sonidos": {
+    "aelyra_voz_alma": {
+      "es": "Aelyra · Llevas el alma de Vaelkor.",
+      "en": "Aelyra · You carry Vaelkor's soul."
+    },
+    "aelyra_voz_desafio": {
+      "es": "Aelyra · Entonces, enfréntate a mí.",
+      "en": "Aelyra · Then face me."
+    },
+    "aelyra_voz_serafines": {
+      "es": "Aelyra · ¡Serafines, a mi lado!",
+      "en": "Aelyra · Seraphim, to my side!"
+    },
+    "aelyra_voz_reflejo": {
+      "es": "Aelyra · Que las aguas recuerden.",
+      "en": "Aelyra · Let the waters remember."
+    },
+    "aelyra_voz_juicio": {
+      "es": "Aelyra · Soy la última luz que verás.",
+      "en": "Aelyra · I am the last light you will see."
+    },
+    "aelyra_voz_regreso": {
+      "es": "Aelyra · Una estrella aún brilla.",
+      "en": "Aelyra · One star still burns."
+    },
+    "aelyra_voz_vaelkor": {
+      "es": "Aelyra · ¿Vaelkor?",
+      "en": "Aelyra · Vaelkor?"
+    },
+    "aelyra_voz_promesa": {
+      "es": "Aelyra · Cumpliste tu promesa.",
+      "en": "Aelyra · You kept your promise."
+    },
+    "aelyra_voz_esperanza": {
+      "es": "Aelyra · Nunca perdí la esperanza.",
+      "en": "Aelyra · I never lost hope."
+    }
+  },
+  "origen": "Frases originales para Aelyra en inglés. Voz sintética del catálogo VoiceCaster de OpenAI Sound, misma selección que Descend. Edición, ecualización y reverberación propias."
+}
