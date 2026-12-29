@@ -182,6 +182,35 @@ final class Esqueleto {
         return lugar[hueso];
     }
 
+    /** De 0 a 1, cuánto se deshizo: los cubos desaparecen de a uno, siempre en el mismo orden. */
+    float deshecho;
+
+    /** Cuándo le toca irse a ese cubo, de 0 a 1. */
+    static float turno(int hueso, int cubo) {
+        return (hueso * 0.7548777F + cubo * 0.5698403F) % 1;
+    }
+
+    interface PorCubo {
+        void ver(int hueso, int cubo, Vector3f centro);
+    }
+
+    /** Recorre los cubos que se ven, con su centro en los ejes del modelo. */
+    void cubos(PorCubo hacer) {
+        var centro = new Vector3f();
+        for (int n = 0; n < cuantos; n++) {
+            if (!seVe[n]) continue;
+            for (int c = 0; c * DATOS * 6 < caras[n].length; c++) {
+                centro.zero();
+                // Dos caras opuestas alcanzan para dar con el medio.
+                for (int k = 0; k < 8; k++) {
+                    int p = c * DATOS * 6 + k / 4 * DATOS + k % 4 * 3;
+                    centro.add(caras[n][p] / 8, caras[n][p + 1] / 8, caras[n][p + 2] / 8);
+                }
+                hacer.ver(n, c, lugar[n].transformPosition(centro));
+            }
+        }
+    }
+
     interface Tono {
         int de(int hueso);
     }
@@ -218,7 +247,7 @@ final class Esqueleto {
             fin.pose().mul(lugar[n], m);
             fin.normal().mul(normal[n], o);
             for (int i = 0; i < f.length; i += DATOS) {
-                if (brillo && f[i + 20] == 0) continue;
+                if (brillo && f[i + 20] == 0 || deshecho > 0 && turno(n, i / (DATOS * 6)) < deshecho) continue;
                 o.transform(u.set(f[i + 12], f[i + 13], f[i + 14])).normalize();
                 for (int j = 0; j < 4; j++) {
                     int k = f[i + 19] == 0 ? j : 3 - j, p = i + k * 3;

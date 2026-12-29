@@ -243,6 +243,8 @@ public final class Encuentro {
             terminar();
             return;
         }
+        // Dorada mientras nada la hiere, para que se note también en la barra.
+        barra.setColor(jefa.amparada() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE);
         barra.setProgress(Mth.clamp(jefa.getHealth() / jefa.getMaxHealth(), 0, 1));
         // Por diferencia: así no queda la barra a quien se fue, murió o se desconectó.
         for (var persona : List.copyOf(barra.getPlayers())) if (!personas.contains(persona)) barra.removePlayer(persona);

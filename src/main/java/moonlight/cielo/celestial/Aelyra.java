@@ -185,9 +185,10 @@ public final class Aelyra extends Monster {
     /** Para probar: pasa a esa fase, de 0 a 3, con la vida con que empieza. */
     void fase(int cual) {
         borrarZonas();
-        compania.limpiar();
+        if (cual > fase()) compania.despedir();
+        else compania.limpiar();
         // Al volver a la segunda, los serafines pueden venir de nuevo.
-        compania = new Compania(encuentro, this);
+        compania.reiniciar();
         empezar(Accion.CAMBIO_FASE, cual);
         super.setHealth(cual == 0 ? VIDA_INTERNA : VIDA_INTERNA * PISOS[cual - 1]);
     }
@@ -210,13 +211,16 @@ public final class Aelyra extends Monster {
             getNavigation().stop();
             // Lo que estaba por caer ya no cae.
             borrarZonas();
+            boolean vuelven = compania.haySerafines();
             compania.despedir();
             empezar(Accion.CAMBIO_FASE, fase() + 1);
             descanso = DESCANSO;
             playSound(Sonidos.AELYRA_FASE.get(), 4, 1F);
-            encuentro.avisar("aelyra_fase" + fase());
-        } else if (faltanSerafines() && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.01F) {
+            encuentro.avisar(vuelven ? "aelyra_serafines_vuelven" : "aelyra_fase" + fase());
+        } else if (faltanSerafines() && estado().accion() != Accion.SERAFINES && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.01F) {
             atacar(Accion.SERAFINES);
+            Escena.amparoEmpieza(this);
+            encuentro.avisar("aelyra_amparo");
         } else if (compania.acabanDeVencerlos()) {
             getNavigation().stop();
             borrarZonas();
@@ -233,7 +237,7 @@ public final class Aelyra extends Monster {
             case DANZA -> danza(t);
             case SERAFINES -> {
                 quieta();
-                if (t == Accion.SERAFINES.aviso) {
+                if (t >= Accion.SERAFINES.aviso && !compania.serafinesLlegaron()) {
                     compania.serafines();
                     Escena.serafinesLlegan(this);
                 }
@@ -386,7 +390,36 @@ public final class Aelyra extends Monster {
     }
 
     private boolean faltanSerafines() {
-        return fase() == 1 && !compania.serafinesLlamados();
+        return fase() == 1 && compania != null && !compania.serafinesLlegaron();
+    }
+
+    /** Si la detuvo el límite de la fase II: nada la hiere hasta que lleguen los serafines. Servidor y cliente lo saben igual. */
+    public boolean amparada() {
+        return fase() == 1 && accion() == Accion.SERAFINES && tiempo(0) < Accion.SERAFINES.aviso && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.5F;
+    }
+
+    private static final byte AMPARO = 70;
+    private int ultimoAmparo;
+    /** En qué tick del mundo paró el último golpe. Solo lo usa el dibujo. */
+    private long paro = Long.MIN_VALUE / 2;
+
+    public long paro() {
+        return paro;
+    }
+
+    @Override
+    public void handleEntityEvent(byte cual) {
+        if (cual == AMPARO) paro = level().getGameTime();
+        else super.handleEntityEvent(cual);
+    }
+
+    /** Un golpe que no hizo daño tiene que verse y oírse distinto: si no, parece un error. */
+    private void ampara(DamageSource origen) {
+        if (origen.getEntity() instanceof ServerPlayer jugador) encuentro.participa(jugador);
+        if (tickCount - ultimoAmparo < 5) return;
+        ultimoAmparo = tickCount;
+        level().broadcastEntityEvent(this, AMPARO);
+        Escena.amparoPara(this);
     }
 
     private void gravedad(int t) {
@@ -436,6 +469,10 @@ public final class Aelyra extends Monster {
             return super.hurt(origen, cuanto);
         }
         if (accion() == Accion.CAMBIO_FASE || accion() == Accion.APARICION || origen.is(DamageTypes.IN_WALL) || Compania.propio(origen.getEntity())) return false;
+        if (encuentro != null && amparada()) {
+            ampara(origen);
+            return false;
+        }
         boolean dolio = super.hurt(origen, cuanto * VIDA_INTERNA / vida * (compania != null && compania.haySerafines() ? Serafines.ESCUDO : 1));
         if (dolio && encuentro != null && origen.getEntity() instanceof ServerPlayer jugador) encuentro.participa(jugador);
         return dolio;

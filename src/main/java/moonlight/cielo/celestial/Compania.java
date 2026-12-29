@@ -18,7 +18,9 @@ final class Compania {
     final Aelyra jefa;
     private final List<SerafinLunar> serafines = new ArrayList<>();
     private final List<ReflejoLunar> reflejos = new ArrayList<>();
-    private boolean llamados, vencidos;
+    /** Los que se están deshaciendo: ya no protegen ni disparan. */
+    private final List<SerafinLunar> vuelven = new ArrayList<>();
+    private boolean llegaron, vencidos;
     /** Desde qué tick puede volver a llamar a los reflejos. */
     private long libre;
 
@@ -32,8 +34,8 @@ final class Compania {
         return quien instanceof Aelyra || quien instanceof SerafinLunar || quien instanceof ReflejoLunar;
     }
 
-    boolean serafinesLlamados() {
-        return llamados;
+    boolean serafinesLlegaron() {
+        return llegaron;
     }
 
     boolean haySerafines() {
@@ -50,11 +52,13 @@ final class Compania {
 
     /** Se anuncia: los reflejos que queden se van antes de que lleguen. */
     void anunciarSerafines() {
-        llamados = true;
+        // Con el comando de prueba se los puede llamar más de una vez.
+        llegaron = false;
         List.copyOf(reflejos).forEach(ReflejoLunar::deshacer);
     }
 
     void serafines() {
+        llegaron = true;
         reflejos.forEach(Entity::discard);
         reflejos.clear();
         serafines.forEach(Entity::discard);
@@ -124,16 +128,25 @@ final class Compania {
         reflejos.removeIf(Entity::isRemoved);
         // Uno que se perdió sin que nadie lo venciera no cuenta como victoria.
         serafines.removeIf(Entity::isRemoved);
+        if (!vuelven.isEmpty()) {
+            vuelven.removeIf(Entity::isRemoved);
+            if (vuelven.isEmpty()) Escena.energiaLlega(jefa);
+        }
         if (habia && reflejos.isEmpty()) libre = jefa.level().getGameTime() + Reflejo.DESCANSO;
     }
 
-    /** Al cambiar de fase: los reflejos se deshacen y los serafines se van con un destello. */
+    /** Para probar: como si la fase recién empezara. */
+    void reiniciar() {
+        llegaron = vencidos = false;
+        libre = 0;
+    }
+
+    /** Al cambiar de fase: los reflejos se deshacen, y los serafines se desintegran y le devuelven su luz. Ella no queda vulnerable. */
     void despedir() {
         List.copyOf(reflejos).forEach(ReflejoLunar::deshacer);
-        serafines.forEach(uno -> {
-            Escena.serafinCae(uno);
-            uno.discard();
-        });
+        if (!serafines.isEmpty()) Escena.serafinesVuelven(jefa);
+        serafines.forEach(SerafinLunar::volver);
+        vuelven.addAll(serafines);
         serafines.clear();
         vencidos = false;
     }
@@ -141,8 +154,10 @@ final class Compania {
     /** Se acabó la pelea: no queda nadie. */
     void limpiar() {
         serafines.forEach(Entity::discard);
+        vuelven.forEach(Entity::discard);
         reflejos.forEach(Entity::discard);
         serafines.clear();
+        vuelven.clear();
         reflejos.clear();
     }
 }

@@ -512,6 +512,8 @@ T = {
     "mensaje.moonlight_cielo.aelyra_fase1": ("Aelyra despliega más luz", "Aelyra unfolds more light"),
     "mensaje.moonlight_cielo.aelyra_fase2": ("Aelyra se alza en todo su esplendor", "Aelyra rises in full splendor"),
     "mensaje.moonlight_cielo.aelyra_fase3": ("La luz de Aelyra empieza a quebrarse", "Aelyra's light begins to break"),
+    "mensaje.moonlight_cielo.aelyra_amparo": ("Una luz ampara a Aelyra: nada la hiere hasta que lleguen sus serafines", "A light shields Aelyra: nothing can hurt her until her seraphs arrive"),
+    "mensaje.moonlight_cielo.aelyra_serafines_vuelven": ("Los serafines le devuelven su luz a Aelyra", "The seraphs return their light to Aelyra"),
     "mensaje.moonlight_cielo.aelyra_vencida": ("Aelyra cayó", "Aelyra has fallen"),
     "mensaje.moonlight_cielo.aelyra_se_va": ("Aelyra se desvanece", "Aelyra fades away"),
     "mensaje.moonlight_cielo.aelyra_ya_esta": ("Ya hay una pelea con Aelyra. Termínala con /moonlight aelyra fin", "There is already a fight with Aelyra. End it with /moonlight aelyra fin"),

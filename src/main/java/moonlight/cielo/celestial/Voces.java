@@ -26,6 +26,12 @@ enum Voces {
     METEORITO_CAE("aelyra_meteorito_golpe", () -> Sonidos.METEORITO_CERCA.get(), 2, 1),
     SERAFINES_AVISA("aelyra_serafines", () -> SoundEvents.BEACON_ACTIVATE, 4, 1.2F),
     SERAFINES_LLEGAN("aelyra_serafines_llegan", () -> SoundEvents.TOTEM_USE, 2, 1.3F),
+    /** El límite de la fase II: se cierra el amparo, y cada golpe que para. */
+    AMPARO_EMPIEZA("aelyra_amparo", () -> SoundEvents.TOTEM_USE, 2, 0.6F),
+    AMPARO_PARA("aelyra_amparo_golpe", () -> SoundEvents.SHIELD_BLOCK, 2, 1.5F),
+    /** Al pasar a la fase III: se deshacen, y su luz termina de llegar. */
+    SERAFINES_VUELVEN("serafines_vuelven", () -> SoundEvents.BEACON_DEACTIVATE, 3, 1.5F),
+    ENERGIA_LLEGA("aelyra_energia", () -> SoundEvents.BEACON_POWER_SELECT, 4, 1.3F),
     SERAFIN_CARGA("serafin_carga", () -> SoundEvents.GUARDIAN_ATTACK, 2, 1.4F),
     SERAFIN_DISPARA("serafin_rayo", () -> SoundEvents.WARDEN_SONIC_BOOM, 1.5F, 1.7F),
     SERAFIN_CAE("serafin_cae", () -> SoundEvents.AMETHYST_CLUSTER_BREAK, 2, 0.6F),

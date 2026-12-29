@@ -100,7 +100,10 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
         var rayo = quien.rayo();
         double ahora = quien.level().getGameTime() + parcial, va = rayo == null ? -1 : ahora - rayo.nace();
         getModel().carga = rayo == null ? 0 : (float) Mth.clamp(va / rayo.aviso(), 0, 1);
+        float vuelve = quien.vuelve() ? quien.volviendo(parcial) : -1;
+        getModel().huesos.deshecho = vuelve < 0 ? 0 : Mth.clamp(vuelve / Serafines.DESHACE, 0, 1);
         super.render(quien, giro, parcial, pose, pinceles, luz);
+        getModel().huesos.deshecho = 0;
         var aqui = quien.getPosition(parcial);
         float edad = quien.tickCount + parcial;
         if (edad < 16) {
@@ -111,6 +114,10 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
             pose.popPose();
         }
         if (!quien.isAlive()) return;
+        if (vuelve >= 0) {
+            regresa(quien, vuelve, aqui, parcial, pose, pinceles);
+            return;
+        }
         ampara(quien, aqui, ahora, parcial, pose, pinceles);
         if (rayo == null) return;
         ZonasPiso.dibujar(quien, List.of(rayo), aqui, ahora, pose, pinceles);
@@ -119,9 +126,69 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
 
     /** El núcleo, en el mundo: de ahí sale el rayo. */
     private Vec3 nucleo(SerafinLunar quien, Vec3 aqui, float parcial) {
-        var p = getModel().huesos.punto(getModel().nucleo);
+        return enMundo(quien, getModel().huesos.punto(getModel().nucleo), aqui, parcial);
+    }
+
+    private static Vec3 enMundo(SerafinLunar quien, org.joml.Vector3f p, Vec3 aqui, float parcial) {
         double x = -p.x, y = 1.501 - p.y, z = p.z, a = Math.toRadians(180 - Mth.rotLerp(parcial, quien.yBodyRotO, quien.yBodyRot));
         return new Vec3(aqui.x + x * Math.cos(a) + z * Math.sin(a), aqui.y + y, aqui.z - x * Math.sin(a) + z * Math.cos(a));
+    }
+
+    /**
+     * Se desintegra y su luz vuelve a ella. Cada cubo que se va de su cuerpo es un pedazo que viaja: sale de donde estaba, sube en curva
+     * y entra en el pecho de Aelyra mientras se transforma.
+     */
+    private void regresa(SerafinLunar quien, float va, Vec3 aqui, float parcial, PoseStack pose, MultiBufferSource pinceles) {
+        Aelyra ella = null;
+        for (var cual : quien.level().getEntitiesOfClass(Aelyra.class, quien.getBoundingBox().inflate(40))) if (cual.isAlive()) ella = cual;
+        if (ella == null) return;
+        var pecho = ella.getPosition(parcial).add(0, 3.1, 0).subtract(aqui);
+        // Primero las estelas de todos y después los cristales: un pincel a la vez.
+        for (int capa = 0; capa < 2; capa++) {
+            boolean estela = capa == 0;
+            var pincel = pinceles.getBuffer(estela ? Trazos.LUZ : Trazos.SOLIDO);
+            getModel().huesos.cubos((hueso, cubo, centro) -> {
+                double t = (va - Esqueleto.turno(hueso, cubo) * Serafines.DESHACE) / Serafines.VIAJA;
+                if (t <= 0 || t >= 1) return;
+                var de = enMundo(quien, centro, aqui, parcial).subtract(aqui);
+                double lado = (hueso * 13 + cubo * 7) % 11 / 5.0 - 1;
+                var p = curva(de, pecho, lado, t);
+                boolean dorado = (hueso + cubo) % 3 == 0;
+                if (estela) {
+                    var antes = curva(de, pecho, lado, Math.max(0, t - 0.10));
+                    if (p.distanceTo(antes) < 0.02) return;
+                    haz(pose, antes, p, () -> Trazos.tubo(pincel, pose, 0, 0.055, 0, p.distanceTo(antes), Trazos.luz(0, 0), Trazos.luz(dorado ? 0xFFD36B : 0xC79BFF, 0.8F)));
+                    return;
+                }
+                double r = 0.085 * Math.min(1, t * 8) * (1 - 0.6 * t);
+                pose.pushPose();
+                pose.translate(p.x, p.y, p.z);
+                pose.mulPose(Axis.YP.rotation(va * 0.4F + hueso));
+                Trazos.cristal(pincel, pose, r, r * 1.7, dorado ? 0xFFFFF3BF : 0xFFF9DDFF, dorado ? 0xFFE69F42 : 0xFFA894FD);
+                pose.popPose();
+            });
+        }
+        // Lo que ella recibe: una luz en el pecho que crece, y al final una onda.
+        var luz = pinceles.getBuffer(Trazos.LUZ);
+        float recibe = Mth.clamp((va - Serafines.VIAJA) / Serafines.DESHACE, 0, 1), queda = 1 - Mth.clamp((va - 38) / 6, 0, 1);
+        pose.pushPose();
+        pose.translate(pecho.x, pecho.y, pecho.z);
+        bola(luz, pose, 0.25 + 0.75 * recibe, 0xFFE7A8, 0.45F * recibe * queda);
+        bola(luz, pose, 0.5 + 1.5 * recibe, 0xC79BFF, 0.22F * recibe * queda);
+        pose.popPose();
+        if (va > 34) {
+            pose.pushPose();
+            pose.translate(pecho.x, pecho.y - 3, pecho.z);
+            Trazos.cupula(luz, pose, 1 + (va - 34) * 0.75, 0xFFE7A8, 0.30F * (1 - (va - 34) / 10));
+            pose.popPose();
+        }
+    }
+
+    private static Vec3 curva(Vec3 de, Vec3 hasta, double lado, double t) {
+        double k = t * t * (3 - 2 * t);
+        var d = hasta.subtract(de);
+        var costado = new Vec3(d.z, 0, -d.x).normalize().scale(lado * 1.6);
+        return de.add(d.scale(k)).add(costado.scale(Math.sin(Math.PI * t))).add(0, Math.sin(Math.PI * t) * 1.5, 0);
     }
 
     /** Un hilo de luz hasta Aelyra: mientras exista, ella recibe la mitad. */

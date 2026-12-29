@@ -966,7 +966,23 @@ public final class Vistas {
             anteAelyra(0, 9, 0, 6);
             camara(new double[] {15, 6, 10, 0, 4});
         }
-        ataque(video, "serafines", 0, video ? 9 : 14, video ? 0 : 3, new int[] {20, 38, 48}, "209_serafines", video ? 56 : 0);
+        // Los llama porque llegó al límite de la fase II, a golpes.
+        var llama = moonlight.cielo.logica.celestial.Accion.SERAFINES;
+        if (video) {
+            limite();
+            for (int espera : new int[] {14, 9, 9}) {
+                toma(false, espera);
+                insiste();
+            }
+            toma(false, 24);
+        } else {
+            anteAelyra(0, 11, 2.5, 12);
+            limite();
+            for (int t : new int[] {4, 18}) fotoAtaque(llama, t, "209_amparo_" + t);
+            insiste();
+            fotoAtaque(llama, 21, "209_amparo_para_un_golpe");
+            for (int t : new int[] {38, 44}) fotoAtaque(llama, t, "209_serafines_" + t);
+        }
         if (video) toma(false, 110);
         else {
             anteAelyra(0, 15, 3.5, 4);
@@ -1018,7 +1034,17 @@ public final class Vistas {
         else fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.tiempo(0) >= 4), "218_reflejo_se_deshace");
         espera(20);
         if (video) camara(null);
-        cambio(video, 3, "219_de_II_a_III");
+        // Con serafines vivos: su luz vuelve a ella mientras se transforma.
+        anteAelyra(0, 12, 3, 6);
+        ataca(llama);
+        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).size() >= 2, () -> {}, 26));
+        anteAelyra(0, 12, 3, video ? 3 : 8);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 0);
+        if (video) toma(false, 64);
+        else {
+            for (int t : new int[] {4, 11, 15, 17, 24, 30, 38}) fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, t, "219_de_II_a_III_" + t);
+            espera(20);
+        }
         if (!video) {
             medirAhora();
             cuerpo("220_fase_III");
@@ -1030,6 +1056,20 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), video ? 0 : 24);
         if (!video) foto("222_caida");
         espera(60);
+    }
+
+    /** La lleva de un golpe al límite de la fase II. */
+    private void limite() {
+        servidor((mundo, jugador) -> {
+            var ella = moonlight.cielo.celestial.Encuentro.actual().jefa();
+            ella.invulnerableTime = 0;
+            ella.hurt(mundo.damageSources().playerAttack(jugador), 100_000);
+        }, 0);
+    }
+
+    /** Le pega mientras nada la hiere. */
+    private void insiste() {
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().playerAttack(jugador), 10), 0);
     }
 
     private void medirAhora() {
@@ -1384,7 +1424,19 @@ public final class Vistas {
             if (aparte) camara(null);
             servidor((mundo, jugador) -> orden("tick rate 20"), 90);
         }
-        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 60);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
+        anteAelyra(0, 11, 2.5, 6);
+        limite();
+        servidor((mundo, jugador) -> orden("tick rate 3"), 0);
+        fotoAtaque(moonlight.cielo.logica.celestial.Accion.SERAFINES, 18, "amparo");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).size() >= 2, () -> {}, 24));
+        servidor((mundo, jugador) -> {
+            orden("tick rate 3");
+            orden("moonlight aelyra fase 3");
+        }, 0);
+        fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, 22, "regreso");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         anteAelyra(0, 8, 1.5, 10);
         foto("fase_tres");
         servidor((mundo, jugador) -> {

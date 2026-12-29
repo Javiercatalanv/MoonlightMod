@@ -8,6 +8,7 @@ import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /** Un serafín: vuela alrededor de Aelyra y marca a alguien con un rayo recto. Solo existe dentro de un `Encuentro`. */
 public final class SerafinLunar extends Monster {
     private static final EntityDataAccessor<ZonasCelestiales> RAYO = SynchedEntityData.defineId(SerafinLunar.class, Celestial.ZONAS.get());
+    /** Desde qué tick del mundo se está deshaciendo, o cero. */
+    private static final EntityDataAccessor<Long> VUELVE = SynchedEntityData.defineId(SerafinLunar.class, EntityDataSerializers.LONG);
     /** Lo que avanza por tick para volver a su vuelta después de disparar. */
     private static final double VUELA = 0.45;
 
@@ -50,6 +53,7 @@ public final class SerafinLunar extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(RAYO, ZonasCelestiales.NINGUNA);
+        datos.define(VUELVE, 0L);
     }
 
     /** Todo lo decide `customServerAiStep`. */
@@ -60,6 +64,21 @@ public final class SerafinLunar extends Monster {
     public Zona rayo() {
         var todas = entityData.get(RAYO).todas();
         return todas.isEmpty() ? null : todas.getFirst();
+    }
+
+    public boolean vuelve() {
+        return entityData.get(VUELVE) != 0;
+    }
+
+    /** Ticks desde que empezó a deshacerse. */
+    public float volviendo(float parcial) {
+        return Math.max(0, level().getGameTime() - entityData.get(VUELVE) + parcial);
+    }
+
+    /** Deja de pelear y su luz regresa a ella. No es una victoria: nadie lo venció. */
+    void volver() {
+        entityData.set(RAYO, ZonasCelestiales.NINGUNA);
+        entityData.set(VUELVE, level().getGameTime());
     }
 
     void preparar(Compania compania, int cual, int cuantos) {
@@ -91,6 +110,10 @@ public final class SerafinLunar extends Monster {
             return;
         }
         setDeltaMovement(Vec3.ZERO);
+        if (vuelve()) {
+            if (volviendo(0) >= Serafines.VUELVE) discard();
+            return;
+        }
         angulo += Serafines.GIRO;
         long ahora = level().getGameTime();
         var rayo = rayo();
@@ -131,7 +154,7 @@ public final class SerafinLunar extends Monster {
 
     @Override
     public boolean hurt(DamageSource origen, float cuanto) {
-        if (origen.is(DamageTypes.IN_WALL) || Compania.propio(origen.getEntity())) return false;
+        if (vuelve() && !origen.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || origen.is(DamageTypes.IN_WALL) || Compania.propio(origen.getEntity())) return false;
         boolean dolio = super.hurt(origen, cuanto);
         if (dolio && compania != null && origen.getEntity() instanceof ServerPlayer jugador) compania.encuentro.participa(jugador);
         return dolio;
@@ -149,6 +172,11 @@ public final class SerafinLunar extends Monster {
     @Override
     protected boolean shouldDropLoot() {
         return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !vuelve() && super.isPickable();
     }
 
     @Override
@@ -179,7 +207,7 @@ public final class SerafinLunar extends Monster {
     /** Las alas salen de la caja de daño. */
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        return rayo() == null ? getBoundingBox().inflate(1.2, 0.6, 1.2) : getBoundingBox().inflate(Serafines.LARGO, 3, Serafines.LARGO);
+        return rayo() == null && !vuelve() ? getBoundingBox().inflate(1.2, 0.6, 1.2) : getBoundingBox().inflate(Serafines.LARGO, 3, Serafines.LARGO);
     }
 
     @Override

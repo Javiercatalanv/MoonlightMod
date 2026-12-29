@@ -10,6 +10,7 @@ import java.util.Map;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.celestial.Aelyra;
 import moonlight.cielo.logica.Meteorito;
+import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Gravedad;
@@ -181,6 +182,8 @@ final class EfectosAelyra {
             queda(golpe.zona, Math.max(0, ahora - golpe.cuando), pose, pinceles);
             pose.popPose();
         }
+        boolean limite = quien.fase() == 1 && quien.getHealth() <= quien.getMaxHealth() * Serafines.LLAMA + 0.5F;
+        if (accion == Accion.SERAFINES && limite && t < Accion.SERAFINES.aviso + 10) amparo(quien, t, ahora, pose, pinceles);
         if (accion == Accion.SERAFINES) sellos(quien.estado().rumbo(), t, pose, pinceles);
         if (accion == Accion.ATURDIDA) mareo(t, pose, pinceles);
     }
@@ -399,6 +402,39 @@ final class EfectosAelyra {
         pose.mulPose(Axis.ZP.rotation((float) giro * 0.37F));
         Trazos.cristal(pinceles.getBuffer(Trazos.SOLIDO), pose, tamano, tamano * 1.9, claro, oscuro);
         pose.popPose();
+    }
+
+    /**
+     * El límite de la fase II. Se cierra a su alrededor una cáscara de placas doradas, y cada golpe que para la enciende entera
+     * y suelta una onda. Se abre cuando llegan los serafines.
+     */
+    private static void amparo(Aelyra quien, float t, double ahora, PoseStack pose, MultiBufferSource pinceles) {
+        float cierra = Mth.clamp(t / 9, 0, 1), abre = Mth.clamp((t - Accion.SERAFINES.aviso) / 10, 0, 1);
+        float golpe = (float) Math.max(0, 1 - (ahora - quien.paro()) / 8), k = cierra * cierra * (3 - 2 * cierra);
+        // Placas sueltas que llegan desde afuera y se van hacia afuera: entre una y otra se la sigue viendo.
+        double ancho = 2.5 + 2.2 * (1 - k) + 5 * abre, alto = 3.3 + 1.6 * (1 - k) + 3 * abre;
+        float fuerza = k * (1 - abre) * (0.34F + 0.66F * golpe);
+        var luz = pinceles.getBuffer(Trazos.LUZ);
+        int filas = 7, gajos = 12;
+        for (int f = 0; f < filas; f++) for (int g = 0; g < gajos; g++) {
+            double e0 = -Math.PI / 2 + (f + 0.08) * Math.PI / filas, e1 = -Math.PI / 2 + (f + 0.92) * Math.PI / filas;
+            double giro = t * (f % 2 == 0 ? 0.022 : -0.022) + f * 0.26, a0 = (g + 0.06) * 2 * Math.PI / gajos + giro, a1 = (g + 0.94) * 2 * Math.PI / gajos + giro;
+            float late = 0.55F + 0.45F * Mth.sin((float) (t * 0.35 + f * 1.3 + g * 2.1));
+            int borde = Trazos.luz(0xFFD36B, fuerza * (0.75F + 0.25F * late)), medio = Trazos.luz(0xFFF3C8, fuerza * 0.42F * late);
+            double[][] p = {{e0, a0}, {e1, a0}, {e1, a1}, {e0, a1}};
+            for (int n = 0; n < 4; n++) Trazos.punto(luz, pose, Math.cos(p[n][0]) * Math.sin(p[n][1]) * ancho, 2.7 + Math.sin(p[n][0]) * alto, Math.cos(p[n][0]) * Math.cos(p[n][1]) * ancho, 0.5F, 0.5F, n % 2 == 0 ? borde : medio);
+        }
+        double va = ahora - quien.paro();
+        if (va >= 0 && va < 9) onda(luz, pose, 2.4 + va * 0.42, 0.9 + 1.8, 0xFFE7A8, (float) (1 - va / 9));
+        // Al cerrarse, una onda por el piso: se ve de lejos y de espaldas.
+        if (t < 14) onda(luz, pose, 1 + t * 0.75, 0.12, 0xFFD36B, 1 - t / 14);
+    }
+
+    private static void onda(VertexConsumer luz, PoseStack pose, double r, double y, int rgb, float fuerza) {
+        for (int g = 0; g < 36; g++) for (int n = 0; n < 4; n++) {
+            double a = (g + (n < 2 ? 0 : 1)) * Math.PI / 18, d = n == 1 || n == 2 ? r : r - 0.7;
+            Trazos.punto(luz, pose, Math.sin(a) * d, y, Math.cos(a) * d, 0.5F, 0.5F, n == 1 || n == 2 ? Trazos.luz(rgb, fuerza) : Trazos.luz(rgb, 0));
+        }
     }
 
     /** Dos sellos a sus costados mientras llama a los serafines. */

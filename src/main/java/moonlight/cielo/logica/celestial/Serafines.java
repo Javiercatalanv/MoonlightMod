@@ -16,6 +16,11 @@ public final class Serafines {
     /** Con qué parte de su vida los llama: la mitad de la fase II. */
     public static final float LLAMA = 0.625F;
 
+    /** Al pasar a la fase III se deshacen de a poco en esto, y su luz vuelve a ella mientras se transforma. */
+    public static final int VUELVE = 44, DESHACE = 24;
+    /** Lo que tarda cada pedazo en llegar hasta ella. */
+    public static final int VIAJA = 16;
+
     private Serafines() {}
 
     public static int cuantos(int personas) {

@@ -126,7 +126,14 @@ public final class AelyraPrueba {
                 pelea[0].jefa().invulnerableTime = 0;
                 pelea[0].jefa().hurt(mundo.damageSources().playerAttack(mira), 100_000);
                 ayuda.assertTrue(Math.abs(pelea[0].jefa().getHealth() - 625) < 0.5, "antes de los serafines quedó en " + pelea[0].jefa().getHealth());
-            }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() == Accion.SERAFINES, "no los llamó"));
+            }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() == Accion.SERAFINES, "no los llamó")).thenExecuteFor(20, () -> {
+                // Mientras los llama nada la hiere.
+                var jefa = pelea[0].jefa();
+                jefa.invulnerableTime = 0;
+                ayuda.assertTrue(jefa.amparada() && !jefa.hurt(mundo.damageSources().playerAttack(mira), 100_000) && Math.abs(jefa.getHealth() - 625) < 0.5, "el límite no la amparó: quedó en " + jefa.getHealth());
+            }).thenWaitUntil(() -> ayuda.assertTrue(!cerca(pelea[0], SerafinLunar.class).isEmpty(), "no llegaron")).thenExecute(() -> {
+                ayuda.assertTrue(!pelea[0].jefa().amparada(), "siguió amparada con los serafines presentes");
+            });
             pasos.thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().fase() == cual && pelea[0].jefa().accion() != Accion.CAMBIO_FASE, "no llegó a la fase " + cual)).thenExecute(() -> {
                 var jefa = pelea[0].jefa();
                 jefa.invulnerableTime = 0;
@@ -137,6 +144,12 @@ public final class AelyraPrueba {
                 pelea[0].jefa().invulnerableTime = 0;
                 ayuda.assertTrue(!pelea[0].jefa().hurt(mundo.damageSources().playerAttack(mira), 50), "le pegaron mientras cambiaba de fase");
             });
+            // De la II a la III con serafines vivos: se deshacen, nadie los hiere, y ella se transforma sin quedar vulnerable.
+            if (n == 1) pasos.thenExecuteFor(Serafines.VUELVE - 8, () -> {
+                var quedan = cerca(pelea[0], SerafinLunar.class);
+                ayuda.assertTrue(!quedan.isEmpty() && quedan.stream().allMatch(uno -> uno.vuelve() && uno.rayo() == null && !uno.hurt(mundo.damageSources().playerAttack(mira), 100)), "los serafines no están volviendo: " + quedan.size());
+                ayuda.assertTrue(pelea[0].jefa().fase() == 2 && pelea[0].jefa().estado().accion() == Accion.CAMBIO_FASE, "se cortó la transformación: " + pelea[0].jefa().estado().accion());
+            }).thenIdle(12).thenExecute(() -> ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).isEmpty(), "quedaron serafines"));
         }
         pasos.thenWaitUntil(() -> ayuda.assertTrue(Encuentro.actual() == null, "la pelea no terminó con su muerte")).thenExecute(() -> {
             ayuda.assertTrue(pelea[0].jefa().isRemoved(), "su cuerpo sigue ahí");

@@ -146,6 +146,24 @@ final class Escena {
         voz(ella, Voces.SERAFINES_LLEGAN, 1);
     }
 
+    /** Llegó a la mitad de la fase II: se detiene y llama a los serafines. */
+    static void amparoEmpieza(Aelyra ella) {
+        voz(ella, Voces.AMPARO_EMPIEZA, 1);
+    }
+
+    /** Un golpe que el amparo detuvo. */
+    static void amparoPara(Aelyra ella) {
+        voz(ella, Voces.AMPARO_PARA, 0.9F + 0.2F * ella.getRandom().nextFloat());
+    }
+
+    static void serafinesVuelven(Aelyra ella) {
+        voz(ella, Voces.SERAFINES_VUELVEN, 1);
+    }
+
+    static void energiaLlega(Aelyra ella) {
+        voz(ella, Voces.ENERGIA_LLEGA, 1);
+    }
+
     static void aturdida(Aelyra ella) {
         voz(ella, Voces.ATURDIDA, 1);
     }
