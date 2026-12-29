@@ -413,7 +413,7 @@ final class EfectosAelyra {
      */
     private static void amparo(Aelyra quien, float t, double ahora, PoseStack pose, MultiBufferSource pinceles) {
         float cierra = Mth.clamp(t / 9, 0, 1), abre = Mth.clamp((t - Accion.SERAFINES.aviso) / 10, 0, 1);
-        float golpe = (float) Math.max(0, 1 - (ahora - quien.paro()) / 8), k = cierra * cierra * (3 - 2 * cierra);
+        float golpe = (float) Mth.clamp(1 - (ahora - quien.paro()) / 8, 0, 1), k = cierra * cierra * (3 - 2 * cierra);
         // Los marcos llegan desde afuera y se van hacia afuera, y aparecen y desaparecen afinándose.
         double ancho = 3.3 + 2.2 * (1 - k) + 4 * abre, alto = 3.3 + 1.6 * (1 - k) + 3 * abre;
         float queda = k * (1 - abre);
@@ -430,7 +430,7 @@ final class EfectosAelyra {
                 // Lo que queda entre la cámara y ella es más fino y casi no tiene vidrio: siempre se la ve.
                 var medio = placa(f + 0.5, g + 0.5, filas, gajos, giro, ancho, alto);
                 double delante = Mth.clamp((new Vec3(medio[0], medio[1] - 2.7, medio[2]).normalize().dot(mira) - 0.25) / 0.5, 0, 1);
-                double grueso = (0.017 + 0.012 * golpe) * queda * (1 - 0.4 * delante);
+                double grueso = (0.017 + 0.022 * golpe) * queda * (1 - 0.4 * delante);
                 for (int n = 0; n < 4; n++) {
                     int sube = n == 1 || n == 2 ? 1 : 0, gira = n >= 2 ? 1 : 0;
                     double df = sube == 0 ? grueso : -grueso, dg = (gira == 0 ? grueso : -grueso) * 0.75;
@@ -449,7 +449,7 @@ final class EfectosAelyra {
                     int m = (n + 1) % 4;
                     if (capa == 0) {
                         // La cara de afuera y el canto: con las dos el marco tiene cuerpo.
-                        int oro = mezcla(n % 2 == 0 ? 0xE8A63A : 0xF6C45A, 0xFFF3C8, golpe * 0.8F), canto = mezcla(0x9C6420, 0xE9B75A, golpe * 0.8F);
+                        int oro = mezcla(n % 2 == 0 ? 0xE8A63A : 0xF6C45A, 0xFFF3C8, golpe), canto = mezcla(0x9C6420, 0xE9B75A, golpe * 0.8F);
                         cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], oro, oro);
                         cuatro(pincel, pose, dentro[n], dentro[m], hondo[m], hondo[n], canto, canto);
                     } else {

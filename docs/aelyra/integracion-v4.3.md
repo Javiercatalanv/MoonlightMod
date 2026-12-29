@@ -88,6 +88,8 @@ Probado con Sodium 0.8.15 e Iris 1.8.14, y también sin nada.
 
 ## 6. Dónde va cada sonido
 
+**Ya están todos los definitivos:** ver `integracion-audio.md`. Lo que sigue es cómo quedó repartido.
+
 Todo pasa por `Voces.java`: **una línea por sonido**. Hoy son sonidos de Minecraft, provisorios. Cuando llegue el ZIP se registran en `Sonidos.java` y se cambia solo esa línea. Los cinco que ya entregó ChatGPT siguen igual.
 
 | Momento | Nombre reservado | Cuándo suena |
@@ -126,9 +128,9 @@ Son 28, cuatro de ellos nuevos en esta versión. Si los 28 traen otros nombres n
 ## 7. Problemas pendientes
 
 - **No se probó con dos personas reales,** ni en Windows, ni con una tarjeta gráfica. Los FPS no están medidos.
-- **Los sonidos son provisorios** y no se escucharon: donde corren las pruebas no hay audio.
+- **Los sonidos ya son los definitivos.** Falta que alguien los escuche.
 - **La fase III sigue vacía** desde el 50 % de vida: tajo y lluvia.
-- **Cuatro personas muy juntas contra cinco serafines** a veces reciben un rayo que no se podía prever: 1 de cada 500 en la simulación. Separarse lo evita.
+- **El rayo que no se podía prever está resuelto,** y estaba mal medido. `integracion-audio.md`, sección 5.
 - **La danza cruza hasta 14 bloques.** Si alguien está más lejos, el corte no lo alcanza. Contra un pilar o el borde se detiene antes.
 - **Un serafín puede quedar detrás de un pilar.** Ahí su rayo se corta en la piedra y no pega.
 

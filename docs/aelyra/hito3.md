@@ -85,7 +85,7 @@ Aelyra levanta el brazo y lo baja, como el Moon King cuando llama a sus sombras,
 | Danza | A nadie | A todos | Al 1 % en grupo | A todos |
 | Meteoritos | A nadie | A todos | A nadie | A nadie |
 | Serafines, solo o de a ocho | A nadie | A todos | A nadie | A nadie |
-| Cinco serafines contra cuatro personas juntas | Al 0,2 % | A casi todos | A nadie | A nadie |
+| Cinco serafines contra cuatro personas juntas | A 1 de cada 48.000 | A casi todos | A nadie | A nadie |
 
 **La simulación y el juego usan exactamente las mismas ventanas,** porque son la misma clase: `Zona` dice cuándo pega y dónde, `Lluvia`, `Plumas`, `Danza` y las demás cuándo nace cada una. La prueba no tiene números propios y corre en cada compilación. Además, dentro de Minecraft se comprueba que a quien se queda quieto le peguen en los ticks 26, 42, 58 y 74 de la lluvia, en el 70 de la gravedad, en el 50 de los meteoritos y en el 106 del giro, y en ninguno más.
 

@@ -9,7 +9,7 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
 | 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
-| 3 · Fases I y II | **Programadas,** con sus modelos y animaciones. Falta que Javier las juegue y los sonidos definitivos. Ataques en `hito3.md`, arte en `integracion-v4.3.md` |
+| 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md` |
 | 4 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -130,7 +130,9 @@ src/main/java/moonlight/cielo/
     ZonasCelestiales.java    las zonas del piso, el otro dato que viaja al cliente
     Compania.java            los serafines y los reflejos de una pelea: cuándo vienen, cuántos y cuándo se van
     SerafinLunar.java  ReflejoLunar.java  las dos criaturas
-    Voces.java               qué suena en cada momento de los ataques. Una línea por sonido
+    Voces.java               qué suena en cada momento de los ataques, y cuáles avisan de un daño. Una línea por sonido
+    Frase.java               lo que dice Aelyra, cuánto dura y cuáles están reservadas
+    Dialogo.java             el turno: nunca dos frases a la vez, y una vez por momento
   logica/celestial/          cuentas puras, sin Minecraft: tiempos y zonas de cada ataque
     Accion.java  Tajo.java   qué hace y cuánto dura; el tajo
     Zona.java                un lugar del piso que avisa y después pega: círculo o pasillo
@@ -313,7 +315,9 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Bloque | `sello_lunar` | 5 |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
 | Sonidos | `aelyra_aparicion`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_fase`, `aelyra_caida` | 3, hechos |
-| Sonidos, por hacer | `aelyra_lluvia`, `aelyra_lluvia_golpe`, `aelyra_gravedad`, `aelyra_gravedad_tira`, `aelyra_gravedad_golpe`, `aelyra_reflejo`, `aelyra_herida` | 3 |
+| Sonidos | Los 28 de `Voces.java`: `aelyra_*`, `serafin_*`, `serafines_vuelven`, `reflejo_*` | 3, hechos |
+| Voces | `aelyra_voz_alma`, `_desafio`, `_serafines`, `_reflejo`, `_juicio` | 3, hechas |
+| Voces, reservadas | `aelyra_voz_regreso`, `_vaelkor`, `_promesa`, `_esperanza`. Registradas, sin usar | 5 |
 | Bloque | `marmol_pulido_escalera`, `marmol_pulido_losa` | 3, hechos |
 | Bloques | `marmol_celestial`, `marmol_pulido`, `ladrillos_celestiales`, `marmol_cincelado`, `columna_celestial`, `oro_divino`, `piedra_firmamento`, `incrustacion_astral`, `luminaria_celestial`, `roca_celestial_antigua`, `cara_obelisco`, `glifo_lunar` | 2 |
 | Dibujo del altar | `vela_altar` | 2 |
@@ -386,12 +390,15 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 21 | Los tiempos del reflejo, y que se deshaga al llegar los serafines | **Hecho** como estaba propuesto; Javier pidió integrarlo así |
 | 22 | En la fase II la vida se detiene en el 62,5 % hasta que llama a los serafines | **Aprobado por Javier.** Con escudo dorado, barra dorada, mensaje y sonido propio; en esos 40 ticks nada la hiere |
 | 23 | Al pasar a la fase III se van los serafines y reflejos que queden, sin los 3 segundos vulnerable | **Aprobado por Javier.** Los serafines se deshacen en 44 ticks y su luz vuelve a ella mientras se transforma |
+| 24 | Las diez voces de Aelyra, y activar cinco de ellas más «DESCEND!» | **Aprobado por Javier y hecho.** Las otras cuatro esperan el hito 5 |
+| 25 | Un serafín no dispara si encierra a alguien | **Hecho.** Salen los mismos rayos. `integracion-audio.md`, sección 5 |
+| 26 | Derechos de las voces de VoiceCaster | Pendiente. Revisarlos antes de publicar |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
 1. Javier juega las fases I y II, ojalá con otra persona, y dice qué se siente injusto, lento o confuso.
-2. ChatGPT entrega los 28 sonidos y la voz. Dónde va cada uno está en `integracion-v4.3.md`, sección 6.
+2. Alguien escucha los sonidos y las voces dentro del juego. Se midieron, pero nadie los oyó. La lista está en `integracion-audio.md`, sección 6.
 3. ChatGPT revisa los clips que faltaban y se hicieron aquí: el arco, la gravedad de dos alas y `ATURDIDA`.
 4. Con eso se propone el hito 4: la fase III.
 
