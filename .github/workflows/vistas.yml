@@ -37,8 +37,9 @@ jobs:
         run: |
           mkdir -p build/vistas
           printf 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:10\nsimulationDistance:5\nguiScale:2\nmaxFps:30\nsoundCategory_master:0.0\njoinedFirstServer:true\nskipMultiplayerWarning:true\nlang:es_es\n' > build/vistas/options.txt
-          if [ "$MOONLIGHT_SOLO" = audio ]; then
-            # Lo que sale de verdad por OpenAL va a un archivo, a la velocidad del juego.
+          if [ "$MOONLIGHT_SOLO" = audio ] || [ "$MOONLIGHT_SOLO" = video ]; then
+            # Lo que sale de verdad por OpenAL va a un archivo. En el video va en cámara lenta y no sirve para oírlo, pero sin volumen el juego
+            # ni siquiera avisa qué suena.
             printf '[general]\ndrivers = wave\nfrequency = 44100\nchannels = stereo\nsample-type = int16\n[wave]\nfile = /tmp/audio.wav\n' > /tmp/alsoft.conf
             export ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_LOGLEVEL=2
             sed -i 's/soundCategory_master:0.0/soundCategory_master:1.0/' build/vistas/options.txt
@@ -53,7 +54,7 @@ jobs:
           mkdir /tmp/c && cp build/vistas/screenshots/*.png /tmp/c/ 2>/dev/null || true
           if ls build/vistas/video/*.png > /dev/null 2>&1; then ffmpeg -loglevel error -framerate 30 -i build/vistas/video/%05d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart /tmp/c/video.mp4; fi
           cp build/libs/*.jar /tmp/c/ 2>/dev/null || true
-          if [ -f /tmp/audio.wav ]; then ffmpeg -loglevel error -i /tmp/audio.wav -c:a flac /tmp/c/audio.flac || true; fi
+          if [ -f /tmp/audio.wav ] && [ ! -f /tmp/c/video.mp4 ]; then ffmpeg -loglevel error -i /tmp/audio.wav -c:a flac /tmp/c/audio.flac || true; fi
           grep -aE '^.*(SONIDO|TOMA)\|' /tmp/vistas.txt > /tmp/c/sonidos.txt || true
           tail -400 /tmp/vistas.txt > /tmp/c/registro.txt
           cd /tmp/c && git init -q -b capturas && git add -A
