@@ -233,10 +233,10 @@ public final class AelyraPrueba {
             anotar(quieta, pelea[0], deQuieta);
             anotar(esquiva, pelea[0], deEsquiva);
             todos.forEach(p -> p.setHealth(20));
-            // Salta al primer lugar libre, aunque sea por poco.
+            // Salta al primer lugar libre, aunque sea por poco. Lejos de la quieta: si están juntas comparten el círculo.
             for (int n = 0; n < 400; n++) {
                 double x = centro.x - 10 + n % 20 + 0.31, z = centro.z - 10 + n / 20 + 0.17;
-                if (zonas.stream().anyMatch(zona -> zona.dentro(x, z))) continue;
+                if (Math.hypot(x - quieta.getX(), z - quieta.getZ()) < Lluvia.SEPARA + 1 || zonas.stream().anyMatch(zona -> zona.dentro(x, z))) continue;
                 esquiva.teleportTo(mundo, x, centro.y, z, 0, 0);
                 break;
             }
