@@ -14,14 +14,14 @@ if [ "$ms" -gt 0 ]; then
     for lado in dport sport; do sudo tc filter add dev lo protocol ip parent 1:0 prio 1 u32 match ip $lado 25598 0xffff flowid 1:3; done
 fi
 MOONLIGHT_RED_MS=$ms timeout 900 ./gradlew --console=plain runRed > /tmp/red_servidor.txt 2>&1 &
-for n in $(seq 240); do sleep 1; grep -q 'Done (' /tmp/red_servidor.txt && break; done
+for n in $(seq 240); do sleep 1; grep -qa 'Done (' /tmp/red_servidor.txt && break; done
 timeout 840 xvfb-run -a -s "-screen 0 640x360x24" ./gradlew --console=plain runRedCliente > /tmp/red_cliente.txt 2>&1 &
-for n in $(seq 800); do sleep 1; grep -qE 'RED completo|AssertionError|Stopping server' /tmp/red_servidor.txt && break; done
+for n in $(seq 800); do sleep 1; grep -qaE 'RED completo|AssertionError|Stopping server' /tmp/red_servidor.txt && break; done
 sleep 3
 for p in $(pgrep java); do case "$(readlink /proc/$p/cwd)" in "$cli"|"$srv") kill -9 $p;; esac; done
 sudo tc qdisc del dev lo root 2>/dev/null
 echo "== RED con $ms ms"
-{ grep -h 'RED ' /tmp/red_servidor.txt | sed 's/^/S /'; grep -h 'RED ' /tmp/red_cliente.txt | sed 's/^/C /'; } | sed -E 's/\[[^]]*\] ?//g' | cut -c1-200
+{ grep -ah 'RED ' /tmp/red_servidor.txt | sed 's/^/S /'; grep -ah 'RED ' /tmp/red_cliente.txt | sed 's/^/C /'; } | sed -E 's/\[[^]]*(thread|INFO|STDOUT)[^]]*\]:? ?//g' | cut -c1-200
 python3 - <<'P'
 import ast, re
 s, c = (open(f'/tmp/red_{x}.txt', errors='replace').read() for x in ('servidor', 'cliente'))
@@ -32,14 +32,14 @@ barras = [float(x.replace(',', '.')) for x in re.findall(r'detuvieron a ([\d.,]+
 def que(si, texto):
     print(('bien: ' if si else 'RED failed at: ') + texto)
     return si
-bien = que(len(r) == 7 and len(sombra) == 2 and len(tocan) == 2 and len(barras) == 3, 'se jugó todo')
+bien = que(len(r) == 7 and len(sombra) == 2 and len(tocan) == 2 and len(barras) >= 3, 'se jugó todo')
 if bien:
     bien &= que(sombra[0] < 110 and r['juicio_a_tiempo'][0] == [], f'llegó a la sombra en su tick {sombra[0]} y la luz no la tocó')
     bien &= que(sombra[1] > 110 and len(r['juicio_tarde'][0]) == 1, f"llegó tarde, en su tick {sombra[1]}, y la luz la tocó en el {r['juicio_tarde'][0]}")
     bien &= que(r['prision_sale_antes'] == ([], False), 'salió del círculo antes de que se cerrara y no quedó presa')
     bien &= que(r['prision_por_la_abertura'] == ([], True), 'quedó presa, salió por la abertura y no recibió daño')
     bien &= que(r['prision_se_queda'][1] and len(r['prision_se_queda'][0]) == 1, 'se quedó y recibió un golpe')
-    bien &= que(max(barras) < 2.62, f'las barras no dejaron pasar a nadie: {max(barras)}')
+    bien &= que(barras[1] < 2.62, f'empujó las barras y la detuvieron a {barras[1]} del centro')
     for n, ve in zip(('orbitas_quieta', 'orbitas_quieta_2'), tocan):
         van = r[n][0]
         bien &= que(len(van) == len(ve) and all(abs(a - b) <= 2 for a, b in zip(van, ve)), f'{n}: en su pantalla la tocaron en {ve} y le pegaron en {van}')

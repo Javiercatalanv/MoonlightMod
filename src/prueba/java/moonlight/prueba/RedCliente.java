@@ -77,20 +77,24 @@ public final class RedCliente {
     private void juicio(LocalPlayer yo, int t, int cual, double x, double z, double cx, double cz, int entra) {
         if (t < 8) return;
         if (orilla == null) {
+            // El lugar sin sombra más cercano que tenga una a medio paso.
             double menos = 1e9;
-            for (double r = 0; r < 26; r += 0.25) for (int g = 0; g < 72 && menos > 1e8; g++) {
-                double a = g * Math.PI / 36, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
-                if (!Juicio.protege(px, pz, cual)) continue;
-                menos = r;
-                double ux = Math.sin(a), uz = Math.cos(a);
-                orilla = new double[] {cx + px - ux * 0.55, cz + pz - uz * 0.55};
-                adentro = new double[] {cx + px + ux * 1.4, cz + pz + uz * 1.4};
+            for (double px = x - 20; px <= x + 20; px += 0.4) for (double pz = z - 20; pz <= z + 20; pz += 0.4) {
+                if (Math.hypot(px, pz) > 34 || Math.hypot(px, pz) < 5 || Math.hypot(px - x, pz - z) >= menos || Juicio.protege(px, pz, cual)) continue;
+                for (int g = 0; g < 24; g++) {
+                    double ux = Math.sin(g * Math.PI / 12), uz = Math.cos(g * Math.PI / 12);
+                    if (Juicio.protege(px + ux * 0.4, pz + uz * 0.4, cual) || !Juicio.protege(px + ux * 0.7, pz + uz * 0.7, cual) || !Juicio.protege(px + ux * 2, pz + uz * 2, cual)) continue;
+                    menos = Math.hypot(px - x, pz - z);
+                    orilla = new double[] {cx + px, cz + pz};
+                    adentro = new double[] {cx + px + ux * 2, cz + pz + uz * 2};
+                    break;
+                }
             }
         }
         if (orilla == null) return;
         if (t < entra) anda(yo, orilla[0], orilla[1], 0.12);
         else anda(yo, adentro[0], adentro[1], 0.2);
-        if (cruzo < 0 && t > 40 && Juicio.protege(x, z, cual)) {
+        if (cruzo < 0 && t >= entra && Juicio.protege(x, z, cual)) {
             cruzo = t;
             System.out.println("RED cliente: pisó la sombra en el tick " + t + " de su pantalla");
         }

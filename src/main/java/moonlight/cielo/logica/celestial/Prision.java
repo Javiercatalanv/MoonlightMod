@@ -49,7 +49,8 @@ public final class Prision {
     /** Dónde queda quien está adentro y quiso llegar ahí: las barras lo detienen y resbala por ellas. */
     public static double[] detiene(double antesX, double antesZ, double x, double z, double inicial, int sentido, double t) {
         double lejos = Math.hypot(x, z);
-        if (lejos <= ADENTRO || Math.hypot(x - antesX, z - antesZ) > SALTO || pasa(inicial, sentido, t, Tajo.rumbo(x, z))) return new double[] {x, z};
+        // Quien ya iba pasando entre las barras termina de pasar: no se la tira de vuelta hacia adentro.
+        if (lejos <= ADENTRO || Math.hypot(antesX, antesZ) >= (ADENTRO + RADIO) / 2 || Math.hypot(x - antesX, z - antesZ) > SALTO || pasa(inicial, sentido, t, Tajo.rumbo(x, z))) return new double[] {x, z};
         return new double[] {x * ADENTRO / lejos, z * ADENTRO / lejos};
     }
 }

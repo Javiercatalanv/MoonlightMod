@@ -1,25 +1,45 @@
 == JUICIO  190 ticks
-luz hacia 90: sombra 19 % del piso; a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.6, el peor a 19.5 (100 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
-luz hacia 120: sombra 17 % del piso; a la sombra: mitad a 4.4 bloques, 9 de 10 a 11.1, el peor a 18.1 (93 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
-luz hacia 240: sombra 17 % del piso; a la sombra: mitad a 4.4 bloques, 9 de 10 a 11.1, el peor a 18.1 (93 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
-luz hacia 270: sombra 19 % del piso; a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.6, el peor a 19.5 (100 ticks).  0,45 s: caminando 100.0 %, corriendo 100.0 %;  0,70 s: caminando 100.0 %, corriendo 100.0 %;  0,90 s: caminando 100.0 %, corriendo 100.0 %;
-cada sombra de pilar mide 6 por 55 bloques
+luz hacia 90: sombra 22 % del piso; caminando a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.7, el peor a 19.5
+luz hacia 120: sombra 20 % del piso; caminando a la sombra: mitad a 4.5 bloques, 9 de 10 a 11.1, el peor a 18.1
+luz hacia 240: sombra 20 % del piso; caminando a la sombra: mitad a 4.5 bloques, 9 de 10 a 11.1, el peor a 18.1
+luz hacia 270: sombra 22 % del piso; caminando a la sombra: mitad a 4.0 bloques, 9 de 10 a 11.7, el peor a 19.5
+1 persona: la que más camina, 15.9 bloques, 74 ticks. Con la luz al azar serían 19.5 y 91. Direcciones: [10101, 10042, 9942, 9915]
+2 personas: la que más camina, 16.2 bloques, 76 ticks. Con la luz al azar serían 19.5 y 91. Direcciones: [10155, 9903, 9875, 10067]
+4 personas: la que más camina, 16.2 bloques, 76 ticks. Con la luz al azar serían 19.5 y 91. Direcciones: [10314, 9776, 9739, 10171]
+8 personas: la que más camina, 17.3 bloques, 81 ticks. Con la luz al azar serían 19.5 y 91. Direcciones: [10566, 9504, 9338, 10592]
+lo peor que puede pasar, con gente en todos los rincones a la vez y 0,75 s de reacción: sobran 4 ticks
+ticks que sobran, desde el peor lugar y solo caminando:
+  conexión de 0 ms, reacción de 0,30 s.  Personas:  1: 30  2: 28  4: 28  8: 23
+  conexión de 0 ms, reacción de 0,55 s.  Personas:  1: 25  2: 23  4: 23  8: 18
+  conexión de 0 ms, reacción de 0,75 s.  Personas:  1: 21  2: 19  4: 19  8: 14
+  conexión de 150 ms, reacción de 0,30 s.  Personas:  1: 30  2: 28  4: 28  8: 23
+  conexión de 150 ms, reacción de 0,55 s.  Personas:  1: 25  2: 23  4: 23  8: 18
+  conexión de 150 ms, reacción de 0,75 s.  Personas:  1: 21  2: 19  4: 19  8: 14
+  conexión de 300 ms, reacción de 0,30 s.  Personas:  1: 30  2: 28  4: 28  8: 23
+  conexión de 300 ms, reacción de 0,55 s.  Personas:  1: 25  2: 23  4: 23  8: 18
+  conexión de 300 ms, reacción de 0,75 s.  Personas:  1: 21  2: 19  4: 19  8: 14
+  conexión de 500 ms, reacción de 0,30 s.  Personas:  1: 30  2: 28  4: 28  8: 23
+  conexión de 500 ms, reacción de 0,55 s.  Personas:  1: 25  2: 23  4: 23  8: 18
+  conexión de 500 ms, reacción de 0,75 s.  Personas:  1: 21  2: 19  4: 19  8: 14
+  conexión de 800 ms, reacción de 0,30 s.  Personas:  1: 24  2: 22  4: 22  8: 17
+  conexión de 800 ms, reacción de 0,55 s.  Personas:  1: 19  2: 17  4: 17  8: 12
+  conexión de 800 ms, reacción de 0,75 s.  Personas:  1: 15  2: 13  4: 13  8: 8
 == PRISION  160 ticks
 con 0,45 s de reacción: sale caminando antes de que se cierre (avanza 4.5 de 3.3 bloques)
 con 0,70 s de reacción: sale caminando antes de que se cierre (avanza 3.5 de 3.3 bloques)
 con 0,90 s de reacción: queda adentro antes de que se cierre (avanza 2.6 de 3.3 bloques)
-adentro, elige por dónde salir, 0,45 s: sale el 93.9 %; la mitad en 26 ticks, 9 de 10 en 97
-adentro, elige por dónde salir, 0,70 s: sale el 88.3 %; la mitad en 30 ticks, 9 de 10 en 86
-adentro, elige por dónde salir, 0,90 s: sale el 84.6 %; la mitad en 34 ticks, 9 de 10 en 46
-adentro, persigue la abertura, 0,45 s: sale el 50.8 %; la mitad en 24 ticks, 9 de 10 en 34
-adentro, persigue la abertura, 0,70 s: sale el 51.0 %; la mitad en 28 ticks, 9 de 10 en 39
-adentro, persigue la abertura, 0,90 s: sale el 51.2 %; la mitad en 32 ticks, 9 de 10 en 43
-adentro, espera en el borde, 0,45 s: sale el 100.0 %; la mitad en 53 ticks, 9 de 10 en 88
-adentro, espera en el borde, 0,70 s: sale el 99.8 %; la mitad en 59 ticks, 9 de 10 en 93
-adentro, espera en el borde, 0,90 s: sale el 98.7 %; la mitad en 62 ticks, 9 de 10 en 96
-adentro, camina al azar, 0,45 s: sale el 72.6 %; la mitad en 52 ticks, 9 de 10 en 91
-adentro, camina al azar, 0,70 s: sale el 69.9 %; la mitad en 56 ticks, 9 de 10 en 93
-adentro, camina al azar, 0,90 s: sale el 68.1 %; la mitad en 59 ticks, 9 de 10 en 94
+adentro, elige por dónde salir, 0,45 s: sale el 96.9 %; la mitad en 27 ticks, 9 de 10 en 97
+adentro, elige por dónde salir, 0,70 s: sale el 91.3 %; la mitad en 31 ticks, 9 de 10 en 96
+adentro, elige por dónde salir, 0,90 s: sale el 87.2 %; la mitad en 34 ticks, 9 de 10 en 73
+adentro, persigue la abertura, 0,45 s: sale el 58.7 %; la mitad en 25 ticks, 9 de 10 en 37
+adentro, persigue la abertura, 0,70 s: sale el 58.6 %; la mitad en 30 ticks, 9 de 10 en 42
+adentro, persigue la abertura, 0,90 s: sale el 58.6 %; la mitad en 34 ticks, 9 de 10 en 46
+adentro, espera en el borde, 0,45 s: sale el 100.0 %; la mitad en 54 ticks, 9 de 10 en 88
+adentro, espera en el borde, 0,70 s: sale el 100.0 %; la mitad en 59 ticks, 9 de 10 en 93
+adentro, espera en el borde, 0,90 s: sale el 99.1 %; la mitad en 62 ticks, 9 de 10 en 96
+adentro, camina al azar, 0,45 s: sale el 77.0 %; la mitad en 50 ticks, 9 de 10 en 90
+adentro, camina al azar, 0,70 s: sale el 74.7 %; la mitad en 55 ticks, 9 de 10 en 92
+adentro, camina al azar, 0,90 s: sale el 72.9 %; la mitad en 57 ticks, 9 de 10 en 93
 adentro, se queda quieta, 0,45 s: sale el 0.0 %
 adentro, se queda quieta, 0,70 s: sale el 0.0 %
 adentro, se queda quieta, 0,90 s: sale el 0.0 %
@@ -35,7 +55,7 @@ esquiva pegada a ella, 0,90 s: recibe algún golpe el 8.6 %, 0.09 en promedio, 2
 camina sin mirar: recibe algún golpe el 75.0 %, 1.34 en promedio, 6 como mucho
 quieta: recibe algún golpe el 99.4 %, 1.55 en promedio, 4 como mucho
 == RITMO  uno o dos básicos entre dos especiales; los tres antes de repetir uno; y el mismo, 25 s después de que terminó
-fase de 45 s: juicio 0.8, prisión 0.8, órbitas 0.9 veces; 49 % del tiempo en especiales; en el 48 % de las peleas salen los tres; el mismo nunca vuelve antes de —
+fase de 45 s: juicio 0.8, prisión 0.8, órbitas 0.9 veces; 48 % del tiempo en especiales; en el 47 % de las peleas salen los tres; el mismo nunca vuelve antes de —
 fase de 72 s: juicio 1.3, prisión 1.3, órbitas 1.3 veces; 51 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
 fase de 120 s: juicio 2.1, prisión 2.1, órbitas 2.1 veces; 52 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
 fase de 180 s: juicio 3.2, prisión 3.2, órbitas 3.2 veces; 53 % del tiempo en especiales; en el 100 % de las peleas salen los tres; el mismo nunca vuelve antes de 26 s
