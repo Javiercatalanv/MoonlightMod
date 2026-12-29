@@ -24,6 +24,16 @@ final class Trazos {
     static final RenderType LUZ = Tipos.LUZ;
     static final RenderType SOLIDO = RenderType.entityCutoutNoCull(LISO);
     static final RenderType VELO = RenderType.entityTranslucentEmissive(LISO);
+    /**
+     * Los avisos del piso. No es emisivo a propósito: MakeUp multiplica lo emisivo hasta dejarlo blanco, y se perdían el color y el dibujo
+     * de cada ataque. Con la luz al máximo, sin shaders se ve igual.
+     */
+    static final RenderType AVISO = RenderType.entityTranslucent(LISO);
+
+    /** Con shaders lo que no es emisivo queda más apagado: el relleno de los avisos lleva más cuerpo para compensarlo. */
+    static float cuerpo(float fuerza) {
+        return moonlight.cielo.cliente.Shaders.activos() ? Math.min(0.92F, fuerza * 1.6F) : fuerza;
+    }
     /** Transparente y con luz propia, pero sin tapar lo que se dibuje después detrás: no escribe profundidad. */
     static final RenderType VIDRIO = Tipos.VIDRIO;
     private static final Map<String, RenderType> ATLAS = new ConcurrentHashMap<>();

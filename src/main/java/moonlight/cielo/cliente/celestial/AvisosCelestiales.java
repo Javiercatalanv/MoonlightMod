@@ -21,7 +21,6 @@ import net.minecraft.world.phys.Vec3;
  * aquí no se escribe ninguna medida. Sigue el relieve, y no depende de partículas ni de shaders.
  */
 final class AvisosCelestiales {
-    private static final ResourceLocation LISO = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final ResourceLocation CRECIENTE = MoonLightCielo.id("textures/entity/aelyra_fx_filo.png");
     private static final int POR_ARCO = 8, A_LO_LARGO = 14;
     /** El piso del santuario es azul noche, con caminos de mármol claro: el borde lleva una línea clara y otra oscura para leerse en ambos. */
@@ -45,7 +44,7 @@ final class AvisosCelestiales {
         var mueve = estado.origen().subtract(quien.getPosition(parcial));
         pose.pushPose();
         pose.translate(mueve.x, mueve.y, mueve.z);
-        var pincel = pinceles.getBuffer(RenderType.entityTranslucentEmissive(LISO));
+        var pincel = pinceles.getBuffer(Trazos.AVISO);
         float va = Mth.clamp(t / a.aviso, 0, 1);
         // La forma completa está desde el primer tick; por dentro se va llenando hasta que sale el golpe.
         double lleno = Tajo.DESDE + (Tajo.HASTA - Tajo.DESDE) * va, filo = Tajo.filo(t);
@@ -55,7 +54,7 @@ final class AvisosCelestiales {
                 boolean pasa = t > a.aviso && Math.abs(radio(n + 0.5) - filo) < 1.4;
                 for (int g = 0; g < POR_ARCO; g++) {
                     float fuerza = pasa ? 0.95F : t > a.aviso + a.ejecuta || t > a.aviso && radio(n) < filo ? 0.2F : llego ? 0.58F : 0.26F;
-                    celda(pose, pincel, arco, n, n + 1, g, g + 1, 0.06F, pasa ? FILO : ZONA, fuerza * apaga, estado.rumbo());
+                    celda(pose, pincel, arco, n, n + 1, g, g + 1, 0.06F, pasa ? FILO : ZONA, (pasa ? fuerza : Trazos.cuerpo(fuerza)) * apaga, estado.rumbo());
                 }
                 // Los dos costados, que son lo que hay que mirar para salir.
                 for (int lado = -1; lado <= 1; lado += 2) {

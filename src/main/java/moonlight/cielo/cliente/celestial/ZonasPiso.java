@@ -11,9 +11,7 @@ import moonlight.cielo.logica.celestial.Plumas;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -26,7 +24,6 @@ import net.minecraft.world.phys.Vec3;
  * porque algunos paquetes de shaders lo cambian. El tajo va aparte, en `AvisosCelestiales`.
  */
 final class ZonasPiso {
-    private static final RenderType PINCEL = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
     private static final float[] SOMBRA = {0.02F, 0.05F, 0.22F}, LLUVIA = {0.30F, 0.80F, 1}, CLARO = {0.90F, 0.98F, 1}, PESO = {0.36F, 0.42F, 1};
     /** El relieve bajo cada zona. Se mide una sola vez, cuando aparece. */
     private static final Map<Integer, Map<Integer, float[][]>> PISOS = new HashMap<>();
@@ -54,7 +51,7 @@ final class ZonasPiso {
             PISOS.remove(quien.getId());
             return;
         }
-        var pincel = pinceles.getBuffer(PINCEL);
+        var pincel = pinceles.getBuffer(Trazos.AVISO);
         for (var zona : zonas) {
             float va = (float) (ahora - zona.nace());
             if (va < 0) continue;
@@ -96,12 +93,12 @@ final class ZonasPiso {
         var color = color(zona);
         for (int n = 0; n < ANILLOS; n++) {
             double d0 = r * n / ANILLOS, d1 = r * (n + 1.0) / ANILLOS;
-            anillo(pose, pincel, piso, mide, d0, d1, 0.06F, color, 0.28F * apaga, 1);
+            anillo(pose, pincel, piso, mide, d0, d1, 0.06F, color, Trazos.cuerpo(0.28F) * apaga, 1);
         }
         if (pega) anillo(pose, pincel, piso, mide, 0, r, 0.065F, CLARO, 0.85F * apaga, 1);
         else for (int n = 0; n < ANILLOS; n++) {
             double d0 = r * n / ANILLOS, d1 = Math.min(r * (n + 1.0) / ANILLOS, r * llena);
-            if (d1 > d0) anillo(pose, pincel, piso, mide, d0, d1, 0.065F, color, 0.42F * apaga, 1);
+            if (d1 > d0) anillo(pose, pincel, piso, mide, d0, d1, 0.065F, color, Trazos.cuerpo(0.42F) * apaga, 1);
         }
         double grosor = Math.min(0.32, r * 0.13);
         anillo(pose, pincel, piso, mide, r - grosor, r, 0.07F, SOMBRA, 0.95F * apaga, 1);
@@ -123,8 +120,8 @@ final class ZonasPiso {
 
     private static void pasillo(PoseStack pose, VertexConsumer pincel, Zona zona, float[][] piso, float llena, float apaga, boolean pega) {
         float m = zona.ancho(), l = zona.largo();
-        franja(pose, pincel, zona, piso, 0, l, -m, m, 0.06F, color(zona), 0.28F * apaga);
-        franja(pose, pincel, zona, piso, 0, pega ? l : l * llena, -m, m, 0.065F, pega ? CLARO : color(zona), (pega ? 0.85F : 0.42F) * apaga);
+        franja(pose, pincel, zona, piso, 0, l, -m, m, 0.06F, color(zona), Trazos.cuerpo(0.28F) * apaga);
+        franja(pose, pincel, zona, piso, 0, pega ? l : l * llena, -m, m, 0.065F, pega ? CLARO : color(zona), (pega ? 0.85F : Trazos.cuerpo(0.42F)) * apaga);
         double g = Math.min(0.3, m * 0.3);
         for (int lado = -1; lado <= 1; lado += 2) {
             franja(pose, pincel, zona, piso, 0, l, lado * (m - g), lado * m, 0.07F, SOMBRA, 0.95F * apaga);
@@ -233,7 +230,7 @@ final class ZonasPiso {
                 // Lejos se ven más tenues, para que de cerca se lea por dónde pasar.
                 float fuerza = 1 - 0.45F * n / partes;
                 float y0 = piso[n][l], y1 = piso[n + 1][l];
-                lado(pose, pincel, ux, uz, d0, d1, -m, m, y0 + 0.06F, y1 + 0.06F, color, (vuela ? 0.62F : 0.20F + 0.40F * llena) * fuerza);
+                lado(pose, pincel, ux, uz, d0, d1, -m, m, y0 + 0.06F, y1 + 0.06F, color, Trazos.cuerpo(vuela ? 0.62F : 0.20F + 0.40F * llena) * fuerza);
                 for (int s = -1; s <= 1; s += 2) {
                     lado(pose, pincel, ux, uz, d0, d1, s * (m - 0.17), s * m, y0 + 0.07F, y1 + 0.07F, SOMBRA, 0.9F * fuerza);
                     lado(pose, pincel, ux, uz, d0, d1, s * (m - 0.13), s * (m - 0.04), y0 + 0.08F, y1 + 0.08F, CLARO, 0.95F * fuerza);

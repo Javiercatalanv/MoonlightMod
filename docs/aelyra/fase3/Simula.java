@@ -1,0 +1,328 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Random;
+import moonlight.cielo.logica.celestial.PlanoSantuario;
+
+/**
+ * Mide las tres propuestas de la fase III en la arena de verdad. Personas que solo CAMINAN, sin correr, saltar ni usar escudo.
+ *
+ *     javac -d /tmp/fase3 -sourcepath src/main/java docs/aelyra/fase3/*.java && java -cp /tmp/fase3 Simula
+ */
+public final class Simula {
+    static final double CAMINA = 4.317 / 20, CORRE = 5.612 / 20;
+    static final int[] REACCIONES = {9, 14, 18};
+    static final String[] DICE = {"0,45 s", "0,70 s", "0,90 s"};
+
+    // ------------------------------------------------------------- la arena
+    static final int N = 201;
+    static final double PASO = 0.5, BORDE = 48.5;
+    static final boolean[] LIBRE = new boolean[N * N];
+
+    static double en(int i) {
+        return (i - N / 2) * PASO;
+    }
+
+    static boolean cabe(double x, double z) {
+        if (Math.hypot(x, z) > BORDE) return false;
+        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) for (int y = 1; y <= 2; y++) {
+            switch (PlanoSantuario.que((int) Math.floor(x + 0.5 + a * 0.3), y, (int) Math.floor(z + 0.5 + b * 0.3))) {
+                case AIRE, LUZ, FLOR, FOLLAJE -> {}
+                default -> {return false;}
+            }
+        }
+        return true;
+    }
+
+    /** Cuánto hay que caminar desde cada lugar hasta el más cercano que cumpla, rodeando lo que estorba. */
+    static double[] camino(java.util.function.IntPredicate llega) {
+        var d = new double[N * N];
+        Arrays.fill(d, 1e9);
+        var cola = new PriorityQueue<double[]>((a, b) -> Double.compare(a[0], b[0]));
+        for (int k = 0; k < N * N; k++) if (LIBRE[k] && llega.test(k)) cola.add(new double[] {d[k] = 0, k});
+        while (!cola.isEmpty()) {
+            var u = cola.poll();
+            int k = (int) u[1], i = k / N, j = k % N;
+            if (u[0] > d[k]) continue;
+            for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+                boolean salto = Math.abs(a) == 2 && Math.abs(b) == 1 || Math.abs(b) == 2 && Math.abs(a) == 1, junto = Math.abs(a) <= 1 && Math.abs(b) <= 1;
+                if (!salto && !junto || a == 0 && b == 0) continue;
+                int x = i + a, y = j + b;
+                if (x < 0 || y < 0 || x >= N || y >= N || !LIBRE[x * N + y] || !LIBRE[(i + a / 2) * N + j + b / 2]) continue;
+                double w = u[0] + PASO * Math.hypot(a, b);
+                if (w < d[x * N + y] - 1e-9) cola.add(new double[] {d[x * N + y] = w, x * N + y});
+            }
+        }
+        return d;
+    }
+
+    // ------------------------------------------------------------- JUICIO
+
+    static void juicio() {
+        System.out.println("== JUICIO  " + (Juicio.AVISO + Juicio.QUEMA + Juicio.RECUPERA) + " ticks");
+        int alcanza = Juicio.AVISO;
+        for (int rumbo : Juicio.RUMBOS) {
+            var d = camino(k -> Juicio.sombra(en(k / N), en(k % N), rumbo) && adentro(en(k / N), en(k % N), rumbo));
+            var todos = new ArrayList<Double>();
+            int sombra = 0;
+            for (int k = 0; k < N * N; k++) if (LIBRE[k]) {
+                if (d[k] > 1e8) throw new AssertionError("desde " + en(k / N) + ", " + en(k % N) + " no se llega");
+                todos.add(d[k]);
+                if (d[k] == 0) sombra++;
+            }
+            todos.sort(null);
+            double peor = todos.getLast();
+            var fila = new StringBuilder();
+            for (int n = 0; n < 3; n++) {
+                int r = REACCIONES[n];
+                long camina = todos.stream().filter(x -> r + x / CAMINA <= alcanza).count(), corre = todos.stream().filter(x -> r + x / CORRE <= alcanza).count();
+                fila.append(String.format("  %s: caminando %.1f %%, corriendo %.1f %%;", DICE[n], 100.0 * camina / todos.size(), 100.0 * corre / todos.size()));
+            }
+            System.out.printf("luz hacia %d: sombra %.0f %% del piso; a la sombra: mitad a %.1f bloques, 9 de 10 a %.1f, el peor a %.1f (%d ticks).%s%n", rumbo, 100.0 * sombra / todos.size(),
+                todos.get(todos.size() / 2), todos.get(todos.size() * 9 / 10), peor, (int) Math.ceil(9 + peor / CAMINA), fila);
+        }
+        // Un grupo de ocho cabe en la misma sombra sin quedar nadie en el borde.
+        System.out.printf("cada sombra de pilar mide %.0f por %.0f bloques%n", 2 * Juicio.MEDIO, Juicio.LARGO);
+    }
+
+    /** Un poco hacia adentro del borde: nadie calcula al milímetro. */
+    static boolean adentro(double x, double z, int rumbo) {
+        double a = Math.toRadians(rumbo), ux = Math.cos(a) * 0.4, uz = -Math.sin(a) * 0.4;
+        return Juicio.sombra(x + ux, z + uz, rumbo) && Juicio.sombra(x - ux, z - uz, rumbo);
+    }
+
+    // ------------------------------------------------------------- PRISION
+
+    static void prision() {
+        System.out.println("== PRISION  " + (Prision.AVISO + Prision.ENCIERRA + Prision.RECUPERA) + " ticks");
+        // Antes de que se cierre: está marcada en sus pies y tiene que salir del círculo.
+        for (int n = 0; n < 3; n++) {
+            double avanza = Math.max(0, Prision.AVISO - REACCIONES[n]) * CAMINA;
+            System.out.printf("con %s de reacción: %s antes de que se cierre (avanza %.1f de %.1f bloques)%n", DICE[n], avanza >= Prision.RADIO + 0.3 ? "sale caminando" : "queda adentro", avanza, Prision.RADIO + 0.3);
+        }
+        var azar = new Random(7);
+        int veces = 60_000, fin = Prision.AVISO + Prision.ENCIERRA;
+        for (String como : new String[] {"elige por dónde salir", "persigue la abertura", "espera en el borde", "camina al azar", "se queda quieta"}) for (int n = 0; n < 3; n++) {
+            int salio = 0;
+            var tardo = new ArrayList<Integer>();
+            for (int v = 0; v < veces; v++) {
+                double r = Prision.ADENTRO * Math.sqrt(azar.nextDouble()), a = azar.nextDouble() * 2 * Math.PI, inicial = azar.nextDouble() * 360, x = Math.sin(a) * r, z = Math.cos(a) * r, rumbo = azar.nextDouble() * 2 * Math.PI;
+                int sentido = azar.nextBoolean() ? 1 : -1;
+                double[] punto = null;
+                // Lo que ve va atrasado por la conexión, y lo que hace llega tarde: tres ticks en cada sentido.
+                for (int t = Prision.AVISO + REACCIONES[n]; t < fin; t++) {
+                    double g = Math.toDegrees(Math.atan2(x, z)), ve = Prision.abertura(inicial, sentido, t - 3), mx = 0, mz = 0;
+                    boolean enfrente = Prision.diferencia(ve + sentido * Prision.GIRA * 3, g) < Prision.MEDIA_ABERTURA * 0.6;
+                    switch (como) {
+                        case "elige por dónde salir" -> {
+                            // Va a donde la abertura va a estar cuando llegue; si la tiene enfrente, sale.
+                            // Elige el lugar del borde por donde puede salir antes, y no cambia de idea.
+                            if (punto == null) {
+                                int menos = 999;
+                                for (int c = 0; c < 72; c++) {
+                                    double h = c * 5, sx = Math.sin(Math.toRadians(h)) * Prision.ADENTRO, sz = Math.cos(Math.toRadians(h)) * Prision.ADENTRO;
+                                    int k = (int) Math.ceil(Math.hypot(sx - x, sz - z) / CAMINA);
+                                    while (k < 100 && Prision.diferencia(ve + sentido * Prision.GIRA * (3 + k), h) > Prision.MEDIA_ABERTURA * 0.6) k++;
+                                    if (k < menos) {menos = k; punto = new double[] {sx, sz};}
+                                }
+                            }
+                            double dx = punto[0] - x, dz = punto[1] - z, l = Math.hypot(dx, dz);
+                            if (l < CAMINA * 0.6 || Math.hypot(x, z) > Prision.ADENTRO - 0.1) {
+                                boolean abierta = Prision.diferencia(ve + sentido * Prision.GIRA * 3, g) < Prision.MEDIA_ABERTURA * 0.8;
+                                dx = x; dz = z; l = Math.max(0.01, Math.hypot(x, z));
+                                if (abierta) {mx = dx / l; mz = dz / l;}
+                            } else {mx = dx / l; mz = dz / l;}
+                        }
+                        case "persigue la abertura" -> {
+                            // El error más natural: caminar derecho hacia donde está ahora.
+                            double h = Math.toRadians(ve), dx = Math.sin(h) * 3.6 - x, dz = Math.cos(h) * 3.6 - z, l = Math.hypot(dx, dz);
+                            mx = dx / l;
+                            mz = dz / l;
+                        }
+                        case "espera en el borde" -> {
+                            double l = Math.max(0.01, Math.hypot(x, z));
+                            if (Math.hypot(x, z) < Prision.ADENTRO - 0.05 || enfrente) {mx = x / l; mz = z / l;}
+                        }
+                        case "camina al azar" -> {
+                            if (azar.nextInt(20) == 0) rumbo = azar.nextDouble() * 2 * Math.PI;
+                            mx = Math.sin(rumbo);
+                            mz = Math.cos(rumbo);
+                        }
+                        default -> {}
+                    }
+                    double nx = x + mx * CAMINA, nz = z + mz * CAMINA, lejos = Math.hypot(nx, nz);
+                    boolean abre = Prision.pasa(inicial, sentido, t, Math.toDegrees(Math.atan2(nx, nz)));
+                    if (lejos > Prision.ADENTRO && !abre) {
+                        // Resbala por las barras.
+                        nx *= Prision.ADENTRO / lejos;
+                        nz *= Prision.ADENTRO / lejos;
+                    }
+                    x = nx;
+                    z = nz;
+                    if (Math.hypot(x, z) > Prision.RADIO + 0.3) {
+                        salio++;
+                        tardo.add(t - Prision.AVISO);
+                        break;
+                    }
+                }
+            }
+            tardo.sort(null);
+            System.out.printf("adentro, %s, %s: sale el %.1f %%%s%n", como, DICE[n], 100.0 * salio / veces, tardo.isEmpty() ? "" : String.format("; la mitad en %d ticks, 9 de 10 en %d", tardo.get(tardo.size() / 2), tardo.get(tardo.size() * 9 / 10)));
+        }
+        // El rescate: caminar hasta el cerrojo y tres golpes de espada, que son 12,5 ticks cada uno.
+        int pega = (int) Math.ceil((Prision.GOLPES - 1) * 12.5);
+        System.out.printf("rescate: desde %.0f bloques caminando y desde %.0f corriendo alcanza a abrirla%n", (Prision.ENCIERRA + Prision.AVISO - 9 - pega) * CAMINA + 3 + 3, (Prision.ENCIERRA + Prision.AVISO - 9 - pega) * CORRE + 3 + 3);
+        for (int p = 1; p <= 8; p++) System.out.print((p == 1 ? "jaulas con 1 a 8 personas: " : ", ") + Prision.cuantas(p));
+        System.out.println();
+    }
+
+    // ------------------------------------------------------------- ORBITAS
+
+    static final double[][] RUMBOS = new double[17][2];
+    static {
+        for (int k = 0; k < 16; k++) RUMBOS[k + 1] = new double[] {Math.sin(k * Math.PI / 8), Math.cos(k * Math.PI / 8)};
+    }
+
+    /** Lo que esa persona cree que va a pasar: el cambio de órbita solo lo sabe cuando ya se anunció y tuvo tiempo de verlo. */
+    static double cree(double futuro, int ahora, int reaccion) {
+        int cambio = Orbitas.AVISO + Orbitas.GIRA_AFUERA, vuelta = cambio + Orbitas.CAMBIA + Orbitas.GIRA_ADENTRO;
+        if (futuro >= cambio && ahora < cambio - Orbitas.ANUNCIA + reaccion) return -1;
+        if (futuro >= vuelta && ahora < vuelta - Orbitas.ANUNCIA + reaccion) return -2;
+        return futuro;
+    }
+
+    static boolean peligro(double x, double z, int futuro, int ahora, int reaccion, double semilla, double margen) {
+        if (!Orbitas.pega(futuro)) return false;
+        double t = cree(futuro, ahora, reaccion);
+        if (t >= 0) return Orbitas.golpea(x, z, t, semilla, margen) >= 0;
+        // Cree que siguen en la órbita en que van.
+        double lejos = Math.hypot(x, z);
+        for (int a = 0; a < Orbitas.ANILLOS.length; a++) {
+            double r = Orbitas.ANILLOS[a] - (t == -2 ? Orbitas.BAJA : 0);
+            if (Math.abs(lejos - r) > Orbitas.CUERPO + margen) continue;
+            for (int c = 0; c < Orbitas.CUERPOS[a]; c++) {
+                double g = 2 * Math.PI * (semilla * (a + 1) + (double) c / Orbitas.CUERPOS[a]) + Orbitas.giro(a, futuro);
+                if (Math.hypot(x - Math.sin(g) * r, z - Math.cos(g) * r) <= Orbitas.CUERPO + margen) return true;
+            }
+        }
+        return false;
+    }
+
+    /** `como`: 0 esquiva, 1 esquiva y además pelea pegado a ella, 2 camina sin mirar, 3 quieta. Devuelve los golpes; en `cerca[0]` suma los ticks a menos de 4,5 de ella. */
+    static int orbita(double x, double z, int como, int reaccion, double semilla, Random azar, int[] cerca) {
+        int golpes = 0, inmune = 0;
+        double[] va = {0, 0};
+        double rumbo = azar.nextDouble() * 2 * Math.PI;
+        for (int t = 0; t < Orbitas.AVISO + Orbitas.EJECUTA; t++) {
+            if (como <= 1 && t >= reaccion && t % 2 == 0) {
+                double menos = 1e9;
+                double[] gana = va;
+                for (var r : RUMBOS) {
+                    for (int para : new int[] {60, 12}) {
+                        double pena = r[0] == 0 && r[1] == 0 ? 0 : 0.02, a = x, b = z;
+                        for (int k = 1; k <= 48 && pena < menos; k++) {
+                            if (k <= para) {
+                                double na = a + r[0] * CAMINA, nb = b + r[1] * CAMINA;
+                                if (cabe(na, nb)) {a = na; b = nb;} else pena += 0.05;
+                            }
+                            // La conexión: lo ve tres ticks tarde.
+                            if (peligro(a, b, t + k - 3, t, reaccion, semilla, 0.35)) pena += 60.0 / k;
+                            if (peligro(a, b, t + k, t, reaccion, semilla, 0.15)) pena += 60.0 / k;
+                        }
+                        if (como == 1) pena += 0.15 * Math.max(0, Math.hypot(a, b) - 3);
+                        if (pena < menos) {menos = pena; gana = r;}
+                    }
+                }
+                va = gana;
+            } else if (como == 2) {
+                if (azar.nextInt(30) == 0) rumbo = azar.nextDouble() * 2 * Math.PI;
+                va = new double[] {Math.sin(rumbo), Math.cos(rumbo)};
+            }
+            double nx = x + va[0] * CAMINA, nz = z + va[1] * CAMINA;
+            if (cabe(nx, nz) && Math.hypot(nx, nz) > 0.9) {x = nx; z = nz;}
+            if (Math.hypot(x, z) < 4.5 && Orbitas.pega(t)) cerca[0]++;
+            if (inmune > 0) inmune--;
+            else if (Orbitas.pega(t) && Orbitas.golpea(x, z, t, semilla, 0) >= 0) {golpes++; inmune = Orbitas.RESPIRO;}
+        }
+        return golpes;
+    }
+
+    static void orbitas() {
+        System.out.println("== ORBITAS  " + (Orbitas.AVISO + Orbitas.EJECUTA + Orbitas.RECUPERA) + " ticks, " + Arrays.stream(Orbitas.CUERPOS).sum() + " cuerpos");
+        String[] nombres = {"esquiva", "esquiva pegada a ella", "camina sin mirar", "quieta"};
+        for (int como = 0; como < 4; como++) for (int n = 0; n < (como < 2 ? 3 : 1); n++) {
+            var azar = new Random(3 + como);
+            int veces = como < 2 ? 2000 : 20_000, golpeadas = 0, golpes = 0, peor = 0;
+            var cerca = new int[1];
+            for (int v = 0; v < veces; v++) {
+                double x, z;
+                do {
+                    double r = como == 1 ? 2 + azar.nextDouble() * 3 : 38.9 * Math.sqrt(azar.nextDouble()), a = azar.nextDouble() * 2 * Math.PI;
+                    x = Math.sin(a) * r;
+                    z = Math.cos(a) * r;
+                } while (!cabe(x, z));
+                int g = orbita(x, z, como, REACCIONES[n], azar.nextDouble(), azar, cerca);
+                golpes += g;
+                peor = Math.max(peor, g);
+                if (g > 0) golpeadas++;
+            }
+            System.out.printf("%s%s: recibe algún golpe el %.1f %%, %.2f en promedio, %d como mucho%s%n", nombres[como], como < 2 ? ", " + DICE[n] : "", 100.0 * golpeadas / veces, (double) golpes / veces, peor,
+                como == 1 ? String.format("; le puede pegar el %.0f %% del tiempo", 100.0 * cerca[0] / veces / Orbitas.EJECUTA) : "");
+        }
+    }
+
+    // ------------------------------------------------------------- cómo se reparten
+
+    static final int VUELVE = 500;
+
+    static void ritmo() {
+        System.out.println("== RITMO  uno o dos básicos entre dos especiales; los tres antes de repetir uno; y el mismo, " + VUELVE / 20 + " s después de que terminó");
+        int[] dura = {Juicio.AVISO + Juicio.QUEMA + Juicio.RECUPERA, Prision.AVISO + Prision.ENCIERRA + Prision.RECUPERA, Orbitas.AVISO + Orbitas.EJECUTA + Orbitas.RECUPERA};
+        for (int segundos : new int[] {45, 72, 120, 180}) {
+            var azar = new Random(1);
+            var veces = new double[3];
+            double especial = 0, vieronTodos = 0;
+            int peleas = 20_000, menor = 99_999;
+            for (int p = 0; p < peleas; p++) {
+                int t = 40;
+                List<Integer> bolsa = new ArrayList<>();
+                var vistos = new HashSet<Integer>();
+                var ultimo = new int[] {-99_999, -99_999, -99_999};
+                int faltan = 1;
+                while (t < segundos * 20) {
+                    t += 24;
+                    if (bolsa.isEmpty()) bolsa.addAll(List.of(0, 1, 2));
+                    int ahora = t;
+                    var listos = bolsa.stream().filter(e -> ahora - ultimo[e] >= VUELVE).toList();
+                    if (faltan <= 0 && !listos.isEmpty()) {
+                        int cual = listos.get(azar.nextInt(listos.size()));
+                        bolsa.remove((Integer) cual);
+                        faltan = 1 + azar.nextInt(2);
+                        if (ultimo[cual] > 0) menor = Math.min(menor, t - ultimo[cual]);
+                        veces[cual]++;
+                        vistos.add(cual);
+                        especial += Math.min(dura[cual], segundos * 20 - t);
+                        t += dura[cual];
+                        ultimo[cual] = t;
+                    } else {
+                        t += azar.nextBoolean() ? 60 : 94;
+                        faltan--;
+                    }
+                }
+                if (vistos.size() == 3) vieronTodos++;
+            }
+            System.out.printf("fase de %d s: juicio %.1f, prisión %.1f, órbitas %.1f veces; %.0f %% del tiempo en especiales; en el %.0f %% de las peleas salen los tres; el mismo nunca vuelve antes de %s%n", segundos,
+                veces[0] / peleas, veces[1] / peleas, veces[2] / peleas, 100 * especial / peleas / segundos / 20, 100 * vieronTodos / peleas, menor > 90_000 ? "—" : String.format("%.0f s", menor / 20.0));
+        }
+    }
+
+    public static void main(String[] cual) {
+        for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) LIBRE[i * N + j] = cabe(en(i), en(j));
+        juicio();
+        prision();
+        orbitas();
+        ritmo();
+    }
+}
