@@ -124,10 +124,10 @@ Con la reacción de referencia, 0,3 s más 150 ms de conexión, **no apareció n
 | --- | --- |
 | Licencia de las voces y los efectos | Un texto que diga de dónde salieron y que se pueden redistribuir en un mod público |
 | Escuchar el video | Decir si alguna mezcla no quedó como la pensó, sobre todo el escudo con la voz y la carga del serafín, que es el aviso más suave (−25 LUFS) |
-| Caída de cuatro y de seis alas | Usan la de la fase I |
-| Serafín: cargar, disparar, morir y volver | Solo trae `REPOSO`. Tiempos: carga 30 ticks, dispara 4, vuelve 44 |
-| La luna del pecho del reflejo | De lejos parece una sonrisa |
-| Cuatro clips hechos aquí | `LLUVIA_LUNAR` y `GRAVEDAD` en `Aelyra-I`, `ATURDIDA` en `Aelyra-II`, `LLUVIA_LUNAR` en `Aelyra-III` |
+| Caída de cuatro y de seis alas | **Hecho en el Arte 06** |
+| Serafín: cargar, disparar, morir y volver | **Hecho en el Arte 06** |
+| La luna del pecho del reflejo | **Hecho en el Arte 06** |
+| Cuatro clips hechos aquí | **Hecho en el Arte 06** |
 | Diseño de la fase III | Ataques, tiempos y qué se ve. Aquí no se empezó nada de eso |
 
 No se modificó ningún esqueleto, modelo ni textura.

@@ -9,7 +9,7 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 0 · Base y contrato | Listo. Javier aprobó la solución de la vida y el tajo, y mandó la base con ARISE |
 | 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
-| 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md` |
+| 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
 | 4 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -150,6 +150,8 @@ src/main/java/moonlight/cielo/
     ZonasPiso.java           el aviso de las demás zonas
     Tiron.java               lo que arrastra la gravedad, en el juego de cada persona
     CieloSantuario.java      el cielo de la dimensión, de ChatGPT
+    AmbienteSantuario.java   cómo cambia con cada fase: cielo, estrellas, gemas y pilares. ChatGPT
+    Filigranas.java          brasas, destellos, espirales y espuma de los ataques. ChatGPT
     Ritual.java  DibujoRitual.java  la luna, la gema y el haz del altar abierto, de ChatGPT
     Orbitas.java             los dos anillos y las dieciséis gemas, de ChatGPT
 src/prueba/java/moonlight/prueba/AelyraPrueba.java  SantuarioPrueba.java
@@ -392,6 +394,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 23 | Al pasar a la fase III se van los serafines y reflejos que queden, sin los 3 segundos vulnerable | **Aprobado por Javier.** Los serafines se deshacen en 44 ticks y su luz vuelve a ella mientras se transforma |
 | 24 | Las diez voces de Aelyra, y activar cinco de ellas más «DESCEND!» | **Aprobado por Javier y hecho.** Las otras cuatro esperan el hito 5 |
 | 25 | Un serafín no dispara si encierra a alguien | **Hecho.** Salen los mismos rayos. `integracion-audio.md`, sección 5 |
+| 27 | El santuario cambia con la fase, y quince gemas se atenúan en la III | **Hecho,** diseño de ChatGPT. Regreso conserva su color. El apagado completo y el ARISE siguen en el hito 5 |
 | 26 | Derechos de las voces de VoiceCaster | Pendiente. Revisarlos antes de publicar |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
@@ -399,7 +402,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 
 1. Javier juega las fases I y II, ojalá con otra persona, y dice qué se siente injusto, lento o confuso.
 2. Alguien escucha los sonidos y las voces dentro del juego. Se midieron, pero nadie los oyó. La lista está en `integracion-audio.md`, sección 6.
-3. ChatGPT revisa los clips que faltaban y se hicieron aquí: el arco, la gravedad de dos alas y `ATURDIDA`.
+3. ChatGPT termina la entrada cinematográfica, sobre `feat/aelyra-arte06`.
 4. Con eso se propone el hito 4: la fase III.
 
 ## 14. El santuario (hito 2)
