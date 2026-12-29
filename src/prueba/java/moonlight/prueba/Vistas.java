@@ -1360,7 +1360,10 @@ public final class Vistas {
         anteAelyra(0, 8, 1.5, 10);
         foto("fase_dos");
         for (var paso : new Object[][] {{"danza", 50}, {"plumas", 27}, {"meteoritos", 46}, {"serafines", 48}, {"reflejo", 52}}) {
-            anteAelyra(0, 12, 4, 6);
+            // Los que van hacia la persona se miran de costado.
+            boolean aparte = paso[0].equals("danza") || paso[0].equals("reflejo");
+            anteAelyra(0, aparte ? 8 : 12, aparte ? 0 : 4, 6);
+            if (aparte) camara(paso[0].equals("danza") ? new double[] {11, 5, 9, 0, 4} : new double[] {5, 2.4, 9, 0, 4.5});
             servidor((mundo, jugador) -> {
                 orden("tick rate 3");
                 orden("moonlight aelyra ataque " + paso[0]);
@@ -1377,6 +1380,8 @@ public final class Vistas {
                 fotoCuando(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).stream().anyMatch(uno -> uno.rayo() != null && juego.level.getGameTime() - uno.rayo().nace() >= 31), "rayo");
                 servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:serafin_lunar]"), 2);
             }
+            if (paso[0].equals("reflejo")) fotoCuando(() -> alrededor(moonlight.cielo.celestial.ReflejoLunar.class).stream().anyMatch(uno -> uno.momento() == moonlight.cielo.logica.celestial.Reflejo.Momento.BUSCA), "reflejo_entero");
+            if (aparte) camara(null);
             servidor((mundo, jugador) -> orden("tick rate 20"), 90);
         }
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 60);
