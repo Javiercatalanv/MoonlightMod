@@ -43,13 +43,13 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
 
     @Override
     protected void setupRotations(Aelyra quien, PoseStack pose, float edad, float giro, float parcial, float escala) {
-        float rumbo = quien.accion() == Accion.TAJO_CRECIENTE ? quien.estado().rumbo() : giro;
+        float rumbo = quien.accion().ejecuta > 0 ? quien.estado().rumbo() : giro;
         super.setupRotations(quien, pose, edad, rumbo, parcial, escala);
     }
 
     @Override
     public boolean shouldRender(Aelyra quien, Frustum vista, double x, double y, double z) {
-        return quien.accion() == Accion.TAJO_CRECIENTE || super.shouldRender(quien, vista, x, y, z)
+        return quien.accion() == Accion.TAJO_CRECIENTE || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z)
             || (quien.shouldRender(x, y, z) && vista.isVisible(quien.getBoundingBox().inflate(4, 1.5, 4)));
     }
 
@@ -59,5 +59,6 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
         super.render(quien, giro, parcial, pose, pinceles, luz);
         DestellosAelyra.dibujar(quien, parcial, pose, pinceles);
         AvisosCelestiales.dibujar(quien, parcial, pose, pinceles);
+        ZonasPiso.dibujar(quien, parcial, pose, pinceles);
     }
 }

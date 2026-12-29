@@ -1,11 +1,18 @@
 package moonlight.prueba;
 
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.TreeSet;
 import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.EstadoCelestial;
+import moonlight.cielo.celestial.ZonasCelestiales;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Gravedad;
+import moonlight.cielo.logica.celestial.Lluvia;
+import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -98,8 +105,8 @@ public final class AelyraPrueba {
             ayuda.assertTrue(pelea[0] != null, "no apareció");
         }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
             var jefa = pelea[0].jefa();
-            // 1200 de vida: 120 de daño son la décima parte.
-            ayuda.assertTrue(jefa.hurt(mundo.damageSources().playerAttack(mira), 120) && Math.abs(jefa.getHealth() - 900) < 0.5, "con 120 quedó en " + jefa.getHealth());
+            // 2000 de vida: 200 de daño son la décima parte.
+            ayuda.assertTrue(jefa.hurt(mundo.damageSources().playerAttack(mira), 200) && Math.abs(jefa.getHealth() - 900) < 0.5, "con 200 quedó en " + jefa.getHealth());
             ayuda.assertTrue(pelea[0].participantes().contains(mira.getUUID()), "no anotó a quien le pegó");
         });
         float[] pisos = {750, 500, 200, 0};
@@ -190,6 +197,139 @@ public final class AelyraPrueba {
             sacar(ayuda, una, otra);
             piso(ayuda, false);
         }).thenSucceed();
+    }
+
+    /** La cura y anota en qué tick del ataque le pegaron. */
+    private static void anotar(ServerPlayer quien, Encuentro pelea, TreeSet<Integer> golpes) {
+        if (quien.getHealth() < 20) golpes.add((int) pelea.jefa().tiempo(0));
+        quien.setHealth(20);
+    }
+
+    /** Ocho personas: a quien se queda quieta le pega cada oleada, en su tick exacto; a quien sale del aviso, ninguna. */
+    @GameTest(template = "vacio", batch = "aelyra_lluvia", timeoutTicks = 30_000)
+    public static void laLluviaPegaDondeAvisa(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = Vec3.atBottomCenterOf(piso(ayuda, true));
+        var todos = new ArrayList<ServerPlayer>();
+        for (int n = 0; n < 8; n++) todos.add(persona(ayuda, centro.add(-12 + 8 * (n % 4), 0, n < 4 ? -9 : 9)));
+        var quieta = todos.get(1);
+        var esquiva = todos.get(6);
+        var pelea = new Encuentro[1];
+        var deQuieta = new TreeSet<Integer>();
+        var deEsquiva = new TreeSet<Integer>();
+        int[] mas = {0};
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
+            // 2000 y 1000 más por cada una de las otras siete.
+            ayuda.assertTrue(pelea[0].jefa().hurt(mundo.damageSources().playerAttack(quieta), 900) && Math.abs(pelea[0].jefa().getHealth() - 900) < 0.5, "con ocho personas quedó en " + pelea[0].jefa().getHealth());
+            todos.forEach(p -> p.setHealth(20));
+            pelea[0].atacar(Accion.LLUVIA_LUNAR);
+            ayuda.assertTrue(pelea[0].jefa().zonas().size() == Lluvia.POR_OLEADA, "la primera oleada trae " + pelea[0].jefa().zonas().size());
+        }).thenExecuteFor(Accion.LLUVIA_LUNAR.dura() - 2, () -> {
+            var zonas = pelea[0].jefa().zonas();
+            mas[0] = Math.max(mas[0], zonas.size());
+            anotar(quieta, pelea[0], deQuieta);
+            anotar(esquiva, pelea[0], deEsquiva);
+            todos.forEach(p -> p.setHealth(20));
+            // Salta al primer lugar libre, aunque sea por poco.
+            for (int n = 0; n < 400; n++) {
+                double x = centro.x - 10 + n % 20 + 0.31, z = centro.z - 10 + n / 20 + 0.17;
+                if (zonas.stream().anyMatch(zona -> zona.dentro(x, z))) continue;
+                esquiva.teleportTo(mundo, x, centro.y, z, 0, 0);
+                break;
+            }
+        }).thenExecute(() -> {
+            var debe = new TreeSet<Integer>();
+            for (int n = 0; n < Lluvia.OLEADAS; n++) debe.add(Lluvia.sale(n) + Lluvia.AVISO);
+            ayuda.assertTrue(deQuieta.equals(debe), "a la quieta le pegó en " + deQuieta + " y debía ser en " + debe);
+            ayuda.assertTrue(deEsquiva.isEmpty(), "a la que salió del aviso le pegó en " + deEsquiva);
+            ayuda.assertTrue(mas[0] == Zona.MAXIMO, "llegó a " + mas[0] + " zonas a la vez");
+            // Al cambiar de fase, lo que estaba por caer ya no cae.
+            pelea[0].atacar(Accion.LLUVIA_LUNAR);
+            pelea[0].jefa().invulnerableTime = 0;
+            pelea[0].jefa().hurt(mundo.damageSources().playerAttack(quieta), 100_000);
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() == Accion.CAMBIO_FASE, "no cambió de fase")).thenExecute(() -> {
+            ayuda.assertTrue(pelea[0].jefa().zonas().isEmpty(), "quedaron zonas al cambiar de fase");
+            pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "vacio", batch = "aelyra_gravedad", timeoutTicks = 30_000)
+    public static void laGravedadEstallaUnaVez(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = Vec3.atBottomCenterOf(piso(ayuda, true));
+        var todos = List.of(persona(ayuda, centro.add(0, 0, 3)), persona(ayuda, centro.add(5.9, 0, 0)), persona(ayuda, centro.add(-6.1, 0, 0)), persona(ayuda, centro.add(0, 0, -17)));
+        var golpes = List.of(new TreeSet<Integer>(), new TreeSet<Integer>(), new TreeSet<Integer>(), new TreeSet<Integer>());
+        var pelea = new Encuentro[1];
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
+            pelea[0].atacar(Accion.GRAVEDAD);
+            var de = pelea[0].jefa().estado().origen();
+            double[][] lugares = {{0, 3}, {5.9, 0}, {-6.1, 0}, {0, -17}};
+            for (int n = 0; n < 4; n++) todos.get(n).teleportTo(mundo, de.x + lugares[n][0], de.y, de.z + lugares[n][1], 0, 0);
+        }).thenExecuteFor(Accion.GRAVEDAD.dura() - 2, () -> {
+            for (int n = 0; n < 4; n++) anotar(todos.get(n), pelea[0], golpes.get(n));
+        }).thenExecute(() -> {
+            for (int n = 0; n < 4; n++) {
+                boolean bien = n < 2 ? golpes.get(n).equals(new TreeSet<>(List.of(Gravedad.ESTALLA))) : golpes.get(n).isEmpty();
+                ayuda.assertTrue(bien, "a la persona " + n + " le pegó en " + golpes.get(n));
+            }
+            pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    /** Diez ataques seguidos en la fase I: usa los tres, no repite y ninguna de las tres personas se queda sin ser el blanco. */
+    @GameTest(template = "vacio", batch = "aelyra_turnos", timeoutTicks = 30_000)
+    public static void aelyraReparteSusAtaques(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = Vec3.atBottomCenterOf(piso(ayuda, true));
+        var todos = List.of(persona(ayuda, centro.add(0, 0, 4)), persona(ayuda, centro.add(4, 0, 0)), persona(ayuda, centro.add(-4, 0, -3)));
+        var pelea = new Encuentro[1];
+        var ataques = new ArrayList<EstadoCelestial>();
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 5), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> {
+            todos.forEach(p -> p.setHealth(20));
+            var estado = pelea[0].jefa().estado();
+            if (estado.accion().ejecuta > 0 && (ataques.isEmpty() || ataques.getLast().serie() != estado.serie())) ataques.add(estado);
+            ayuda.assertTrue(ataques.size() >= 10, "va en " + ataques.size() + " ataques");
+        }).thenExecute(() -> {
+            var usa = new HashSet<Accion>();
+            for (int n = 0; n < ataques.size(); n++) {
+                usa.add(ataques.get(n).accion());
+                ayuda.assertTrue(n == 0 || ataques.get(n).accion() != ataques.get(n - 1).accion(), "repitió " + ataques.get(n).accion());
+                if (n < 2) continue;
+                var tres = new HashSet<Integer>();
+                for (int k = n - 2; k <= n; k++) tres.addAll(ataques.get(k).objetivos());
+                ayuda.assertTrue(tres.size() == 3, "en tres ataques seguidos solo buscó a " + tres.size());
+            }
+            ayuda.assertTrue(usa.size() == 3, "solo usó " + usa);
+            pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "vacio")
+    public static void lasZonasDeAelyraViajanEnteras(GameTestHelper ayuda) {
+        var zonas = new ArrayList<Zona>();
+        for (int n = 0; n < Zona.MAXIMO; n++) zonas.add(n % 2 == 0 ? Zona.circulo(300 + n, Accion.LLUVIA_LUNAR, -2048.25 + n, 180, 7.5, Lluvia.RADIO, 123_456_789_012L, 26, 2)
+            : Zona.pasillo(300 + n, Accion.GRAVEDAD, n, -3, 0.1, -91.5, 1.5, 14, 123_456_789_012L, 22, 4));
+        var paquete = new RegistryFriendlyByteBuf(Unpooled.buffer(), ayuda.getLevel().registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        ZonasCelestiales.CODEC.encode(paquete, new ZonasCelestiales(zonas));
+        int pesa = paquete.readableBytes();
+        ayuda.assertTrue(ZonasCelestiales.CODEC.decode(paquete).todas().equals(zonas) && paquete.readableBytes() == 0, "no llegaron iguales");
+        ayuda.assertTrue(pesa < 1400, "pesan " + pesa + " bytes");
+        ayuda.succeed();
     }
 
     @GameTest(template = "vacio")

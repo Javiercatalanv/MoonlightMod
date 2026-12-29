@@ -31,7 +31,9 @@ public final class ComandosCelestiales {
                 return 1;
             }))
             .then(Commands.literal("ataque")
-                .then(Commands.literal("tajo").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.TAJO_CRECIENTE)))))
+                .then(Commands.literal("tajo").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.TAJO_CRECIENTE))))
+                .then(Commands.literal("lluvia").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.LLUVIA_LUNAR))))
+                .then(Commands.literal("gravedad").executes(contexto -> con(contexto, pelea -> pelea.atacar(Accion.GRAVEDAD)))))
             .then(Commands.literal("fase").then(Commands.argument("cual", IntegerArgumentType.integer(1, 4)).executes(contexto ->
                 con(contexto, pelea -> pelea.fase(IntegerArgumentType.getInteger(contexto, "cual") - 1)))))
             .then(Commands.literal("vida").then(Commands.argument("puntos", FloatArgumentType.floatArg(1, 100_000)).executes(contexto ->

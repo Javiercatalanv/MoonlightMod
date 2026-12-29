@@ -36,6 +36,8 @@ public final class Celestial {
 
     static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<EstadoCelestial>> ESTADO =
         DATOS.register("estado_celestial", () -> EntityDataSerializer.forValueType(EstadoCelestial.CODEC));
+    static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<ZonasCelestiales>> ZONAS =
+        DATOS.register("zonas_celestiales", () -> EntityDataSerializer.forValueType(ZonasCelestiales.CODEC));
 
     /** No se guarda en el mundo: si el servidor se cae, no puede quedar una suelta. Solo la trae un `Encuentro`. */
     public static final DeferredHolder<EntityType<?>, EntityType<Aelyra>> AELYRA = TIPOS.register("aelyra",

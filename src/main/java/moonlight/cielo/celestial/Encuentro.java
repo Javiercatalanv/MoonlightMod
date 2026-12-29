@@ -1,6 +1,8 @@
 package moonlight.cielo.celestial;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,6 +40,8 @@ public final class Encuentro {
     private final Aelyra jefa;
     private final ServerBossEvent barra;
     private final Set<UUID> participantes = new LinkedHashSet<>();
+    /** Quiénes ya fueron el blanco: al final, la más reciente. */
+    private final List<UUID> turnos = new ArrayList<>();
     private int solos;
     private final Recinto recinto;
     private int vencida = -1;
@@ -135,6 +139,25 @@ public final class Encuentro {
             if (mejor == null || persona.distanceToSqr(de) < mejor.distanceToSqr(de)) mejor = persona;
         }
         return mejor;
+    }
+
+    /** Las personas presentes, primero las que llevan más tiempo sin ser el blanco. Entre iguales, la más cercana. */
+    List<ServerPlayer> porTurno(Vec3 de) {
+        var salen = new ArrayList<>(presentes());
+        salen.sort(Comparator.<ServerPlayer>comparingInt(p -> turnos.indexOf(p.getUUID())).thenComparingDouble(p -> p.distanceToSqr(de)));
+        return salen;
+    }
+
+    /** A quién le toca, o nadie. */
+    ServerPlayer turno(Vec3 de) {
+        var orden = porTurno(de);
+        return orden.isEmpty() ? null : orden.getFirst();
+    }
+
+    /** Ya le tocó: pasa al final. */
+    void tocado(ServerPlayer quien) {
+        turnos.remove(quien.getUUID());
+        turnos.add(quien.getUUID());
     }
 
     double correa() {

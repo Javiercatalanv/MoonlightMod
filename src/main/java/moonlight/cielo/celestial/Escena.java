@@ -97,6 +97,40 @@ final class Escena {
         for (var quien : mundo.players()) letrero(quien, "aelyra", ChatFormatting.LIGHT_PURPLE);
     }
 
+    // ------------------------------------------------------------- los ataques de Aelyra
+    // PROVISORIO: sonidos de Minecraft, distintos en cada ataque, hasta que lleguen los definitivos.
+
+    private static void suenaElla(Aelyra ella, SoundEvent que, float volumen, float tono) {
+        ella.playSound(que, volumen, tono);
+    }
+
+    /** Sale una oleada de la lluvia, de 0 a 3. */
+    static void lluviaSuelta(Aelyra ella, int oleada) {
+        suenaElla(ella, SoundEvents.CROSSBOW_SHOOT, 3, 0.6F + 0.1F * oleada);
+        if (oleada == 0) suenaElla(ella, SoundEvents.CROSSBOW_LOADING_END.value(), 3, 0.5F);
+    }
+
+    static void gravedadAvisa(Aelyra ella) {
+        suenaElla(ella, SoundEvents.RESPAWN_ANCHOR_CHARGE, 4, 0.5F);
+    }
+
+    static void gravedadTira(Aelyra ella) {
+        suenaElla(ella, SoundEvents.BEACON_DEACTIVATE, 4, 0.5F);
+    }
+
+    /** El primer tick en que pega una zona. */
+    static void golpeZona(Aelyra ella, moonlight.cielo.logica.celestial.Zona zona) {
+        if (!(ella.level() instanceof ServerLevel mundo)) return;
+        var donde = new Vec3(zona.x(), zona.y() + 0.2, zona.z());
+        if (zona.accion() == moonlight.cielo.logica.celestial.Accion.GRAVEDAD) {
+            mundo.playSound(null, donde.x, donde.y, donde.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 2, 0.7F);
+            chispas(mundo, ParticleTypes.END_ROD, donde, 40, zona.ancho() * 0.45, 0.3, 0.12);
+        } else {
+            mundo.playSound(null, donde.x, donde.y, donde.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 1.4F, 0.7F);
+            chispas(mundo, LUNA, donde, 6, 0.9, 0.2, 0);
+        }
+    }
+
     static void cae(ServerPlayer quien) {
         chispas(quien.serverLevel(), ParticleTypes.SOUL, quien.position().add(0, 1, 0), 40, 0.3, 0.6, 0.05);
     }

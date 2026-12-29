@@ -9,7 +9,9 @@ public enum Accion {
     APARICION(1, 60, 0, 0),
     TAJO_CRECIENTE(2, 24, 8, 28),
     CAMBIO_FASE(3, 40, 0, 0),
-    CAIDA(4, 50, 0, 0);
+    CAIDA(4, 50, 0, 0),
+    LLUVIA_LUNAR(5, 26, 48, 20),
+    GRAVEDAD(6, 30, 40, 24);
 
     public final int numero, aviso, ejecuta, recupera;
 
