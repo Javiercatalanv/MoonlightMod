@@ -21,6 +21,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
     private int cuerpo;
     private float luna, brillo;
     private boolean cae;
+    private float visible = 1;
     /** Lo último que se dibujó, para partir de ahí. */
     private int deQuien = -1, serie = -1, desdeCuerpo = -1;
     private float[] desde;
@@ -31,7 +32,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             halos[n] = cuerpos[n].hueso("halo");
             for (var accion : Accion.values()) {
                 var clip = cuerpos[n].clip(accion.name());
-                if (clip != null && accion != Accion.REPOSO && !Coreografia.sirve(accion, clip.ticks())) throw new IllegalStateException("Regenerar el clip de " + accion);
+                if (clip != null && accion != Accion.REPOSO && clip.ticks() != accion.dura()) throw new IllegalStateException("Regenerar el clip de " + accion);
             }
         }
     }
@@ -69,6 +70,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         float u = t / Math.max(1, accion.dura());
         float pulso = accion == Accion.CAMBIO_FASE ? Math.max(0, 1 - Math.abs(t - RELEVO) / 7F) : 0;
         if (accion == Accion.APARICION) pulso = Math.max(0, 1 - Math.abs(t - 26F) / 12F);
+        visible = accion == Accion.APARICION ? (float) EntradaLunar.revela(t) : 1;
         brillo = 0.56F + 0.44F * pulso;
         // Vulnerable se nota también en que se apaga.
         if (cae) {
@@ -98,7 +100,6 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         }
         var huesos = cuerpos[cuerpo];
         if (!huesos.tiene(clip)) clip = Accion.REPOSO.name();
-        else if (clip.equals(accion.name()) && accion != Accion.REPOSO) t = Coreografia.tick(accion, huesos.clip(clip).ticks(), t);
         huesos.quieto();
         huesos.sumar(clip, t);
     }
@@ -109,13 +110,19 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer pincel, int luz, int golpe, int color) {
         // Minecraft tiñe de rojo a quien muere: su caída tiene su propia animación y se ve con sus colores.
+        if (visible <= 0) return;
+        if (visible < 1) {
+            int gris = Math.round(visible * 255);
+            color = (color & 0xff000000) | gris * 0x010101;
+        }
         cuerpos[cuerpo].dibujar(pose, pincel, luz, cae ? net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY : golpe, color);
     }
 
     void emitir(PoseStack pose, VertexConsumer pincel) {
+        if (visible <= 0) return;
         int halo = halos[cuerpo];
         cuerpos[cuerpo].brillar(pose, pincel, hueso -> {
-            int gris = Math.round(255 * Mth.clamp(hueso == halo ? luna : brillo, 0, 1));
+            int gris = Math.round(255 * visible * Mth.clamp(hueso == halo ? luna : brillo, 0, 1));
             return gris == 0 ? 0 : 0xFF000000 | gris * 0x010101;
         });
     }

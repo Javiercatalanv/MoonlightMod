@@ -24,10 +24,12 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
     /** Con menos luz que esta, de noche algunos shaders la dejan casi negra. */
     private static final int LUZ_MINIMA = 9;
 
+    private final FaseTres faseTres;
     private final EfectosAelyra efectos;
 
     private DibujoAelyra(EntityRendererProvider.Context contexto) {
         super(contexto, new ModeloAelyra(contexto.getResourceManager()), 0.9F);
+        faseTres = new FaseTres(contexto.getResourceManager());
         efectos = new EfectosAelyra(contexto.getResourceManager());
         addLayer(new EyesLayer<Aelyra, ModeloAelyra>(this) {
             @Override
@@ -85,7 +87,8 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
     @Override
     public boolean shouldRender(Aelyra quien, Frustum vista, double x, double y, double z) {
         // El aviso se tiene que ver aunque ella quede fuera de la pantalla.
-        return quien.accion() == Accion.TAJO_CRECIENTE || quien.accion() == Accion.JUICIO || quien.accion() == Accion.ORBITAS || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z);
+        if (quien.accion() == Accion.ORBITAS) faseTres.vista = vista;
+        return quien.accion() == Accion.APARICION || quien.accion() == Accion.TAJO_CRECIENTE || quien.accion() == Accion.JUICIO || quien.accion() == Accion.ORBITAS || !quien.zonas().isEmpty() || super.shouldRender(quien, vista, x, y, z);
     }
 
     @Override
@@ -100,11 +103,22 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
         efectos.seguir(quien, getModel(), rumbo(quien, net.minecraft.util.Mth.rotLerp(parcial, quien.yBodyRotO, quien.yBodyRot)), parcial);
         getModel().preparar(quien, parcial);
         super.render(quien, giro, parcial, pose, pinceles, luz);
+        if (quien.accion() == Accion.APARICION && !quien.isInvisible() &&
+                quien.level().dimension().equals(moonlight.cielo.celestial.Santuario.LLAVE)) {
+            var altar = Vec3.atCenterOf(moonlight.cielo.celestial.Santuario.altar()).add(0,.5,0).subtract(aqui);
+            int detalle = switch (net.minecraft.client.Minecraft.getInstance().options.particles().get()) {
+                case ALL -> 16;
+                case DECREASED -> 8;
+                default -> 0;
+            };
+            EntradaLunar.dibujar(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), quien.tiempo(parcial),
+                new moonlight.cielo.logica.Meteorito.Punto(altar.x,altar.y,altar.z), detalle);
+        }
         DestellosAelyra.dibujar(quien, parcial, pose, pinceles);
         if (!quien.isAlive()) return;
         AvisosCelestiales.dibujar(quien, parcial, pose, pinceles);
         ZonasPiso.dibujar(quien, quien.zonas(), aqui, ahora, pose, pinceles);
         efectos.dibujar(quien, aqui, parcial, pose, pinceles);
-        FaseTres.dibujar(quien, aqui, parcial, pose, pinceles);
+        faseTres.dibujar(quien, aqui, parcial, pose, pinceles);
     }
 }

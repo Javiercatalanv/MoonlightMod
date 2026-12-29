@@ -49,6 +49,10 @@ public final class Orbitas {
     }
 
     public static void dibujar(double t, boolean frente, java.util.function.IntToDoubleFunction brillo, double regreso, Punto p) {
+        dibujar(t, frente, brillo, regreso, 0, p);
+    }
+
+    public static void dibujar(double t, boolean frente, java.util.function.IntToDoubleFunction brillo, double regreso, double llamada, Punto p) {
         // Intercalar por capas para que una cinta no atraviese una gema en un cruce.
         for (int capa = 0; capa < 2; capa++) for (int k = 0; k < 2; k++) {
             double giro = Math.toRadians((k == 0 ? 14 : -32) + 6 * Math.sin(t * Math.PI / 60 + k));
@@ -76,6 +80,10 @@ public final class Orbitas {
                 int indice = k*8+j;
                 double luz = brillo.applyAsDouble(indice);
                 int tono = tinte(colorGema(indice), luz);
+                if (llamada>0) {
+                    rombo(p,u,v,4+3.4*llamada,((int)(llamada*93)<<24)|(tono&0xffffff));
+                    rombo(p,u,v,3+1.4*llamada,((int)(llamada*174)<<24)|0xffe4a3);
+                }
                 if (indice==15 && regreso>0) {
                     rombo(p,u,v,5.8+regreso,((int)(regreso*52)<<24) | (tono&0xffffff));
                     rombo(p,u,v,4.6,((int)(regreso*95)<<24) | (tono&0xffffff));
@@ -84,7 +92,7 @@ public final class Orbitas {
                 rombo(p,u,v,2.65,0xff713b28);
                 rombo(p,u,v,2.36,tinte(0xffffcf72,.6+.4*luz));
                 rombo(p,u,v,1.96,tono);
-                rombo(p,u-.25,v+.36,.55,tinte(0xdbffffff,luz*luz));
+                rombo(p,u-.25,v+.36,.55+.63*llamada,tinte(0xdbffffff,luz*luz));
             }
         }
     }

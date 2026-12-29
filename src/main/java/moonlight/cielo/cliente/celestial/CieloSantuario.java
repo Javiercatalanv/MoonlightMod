@@ -115,7 +115,7 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BLANCO);
         var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), (x, y, color) ->
+        Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), luz.llamada(), (x, y, color) ->
             malla.addVertex(matriz, (float)x, (float)(100 * Orbitas.SEN + y * Orbitas.COS),
                 (float)(-100 * Orbitas.COS + y * Orbitas.SEN)).setUv(.5F, .5F)
                 .setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, color >>> 24));
@@ -145,10 +145,23 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BLANCO);
         var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        // Iris puede sustituir el domo. Una banda baja deja despejada la Luna.
+        if (luz.presencia()>0) {
+            int oro=0xFFB45B, malva=0x8D48E8, noche=0x23153F;
+            int color=mezclar(mezclar(oro,malva,luz.violeta()),noche,luz.ocaso());
+            double k=luz.presencia()*(.23+.25*luz.ocaso());
+            for(int i=0;i<64;i++) for(int franja=0;franja<2;franja++) for(int j=0;j<4;j++) {
+                int nivel=franja+(j>=2?1:0);
+                double a=(i+(j==1||j==2?1:0))*Math.PI/32;
+                double altura=nivel==0?-14:nivel==1?1:14+2*Math.sin(5*a+tiempo*Math.PI/4);
+                malla.addVertex((float)(144*Math.cos(a)),(float)altura,(float)(144*Math.sin(a)))
+                    .setUv(.5F,.5F).setColor(color>>16&255,color>>8&255,color&255,nivel==1?(int)(255*k):0);
+            }
+        }
         var cuadro = new double[8];
         for (boolean frente : new boolean[] {false, true}) {
             var va = new int[1];
-            Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), (x, y, color) -> {
+            Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), luz.llamada(), (x, y, color) -> {
                 cuadro[va[0] * 2] = x;
                 cuadro[va[0] * 2 + 1] = y;
                 if (++va[0] < 4) return;
@@ -168,6 +181,13 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+    }
+
+    private static int mezclar(int a,int b,double t) {
+        int rgb=0;
+        for(int shift=0;shift<=16;shift+=8)
+            rgb|=(int)Math.round((a>>shift&255)*(1-t)+(b>>shift&255)*t)<<shift;
+        return rgb;
     }
 
     private static void pilares(AmbienteSantuario luz, double tiempo, Vec3 camara) {

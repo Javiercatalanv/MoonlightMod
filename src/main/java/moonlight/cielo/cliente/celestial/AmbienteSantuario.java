@@ -5,8 +5,8 @@ import moonlight.cielo.logica.celestial.PlanoSantuario;
 import static java.lang.Math.*;
 
 /** Una muestra del entorno. El único reloj es el de la acción sincronizada. */
-record AmbienteSantuario(double presencia, double violeta, double ocaso, double pulso) {
-    static final AmbienteSantuario NORMAL = new AmbienteSantuario(0,0,0,0);
+record AmbienteSantuario(double presencia, double violeta, double ocaso, double pulso, double llamada) {
+    static final AmbienteSantuario NORMAL = new AmbienteSantuario(0,0,0,0,0);
     private static final int[][] PILARES = new int[PlanoSantuario.PILARES][];
     static {
         for (int i=0;i<PILARES.length;i++) PILARES[i]=PlanoSantuario.pilar(i);
@@ -23,7 +23,8 @@ record AmbienteSantuario(double presencia, double violeta, double ocaso, double 
             accion==Accion.CAIDA ? 1-suave(edad/accion.dura()) : 1;
         double v=fase==0 ? 0 : fase==1 ? suave(cambio) : 1;
         double o=fase<2 ? 0 : fase==2 ? clamp(cambio,0,1) : 1;
-        return new AmbienteSantuario(fuerza,v*fuerza,o*fuerza,.5+.5*sin(segundos*PI));
+        return new AmbienteSantuario(fuerza,v*fuerza,o*fuerza,.5+.5*sin(segundos*PI),
+            accion==Accion.APARICION ? EntradaLunar.pulso(edad) : 0);
     }
 
     float cielo(float base, int canal) {
@@ -33,7 +34,7 @@ record AmbienteSantuario(double presencia, double violeta, double ocaso, double 
             case 2 -> 1+.04*dorado-.40*violeta-.46*noche;
             default -> 1-.035*dorado+.14*violeta-.67*noche;
         };
-        return (float)clamp(base*luz,0,1);
+        return (float)clamp(base*luz*(1-.38*llamada),0,1);
     }
 
     float estrellas() { return (float)(1-.64*suave(ocaso)); }

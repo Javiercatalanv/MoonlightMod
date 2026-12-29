@@ -688,7 +688,7 @@ SONIDOS.update({
     "aelyra_voz_promesa": ('Aelyra · Cumpliste tu promesa.', 'Aelyra · You kept your promise.'),
     "aelyra_voz_esperanza": ('Aelyra · Nunca perdí la esperanza.', 'Aelyra · I never lost hope.'),
 })
-# Fase III. Mientras no llegue el archivo de cada uno suena otro del mod. Al llegar: dejar el .ogg con su nombre y borrar su línea de PROVISIONAL.
+# Fase III. Los quince eventos tienen audio propio.
 SONIDOS.update({
     "aelyra_juicio_aviso": ('Una estrella se asoma: busca la sombra de un pilar', 'A star rises: find a pillar’s shade'),
     "aelyra_juicio_ultimo": ('La luz está por caer', 'The light is about to fall'),
@@ -706,11 +706,9 @@ SONIDOS.update({
     "aelyra_orbitas_golpe": ('Golpea un cuerpo celeste', 'A celestial body strikes'),
     "aelyra_orbitas_termina": ('Los cuerpos celestes se apagan', 'The celestial bodies fade'),
 })
-PROVISIONAL = {"aelyra_juicio_aviso": "altar_carga", "aelyra_juicio_ultimo": "luna_fija", "aelyra_juicio_luz": "luna_haz", "aelyra_prision_aviso": "luna_carga", "aelyra_prision_cierra": "altar_cierre", "aelyra_prision_gira": "aelyra_gravedad_tira", "aelyra_prision_golpe": "aelyra_amparo_golpe", "aelyra_prision_abre": "fractura", "aelyra_prision_estalla": "aelyra_gravedad_golpe", "aelyra_orbitas_aviso": "aelyra_gravedad", "aelyra_orbitas_parte": "aelyra_plumas_salen", "aelyra_orbitas_gira": "aelyra_gravedad_tira", "aelyra_orbitas_cambia": "luna_fija", "aelyra_orbitas_golpe": "aelyra_meteorito_golpe", "aelyra_orbitas_termina": "aelyra_energia"}
-assert all(not (A / f"sounds/{n}.ogg").exists() for n in PROVISIONAL), "ya llegó un sonido que sigue como provisional"
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
-    "sounds": [m(PROVISIONAL.get(n, n))] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
+    "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
 for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
 
 # El daño de la fase III que ningún escudo para

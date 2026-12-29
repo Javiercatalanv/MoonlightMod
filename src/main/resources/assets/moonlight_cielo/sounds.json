@@ -492,91 +492,91 @@
   "aelyra_juicio_aviso": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_juicio_aviso",
     "sounds": [
-      "moonlight_cielo:altar_carga"
+      "moonlight_cielo:aelyra_juicio_aviso"
     ]
   },
   "aelyra_juicio_ultimo": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_juicio_ultimo",
     "sounds": [
-      "moonlight_cielo:luna_fija"
+      "moonlight_cielo:aelyra_juicio_ultimo"
     ]
   },
   "aelyra_juicio_luz": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_juicio_luz",
     "sounds": [
-      "moonlight_cielo:luna_haz"
+      "moonlight_cielo:aelyra_juicio_luz"
     ]
   },
   "aelyra_prision_aviso": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_aviso",
     "sounds": [
-      "moonlight_cielo:luna_carga"
+      "moonlight_cielo:aelyra_prision_aviso"
     ]
   },
   "aelyra_prision_cierra": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_cierra",
     "sounds": [
-      "moonlight_cielo:altar_cierre"
+      "moonlight_cielo:aelyra_prision_cierra"
     ]
   },
   "aelyra_prision_gira": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_gira",
     "sounds": [
-      "moonlight_cielo:aelyra_gravedad_tira"
+      "moonlight_cielo:aelyra_prision_gira"
     ]
   },
   "aelyra_prision_golpe": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_golpe",
     "sounds": [
-      "moonlight_cielo:aelyra_amparo_golpe"
+      "moonlight_cielo:aelyra_prision_golpe"
     ]
   },
   "aelyra_prision_abre": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_abre",
     "sounds": [
-      "moonlight_cielo:fractura"
+      "moonlight_cielo:aelyra_prision_abre"
     ]
   },
   "aelyra_prision_estalla": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_prision_estalla",
     "sounds": [
-      "moonlight_cielo:aelyra_gravedad_golpe"
+      "moonlight_cielo:aelyra_prision_estalla"
     ]
   },
   "aelyra_orbitas_aviso": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_aviso",
     "sounds": [
-      "moonlight_cielo:aelyra_gravedad"
+      "moonlight_cielo:aelyra_orbitas_aviso"
     ]
   },
   "aelyra_orbitas_parte": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_parte",
     "sounds": [
-      "moonlight_cielo:aelyra_plumas_salen"
+      "moonlight_cielo:aelyra_orbitas_parte"
     ]
   },
   "aelyra_orbitas_gira": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_gira",
     "sounds": [
-      "moonlight_cielo:aelyra_gravedad_tira"
+      "moonlight_cielo:aelyra_orbitas_gira"
     ]
   },
   "aelyra_orbitas_cambia": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_cambia",
     "sounds": [
-      "moonlight_cielo:luna_fija"
+      "moonlight_cielo:aelyra_orbitas_cambia"
     ]
   },
   "aelyra_orbitas_golpe": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_golpe",
     "sounds": [
-      "moonlight_cielo:aelyra_meteorito_golpe"
+      "moonlight_cielo:aelyra_orbitas_golpe"
     ]
   },
   "aelyra_orbitas_termina": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_orbitas_termina",
     "sounds": [
-      "moonlight_cielo:aelyra_energia"
+      "moonlight_cielo:aelyra_orbitas_termina"
     ]
   }
 }

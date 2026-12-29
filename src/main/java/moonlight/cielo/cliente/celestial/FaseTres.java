@@ -16,10 +16,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Juicio Celestial y Órbita de Destrucción. DIBUJO PROVISIONAL, para poder jugarlos: los efectos y los cuerpos definitivos los hace ChatGPT.
- * Lo que tienen que respetar es de dónde salen las medidas: `Juicio.sombras` y `Astros.cuerpo`, las mismas con que pega el servidor.
- */
+/** Avisos de Juicio y Órbitas sobre las coordenadas de la simulación. */
 final class FaseTres {
     private static final int NOCHE = 0x0B1030, CELESTE = 0x8FE3FF, SOL = 0xF5B53C, BRASA = 0x5A2E08, CLARO = 0xF2F8FF;
     private static final int[] CUERPOS = {0xF4C65A, 0xE7ECFF, 0xC08BFF, 0xFF9C5C};
@@ -29,9 +26,15 @@ final class FaseTres {
     private static final Map<Integer, float[][]> PISOS = new HashMap<>();
     private static List<double[]> soles = List.of();
 
-    private FaseTres() {}
+    net.minecraft.client.renderer.culling.Frustum vista;
+    private final ModeloCeleste[] modelos = new ModeloCeleste[3];
 
-    static void dibujar(Aelyra quien, Vec3 aqui, float parcial, PoseStack pose, MultiBufferSource pinceles) {
+    FaseTres(net.minecraft.server.packs.resources.ResourceManager recursos) {
+        String[] nombres = {"fragmento_plenilunio", "astro_crepusculo", "estrella_cautiva"};
+        for (int i = 0; i < nombres.length; i++) modelos[i] = new ModeloCeleste(recursos, nombres[i], nombres[i]);
+    }
+
+    void dibujar(Aelyra quien, Vec3 aqui, float parcial, PoseStack pose, MultiBufferSource pinceles) {
         var accion = quien.accion();
         if (accion != Accion.JUICIO && accion != Accion.ORBITAS) return;
         var centro = quien.estado().origen();
@@ -39,7 +42,7 @@ final class FaseTres {
         pose.pushPose();
         pose.translate(centro.x - aqui.x, centro.y - aqui.y, centro.z - aqui.z);
         if (accion == Accion.JUICIO) juicio(quien, t, pose, pinceles);
-        else orbitas(Astros.fase(quien.estado().semilla()), t, pose, pinceles);
+        else orbitas(centro, Astros.fase(quien.estado().semilla()), t, pose, pinceles);
         pose.popPose();
     }
 
@@ -68,33 +71,24 @@ final class FaseTres {
             soles = marcas;
         }
         float aviso = Accion.JUICIO.aviso, fin = aviso + Accion.JUICIO.ejecuta;
-        float crece = Mth.clamp(t / aviso, 0, 1), queda = 1 - Mth.clamp((t - fin) / 12, 0, 1);
+        float crece = Mth.clamp(t / aviso, 0, 1), queda = t < fin ? 1 : 0;
         boolean quema = Juicio.quema((int) t);
         double a = Math.toRadians(Juicio.RUMBOS[cual]), ux = -Math.sin(a), uz = Math.cos(a);
         if (queda > 0) {
             var piso = pinceles.getBuffer(Trazos.AVISO);
             // Afuera, soles que crecen: ahí quema. Adentro, lunas: ahí se está a salvo.
-            for (var s : soles) sol(piso, pose, s[0], s[1], 0.35 + 1.05 * crece, t < Juicio.ULTIMO ? 0.75F * queda : (0.75F + 0.2F * Mth.sin(t * 0.9F)) * queda);
+            for (var s : soles) sol(piso, pose, s[0], s[1], 0.35 + 1.05 * crece, quema || t < Juicio.ULTIMO ? 0.75F * queda : (0.75F + 0.2F * Mth.sin(t * 0.9F)) * queda);
             for (var s : sombras) sombra(piso, pose, s, PISOS.get(s.numero()), t, queda);
         }
-        // La estrella, baja en el horizonte de donde viene la luz.
-        double lejos = 88, alto = lejos * Math.tan(Math.toRadians(27)) * (0.45 + 0.55 * Math.min(1, t / 40));
-        float brilla = quema ? 1 : crece * 0.85F * queda;
-        if (brilla > 0) {
+        if (t < fin) {
+            var luz = PincelIII.aire(pose, pinceles);
+            SenalesIII.descarga(luz, t, ux, uz);
+            var camara = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            var delta = camara.subtract(quien.estado().origen());
             pose.pushPose();
-            pose.translate(-ux * lejos, alto, -uz * lejos);
-            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t * 1.5F));
-            var luz = pinceles.getBuffer(Trazos.LUZ);
-            double r = 2.5 + 5.5 * crece + (quema ? 3 : 0);
-            Trazos.cristal(luz, pose, r, r, Trazos.luz(0xFFF1C4, brilla), Trazos.luz(0xFFD98A, brilla));
-            Trazos.cristal(luz, pose, r * 0.35, r * 2.6, Trazos.luz(0xFFE3A0, 0.6F * brilla), Trazos.luz(0xFFC766, 0.6F * brilla));
+            pose.translate(delta.x, delta.y, delta.z);
+            SenalesIII.estrella(luz, t, ux, uz);
             pose.popPose();
-        }
-        if (quema || t >= fin && queda > 0) {
-            // Suma luz por debajo de las sombras: adentro no se ve.
-            var luz = pinceles.getBuffer(Trazos.LUZ);
-            int color = Trazos.luz(0xFFD27A, 0.55F * queda);
-            disco(luz, pose, 0, PlanoSantuario.RADIO - 1, 0.05, 48, color);
         }
     }
 
@@ -117,7 +111,7 @@ final class FaseTres {
         pose.pushPose();
         pose.translate(s.x(), 0, s.z());
         double m = s.ancho(), l = s.largo();
-        float entra = Math.min(1, t / 8) * queda;
+        float entra = queda;
         ZonasPiso.franja(pose, pincel, s, piso, 0, l, -m, m, 0.09F, rgb(NOCHE), 0.80F * entra);
         for (int lado = -1; lado <= 1; lado += 2) {
             ZonasPiso.franja(pose, pincel, s, piso, 0, l, lado * (m - 0.34), lado * m, 0.10F, rgb(NOCHE), entra);
@@ -150,43 +144,60 @@ final class FaseTres {
 
     // ------------------------------------------------------------- las órbitas
 
-    private static void orbitas(double fase, float t, PoseStack pose, MultiBufferSource pinceles) {
-        float entra = Mth.clamp(t / 8, 0, 1), queda = 1 - Mth.clamp((t - Astros.FIN) / 12, 0, 1);
-        if (queda <= 0) return;
+    private void orbitas(Vec3 centro, double fase, float t, PoseStack pose, MultiBufferSource pinceles) {
+        if (t >= Astros.FIN) return;
+
+        var senal = PincelIII.aviso(pose, pinceles);
+        SenalesIII.llegada(senal, t);
         boolean gira = Astros.pega(t);
         var piso = pinceles.getBuffer(Trazos.AVISO);
         for (int n = 0; n < Astros.anillos(); n++) {
             double r = Astros.radio(n, t), sigue = Astros.sigue(n, t);
             int gajos = 24 + 16 * n;
             // Por donde pasan ahora: la faja mide lo que mide un cuerpo.
-            disco(piso, pose, Math.max(0, r - Astros.RADIO), r + Astros.RADIO, 0.055, gajos, Trazos.color(CUERPOS[n], Trazos.cuerpo(0.13F) * entra * queda));
-            for (int s = -1; s <= 1; s += 2) disco(piso, pose, Math.max(0, r + s * Astros.RADIO - 0.08), Math.max(0, r + s * Astros.RADIO + 0.08), 0.065, gajos, Trazos.color(CUERPOS[n], 0.7F * entra * queda));
-            // Por donde van a pasar: cortada, y late.
-            if (sigue >= 0) for (int g = 0; g < gajos; g += 2) for (int s = -1; s <= 1; s += 2) {
-                double borde = Math.max(0.1, sigue + s * Astros.RADIO);
-                gajo(piso, pose, borde - 0.16, borde + 0.16, 0.075, g, gajos, Trazos.color(CLARO, 0.65F + 0.3F * Mth.sin(t * 0.7F)));
-            }
-            sentido(piso, pose, n, r, t, gira, entra * queda);
+            disco(piso, pose, Math.max(0, r - Astros.RADIO), r + Astros.RADIO, 0.055, gajos, Trazos.color(CUERPOS[n], Trazos.cuerpo(0.13F)));
+            for (int s = -1; s <= 1; s += 2) disco(piso, pose, Math.max(0, r + s * Astros.RADIO - 0.08), Math.max(0, r + s * Astros.RADIO + 0.08), 0.065, gajos, Trazos.color(CUERPOS[n], 0.7F));
+            SenalesIII.pista(senal, t, r, false);
+            if (sigue >= 0) SenalesIII.pista(senal, t, sigue, true);
+            sentido(piso, pose, n, r, t, gira, 1);
         }
         for (int n = 0; n < Astros.anillos(); n++) for (int c = 0; c < Astros.cuerpos(n); c++) {
             var p = Astros.cuerpo(n, c, t, fase);
             pose.pushPose();
             pose.translate(p[0], 0, p[1]);
             // El círculo del piso es, exacto, donde pega.
-            disco(piso, pose, 0, Astros.RADIO, 0.085, 20, Trazos.color(CUERPOS[n], (gira ? 0.75F : 0.45F) * entra * queda));
-            disco(piso, pose, Astros.RADIO - 0.3, Astros.RADIO, 0.095, 20, Trazos.color(NOCHE, 0.95F * entra * queda));
-            disco(piso, pose, Astros.RADIO - 0.22, Astros.RADIO - 0.08, 0.105, 20, Trazos.color(CLARO, 0.95F * entra * queda));
+            disco(piso, pose, 0, Astros.RADIO, 0.085, 20, Trazos.color(CUERPOS[n], (gira ? 0.75F : 0.45F)));
+            disco(piso, pose, Astros.RADIO - 0.3, Astros.RADIO, 0.095, 20, Trazos.color(NOCHE, 0.95F));
+            disco(piso, pose, Astros.RADIO - 0.22, Astros.RADIO - 0.08, 0.105, 20, Trazos.color(CLARO, 0.95F));
             pose.popPose();
         }
-        // Mientras avisan son transparentes; al empezar a girar se vuelven sólidos.
-        var bola = pinceles.getBuffer(gira || t >= Astros.FIN ? Trazos.SOLIDO : Trazos.VIDRIO);
+        var aire = PincelIII.aire(pose, pinceles);
+        List<List<double[]>> grupos = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        int indice = 0;
         for (int n = 0; n < Astros.anillos(); n++) for (int c = 0; c < Astros.cuerpos(n); c++) {
+            int tipo = indice++ % modelos.length;
             var p = Astros.cuerpo(n, c, t, fase);
-            pose.pushPose();
-            pose.translate(p[0], 1.5, p[1]);
-            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(Astros.sentido(n) * t * 4));
-            esfera(bola, pose, Astros.RADIO * (gira ? 1 : entra * queda), CUERPOS[n], gira || t >= Astros.FIN ? 1 : 0.55F);
-            pose.popPose();
+            if (gira) {
+                var q = Astros.cuerpo(n, c, Math.max(Accion.ORBITAS.aviso, t - 8), fase);
+                SenalesIII.estela(aire, t, p[0], p[1], q[0], q[1]);
+            }
+            double x = centro.x + p[0], z = centro.z + p[1], r = Astros.RADIO;
+            if (vista == null || vista.isVisible(new net.minecraft.world.phys.AABB(x-r, centro.y+1.5-r, z-r,
+                    x+r, centro.y+1.5+r, z+r))) grupos.get(tipo).add(p);
+        }
+        for (int i = 0; i < modelos.length; i++) {
+            if (grupos.get(i).isEmpty()) continue;
+            var modelo = modelos[i];
+            modelo.preparar(Math.max(0, t - Accion.ORBITAS.aviso));
+            for (int capa = 0; capa < (gira ? 2 : 1); capa++) {
+                var pincel = modelo.capa(pinceles, capa == 1, !gira);
+                for (var p : grupos.get(i)) {
+                    pose.pushPose();
+                    pose.translate(p[0], 0, p[1]);
+                    modelo.pintar(pose, pincel, capa == 1, !gira);
+                    pose.popPose();
+                }
+            }
         }
     }
 
@@ -202,18 +213,6 @@ final class FaseTres {
                 Trazos.punto(pincel, pose, Math.sin(a) * r1, 0.08, Math.cos(a) * r1, 0.5F, 0.5F, color);
                 Trazos.punto(pincel, pose, Math.sin(a - largo * 0.45) * r1, 0.08, Math.cos(a - largo * 0.45) * r1, 0.5F, 0.5F, color);
                 Trazos.punto(pincel, pose, Math.sin(a + largo * 0.55) * r, 0.08, Math.cos(a + largo * 0.55) * r, 0.5F, 0.5F, color);
-            }
-        }
-    }
-
-    private static void esfera(VertexConsumer pincel, PoseStack pose, double r, int rgb, float fuerza) {
-        int pisos = 7, gajos = 14;
-        for (int p = 0; p < pisos; p++) for (int g = 0; g < gajos; g++) {
-            float claro = 0.62F + 0.38F * (p + 0.5F) / pisos + ((p * 5 + g * 3) % 7 == 0 ? -0.16F : 0);
-            int color = Trazos.color(DibujoCerrojo.tono(rgb, Math.clamp(claro, 0, 1)), fuerza);
-            for (int k = 0; k < 4; k++) {
-                double e = -Math.PI / 2 + (p + (k == 1 || k == 2 ? 1 : 0)) * Math.PI / pisos, a = (g + (k < 2 ? 0 : 1)) * 2 * Math.PI / gajos;
-                Trazos.punto(pincel, pose, Math.cos(e) * Math.sin(a) * r, Math.sin(e) * r, Math.cos(e) * Math.cos(a) * r, 0.5F, 0.5F, color);
             }
         }
     }
