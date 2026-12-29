@@ -1452,7 +1452,8 @@ public final class Vistas {
             cliente(() -> detenido = false, 0);
             servidor((mundo, jugador) -> {
                 detenerDe = accion;
-                detenerEn = uno.tick;
+                // En pausa el juego dibuja el final de cada tick, o sea el que viene: para una foto se detiene uno antes.
+                detenerEn = uno.nombre == null ? uno.tick : uno.tick - 1;
                 jugador.getServer().tickRateManager().setFrozen(false);
             }, 0);
             pasos.add(new Paso(() -> detenido, () -> {}, 0));
@@ -1463,7 +1464,7 @@ public final class Vistas {
                 mira(jugador, c[0], c[1]);
             }, uno.nombre == null ? 0 : 26);
             if (uno.nombre == null) continue;
-            cliente(() -> System.out.printf("HITO %s: el servidor en %d, la pantalla en %.0f%n", uno.nombre, uno.tick, aelyra() == null ? -1 : aelyra().tiempo(0)), 0);
+            cliente(() -> System.out.printf("HITO %s: se pidió el %d y se dibuja el %.0f%n", uno.nombre, uno.tick, aelyra() == null ? -1 : aelyra().tiempo(1)), 0);
             foto(uno.nombre);
         }
         servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(false), 4);
