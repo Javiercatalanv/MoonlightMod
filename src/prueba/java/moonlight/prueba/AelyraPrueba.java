@@ -8,10 +8,17 @@ import java.util.TreeSet;
 import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.EstadoCelestial;
+import moonlight.cielo.celestial.ReflejoLunar;
+import moonlight.cielo.celestial.SerafinLunar;
 import moonlight.cielo.celestial.ZonasCelestiales;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Gravedad;
 import moonlight.cielo.logica.celestial.Lluvia;
+import moonlight.cielo.logica.celestial.Meteoritos;
+import moonlight.cielo.logica.celestial.Plumas;
+import moonlight.cielo.logica.celestial.Reflejo;
+import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -112,6 +119,12 @@ public final class AelyraPrueba {
         float[] pisos = {750, 500, 200, 0};
         for (int n = 0; n < 4; n++) {
             int cual = n;
+            if (n == 1) pasos.thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().fase() == 1 && pelea[0].jefa().accion() != Accion.CAMBIO_FASE, "no llegó a la fase II")).thenExecute(() -> {
+                // A mitad de la segunda se detiene, por fuerte que sea el golpe, hasta llamar a los serafines.
+                pelea[0].jefa().invulnerableTime = 0;
+                pelea[0].jefa().hurt(mundo.damageSources().playerAttack(mira), 100_000);
+                ayuda.assertTrue(Math.abs(pelea[0].jefa().getHealth() - 625) < 0.5, "antes de los serafines quedó en " + pelea[0].jefa().getHealth());
+            }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() == Accion.SERAFINES, "no los llamó"));
             pasos.thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().fase() == cual && pelea[0].jefa().accion() != Accion.CAMBIO_FASE, "no llegó a la fase " + cual)).thenExecute(() -> {
                 var jefa = pelea[0].jefa();
                 jefa.invulnerableTime = 0;
@@ -314,6 +327,271 @@ public final class AelyraPrueba {
             }
             ayuda.assertTrue(usa.size() == 3, "solo usó " + usa);
             pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    private static <T extends net.minecraft.world.entity.Entity> List<T> cerca(Encuentro pelea, Class<T> cual) {
+        return pelea.jefa().level().getEntitiesOfClass(cual, pelea.jefa().getBoundingBox().inflate(60), net.minecraft.world.entity.Entity::isAlive);
+    }
+
+    /** Ni bloques cambiados, ni objetos, ni experiencia. */
+    private static void sinRastro(GameTestHelper ayuda, Encuentro pelea, BlockPos centro) {
+        var mundo = ayuda.getLevel();
+        ayuda.assertTrue(cerca(pelea, net.minecraft.world.entity.item.ItemEntity.class).isEmpty(), "quedaron objetos");
+        ayuda.assertTrue(cerca(pelea, net.minecraft.world.entity.ExperienceOrb.class).isEmpty(), "quedó experiencia");
+        for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, 4, 20))) {
+            boolean piso = donde.getY() < centro.getY();
+            ayuda.assertTrue(piso ? mundo.getBlockState(donde).is(Blocks.STONE) : mundo.isEmptyBlock(donde), "cambió " + donde.subtract(centro) + " a " + mundo.getBlockState(donde));
+        }
+    }
+
+    /** Plumas, danza y meteoritos: pegan en su tick, dejan sus lugares seguros y no tocan ni un bloque. */
+    @GameTest(template = "vacio", batch = "aelyra_fase_dos", timeoutTicks = 30_000)
+    public static void losAtaquesDeLaFaseDosPeganDondeAvisan(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var piso = piso(ayuda, true);
+        var centro = Vec3.atBottomCenterOf(piso);
+        var todos = List.of(persona(ayuda, centro.add(0, 0, 9)), persona(ayuda, centro.add(0, 0, 2)), persona(ayuda, centro.add(6, 0, 6)));
+        var golpes = List.of(new TreeSet<Integer>(), new TreeSet<Integer>(), new TreeSet<Integer>());
+        var pelea = new Encuentro[1];
+        Vec3[] fin = {null};
+        double[][] lugares = new double[3][];
+        Runnable cuenta = () -> {
+            for (int n = 0; n < 3; n++) {
+                anotar(todos.get(n), pelea[0], golpes.get(n));
+                // Cada golpe empuja: vuelven a su lugar.
+                if (lugares[n] != null) todos.get(n).teleportTo(mundo, lugares[n][0], centro.y, lugares[n][1], 0, 0);
+            }
+        };
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
+            pelea[0].atacar(Accion.PLUMAS);
+            var de = pelea[0].jefa().estado().origen();
+            double[] grados = {0, 0, 15}, lejos = {9, 2, 9};
+            for (int n = 0; n < 3; n++) {
+                var a = a(pelea[0].jefa().estado(), grados[n], lejos[n]);
+                lugares[n] = new double[] {a.x, a.z};
+                todos.get(n).teleportTo(mundo, a.x, de.y, a.z, 0, 0);
+            }
+        }).thenExecuteFor(Accion.PLUMAS.dura() - 2, cuenta).thenExecute(() -> {
+            // La punta sale en el tick 22 y a nueve bloques llega cinco ticks después.
+            int llega = Plumas.AVISO + (int) Math.ceil((9 - Plumas.DESDE) / Plumas.RAPIDEZ);
+            ayuda.assertTrue(golpes.get(0).equals(new TreeSet<>(List.of(llega, Plumas.sale(2) + llega))), "en la línea le pegaron en " + golpes.get(0));
+            ayuda.assertTrue(golpes.get(1).isEmpty(), "al lado de ella le pegaron en " + golpes.get(1));
+            ayuda.assertTrue(golpes.get(2).equals(new TreeSet<>(List.of(Plumas.sale(1) + llega))), "en el hueco le pegaron en " + golpes.get(2));
+            golpes.forEach(TreeSet::clear);
+            pelea[0].atacar(Accion.METEORITOS);
+            ayuda.assertTrue(pelea[0].jefa().zonas().size() == Meteoritos.CUANTOS, "son " + pelea[0].jefa().zonas().size() + " meteoritos");
+            for (int n = 0; n < 3; n++) {
+                // La primera se queda en el centro de uno; las otras, fuera de todos.
+                var zona = pelea[0].jefa().zonas().getFirst();
+                var zonas = pelea[0].jefa().zonas();
+                lugares[n] = null;
+                if (n == 0) lugares[n] = new double[] {zona.x(), zona.z()};
+                else for (int k = 0; k < 1200 && lugares[n] == null; k++) {
+                    double x = centro.x - 18 + k % 36, z = centro.z - 18 + k / 36;
+                    if (zonas.stream().noneMatch(una -> Math.hypot(una.x() - x, una.z() - z) < Meteoritos.RADIO + 0.2)) lugares[n] = new double[] {x, z};
+                }
+                todos.get(n).teleportTo(mundo, lugares[n][0], centro.y, lugares[n][1], 0, 0);
+            }
+        }).thenExecuteFor(Accion.METEORITOS.dura() - 2, cuenta).thenExecute(() -> {
+            ayuda.assertTrue(golpes.get(0).equals(new TreeSet<>(List.of(Meteoritos.AVISO))), "bajo el meteorito le pegaron en " + golpes.get(0));
+            ayuda.assertTrue(golpes.get(1).isEmpty() && golpes.get(2).isEmpty(), "fuera de los meteoritos le pegaron en " + golpes.get(1) + golpes.get(2));
+            sinRastro(ayuda, pelea[0], piso);
+            golpes.forEach(TreeSet::clear);
+            var ella = pelea[0].jefa().position();
+            double[][] van = {{0, 7}, {-8, 0}, {3, -9}};
+            for (int n = 0; n < 3; n++) {
+                lugares[n] = new double[] {ella.x + van[n][0], ella.z + van[n][1]};
+                todos.get(n).teleportTo(mundo, lugares[n][0], centro.y, lugares[n][1], 0, 0);
+            }
+            pelea[0].atacar(Accion.DANZA);
+        }).thenExecuteFor(Danza.sale(Danza.CORTES) + 2, () -> {
+            cuenta.run();
+            for (var zona : pelea[0].jefa().zonas()) if (zona.forma() == Zona.Forma.CIRCULO) fin[0] = new Vec3(zona.x(), zona.y(), zona.z());
+        }).thenExecute(() -> {
+            int cortadas = 0;
+            for (var golpe : golpes) {
+                for (int t : golpe) ayuda.assertTrue(t % Danza.CADA >= Danza.AVISO || t % Danza.CADA == 0, "un corte pegó en " + t);
+                if (!golpe.isEmpty()) cortadas++;
+            }
+            ayuda.assertTrue(cortadas == 3, "los tres cortes alcanzaron a " + cortadas + " personas: " + golpes);
+            ayuda.assertTrue(fin[0] != null && pelea[0].jefa().position().distanceTo(fin[0]) < 0.1, "no terminó donde avisa el giro");
+            golpes.forEach(TreeSet::clear);
+            lugares[0] = new double[] {fin[0].x + Danza.GIRO - 0.2, fin[0].z};
+            lugares[1] = new double[] {fin[0].x - Danza.GIRO - 0.3, fin[0].z};
+            lugares[2] = new double[] {fin[0].x, fin[0].z + 9};
+        }).thenExecuteFor(Accion.DANZA.dura() - Danza.sale(Danza.CORTES) - 6, cuenta).thenExecute(() -> {
+            ayuda.assertTrue(golpes.get(0).equals(new TreeSet<>(List.of(Danza.sale(Danza.CORTES) + Danza.GIRO_AVISO))), "el giro le pegó en " + golpes.get(0));
+            ayuda.assertTrue(golpes.get(1).isEmpty() && golpes.get(2).isEmpty(), "fuera del giro le pegaron en " + golpes.get(1) + golpes.get(2));
+            pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    /** Vienen una vez, la protegen a la mitad, disparan desde su núcleo y al caer todos ella queda vulnerable tres segundos. */
+    @GameTest(template = "vacio", batch = "aelyra_serafines", timeoutTicks = 30_000)
+    public static void losSerafinesProtegenAAelyra(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var piso = piso(ayuda, true);
+        var centro = Vec3.atBottomCenterOf(piso);
+        var todos = List.of(persona(ayuda, centro.add(0, 0, 7)), persona(ayuda, centro.add(7, 0, 0)));
+        var pelea = new Encuentro[1];
+        int[] rayos = {0};
+        float[] antes = {0};
+        long[] desde = {0};
+        var golpe = mundo.damageSources().playerAttack(todos.getFirst());
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> pelea[0].fase(1))
+            .thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() != Accion.CAMBIO_FASE, "sigue cambiando")).thenExecute(() -> {
+            pelea[0].jefa().invulnerableTime = 0;
+            pelea[0].jefa().hurt(golpe, 100_000);
+        }).thenWaitUntil(() -> {
+            todos.forEach(p -> p.setHealth(20));
+            ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).size() == 3, "vinieron " + cerca(pelea[0], SerafinLunar.class).size());
+        }).thenExecute(() -> {
+            // 3000 de vida entre dos: 300 son la décima parte, y con ellos vivos, la mitad de eso.
+            antes[0] = pelea[0].jefa().getHealth();
+            pelea[0].jefa().invulnerableTime = 0;
+            pelea[0].jefa().hurt(golpe, 300);
+            ayuda.assertTrue(Math.abs(antes[0] - pelea[0].jefa().getHealth() - 50) < 0.5, "con serafines el golpe quitó " + (antes[0] - pelea[0].jefa().getHealth()));
+        }).thenWaitUntil(() -> {
+            for (var persona : todos) {
+                // Lejos de los ataques de ella: lo que pegue es un rayo.
+                if (persona.getHealth() < 20 && persona.getLastDamageSource() != null && persona.getLastDamageSource().getEntity() instanceof SerafinLunar) rayos[0]++;
+                persona.setHealth(20);
+                persona.invulnerableTime = 0;
+            }
+            for (var uno : cerca(pelea[0], SerafinLunar.class)) {
+                double alto = uno.getY() - pelea[0].jefa().getY();
+                ayuda.assertTrue(Math.abs(alto - Serafines.ALTO) < 1.2, "un serafín vuela a " + alto);
+            }
+            ayuda.assertTrue(pelea[0].jefa().accion() == Accion.REPOSO || List.of(Accion.SERAFINES, Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR).contains(pelea[0].jefa().accion()), "acompañada usó " + pelea[0].jefa().accion());
+            ayuda.assertTrue(rayos[0] >= 4, "van " + rayos[0] + " rayos");
+        }).thenExecute(() -> {
+            for (var uno : cerca(pelea[0], SerafinLunar.class)) {
+                uno.invulnerableTime = 0;
+                uno.hurt(golpe, 39);
+                ayuda.assertTrue(uno.isAlive(), "no tenía 40 de vida");
+                uno.invulnerableTime = 0;
+                uno.hurt(golpe, 2);
+                ayuda.assertTrue(!uno.isAlive(), "no cayó con 41 de daño");
+            }
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() == Accion.ATURDIDA, "no quedó vulnerable")).thenExecute(() -> {
+            desde[0] = pelea[0].jefa().estado().inicio();
+            antes[0] = pelea[0].jefa().getHealth();
+            pelea[0].jefa().invulnerableTime = 0;
+            pelea[0].jefa().hurt(golpe, 30);
+            ayuda.assertTrue(Math.abs(antes[0] - pelea[0].jefa().getHealth() - 10) < 0.5, "vulnerable, el golpe quitó " + (antes[0] - pelea[0].jefa().getHealth()));
+        }).thenWaitUntil(() -> {
+            todos.forEach(p -> p.setHealth(20));
+            ayuda.assertTrue(pelea[0].jefa().estado().accion().ataca(), "todavía no ataca");
+        }).thenExecute(() -> {
+            ayuda.assertTrue(pelea[0].jefa().estado().inicio() - desde[0] >= 60, "volvió a atacar a los " + (pelea[0].jefa().estado().inicio() - desde[0]) + " ticks");
+        }).thenIdle(60).thenExecute(() -> {
+            ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).isEmpty() && pelea[0].jefa().estado().accion() != Accion.SERAFINES, "los llamó otra vez");
+            sinRastro(ayuda, pelea[0], piso);
+            pelea[0].terminar();
+            sacar(ayuda, todos.toArray(ServerPlayer[]::new));
+            piso(ayuda, false);
+        }).thenSucceed();
+    }
+
+    /** Cinco personas: cuatro copias, que no pegan hasta salir, no dejan nada, se van a los 25 segundos y no se juntan con los serafines. */
+    @GameTest(template = "vacio", batch = "aelyra_reflejos", timeoutTicks = 30_000)
+    public static void losReflejosSonSoloAgua(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var piso = piso(ayuda, true);
+        var centro = Vec3.atBottomCenterOf(piso);
+        var todos = new ArrayList<ServerPlayer>();
+        for (int n = 0; n < 5; n++) {
+            var persona = persona(ayuda, centro.add(9 * Math.sin(n * 1.2566), 0, 9 * Math.cos(n * 1.2566)));
+            persona.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+            todos.add(persona);
+        }
+        var pelea = new Encuentro[1];
+        long[] sale = {0};
+        int[] golpes = {0};
+        Vec3[] va = {null};
+        double[] corre = {0};
+        var golpe = mundo.damageSources().playerAttack(todos.getFirst());
+        ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> pelea[0].fase(1))
+            .thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().accion() != Accion.CAMBIO_FASE, "sigue cambiando")).thenExecute(() -> {
+            pelea[0].atacar(Accion.REFLEJO_LUNAR);
+            sale[0] = pelea[0].jefa().estado().inicio();
+            var copias = cerca(pelea[0], ReflejoLunar.class);
+            ayuda.assertTrue(copias.size() == Reflejo.MAXIMO, "son " + copias.size() + " charcos");
+            ayuda.assertTrue(copias.stream().map(ReflejoLunar::dueno).distinct().count() == Reflejo.MAXIMO, "hay dos copias de la misma persona");
+            for (var copia : copias) {
+                var dueno = mundo.getPlayerByUUID(copia.dueno());
+                ayuda.assertTrue(Math.abs(copia.position().distanceTo(dueno.position()) - Reflejo.LEJOS) < 0.3, "el charco salió a " + copia.position().distanceTo(dueno.position()));
+                ayuda.assertTrue(copia.getMaxHealth() == 20 && copia.getMainHandItem().isEmpty() && copia.getArmorValue() == 0, "copió algo más que el aspecto");
+                ayuda.assertTrue(!copia.getType().canSerialize(), "se guardaría en el mundo");
+            }
+        }).thenExecuteFor(Reflejo.CHARCO + Reflejo.SURGE - 2, () -> {
+            for (var copia : cerca(pelea[0], ReflejoLunar.class)) {
+                ayuda.assertTrue(!copia.hurt(golpe, 5) && copia.getHealth() == 20, "le pegaron antes de salir");
+                ayuda.assertTrue(copia.momento() == Reflejo.Momento.CHARCO || copia.momento() == Reflejo.Momento.SURGE, "salió antes de tiempo");
+            }
+            for (var persona : todos) {
+                ayuda.assertTrue(persona.getHealth() == 20, "alguien recibió un golpe mientras salían");
+            }
+        }).thenWaitUntil(() -> ayuda.assertTrue(cerca(pelea[0], ReflejoLunar.class).stream().allMatch(c -> c.momento() != Reflejo.Momento.SURGE), "siguen saliendo")).thenExecute(() -> {
+            // Una persona se va lejos: su copia la persigue, más lento que caminando.
+            var copia = cerca(pelea[0], ReflejoLunar.class).getFirst();
+            var dueno = (ServerPlayer) mundo.getPlayerByUUID(copia.dueno());
+            var lejos = copia.position().x > centro.x ? centro.add(-18, 0, 0) : centro.add(18, 0, 0);
+            dueno.teleportTo(mundo, lejos.x, lejos.y, lejos.z, 0, 0);
+        }).thenIdle(8).thenExecute(() -> va[0] = cerca(pelea[0], ReflejoLunar.class).stream().max(java.util.Comparator.comparingDouble(c -> c.distanceTo(mundo.getPlayerByUUID(c.dueno())))).orElseThrow().position()).thenIdle(20).thenExecute(() -> {
+            corre[0] = cerca(pelea[0], ReflejoLunar.class).stream().mapToDouble(c -> c.position().distanceTo(va[0]) / 20).filter(v -> v > 0.1 && v < 0.4).min().orElse(0);
+            ayuda.assertTrue(corre[0] > 0.12 && corre[0] < 0.216, "corre a " + corre[0] + " bloques por tick");
+        }).thenWaitUntil(() -> {
+            for (var persona : todos) {
+                if (persona.getHealth() < 20 && persona.getLastDamageSource() != null && persona.getLastDamageSource().getEntity() instanceof ReflejoLunar) golpes[0]++;
+                persona.setHealth(20);
+                persona.invulnerableTime = 0;
+            }
+            ayuda.assertTrue(golpes[0] >= 3, "van " + golpes[0] + " golpes");
+        }).thenExecute(() -> {
+            var copia = cerca(pelea[0], ReflejoLunar.class).getFirst();
+            copia.invulnerableTime = 0;
+            ayuda.assertTrue(copia.hurt(golpe, 19) && copia.isAlive(), "no tenía 20 de vida");
+            copia.invulnerableTime = 0;
+            copia.hurt(golpe, 2);
+            ayuda.assertTrue(!copia.isAlive(), "no cayó con 21 de daño");
+        }).thenWaitUntil(() -> {
+            todos.forEach(p -> p.setHealth(20));
+            ayuda.assertTrue(cerca(pelea[0], ReflejoLunar.class).isEmpty(), "siguen ahí");
+        }).thenExecute(() -> {
+            long vivieron = mundo.getGameTime() - sale[0];
+            int debe = Reflejo.CHARCO + Reflejo.SURGE + Reflejo.VIVE + Reflejo.DESHACE;
+            // El que está a medio golpe lo termina antes de deshacerse.
+            ayuda.assertTrue(vivieron >= debe - 2 && vivieron <= debe + Reflejo.LEVANTA + Reflejo.BAJA + 6, "se fueron a los " + vivieron + " ticks y debían ser " + debe);
+            sinRastro(ayuda, pelea[0], piso);
+            // Al llamar a los serafines, las copias que queden se deshacen antes de que lleguen.
+            pelea[0].atacar(Accion.REFLEJO_LUNAR);
+        }).thenIdle(70).thenExecute(() -> {
+            ayuda.assertTrue(!cerca(pelea[0], ReflejoLunar.class).isEmpty(), "no salieron de nuevo");
+            pelea[0].atacar(Accion.SERAFINES);
+        }).thenWaitUntil(() -> {
+            todos.forEach(p -> p.setHealth(20));
+            boolean juntos = !cerca(pelea[0], SerafinLunar.class).isEmpty() && !cerca(pelea[0], ReflejoLunar.class).isEmpty();
+            ayuda.assertTrue(!juntos, "coinciden serafines y reflejos");
+            ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).size() == Serafines.MAXIMO, "todavía no llegan los cinco");
+        }).thenExecute(() -> {
+            // Se acaba la pelea y no queda nadie.
+            pelea[0].terminar();
+            ayuda.assertTrue(cerca(pelea[0], SerafinLunar.class).isEmpty() && cerca(pelea[0], ReflejoLunar.class).isEmpty(), "quedaron sueltos");
             sacar(ayuda, todos.toArray(ServerPlayer[]::new));
             piso(ayuda, false);
         }).thenSucceed();
