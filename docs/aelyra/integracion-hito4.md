@@ -80,7 +80,7 @@ Grabé lo que sale del juego a velocidad normal, con el volumen al 100 %. **Anal
 
 - Los quince suenan, cada uno a menos de 25 milésimas de su momento.
 - **Bucles:** duran justo 2 segundos y no hay salto entre el final y el comienzo. El de las órbitas termina unos 5 dB más fuerte de lo que empieza: puede sentirse como un pulso en cada vuelta.
-- **Cuatro jaulas a la vez:** el volumen promedio bajó de 2 a 3 dB. Las muestras al tope pasaron de 31 a 14 en toda la grabación, menos de una milésima de segundo.
+- **Cuatro jaulas a la vez:** el volumen promedio bajó entre 1,5 y 3,5 dB. Las muestras al tope pasaron de 31 a 14 en toda la grabación, menos de una milésima de segundo.
 - Al abrir una jaula, su giro puede quedar sonando hasta 2 segundos, muy bajo.
 
 ## 7. Pendiente
