@@ -1,6 +1,6 @@
 # Hito 4: fase III, Eternal Light
 
-**Propuesta. Nada de esto está programado en el mod.** Espera la aprobación de Javier. Los números salen de `fase3/Juicio.java`, `Prision.java` y `Orbitas.java`, y se midieron con `fase3/Simula.java` sobre el plano real del santuario. 20 ticks son un segundo.
+**Aprobado por Javier y programado** en la aelyra.14. Cómo quedó y qué se probó está en `implementacion-fase3.md`; lo que se conecta y cuándo, en `puntos-de-integracion.md`. Los números viven en las clases `Juicio`, `Prision`, `Astros` y `Reparto` del juego, y `herramientas/SimulaFaseTres.java` los mide sobre el plano real del santuario. 20 ticks son un segundo.
 
 ## 1. Resumen
 
@@ -35,6 +35,7 @@ Una estrella se asoma baja en el horizonte. Su luz barre todo el santuario y sol
 | Daño | 22, una vez, a quien esté fuera de la sombra en cualquier tick del 110 al 139. Entrar tarde no salva |
 | Escudo | No lo para: el refugio es la sombra |
 | Grupo | No cambia con la cantidad de personas. Caben todas en cualquier sombra de pilar |
+| De qué lado viene | Al azar entre las direcciones que dejan a todos a menos de 13 bloques de una sombra. Si ninguna, la que deja menos lejos a quien está peor |
 | Se elige si | La pelea es en el santuario, donde existen los pilares. En la arena de pruebas no sale |
 | Ella | No se mueve. Se le puede pegar todo el tiempo, también desde la sombra si llega |
 | Red | Nada nuevo: bastan `inicio`, `rumbo` y `semilla` |
@@ -64,7 +65,7 @@ Una jaula de luz se cierra alrededor de una persona. Tiene **una abertura que da
 | Rescate | El cerrojo está afuera, en el lado contrario a donde empezó la abertura, y no gira. **Tres golpes con lo que sea,** de una o varias personas; entre dos de la misma, 8 ticks. Desde adentro no cuentan |
 | Daño | 12 en el tick 136, solo a quien siga adentro |
 | Escudo | No lo para |
-| Cuántas jaulas | Con 1 a 8 personas: 1, 1, 2, 3, 4, 4, 4, 4. **Siempre queda alguien libre,** salvo que se pelee solo |
+| Cuántas jaulas | Con 1 a 8 personas: 1, 1, 2, 3, 4, 4, 4, 4. **Siempre queda alguien libre,** salvo que se pelee solo o que dos estén tan juntas que caigan en la misma |
 | A quién | Por turno, a quien lleva más tiempo sin ser el blanco. Dos personas a menos de 6 bloques comparten jaula |
 | Lugar | Si la jaula toca un pilar o un obelisco se corre hasta quedar libre. Si no hay dónde, no se usa |
 | Ella | Queda concentrada los 160 ticks, aunque todos salgan antes. **No lanza nada más:** nadie encerrado recibe otro ataque |
@@ -131,6 +132,7 @@ Aelyra va al centro y 23 cuerpos celestes giran a su alrededor en cuatro anillos
 
 - **Uno o dos ataques básicos** entre dos especiales: el tajo o la lluvia, que ya existen y no cambian.
 - **Salen los tres antes de repetir uno,** en orden al azar. El mismo no vuelve antes de 25 segundos.
+- **Conexión:** cada persona se juzga con el tick que estaba viendo, hasta 10 ticks de atraso. Los tiempos no cambian: cambia de quién es el reloj.
 - **Un solo ataque a la vez.** Un especial empieza solo si no queda ninguna zona viva de la lluvia o el tajo, y nada empieza hasta que termina.
 - Sin serafines ni reflejos: son de la fase II y se van al entrar.
 - El primero llega después de al menos un básico, y nunca durante el cambio de fase.
@@ -164,15 +166,15 @@ Personas que **solo caminan:** sin correr, saltar ni usar escudo. Tiempo de reac
 | --- | --- |
 | Llega a una sombra a tiempo | El 100 %, desde todos los lugares, con las cuatro direcciones y los tres tiempos de reacción |
 | Distancia a la sombra | La mitad a unos 4 bloques; 9 de 10 a menos de 12; el peor lugar, a 19,5 |
-| Lo más justo | 100 de los 110 ticks, desde el peor lugar y con 0,45 s de reacción. Con 0,90 s llega con un tick de sobra |
+| Lo más justo | Con la dirección elegida, 81 de los 110 ticks caminando. La cota, con gente en todos los rincones a la vez, son 91 |
 | Piso protegido | 17 a 19 % |
 
 | Prisión | 0,45 s | 0,70 s | 0,90 s |
 | --- | --- | --- | --- |
 | Sale antes de que se cierre | Sí | Sí | No |
-| Adentro, espera en el borde a que pase la abertura | 100 % | 99,8 % | 98,7 % |
-| Adentro, calcula por dónde salir antes | 94 %, pero en la mitad del tiempo | 88 % | 85 % |
-| Adentro, corre detrás de la abertura | 51 % | 51 % | 51 % |
+| Adentro, espera en el borde a que pase la abertura | 100 % | 100 % | 99,1 % |
+| Adentro, calcula por dónde salir antes | 97 %, y en la mitad del tiempo | 91 % | 87 % |
+| Adentro, corre detrás de la abertura | 59 % | 59 % | 59 % |
 | Adentro, no hace nada | 0 % | 0 % | 0 % |
 
 Esperar es seguro; anticiparse es más rápido y arriesgado. El rescate alcanza desde 28 bloques caminando, o 35 corriendo.
@@ -192,14 +194,9 @@ Esperar es seguro; anticiparse es más rápido y arriesgado. El rescate alcanza 
 
 **Lo que no dice:** quien esquiva en la simulación mira todo el piso y no se equivoca al elegir. Confirma que siempre hay salida, no que se sienta justo. Eso lo decide Javier jugando.
 
-## 8. Lo que falta probar cuando se programe
+## 8. Pruebas
 
-| Ataque | Sin Minecraft, en cada subida | Dentro de Minecraft | Personas |
-| --- | --- | --- | --- |
-| Todos | Las mismas cuentas de aquí, con la clase definitiva. La animación dura lo mismo que la acción | Un golpe por persona, en el tick exacto. Nada queda al cambiar de fase, perder, ganar o cerrar el servidor. Reconectarse a mitad | Se entiende sin explicación y sin sonido. Se lee sin shaders y con Complementary, BSL y MakeUp |
-| Juicio | Ningún lugar a más de 110 ticks de una sombra. La sombra coincide con el pilar que se ve | Protegido adentro y dañado afuera, a 0,1 bloques del borde. Volando también daña | Con ocho personas repartidas |
-| Prisión | Siempre pasa la abertura por delante de cada lugar | Salir solo, rescatar con 3 golpes, perla, muerte o desconexión adentro, dos jaulas juntas, jaula junto a un pilar | **Con mala conexión,** que es su mayor riesgo |
-| Órbitas | Ningún instante sin salida | Los 20 ticks entre golpes. El cuerpo dibujado y el que pega están en el mismo lugar | FPS con los 23 cuerpos |
+Hechas. Están en `implementacion-fase3.md`, secciones 3 a 5. Falta jugarlo entre dos personas de verdad.
 
 ## 9. Riesgos
 
@@ -210,21 +207,13 @@ Esperar es seguro; anticiparse es más rápido y arriesgado. El rescate alcanza 
 | 23 cuerpos bajan los FPS | Se dibujan como los meteoritos: son dibujo, no criaturas |
 | La clase `Orbitas` ya existe: es la del cielo | La nueva se llamará `Astros`. La acción sigue siendo `ORBITAS` |
 
-## 10. Decisiones para Javier
+## 10. Decisiones de Javier
 
-| N.º | Pregunta | Lo que propongo |
+| N.º | Decisión | Estado |
 | --- | --- | --- |
-| 1 | ¿Juicio puede matar de un golpe a quien no tiene armadura? | Sí, 22. Avisa cinco segundos y medio. Si no, 18, como el meteorito |
-| 2 | ¿El escudo sirve? | Solo contra las órbitas |
-| 3 | En las órbitas, ¿queda una zona tranquila junto al borde? | Sí. Ahí nadie alcanza a Aelyra con la espada, y sirve para curarse. La otra opción es un quinto anillo entre los pilares, que habría que simular |
-| 4 | ¿Los obeliscos también dan sombra? | Sí. Son los refugios más cercanos al centro |
-| 5 | ¿Rescate con 3 golpes de cualquier cosa? | Sí, para que ayude también quien no tiene buena espada |
-
-## 11. Orden para programarlos
-
-1. Reparto de los ataques de la fase III, sin ninguno nuevo.
-2. **Juicio:** es el más simple y no agrega datos a la red.
-3. **Órbitas.**
-4. **Prisión,** al final, con prueba entre dos personas antes de darla por buena.
-
-Lo que se necesita de los otros dos agentes está en `hito4-recursos.md`.
+| 1 | El Juicio hace 22, aunque mate a quien no tiene armadura | **Aprobada** |
+| 2 | El escudo sirve solo contra las órbitas | **Aprobada** |
+| 3 | Queda una zona tranquila junto al borde durante las órbitas | **Aprobada** |
+| 4 | Los obeliscos también dan sombra | **Aprobada** |
+| 5 | El cerrojo se rompe con tres golpes, también con la mano | **Aprobada** |
+| 6 | Los tiempos: 190, 160 y 270 ticks | **Aprobados** |

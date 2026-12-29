@@ -1,8 +1,8 @@
 # Fase III: qué se necesita de cada agente
 
-Acompaña a `hito4.md`. **Los tiempos son provisionales hasta que Javier apruebe el contrato.** Después no se cambian sin avisar a los tres: si una animación necesita más tiempo, se propone antes.
+Acompaña a `hito4.md`. **Los tiempos están aprobados.** No se cambian sin avisar a los tres. Los nombres, los ticks y dónde se conecta cada cosa, ya programado, están en `puntos-de-integracion.md`: si algo difiere, vale ese.
 
-- **Base:** rama `feat/aelyra-fase3-contrato`, versión aelyra.13. Sale de aelyra.12, que queda intacta.
+- **Base:** rama `feat/aelyra-fase3`, versión aelyra.14.
 - 20 ticks son un segundo. El tick 0 es el comienzo de la acción.
 
 ## 1. Segundo ChatGPT: modelos y animaciones
@@ -80,6 +80,6 @@ Programa las reglas, el daño, la red, las zonas seguras, la elección y las pru
 
 ## 4. Cómo entregar
 
-- Un ZIP con el parche sobre aelyra.13 y una nota corta de qué archivos toca.
+- Un ZIP con el parche sobre aelyra.14 y una nota corta de qué archivos toca.
 - El arte viejo de las fases I y II no se incluye de nuevo.
 - Nada en `main` ni en `publicar`.

@@ -10,7 +10,7 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 1 · Duelo mínimo | Listo, con el modelo definitivo de la fase I |
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
 | 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
-| 4 · Fase III | **Contrato técnico propuesto y simulado,** en `hito4.md`. Espera la aprobación de Javier. No hay nada programado. Lo que necesita cada agente, en `hito4-recursos.md` |
+| 4 · Fase III | **Los tres ataques, programados y probados** con dibujos y sonidos provisionales. Reglas en `hito4.md`, resultado en `implementacion-fase3.md`, integración en `puntos-de-integracion.md`. Falta el arte definitivo y que Javier los juegue |
 | 5 en adelante | Sin empezar |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
@@ -229,6 +229,8 @@ Las duraciones no viajan: están en `logica/celestial/Accion`, que tienen los do
 5. El aviso se ve completo sin partículas ni shaders. Las partículas son adorno.
 6. Lo que arrastra a una persona lo calcula su propio juego (`Tiron`), sin tocar su velocidad. El daño sigue siendo del servidor.
 7. Se golpea según el **centro de los pies** de la persona. El borde dibujado es el borde real.
+8. En la fase III el servidor juzga a cada persona con el tick que ella estaba viendo: el de aquí menos su ida y vuelta, hasta 10 ticks (`Atraso`).
+9. Las barras de la Prisión las pone el juego de cada persona (`Encierro`). Quién quedó adentro, quién salió y a quién le pega lo decide el servidor.
 
 ### Acciones reservadas
 
@@ -245,9 +247,9 @@ El número no cambia nunca, y las nuevas van al final.
 | 6 | `GRAVEDAD` | I | 3, hecho |
 | 7 a 9 | `PLUMAS`, `DANZA`, `METEORITOS` | II | 3, hecho |
 | 10 | `SERAFINES` | II | 3, hecho |
-| 11 | `JUICIO`: 110, 30 y 50 ticks | III | 4, propuesto |
-| 12 | `PRISION`: 30, 106 y 24 ticks | III | 4, propuesto |
-| 13 | `ORBITAS`: 60, 170 y 40 ticks | III | 4, propuesto |
+| 11 | `JUICIO`: 110, 30 y 50 ticks | III | 4, hecho |
+| 12 | `PRISION`: 30, 106 y 24 ticks | III | 4, hecho |
+| 13 | `ORBITAS`: 60, 170 y 40 ticks | III | 4, hecho |
 | 14 a 16 | `ARISE`, `SELLOS`, `SUPERNOVA` | IV | 5 |
 | 17 | `REFLEJO_LUNAR` | II | 3, hecho |
 | 18 | `ATURDIDA`, los 3 segundos vulnerable | II | 3, hecho |
@@ -296,7 +298,7 @@ Falta ver en el juego si 2,6 ticks se siente justo. Si no, el aviso sube a 28.
 | --- | --- |
 | `/moonlight aelyra probar [jugadores]` | Arma la arena, lleva a quien lo pide o a los jugadores nombrados, y empieza |
 | `/moonlight aelyra aqui` | Empieza la pelea donde uno está, sin arena. Pide un lugar abierto |
-| `/moonlight aelyra ataque <cual>` | Lanza ese ataque ya: `tajo`, `lluvia`, `gravedad`, `plumas`, `danza`, `meteoritos`, `serafines` o `reflejo` |
+| `/moonlight aelyra ataque <cual>` | Lanza ese ataque ya: `tajo`, `lluvia`, `gravedad`, `plumas`, `danza`, `meteoritos`, `serafines`, `reflejo`, `juicio`, `prision` u `orbitas` |
 | `/moonlight aelyra fase <1 a 4>` | Salta a esa fase |
 | `/moonlight aelyra vida <puntos>` | Cambia la vida de esa pelea |
 | `/moonlight aelyra fin` | La termina, borra la arena y devuelve a todos |
@@ -316,7 +318,9 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Objeto | `corona_dormida`, `corona_eclipse_eterno` | 2 |
 | Bloque | `altar_celestial` | 2 |
 | Criatura | `serafin_lunar`, `reflejo_lunar`. `pluma_lunar` no hizo falta | 3, hechos |
-| Criatura | `cerrojo_lunar`, una por jaula | 4, propuesto |
+| Criatura | `cerrojo_lunar`, una por jaula. Lleva los datos de la jaula en `JaulaCelestial` | 4, hecho |
+| Daño | `resplandor`: el Juicio y el estallido de la jaula. Ignora los escudos | 4, hecho |
+| Sonidos | Los 15 de la fase III, con archivos provisionales: `puntos-de-integracion.md` | 4, registrados |
 | Criatura | `rey_espectral`, `caballero_espectral` | 5 |
 | Bloque | `sello_lunar` | 5 |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
@@ -403,16 +407,18 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 28 | Las alas tapan la cara en la derrota de la fase III | **Decisión artística de Javier.** Se queda así |
 | 29 | Los avisos del piso no son emisivos y cada ataque tiene su propia figura | **Hecho** en la aelyra.13. En MakeUp conservan color y dibujo |
 | 30 | Color del cielo por fase con shaders | Pendiente. ChatGPT principal estudia una alternativa |
-| 31 | Fase III: tiempos, daño, geometría y reparto de los tres ataques | **Propuesto.** `hito4.md` |
-| 32 | Fase III: las cinco preguntas de `hito4.md`, sección 10 | Pendiente de Javier |
+| 31 | Fase III: tiempos, daño, geometría y reparto de los tres ataques | **Aprobado y hecho.** `hito4.md` |
+| 32 | Fase III: escudo solo contra las órbitas, borde tranquilo, sombra de obeliscos y tres golpes al cerrojo | **Aprobado y hecho** |
+| 33 | La luz del Juicio elige su dirección según dónde está la gente, y cada persona se juzga con lo que veía | **Hecho.** No cambia tiempos ni medidas |
+| 34 | Las animaciones del Arte 07 se estiran por tramos hasta que lleguen las definitivas | **Hecho.** `Coreografia` |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
-1. Javier aprueba o corrige el contrato de la fase III, `hito4.md`, y lo comparte con los dos ChatGPT junto a `hito4-recursos.md`.
-2. Con eso el segundo ChatGPT anima `JUICIO`, `PRISION` y `ORBITAS`, y el principal hace sus efectos y sonidos.
-3. Claude programa los ataques en el orden de la sección 11 de `hito4.md`, con dibujos provisionales mientras tanto.
-4. Sigue pendiente que Javier juegue las fases I y II con otra persona, y que alguien escuche el sonido dentro del juego.
+1. Javier juega la fase III, ojalá con otra persona, y dice qué se siente injusto, lento o confuso.
+2. El segundo ChatGPT entrega los tres clips con los tiempos aprobados y el modelo del cerrojo; el principal, los efectos, los cuerpos celestes y los 15 sonidos. Todo sobre `feat/aelyra-fase3`.
+3. Claude los une y repite las pruebas.
+4. Siguen pendientes la entrada cinematográfica, el cielo con shaders y los derechos de voces y sonidos. La fase IV no empieza todavía.
 
 ## 14. El santuario (hito 2)
 

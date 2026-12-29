@@ -89,6 +89,12 @@ La tabla completa está en `fase3/resultados.txt`. Una versión corta corre en c
 | Se queda adentro | Un golpe, en el tick 136 | Un golpe, en su tick 136 |
 | Quieta en las órbitas, dos veces | Los ticks en que la tocan en su pantalla son **los mismos** en que le pegan | **Los mismos** |
 
+### Con shaders
+
+Fotos con Complementary, BSL y MakeUp, y sin ninguno. Los tres ataques se leen en los cuatro casos: las sombras con sus lunas, la abertura de la jaula, el borde de cada cuerpo y la órbita que sigue. En MakeUp la luz del Juicio sale blanca, pero por debajo de las sombras: no las tapa.
+
+**No se midieron los FPS** en un computador normal: la máquina de pruebas no tiene tarjeta gráfica.
+
 **Falta:** dos personas de verdad en computadores distintos. Con dos se probó en el servidor y en el video, donde la segunda no la mueve nadie.
 
 ## 6. Arte 07

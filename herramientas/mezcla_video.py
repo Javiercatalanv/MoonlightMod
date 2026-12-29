@@ -31,7 +31,7 @@ def reglas():
     habla = {"aelyra_voz_" + m[1].lower(): int(m[2]) for m in re.finditer(r"^    [A-Z]+\(Sonidos\.AELYRA_VOZ_(\w+), (\d+), \w+\)[,;]", frases, re.M)}
     n = {k: float(v) for k, v in re.findall(r"(FONDO|MUNDO|PELEA) = ([\d.]+)F", mezcla)}
     desde, hasta = (int(re.search(rf"{k} = (\d+)", mezcla)[1]) for k in ("DESCEND_DESDE", "DESCEND_HASTA"))
-    assert len(avisa) == 28 and len(habla) == 9 and len(n) == 3
+    assert len(avisa) == 43 and len(habla) == 9 and len(n) == 3
     return avisa, habla, n, desde, hasta
 
 
