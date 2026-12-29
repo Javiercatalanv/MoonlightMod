@@ -421,26 +421,26 @@ final class EfectosAelyra {
         var camara = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(quien.position());
         var mira = new Vec3(camara.x, camara.y - 2.7, camara.z).normalize();
         int filas = 6, gajos = 10;
-        double grueso = (0.035 + 0.02 * golpe) * queda;
         double[][] fuera = new double[4][], dentro = new double[4][], hondo = new double[4][];
         for (int capa = 0; capa < 3; capa++) {
             var pincel = pinceles.getBuffer(capa == 0 ? Trazos.SOLIDO : capa == 1 ? Trazos.VIDRIO : Trazos.LUZ);
             // La fila de más abajo quedaría enterrada.
             for (int f = 1; f < filas; f++) for (int g = 0; g < gajos; g++) {
                 double giro = t * (f % 2 == 0 ? 0.022 : -0.022) + f * 0.31;
+                // Lo que queda entre la cámara y ella es más fino y casi no tiene vidrio: siempre se la ve.
+                var medio = placa(f + 0.5, g + 0.5, filas, gajos, giro, ancho, alto);
+                double delante = Mth.clamp((new Vec3(medio[0], medio[1] - 2.7, medio[2]).normalize().dot(mira) - 0.25) / 0.5, 0, 1);
+                double grueso = (0.017 + 0.012 * golpe) * queda * (1 - 0.4 * delante);
                 for (int n = 0; n < 4; n++) {
                     int sube = n == 1 || n == 2 ? 1 : 0, gira = n >= 2 ? 1 : 0;
                     double df = sube == 0 ? grueso : -grueso, dg = (gira == 0 ? grueso : -grueso) * 0.75;
-                    double f0 = f + 0.07 + 0.86 * sube, g0 = g + 0.05 + 0.90 * gira;
+                    double f0 = f + 0.05 + 0.90 * sube, g0 = g + 0.035 + 0.93 * gira;
                     fuera[n] = placa(f0 - df, g0 - dg, filas, gajos, giro, ancho, alto);
                     dentro[n] = placa(f0 + df, g0 + dg, filas, gajos, giro, ancho, alto);
-                    hondo[n] = placa(f0 + df, g0 + dg, filas, gajos, giro, ancho - 0.12, alto - 0.12);
+                    hondo[n] = placa(f0 + df, g0 + dg, filas, gajos, giro, ancho - 0.07, alto - 0.07);
                 }
                 float late = 0.6F + 0.4F * Mth.sin((float) (t * 0.35 + f * 1.3 + g * 2.1));
                 if (capa == 1) {
-                    // Entre la cámara y ella casi no hay vidrio: siempre se la ve.
-                    var medio = new Vec3(dentro[0][0] + dentro[2][0], dentro[0][1] + dentro[2][1] - 5.4, dentro[0][2] + dentro[2][2]).normalize();
-                    double delante = Mth.clamp((medio.dot(mira) - 0.25) / 0.5, 0, 1);
                     int vidrio = Trazos.color(0xFFD98A, queda * (0.10F + 0.05F * late + 0.30F * golpe) * (float) (1 - 0.75 * delante));
                     for (var p : dentro) Trazos.punto(pincel, pose, p[0], p[1], p[2], 0.5F, 0.5F, vidrio);
                     continue;
@@ -453,14 +453,14 @@ final class EfectosAelyra {
                         cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], oro, oro);
                         cuatro(pincel, pose, dentro[n], dentro[m], hondo[m], hondo[n], canto, canto);
                     } else {
-                        cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], Trazos.luz(0xFFB43C, queda * (0.16F + 0.08F * late + 0.30F * golpe)), Trazos.luz(0xFFB43C, 0));
+                        cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], Trazos.luz(0xFFB43C, queda * (0.05F + 0.04F * late + 0.14F * golpe)), Trazos.luz(0xFFB43C, 0));
                     }
                 }
             }
         }
         var luz = pinceles.getBuffer(Trazos.LUZ);
         double va = ahora - quien.paro();
-        if (va >= 0 && va < 9) onda(luz, pose, 3.3 + va * 0.42, 2.7, 0xFFC867, 0.8F * (float) (1 - va / 9));
+        if (va >= 0 && va < 9) onda(luz, pose, 3.3 + va * 0.42, 2.7, 0xFFC867, 0.5F * (float) (1 - va / 9));
         // Al cerrarse, una onda por el piso: se ve de lejos y de espaldas.
         if (t < 14) onda(luz, pose, 1 + t * 0.75, 0.12, 0xFFD36B, 1 - t / 14);
     }

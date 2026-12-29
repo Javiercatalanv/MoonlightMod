@@ -49,7 +49,8 @@ public final class Aelyra extends Monster {
     static final float VIDA_INTERNA = 1000;
     /** Con qué parte de la vida termina cada fase. */
     private static final float[] PISOS = {0.75F, 0.5F, 0.2F, 0};
-    private static final int DESCANSO = 24;
+    /** Lo que espera entre un ataque y otro, y antes del primero. */
+    private static final int DESCANSO = 24, ENTRA = 50;
     /** Se acerca hasta aquí. Desde dónde ataca lo dice `Eleccion`. */
     private static final double CERCA = 6;
     private static final float DANO_TAJO = 12;
@@ -57,7 +58,7 @@ public final class Aelyra extends Monster {
     Encuentro encuentro;
     Compania compania;
     private float vida = 2000;
-    private int descanso = 50;
+    private int descanso = ENTRA;
     private boolean sinPiso;
     private ServerPlayer presa;
     private Accion anterior;
@@ -173,6 +174,7 @@ public final class Aelyra extends Monster {
     /** Entra en escena: por un momento no hace nada ni se la puede herir. */
     public void aparecer() {
         empezar(Accion.APARICION, 0);
+        descanso = ENTRA;
         Escena.presenta(this);
     }
 
