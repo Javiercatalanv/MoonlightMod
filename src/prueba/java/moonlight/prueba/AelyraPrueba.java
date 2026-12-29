@@ -343,7 +343,7 @@ public final class AelyraPrueba {
         var mundo = ayuda.getLevel();
         // Solo sobre este piso, y sin contar el libro que el mod le da a cada persona de prueba al entrar.
         var zona = new net.minecraft.world.phys.AABB(centro).inflate(26, 8, 26);
-        var objetos = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zona, o -> !o.getItem().is(moonlight.cielo.Registro.LIBRO.get()));
+        var objetos = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zona, o -> !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(o.getItem().getItem()).getPath().equals("libro_moonlight"));
         ayuda.assertTrue(objetos.isEmpty(), "quedaron objetos: " + objetos.stream().map(o -> o.getItem() + " " + o.position().subtract(Vec3.atCenterOf(centro)) + " edad " + o.tickCount).toList());
         ayuda.assertTrue(mundo.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, zona).isEmpty(), "quedó experiencia");
         for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, 4, 20))) {
