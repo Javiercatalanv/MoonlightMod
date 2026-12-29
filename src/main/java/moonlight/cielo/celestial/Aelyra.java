@@ -171,7 +171,7 @@ public final class Aelyra extends Monster {
     }
 
     /** Entra en escena: por un momento no hace nada ni se la puede herir. */
-    void aparecer() {
+    public void aparecer() {
         empezar(Accion.APARICION, 0);
         Escena.presenta(this);
     }

@@ -24,6 +24,8 @@ final class Trazos {
     static final RenderType LUZ = Tipos.LUZ;
     static final RenderType SOLIDO = RenderType.entityCutoutNoCull(LISO);
     static final RenderType VELO = RenderType.entityTranslucentEmissive(LISO);
+    /** Transparente y con luz propia, pero sin tapar lo que se dibuje después detrás: no escribe profundidad. */
+    static final RenderType VIDRIO = Tipos.VIDRIO;
     private static final Map<String, RenderType> ATLAS = new ConcurrentHashMap<>();
     static final int CUADROS = 16;
 
@@ -34,6 +36,11 @@ final class Trazos {
         static final RenderType LUZ = RenderType.create("moonlight_luz", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
             RenderType.CompositeState.builder().setShaderState(RENDERTYPE_EYES_SHADER).setTextureState(new TextureStateShard(LISO, false, false))
                 .setTransparencyState(ADDITIVE_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+
+        static final RenderType VIDRIO = RenderType.create("moonlight_vidrio", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+            RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(LISO, false, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY)
+                .setWriteMaskState(COLOR_WRITE).createCompositeState(false));
 
         private Tipos() {
             super("moonlight_luz", () -> {}, () -> {});

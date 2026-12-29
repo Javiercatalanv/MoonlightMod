@@ -67,6 +67,7 @@ public final class Vistas {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCielo(evento));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent evento) -> medirCuerpo(evento));
+        if (AUDIO || "video".equals(System.getenv("MOONLIGHT_SOLO"))) NeoForge.EVENT_BUS.addListener(this::anota);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
             if (quieto) return;
@@ -441,6 +442,14 @@ public final class Vistas {
         }
         if ("santuario".equals(System.getenv("MOONLIGHT_SOLO"))) {
             santuario();
+            return;
+        }
+        if ("escudo".equals(System.getenv("MOONLIGHT_SOLO"))) {
+            soloEscudo();
+            return;
+        }
+        if (AUDIO) {
+            fases(true);
             return;
         }
         if ("fases".equals(System.getenv("MOONLIGHT_SOLO")) || "video".equals(System.getenv("MOONLIGHT_SOLO"))) {
@@ -943,8 +952,18 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
             jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
         cliente(() -> juego.options.hideGui = true, 2);
-        if (video) servidor((mundo, jugador) -> orden("tick rate 4"), 4);
-        else medirCuerpo = true;
+        if (video && !AUDIO) servidor((mundo, jugador) -> orden("tick rate 4"), 4);
+        if (!video) medirCuerpo = true;
+        // La presentación, como cuando la invoca la corona: reconoce el alma y desafía.
+        if (video) {
+            anteAelyra(0, 11, 1.6, 6);
+            servidor((mundo, jugador) -> {
+                var ella = moonlight.cielo.celestial.Encuentro.actual().jefa();
+                ella.aparecer();
+                ella.level().playSound(null, ella.getX(), ella.getY() + 2.5, ella.getZ(), moonlight.cielo.Sonidos.AELYRA_APARICION.get(), net.minecraft.sounds.SoundSource.BLOCKS, 4, 1);
+            }, 0);
+            toma(false, 106);
+        }
         // Fase I: el arco.
         ataque(video, "lluvia", 25, 6, 0.6, new int[] {5, 9, 14, 24}, "200_arco_cerca", 0);
         ataque(video, "lluvia", video ? 24 : 0, video ? 9.5 : 13, video ? 2 : 4, new int[] {24, 27, 45}, "201_lluvia", 94);
@@ -1056,6 +1075,61 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("kill @e[type=moonlight_cielo:aelyra]"), video ? 0 : 24);
         if (!video) foto("222_caida");
         espera(60);
+    }
+
+    /** El escudo del límite, de lejos y de cerca, un golpe que para, y el regreso de los serafines. Termina en cámara lenta. */
+    private void escudo() {
+        var llama = moonlight.cielo.logica.celestial.Accion.SERAFINES;
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
+        anteAelyra(0, 11, 2.5, 6);
+        limite();
+        servidor((mundo, jugador) -> orden("tick rate 3"), 0);
+        fotoAtaque(llama, 16, "amparo");
+        insiste();
+        fotoCuando(() -> aelyra() != null && juego.level.getGameTime() - aelyra().paro() <= 3, "amparo_golpe");
+        anteAelyra(35, 6.5, 0.4, 0);
+        fotoAtaque(llama, 34, "amparo_cerca");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).size() >= 2, () -> {}, 24));
+        anteAelyra(0, 11, 2.5, 6);
+        servidor((mundo, jugador) -> {
+            orden("tick rate 3");
+            orden("moonlight aelyra fase 3");
+        }, 0);
+        fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, 22, "regreso");
+    }
+
+    /** Solo eso, para probarlo con muchos paquetes de shaders sin esperar todo lo demás. */
+    private void soloEscudo() {
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            jugador.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario ver");
+        }, 160);
+        mirarSantuario(0, 0, 12, 180, 0);
+        servidor((mundo, jugador) -> jugador.getServer().getCommands().performPrefixedCommand(
+            jugador.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight aelyra aqui"), 40);
+        cliente(() -> juego.options.hideGui = true, 2);
+        escudo();
+        servidor((mundo, jugador) -> orden("tick rate 20"), 5);
+    }
+
+    // ------------------------------------------------------------- lo que suena
+    // En el video el juego va lento y sin sonido: se anota qué suena, cuándo y desde dónde, y `herramientas/mezcla_video.py` arma la pista.
+    // Con "audio" el juego va a su velocidad y lo que sale por OpenAL se guarda en un archivo.
+
+    private static final boolean AUDIO = "audio".equals(System.getenv("MOONLIGHT_SOLO"));
+    private boolean tomando;
+
+    private void anota(net.neoforged.neoforge.client.event.sound.PlaySoundEvent evento) {
+        var sonido = evento.getSound();
+        if (sonido == null || juego.level == null || sonido.resolve(juego.getSoundManager()) == null) return;
+        var yo = juego.gameRenderer.getMainCamera();
+        var hacia = new Vec3(sonido.getX(), sonido.getY(), sonido.getZ()).subtract(yo.getPosition());
+        boolean plano = sonido.isRelative() || sonido.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE;
+        var izquierda = yo.getLeftVector();
+        double lado = plano || hacia.length() < 0.01 ? 0 : -hacia.normalize().dot(new Vec3(izquierda.x, izquierda.y, izquierda.z));
+        System.out.printf(java.util.Locale.ROOT, "SONIDO|%.3f|%s|%s|%s|%.3f|%.3f|%.2f|%.3f|%d%n", empezoVideo < 0 ? 0 : (ticks - empezoVideo) / 20, tomando ? "si" : "no",
+            sonido.getLocation(), sonido.getSource(), sonido.getVolume(), sonido.getPitch(), plano ? 0 : hacia.length(), lado, System.currentTimeMillis());
     }
 
     /** La lleva de un golpe al límite de la fase II. */
@@ -1282,13 +1356,16 @@ public final class Vistas {
     /** Graba tantos ticks. Lo que pase entre una toma y la siguiente no sale en el video. */
     private void toma(boolean camina, int ticks) {
         cliente(() -> {
+            tomando = true;
             if (paro >= 0) empezoVideo += this.ticks - paro;
+            else if (empezoVideo < 0 && tomando) empezoVideo = this.ticks;
             quieto = !camina;
             paseando = camina;
-            grabando = true;
+            grabando = !AUDIO;
+            System.out.printf(java.util.Locale.ROOT, "TOMA|%.3f|%d|%d%n", empezoVideo < 0 ? 0 : (this.ticks - empezoVideo) / 20, ticks, System.currentTimeMillis());
         }, ticks);
         cliente(() -> {
-            grabando = false;
+            grabando = tomando = false;
             quieto = paseando = false;
             paro = this.ticks;
             System.out.println("VIDEO cuadros " + cuadros);
@@ -1424,18 +1501,7 @@ public final class Vistas {
             if (aparte) camara(null);
             servidor((mundo, jugador) -> orden("tick rate 20"), 90);
         }
-        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
-        anteAelyra(0, 11, 2.5, 6);
-        limite();
-        servidor((mundo, jugador) -> orden("tick rate 3"), 0);
-        fotoAtaque(moonlight.cielo.logica.celestial.Accion.SERAFINES, 18, "amparo");
-        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
-        pasos.add(new Paso(() -> alrededor(moonlight.cielo.celestial.SerafinLunar.class).size() >= 2, () -> {}, 24));
-        servidor((mundo, jugador) -> {
-            orden("tick rate 3");
-            orden("moonlight aelyra fase 3");
-        }, 0);
-        fotoAtaque(moonlight.cielo.logica.celestial.Accion.CAMBIO_FASE, 22, "regreso");
+        escudo();
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         anteAelyra(0, 8, 1.5, 10);
         foto("fase_tres");

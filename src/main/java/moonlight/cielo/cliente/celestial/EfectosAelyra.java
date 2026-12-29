@@ -405,41 +405,78 @@ final class EfectosAelyra {
     }
 
     /**
-     * El límite de la fase II. Se cierra a su alrededor una cáscara de placas doradas, y cada golpe que para la enciende entera
-     * y suelta una onda. Se abre cuando llegan los serafines.
+     * El límite de la fase II. Se cierra a su alrededor una jaula de marcos dorados con vidrio casi transparente, y cada golpe que para la
+     * enciende y suelta una onda. Se abre cuando llegan los serafines.
+     *
+     * Los marcos son macizos y no luz sumada: cada paquete de shaders multiplica esa luz a su manera, y donde uno la borraba otro
+     * tapaba a Aelyra con ella. La luz sumada queda solo como un filo.
      */
     private static void amparo(Aelyra quien, float t, double ahora, PoseStack pose, MultiBufferSource pinceles) {
         float cierra = Mth.clamp(t / 9, 0, 1), abre = Mth.clamp((t - Accion.SERAFINES.aviso) / 10, 0, 1);
         float golpe = (float) Math.max(0, 1 - (ahora - quien.paro()) / 8), k = cierra * cierra * (3 - 2 * cierra);
-        // Placas sueltas que llegan desde afuera y se van hacia afuera: entre una y otra se la sigue viendo.
+        // Los marcos llegan desde afuera y se van hacia afuera, y aparecen y desaparecen afinándose.
         double ancho = 3.3 + 2.2 * (1 - k) + 4 * abre, alto = 3.3 + 1.6 * (1 - k) + 3 * abre;
-        float fuerza = k * (1 - abre) * (0.42F + 0.58F * golpe);
-        var luz = pinceles.getBuffer(Trazos.LUZ);
+        float queda = k * (1 - abre);
+        if (queda <= 0) return;
+        var camara = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(quien.position());
+        var mira = new Vec3(camara.x, camara.y - 2.7, camara.z).normalize();
         int filas = 6, gajos = 10;
-        double[][] fuera = new double[4][], dentro = new double[4][];
-        // La fila de más abajo quedaría enterrada.
-        for (int f = 1; f < filas; f++) for (int g = 0; g < gajos; g++) {
-            double giro = t * (f % 2 == 0 ? 0.022 : -0.022) + f * 0.31;
-            for (int n = 0; n < 4; n++) {
-                int sube = n == 1 || n == 2 ? 1 : 0, gira = n >= 2 ? 1 : 0;
-                fuera[n] = placa(f + 0.05 + 0.90 * sube, g + 0.04 + 0.92 * gira, filas, gajos, giro, ancho, alto);
-                dentro[n] = placa(f + 0.17 + 0.66 * sube, g + 0.13 + 0.74 * gira, filas, gajos, giro, ancho, alto);
+        double grueso = (0.035 + 0.02 * golpe) * queda;
+        double[][] fuera = new double[4][], dentro = new double[4][], hondo = new double[4][];
+        for (int capa = 0; capa < 3; capa++) {
+            var pincel = pinceles.getBuffer(capa == 0 ? Trazos.SOLIDO : capa == 1 ? Trazos.VIDRIO : Trazos.LUZ);
+            // La fila de más abajo quedaría enterrada.
+            for (int f = 1; f < filas; f++) for (int g = 0; g < gajos; g++) {
+                double giro = t * (f % 2 == 0 ? 0.022 : -0.022) + f * 0.31;
+                for (int n = 0; n < 4; n++) {
+                    int sube = n == 1 || n == 2 ? 1 : 0, gira = n >= 2 ? 1 : 0;
+                    double df = sube == 0 ? grueso : -grueso, dg = (gira == 0 ? grueso : -grueso) * 0.75;
+                    double f0 = f + 0.07 + 0.86 * sube, g0 = g + 0.05 + 0.90 * gira;
+                    fuera[n] = placa(f0 - df, g0 - dg, filas, gajos, giro, ancho, alto);
+                    dentro[n] = placa(f0 + df, g0 + dg, filas, gajos, giro, ancho, alto);
+                    hondo[n] = placa(f0 + df, g0 + dg, filas, gajos, giro, ancho - 0.12, alto - 0.12);
+                }
+                float late = 0.6F + 0.4F * Mth.sin((float) (t * 0.35 + f * 1.3 + g * 2.1));
+                if (capa == 1) {
+                    // Entre la cámara y ella casi no hay vidrio: siempre se la ve.
+                    var medio = new Vec3(dentro[0][0] + dentro[2][0], dentro[0][1] + dentro[2][1] - 5.4, dentro[0][2] + dentro[2][2]).normalize();
+                    double delante = Mth.clamp((medio.dot(mira) - 0.25) / 0.5, 0, 1);
+                    int vidrio = Trazos.color(0xFFD98A, queda * (0.10F + 0.05F * late + 0.30F * golpe) * (float) (1 - 0.75 * delante));
+                    for (var p : dentro) Trazos.punto(pincel, pose, p[0], p[1], p[2], 0.5F, 0.5F, vidrio);
+                    continue;
+                }
+                for (int n = 0; n < 4; n++) {
+                    int m = (n + 1) % 4;
+                    if (capa == 0) {
+                        // La cara de afuera y el canto: con las dos el marco tiene cuerpo.
+                        int oro = mezcla(n % 2 == 0 ? 0xE8A63A : 0xF6C45A, 0xFFF3C8, golpe * 0.8F), canto = mezcla(0x9C6420, 0xE9B75A, golpe * 0.8F);
+                        cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], oro, oro);
+                        cuatro(pincel, pose, dentro[n], dentro[m], hondo[m], hondo[n], canto, canto);
+                    } else {
+                        cuatro(pincel, pose, fuera[n], fuera[m], dentro[m], dentro[n], Trazos.luz(0xFFB43C, queda * (0.16F + 0.08F * late + 0.30F * golpe)), Trazos.luz(0xFFB43C, 0));
+                    }
+                }
             }
-            float late = 0.6F + 0.4F * Mth.sin((float) (t * 0.35 + f * 1.3 + g * 2.1));
-            int borde = Trazos.luz(0xFFC24A, fuerza * (0.8F + 0.2F * late)), nada = Trazos.luz(0xFFC24A, fuerza * 0.08F), vidrio = Trazos.luz(0xFFE7A8, fuerza * (0.07F + 0.08F * late + 0.35F * golpe));
-            for (int n = 0; n < 4; n++) {
-                int m = (n + 1) % 4;
-                Trazos.punto(luz, pose, fuera[n][0], fuera[n][1], fuera[n][2], 0.5F, 0.5F, borde);
-                Trazos.punto(luz, pose, fuera[m][0], fuera[m][1], fuera[m][2], 0.5F, 0.5F, borde);
-                Trazos.punto(luz, pose, dentro[m][0], dentro[m][1], dentro[m][2], 0.5F, 0.5F, nada);
-                Trazos.punto(luz, pose, dentro[n][0], dentro[n][1], dentro[n][2], 0.5F, 0.5F, nada);
-            }
-            for (var p : dentro) Trazos.punto(luz, pose, p[0], p[1], p[2], 0.5F, 0.5F, vidrio);
         }
+        var luz = pinceles.getBuffer(Trazos.LUZ);
         double va = ahora - quien.paro();
-        if (va >= 0 && va < 9) onda(luz, pose, 3.3 + va * 0.42, 2.7, 0xFFE7A8, (float) (1 - va / 9));
+        if (va >= 0 && va < 9) onda(luz, pose, 3.3 + va * 0.42, 2.7, 0xFFC867, 0.8F * (float) (1 - va / 9));
         // Al cerrarse, una onda por el piso: se ve de lejos y de espaldas.
         if (t < 14) onda(luz, pose, 1 + t * 0.75, 0.12, 0xFFD36B, 1 - t / 14);
+    }
+
+    private static void cuatro(VertexConsumer pincel, PoseStack pose, double[] a, double[] b, double[] c, double[] d, int ab, int cd) {
+        Trazos.punto(pincel, pose, a[0], a[1], a[2], 0.5F, 0.5F, ab);
+        Trazos.punto(pincel, pose, b[0], b[1], b[2], 0.5F, 0.5F, ab);
+        Trazos.punto(pincel, pose, c[0], c[1], c[2], 0.5F, 0.5F, cd);
+        Trazos.punto(pincel, pose, d[0], d[1], d[2], 0.5F, 0.5F, cd);
+    }
+
+    /** Un color macizo entre dos. */
+    private static int mezcla(int de, int a, float k) {
+        int sale = 0xFF000000;
+        for (int corre = 16; corre >= 0; corre -= 8) sale |= Math.round(Mth.lerp(k, de >> corre & 255, a >> corre & 255)) << corre;
+        return sale;
     }
 
     private static double[] placa(double fila, double gajo, int filas, int gajos, double giro, double ancho, double alto) {
