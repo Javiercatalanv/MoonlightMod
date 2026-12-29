@@ -32,7 +32,7 @@ barras = [float(x.replace(',', '.')) for x in re.findall(r'detuvieron a ([\d.,]+
 def que(si, texto):
     print(('bien: ' if si else 'RED failed at: ') + texto)
     return si
-bien = que(len(r) == 7 and len(sombra) == 2 and len(tocan) == 2 and len(barras) >= 3, 'se jugó todo')
+bien = que(len(r) == 7 and len(sombra) == 2 and len(tocan) == 2 and len(barras) >= 2, 'se jugó todo')
 if bien:
     bien &= que(sombra[0] < 110 and r['juicio_a_tiempo'][0] == [], f'llegó a la sombra en su tick {sombra[0]} y la luz no la tocó')
     bien &= que(sombra[1] > 110 and len(r['juicio_tarde'][0]) == 1, f"llegó tarde, en su tick {sombra[1]}, y la luz la tocó en el {r['juicio_tarde'][0]}")

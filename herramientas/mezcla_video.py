@@ -67,9 +67,11 @@ def mezclar(lineas, dura, apartar=True):
     for i, q in enumerate(quiere): k[i] = v = min(1, v + 0.5) if q else max(0, v - 1 / 12)
     apartado = np.repeat(k, HZ // 20)[:largo]
     apartado = np.pad(apartado, (0, max(0, largo - len(apartado))))
+    # Los provisionales de la fase III suenan con el archivo de otro.
+    archivos = {n: d["sounds"][0].split(":")[1] for n, d in json.load(open(SONIDOS / "sounds.json")).items()}
     pista, voces, guardados = np.zeros((largo, 2)), np.zeros((largo, 2)), {}
     for t, cual, canal, volumen, tono, lejos, lado in suenan:
-        if cual not in guardados: guardados[cual] = leer(SONIDOS / f"sounds/{cual}.ogg")
+        if cual not in guardados: guardados[cual] = leer(SONIDOS / f"sounds/{archivos[cual]}.ogg")
         x = guardados[cual]
         tono = min(2, max(0.5, tono))
         if tono != 1: x = np.interp(np.arange(0, len(x) - 1, tono), np.arange(len(x)), x)

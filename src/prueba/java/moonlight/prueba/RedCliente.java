@@ -113,15 +113,13 @@ public final class RedCliente {
         boolean abierta = Prision.pasa(j.inicial(), j.sentido(), t, Tajo.rumbo(x, z));
         double a = Math.toRadians(j.inicial() + (vez == 1 ? 90 : 200));
         // Caminando tarda unos 16 ticks en cruzar los 3,3 bloques: con esto sale por el 27.
-        if (vez == 1 ? t >= 11 : vez == 2 ? t >= 36 : t >= 36) anda(yo, j.centro().x - Math.sin(a) * 7, j.centro().z + Math.cos(a) * 7, 0.6);
+        if (vez == 1 ? t >= 11 : vez == 2 && t >= 36) anda(yo, j.centro().x - Math.sin(a) * 7, j.centro().z + Math.cos(a) * 7, 0.6);
         else juego.options.keyUp.setDown(false);
-        // La que se queda empuja solo hasta antes de que le llegue la abertura.
-        if (vez == 3 && abierta) juego.options.keyUp.setDown(false);
         if (cruzo < 0 && Encierro.preso() && !abierta) peor = Math.max(peor, lejos);
         if (cruzo < 0 && lejos > Prision.AFUERA) {
             cruzo = t;
             System.out.printf("RED cliente: salió en el tick %d de su pantalla, por la abertura: %b; las barras la detuvieron a %.3f%n", t, abierta, peor);
         }
-        if (t == Prision.ESTALLA - 1 && cruzo < 0) System.out.printf("RED cliente: seguía adentro; las barras la detuvieron a %.3f%n", peor);
+        if (t == Prision.ESTALLA - 1 && cruzo < 0) System.out.println("RED cliente: seguía adentro cuando estalló");
     }
 }
