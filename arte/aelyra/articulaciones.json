@@ -1,0 +1,2690 @@
+[
+  {
+    "nombre": "raiz",
+    "padre": null,
+    "pivote": [
+      0,
+      0,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "torso",
+    "padre": "raiz",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 10,
+    "visible": true
+  },
+  {
+    "nombre": "cabeza",
+    "padre": "torso",
+    "pivote": [
+      0,
+      54,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 3,
+    "visible": true
+  },
+  {
+    "nombre": "cabello",
+    "padre": "cabeza",
+    "pivote": [
+      0,
+      65,
+      3
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 4,
+    "visible": true
+  },
+  {
+    "nombre": "mirada_izq",
+    "padre": "cabeza",
+    "pivote": [
+      -3,
+      60.45,
+      -5.75
+    ],
+    "rotacion": [
+      0,
+      0,
+      -8
+    ],
+    "cubos": 6,
+    "visible": true
+  },
+  {
+    "nombre": "mirada_der",
+    "padre": "cabeza",
+    "pivote": [
+      3,
+      60.45,
+      -5.75
+    ],
+    "rotacion": [
+      0,
+      0,
+      8
+    ],
+    "cubos": 6,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_izq0",
+    "padre": "cabello",
+    "pivote": [
+      -1.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      -14
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_izq1",
+    "padre": "cabello",
+    "pivote": [
+      -3.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      -23
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_izq2",
+    "padre": "cabello",
+    "pivote": [
+      -5.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      -32
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "mechon_izq",
+    "padre": "cabello",
+    "pivote": [
+      -5.92,
+      62.74,
+      -5
+    ],
+    "rotacion": [
+      0,
+      0,
+      -3
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_der0",
+    "padre": "cabello",
+    "pivote": [
+      1.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      14
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_der1",
+    "padre": "cabello",
+    "pivote": [
+      3.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      23
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "fleco_der2",
+    "padre": "cabello",
+    "pivote": [
+      5.2,
+      65,
+      -6
+    ],
+    "rotacion": [
+      0,
+      0,
+      32
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "mechon_der",
+    "padre": "cabello",
+    "pivote": [
+      5.92,
+      62.74,
+      -5
+    ],
+    "rotacion": [
+      0,
+      0,
+      3
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "melena_0_0",
+    "padre": "cabello",
+    "pivote": [
+      -6.66,
+      63.9,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_0_1",
+    "padre": "melena_0_0",
+    "pivote": [
+      -6.66,
+      54.8,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_0_2",
+    "padre": "melena_0_1",
+    "pivote": [
+      -6.66,
+      45.7,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_1_0",
+    "padre": "cabello",
+    "pivote": [
+      -4.44,
+      64.6,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_1_1",
+    "padre": "melena_1_0",
+    "pivote": [
+      -4.44,
+      54.38,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_1_2",
+    "padre": "melena_1_1",
+    "pivote": [
+      -4.44,
+      44.16,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_2_0",
+    "padre": "cabello",
+    "pivote": [
+      -2.22,
+      65.3,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_2_1",
+    "padre": "melena_2_0",
+    "pivote": [
+      -2.22,
+      53.96,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_2_2",
+    "padre": "melena_2_1",
+    "pivote": [
+      -2.22,
+      42.62,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_3_0",
+    "padre": "cabello",
+    "pivote": [
+      0,
+      66,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_3_1",
+    "padre": "melena_3_0",
+    "pivote": [
+      0,
+      53.54,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_3_2",
+    "padre": "melena_3_1",
+    "pivote": [
+      0,
+      41.08,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_4_0",
+    "padre": "cabello",
+    "pivote": [
+      2.22,
+      65.3,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_4_1",
+    "padre": "melena_4_0",
+    "pivote": [
+      2.22,
+      53.96,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_4_2",
+    "padre": "melena_4_1",
+    "pivote": [
+      2.22,
+      42.62,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_5_0",
+    "padre": "cabello",
+    "pivote": [
+      4.44,
+      64.6,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_5_1",
+    "padre": "melena_5_0",
+    "pivote": [
+      4.44,
+      54.38,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_5_2",
+    "padre": "melena_5_1",
+    "pivote": [
+      4.44,
+      44.16,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_6_0",
+    "padre": "cabello",
+    "pivote": [
+      6.66,
+      63.9,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_6_1",
+    "padre": "melena_6_0",
+    "pivote": [
+      6.66,
+      54.8,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "melena_6_2",
+    "padre": "melena_6_1",
+    "pivote": [
+      6.66,
+      45.7,
+      7
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "corona",
+    "padre": "cabeza",
+    "pivote": [
+      0,
+      65,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 14,
+    "visible": true
+  },
+  {
+    "nombre": "arco_izq",
+    "padre": "corona",
+    "pivote": [
+      -0.44,
+      66.01,
+      -6.76
+    ],
+    "rotacion": [
+      0,
+      0,
+      -172.0799
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "arco_der",
+    "padre": "corona",
+    "pivote": [
+      0.44,
+      66.01,
+      -6.76
+    ],
+    "rotacion": [
+      0,
+      0,
+      -7.9201
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "gema_corona",
+    "padre": "corona",
+    "pivote": [
+      0,
+      65.55,
+      -7.39
+    ],
+    "rotacion": [
+      0,
+      0,
+      45
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "gema_cinto",
+    "padre": "torso",
+    "pivote": [
+      0,
+      39.95,
+      -4.83
+    ],
+    "rotacion": [
+      0,
+      0,
+      45
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "faldones",
+    "padre": "raiz",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pierna_izq",
+    "padre": "raiz",
+    "pivote": [
+      -3,
+      36,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "rodilla_izq",
+    "padre": "pierna_izq",
+    "pivote": [
+      -3,
+      19,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "pie_izq",
+    "padre": "rodilla_izq",
+    "pivote": [
+      -3,
+      4.5,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pierna_der",
+    "padre": "raiz",
+    "pivote": [
+      3,
+      36,
+      0
+    ],
+    "rotacion": [
+      -12,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "rodilla_der",
+    "padre": "pierna_der",
+    "pivote": [
+      3,
+      19,
+      0
+    ],
+    "rotacion": [
+      -12,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "pie_der",
+    "padre": "rodilla_der",
+    "pivote": [
+      3,
+      4.5,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pano_00",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_0",
+    "padre": "pano_00",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      10,
+      0,
+      0
+    ],
+    "cubos": 21,
+    "visible": true
+  },
+  {
+    "nombre": "pano_01",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      30,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_1",
+    "padre": "pano_01",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "pano_02",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      60,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_2",
+    "padre": "pano_02",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      18,
+      0,
+      0
+    ],
+    "cubos": 13,
+    "visible": true
+  },
+  {
+    "nombre": "pano_03",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      90,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_3",
+    "padre": "pano_03",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "pano_04",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      120,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_4",
+    "padre": "pano_04",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      18,
+      0,
+      0
+    ],
+    "cubos": 13,
+    "visible": true
+  },
+  {
+    "nombre": "pano_05",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      150,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_5",
+    "padre": "pano_05",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "pano_06",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      180,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_6",
+    "padre": "pano_06",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      10,
+      0,
+      0
+    ],
+    "cubos": 21,
+    "visible": true
+  },
+  {
+    "nombre": "pano_07",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      210,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_7",
+    "padre": "pano_07",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "pano_08",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      240,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_8",
+    "padre": "pano_08",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      18,
+      0,
+      0
+    ],
+    "cubos": 13,
+    "visible": true
+  },
+  {
+    "nombre": "pano_09",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      270,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_9",
+    "padre": "pano_09",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "pano_10",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      300,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_10",
+    "padre": "pano_10",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      18,
+      0,
+      0
+    ],
+    "cubos": 13,
+    "visible": true
+  },
+  {
+    "nombre": "pano_11",
+    "padre": "faldones",
+    "pivote": [
+      0,
+      38,
+      0
+    ],
+    "rotacion": [
+      0,
+      330,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "caida_11",
+    "padre": "pano_11",
+    "pivote": [
+      0,
+      38,
+      -5.1
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 25,
+    "visible": true
+  },
+  {
+    "nombre": "cinta_izq0",
+    "padre": "faldones",
+    "pivote": [
+      -5.3,
+      37.6,
+      4.6
+    ],
+    "rotacion": [
+      -9,
+      0,
+      -28
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq0_0",
+    "padre": "cinta_izq0",
+    "pivote": [
+      -5.3,
+      37.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq0_1",
+    "padre": "lazo_izq0_0",
+    "pivote": [
+      -5.3,
+      28.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      -16
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq0_2",
+    "padre": "lazo_izq0_1",
+    "pivote": [
+      -5.3,
+      19.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      23
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "cinta_izq1",
+    "padre": "faldones",
+    "pivote": [
+      -5.3,
+      37.6,
+      6.8
+    ],
+    "rotacion": [
+      -15,
+      0,
+      -40
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq1_0",
+    "padre": "cinta_izq1",
+    "pivote": [
+      -5.3,
+      37.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq1_1",
+    "padre": "lazo_izq1_0",
+    "pivote": [
+      -5.3,
+      28.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      -16
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_izq1_2",
+    "padre": "lazo_izq1_1",
+    "pivote": [
+      -5.3,
+      19.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      23
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "cinta_der0",
+    "padre": "faldones",
+    "pivote": [
+      5.3,
+      37.6,
+      4.6
+    ],
+    "rotacion": [
+      -9,
+      0,
+      28
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der0_0",
+    "padre": "cinta_der0",
+    "pivote": [
+      5.3,
+      37.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der0_1",
+    "padre": "lazo_der0_0",
+    "pivote": [
+      5.3,
+      28.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      16
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der0_2",
+    "padre": "lazo_der0_1",
+    "pivote": [
+      5.3,
+      19.6,
+      4.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      -23
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "cinta_der1",
+    "padre": "faldones",
+    "pivote": [
+      5.3,
+      37.6,
+      6.8
+    ],
+    "rotacion": [
+      -15,
+      0,
+      40
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der1_0",
+    "padre": "cinta_der1",
+    "pivote": [
+      5.3,
+      37.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der1_1",
+    "padre": "lazo_der1_0",
+    "pivote": [
+      5.3,
+      28.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      16
+    ],
+    "cubos": 1,
+    "visible": true
+  },
+  {
+    "nombre": "lazo_der1_2",
+    "padre": "lazo_der1_1",
+    "pivote": [
+      5.3,
+      19.6,
+      6.8
+    ],
+    "rotacion": [
+      0,
+      0,
+      -23
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "brazo_izq",
+    "padre": "torso",
+    "pivote": [
+      -8.57,
+      51.55,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      -23
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "codo_izq",
+    "padre": "brazo_izq",
+    "pivote": [
+      -8.57,
+      41.56,
+      0
+    ],
+    "rotacion": [
+      14,
+      0,
+      0
+    ],
+    "cubos": 8,
+    "visible": true
+  },
+  {
+    "nombre": "muneca_izq",
+    "padre": "codo_izq",
+    "pivote": [
+      -8.57,
+      31.96,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "mano_izq",
+    "padre": "muneca_izq",
+    "pivote": [
+      -8.57,
+      31.96,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      6
+    ],
+    "cubos": 3,
+    "visible": true
+  },
+  {
+    "nombre": "brazo_der",
+    "padre": "torso",
+    "pivote": [
+      8.57,
+      51.55,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      33
+    ],
+    "cubos": 7,
+    "visible": true
+  },
+  {
+    "nombre": "codo_der",
+    "padre": "brazo_der",
+    "pivote": [
+      8.57,
+      41.56,
+      0
+    ],
+    "rotacion": [
+      46,
+      0,
+      0
+    ],
+    "cubos": 8,
+    "visible": true
+  },
+  {
+    "nombre": "muneca_der",
+    "padre": "codo_der",
+    "pivote": [
+      8.57,
+      31.96,
+      0
+    ],
+    "rotacion": [
+      -46,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "mano_der",
+    "padre": "muneca_der",
+    "pivote": [
+      8.57,
+      31.96,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      -33
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "arma",
+    "padre": "mano_der",
+    "pivote": [
+      8.57,
+      30.47,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      12
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "pala_baja",
+    "padre": "arma",
+    "pivote": [
+      8.57,
+      26.47,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 45,
+    "visible": true
+  },
+  {
+    "nombre": "pala_alta",
+    "padre": "arma",
+    "pivote": [
+      8.57,
+      34.47,
+      0
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 45,
+    "visible": true
+  },
+  {
+    "nombre": "zafiro_arco",
+    "padre": "arma",
+    "pivote": [
+      8.57,
+      30.47,
+      -2.69
+    ],
+    "rotacion": [
+      0,
+      0,
+      45
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "halo",
+    "padre": "torso",
+    "pivote": [
+      -3.5,
+      58,
+      12
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 83,
+    "visible": true
+  },
+  {
+    "nombre": "ala_1_izq",
+    "padre": "torso",
+    "pivote": [
+      -5,
+      48.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "carpo_izq",
+    "padre": "ala_1_izq",
+    "pivote": [
+      -26,
+      57,
+      5.74
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "fila_izq_0",
+    "padre": "carpo_izq",
+    "pivote": [
+      -25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_0",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -11.3,
+      49.6,
+      7.85
+    ],
+    "rotacion": [
+      0,
+      0,
+      -11
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_1",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -13.8,
+      50.79,
+      7.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      -14.74
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_2",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -16.3,
+      51.98,
+      7.21
+    ],
+    "rotacion": [
+      0,
+      0,
+      -18.48
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_3",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -18.8,
+      53.17,
+      6.89
+    ],
+    "rotacion": [
+      0,
+      0,
+      -22.22
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_4",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -21.3,
+      54.36,
+      6.57
+    ],
+    "rotacion": [
+      0,
+      0,
+      -25.96
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_5",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -23.8,
+      55.55,
+      6.25
+    ],
+    "rotacion": [
+      0,
+      0,
+      -29.7
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_6",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -26.3,
+      56.74,
+      5.93
+    ],
+    "rotacion": [
+      0,
+      0,
+      -33.44
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_0_7",
+    "padre": "fila_izq_0",
+    "pivote": [
+      -28.8,
+      57.93,
+      5.61
+    ],
+    "rotacion": [
+      0,
+      0,
+      -37.18
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "fila_izq_1",
+    "padre": "carpo_izq",
+    "pivote": [
+      -25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_0",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -11.3,
+      49.84,
+      6.01
+    ],
+    "rotacion": [
+      0,
+      0,
+      -16.4
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_1",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -13.8,
+      51.03,
+      5.69
+    ],
+    "rotacion": [
+      0,
+      0,
+      -21.32
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_2",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -16.3,
+      52.22,
+      5.37
+    ],
+    "rotacion": [
+      0,
+      0,
+      -26.24
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_3",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -18.8,
+      53.41,
+      5.05
+    ],
+    "rotacion": [
+      0,
+      0,
+      -31.16
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_4",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -21.3,
+      54.6,
+      4.73
+    ],
+    "rotacion": [
+      0,
+      0,
+      -36.08
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_5",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -23.8,
+      55.79,
+      4.41
+    ],
+    "rotacion": [
+      0,
+      0,
+      -41
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_6",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -26.3,
+      56.98,
+      4.09
+    ],
+    "rotacion": [
+      0,
+      0,
+      -45.92
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_1_7",
+    "padre": "fila_izq_1",
+    "pivote": [
+      -28.8,
+      58.17,
+      3.77
+    ],
+    "rotacion": [
+      0,
+      0,
+      -50.84
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "fila_izq_2",
+    "padre": "carpo_izq",
+    "pivote": [
+      -25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_0",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -11.3,
+      50.08,
+      4.17
+    ],
+    "rotacion": [
+      0,
+      0,
+      -21.8
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_1",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -13.8,
+      51.27,
+      3.85
+    ],
+    "rotacion": [
+      0,
+      0,
+      -27.9
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_2",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -16.3,
+      52.46,
+      3.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      -34
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_3",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -18.8,
+      53.65,
+      3.21
+    ],
+    "rotacion": [
+      0,
+      0,
+      -40.1
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_4",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -21.3,
+      54.84,
+      2.89
+    ],
+    "rotacion": [
+      0,
+      0,
+      -46.2
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_5",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -23.8,
+      56.03,
+      2.57
+    ],
+    "rotacion": [
+      0,
+      0,
+      -52.3
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_6",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -26.3,
+      57.22,
+      2.25
+    ],
+    "rotacion": [
+      0,
+      0,
+      -58.4
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_izq_2_7",
+    "padre": "fila_izq_2",
+    "pivote": [
+      -28.8,
+      58.41,
+      1.93
+    ],
+    "rotacion": [
+      0,
+      0,
+      -64.5
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "nervio_izq0",
+    "padre": "ala_1_izq",
+    "pivote": [
+      -5.1,
+      48.8,
+      3.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      168.0707
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "nervio_izq1",
+    "padre": "ala_1_izq",
+    "pivote": [
+      -19.3,
+      51.8,
+      3.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      142.5946
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "broche_izq",
+    "padre": "ala_1_izq",
+    "pivote": [
+      -27.3,
+      56.77,
+      3.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      21
+    ],
+    "cubos": 8,
+    "visible": true
+  },
+  {
+    "nombre": "ala_2_izq",
+    "padre": "torso",
+    "pivote": [
+      -5,
+      44.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": false
+  },
+  {
+    "nombre": "ala_3_izq",
+    "padre": "torso",
+    "pivote": [
+      -5,
+      40.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": false
+  },
+  {
+    "nombre": "ala_1_der",
+    "padre": "torso",
+    "pivote": [
+      5,
+      48.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "carpo_der",
+    "padre": "ala_1_der",
+    "pivote": [
+      26,
+      57,
+      5.74
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "fila_der_0",
+    "padre": "carpo_der",
+    "pivote": [
+      25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_0",
+    "padre": "fila_der_0",
+    "pivote": [
+      11.3,
+      49.6,
+      7.85
+    ],
+    "rotacion": [
+      0,
+      0,
+      11
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_1",
+    "padre": "fila_der_0",
+    "pivote": [
+      13.8,
+      50.79,
+      7.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      14.74
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_2",
+    "padre": "fila_der_0",
+    "pivote": [
+      16.3,
+      51.98,
+      7.21
+    ],
+    "rotacion": [
+      0,
+      0,
+      18.48
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_3",
+    "padre": "fila_der_0",
+    "pivote": [
+      18.8,
+      53.17,
+      6.89
+    ],
+    "rotacion": [
+      0,
+      0,
+      22.22
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_4",
+    "padre": "fila_der_0",
+    "pivote": [
+      21.3,
+      54.36,
+      6.57
+    ],
+    "rotacion": [
+      0,
+      0,
+      25.96
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_5",
+    "padre": "fila_der_0",
+    "pivote": [
+      23.8,
+      55.55,
+      6.25
+    ],
+    "rotacion": [
+      0,
+      0,
+      29.7
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_6",
+    "padre": "fila_der_0",
+    "pivote": [
+      26.3,
+      56.74,
+      5.93
+    ],
+    "rotacion": [
+      0,
+      0,
+      33.44
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_0_7",
+    "padre": "fila_der_0",
+    "pivote": [
+      28.8,
+      57.93,
+      5.61
+    ],
+    "rotacion": [
+      0,
+      0,
+      37.18
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "fila_der_1",
+    "padre": "carpo_der",
+    "pivote": [
+      25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_0",
+    "padre": "fila_der_1",
+    "pivote": [
+      11.3,
+      49.84,
+      6.01
+    ],
+    "rotacion": [
+      0,
+      0,
+      16.4
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_1",
+    "padre": "fila_der_1",
+    "pivote": [
+      13.8,
+      51.03,
+      5.69
+    ],
+    "rotacion": [
+      0,
+      0,
+      21.32
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_2",
+    "padre": "fila_der_1",
+    "pivote": [
+      16.3,
+      52.22,
+      5.37
+    ],
+    "rotacion": [
+      0,
+      0,
+      26.24
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_3",
+    "padre": "fila_der_1",
+    "pivote": [
+      18.8,
+      53.41,
+      5.05
+    ],
+    "rotacion": [
+      0,
+      0,
+      31.16
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_4",
+    "padre": "fila_der_1",
+    "pivote": [
+      21.3,
+      54.6,
+      4.73
+    ],
+    "rotacion": [
+      0,
+      0,
+      36.08
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_5",
+    "padre": "fila_der_1",
+    "pivote": [
+      23.8,
+      55.79,
+      4.41
+    ],
+    "rotacion": [
+      0,
+      0,
+      41
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_6",
+    "padre": "fila_der_1",
+    "pivote": [
+      26.3,
+      56.98,
+      4.09
+    ],
+    "rotacion": [
+      0,
+      0,
+      45.92
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_1_7",
+    "padre": "fila_der_1",
+    "pivote": [
+      28.8,
+      58.17,
+      3.77
+    ],
+    "rotacion": [
+      0,
+      0,
+      50.84
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "fila_der_2",
+    "padre": "carpo_der",
+    "pivote": [
+      25,
+      55,
+      6
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_0",
+    "padre": "fila_der_2",
+    "pivote": [
+      11.3,
+      50.08,
+      4.17
+    ],
+    "rotacion": [
+      0,
+      0,
+      21.8
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_1",
+    "padre": "fila_der_2",
+    "pivote": [
+      13.8,
+      51.27,
+      3.85
+    ],
+    "rotacion": [
+      0,
+      0,
+      27.9
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_2",
+    "padre": "fila_der_2",
+    "pivote": [
+      16.3,
+      52.46,
+      3.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      34
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_3",
+    "padre": "fila_der_2",
+    "pivote": [
+      18.8,
+      53.65,
+      3.21
+    ],
+    "rotacion": [
+      0,
+      0,
+      40.1
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_4",
+    "padre": "fila_der_2",
+    "pivote": [
+      21.3,
+      54.84,
+      2.89
+    ],
+    "rotacion": [
+      0,
+      0,
+      46.2
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_5",
+    "padre": "fila_der_2",
+    "pivote": [
+      23.8,
+      56.03,
+      2.57
+    ],
+    "rotacion": [
+      0,
+      0,
+      52.3
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_6",
+    "padre": "fila_der_2",
+    "pivote": [
+      26.3,
+      57.22,
+      2.25
+    ],
+    "rotacion": [
+      0,
+      0,
+      58.4
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "pluma_der_2_7",
+    "padre": "fila_der_2",
+    "pivote": [
+      28.8,
+      58.41,
+      1.93
+    ],
+    "rotacion": [
+      0,
+      0,
+      64.5
+    ],
+    "cubos": 5,
+    "visible": true
+  },
+  {
+    "nombre": "nervio_der0",
+    "padre": "ala_1_der",
+    "pivote": [
+      5.1,
+      48.8,
+      3.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      11.9293
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "nervio_der1",
+    "padre": "ala_1_der",
+    "pivote": [
+      19.3,
+      51.8,
+      3.6
+    ],
+    "rotacion": [
+      0,
+      0,
+      37.4054
+    ],
+    "cubos": 2,
+    "visible": true
+  },
+  {
+    "nombre": "broche_der",
+    "padre": "ala_1_der",
+    "pivote": [
+      27.3,
+      56.77,
+      3.53
+    ],
+    "rotacion": [
+      0,
+      0,
+      -21
+    ],
+    "cubos": 8,
+    "visible": true
+  },
+  {
+    "nombre": "ala_2_der",
+    "padre": "torso",
+    "pivote": [
+      5,
+      44.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": false
+  },
+  {
+    "nombre": "ala_3_der",
+    "padre": "torso",
+    "pivote": [
+      5,
+      40.9,
+      4.16
+    ],
+    "rotacion": [
+      0,
+      0,
+      0
+    ],
+    "cubos": 0,
+    "visible": false
+  }
+]

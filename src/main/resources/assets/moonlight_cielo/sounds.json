@@ -236,5 +236,35 @@
     "sounds": [
       "moonlight_cielo:altar_cierre"
     ]
+  },
+  "aelyra_aparicion": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_aparicion",
+    "sounds": [
+      "moonlight_cielo:aelyra_aparicion"
+    ]
+  },
+  "aelyra_aviso": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_aviso",
+    "sounds": [
+      "moonlight_cielo:aelyra_aviso"
+    ]
+  },
+  "aelyra_tajo": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_tajo",
+    "sounds": [
+      "moonlight_cielo:aelyra_tajo"
+    ]
+  },
+  "aelyra_fase": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_fase",
+    "sounds": [
+      "moonlight_cielo:aelyra_fase"
+    ]
+  },
+  "aelyra_caida": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_caida",
+    "sounds": [
+      "moonlight_cielo:aelyra_caida"
+    ]
   }
 }

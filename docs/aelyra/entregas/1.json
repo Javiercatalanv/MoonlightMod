@@ -1,0 +1,50 @@
+{
+  "base": "eb0d9a7abc20fcd723297a10c2e86fd93d4038b0",
+  "texturas": {
+    "entity/aelyra": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_brillo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    },
+    "entity/aelyra_fx_filo": {
+      "tamano": [
+        512,
+        512
+      ],
+      "tipo": "definitiva"
+    }
+  },
+  "sonidos": {
+    "aelyra_aparicion": {
+      "es": "Aelyra despliega las alas",
+      "en": "Aelyra unfurls her wings"
+    },
+    "aelyra_aviso": {
+      "es": "Aelyra prepara el tajo",
+      "en": "Aelyra prepares a slash"
+    },
+    "aelyra_tajo": {
+      "es": "Aelyra lanza el tajo creciente",
+      "en": "Aelyra unleashes a crescent slash"
+    },
+    "aelyra_fase": {
+      "es": "Aelyra cambia de fase",
+      "en": "Aelyra changes phase"
+    },
+    "aelyra_caida": {
+      "es": "Aelyra cae",
+      "en": "Aelyra falls"
+    }
+  },
+  "textos": {},
+  "origen": "OpenAI Sound. Cinco efectos originales para Aelyra, mezclados en capas y filtrados con reverberación. Sin voces ni música."
+}

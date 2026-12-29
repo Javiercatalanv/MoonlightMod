@@ -73,7 +73,7 @@ public final class Encuentro {
         jefa.vida(Opciones.AELYRA_VIDA.get() + Opciones.AELYRA_POR_PERSONA.get() * Math.max(0, encuentro.presentes().size() - 1));
         jefa.encuentro = encuentro;
         if (!mundo.addFreshEntity(jefa)) return null;
-        mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 2.2, donde.z, 200, 0.6, 1.4, 0.6, 0.2);
+        mundo.sendParticles(ParticleTypes.END_ROD, donde.x, donde.y + 2.2, donde.z, 36, 0.6, 1.4, 0.6, 0.08);
         return actual = encuentro;
     }
 

@@ -340,6 +340,11 @@
   "subtitulo.moonlight_cielo.altar_apertura": "Passage to the sanctuary opens",
   "subtitulo.moonlight_cielo.altar_entrada": "You cross the lunar threshold",
   "subtitulo.moonlight_cielo.altar_cierre": "Altar seals shut",
+  "subtitulo.moonlight_cielo.aelyra_aparicion": "Aelyra unfurls her wings",
+  "subtitulo.moonlight_cielo.aelyra_aviso": "Aelyra prepares a slash",
+  "subtitulo.moonlight_cielo.aelyra_tajo": "Aelyra unleashes a crescent slash",
+  "subtitulo.moonlight_cielo.aelyra_fase": "Aelyra changes phase",
+  "subtitulo.moonlight_cielo.aelyra_caida": "Aelyra falls",
   "logro.moonlight_cielo.raiz": "The Night the Sky Fell",
   "logro.moonlight_cielo.raiz.texto": "Pick up a comet fragment",
   "logro.moonlight_cielo.lingote": "Solid Light",
@@ -377,5 +382,7 @@
   "block.moonlight_cielo.luminaria_celestial": "Celestial Lamp",
   "block.moonlight_cielo.roca_celestial_antigua": "Ancient Celestial Rock",
   "block.moonlight_cielo.cara_obelisco": "Obelisk Face",
-  "block.moonlight_cielo.glifo_lunar": "Lunar Glyph"
+  "block.moonlight_cielo.glifo_lunar": "Lunar Glyph",
+  "block.moonlight_cielo.marmol_pulido_losa": "Polished Marble Slab",
+  "block.moonlight_cielo.marmol_pulido_escalera": "Polished Marble Stairs"
 }

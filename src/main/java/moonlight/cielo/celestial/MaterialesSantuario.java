@@ -6,6 +6,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -26,6 +28,10 @@ final class MaterialesSantuario {
 
     static final DeferredBlock<Block> MARMOL = simple("marmol_celestial",0);
     static final DeferredBlock<Block> PULIDO = simple("marmol_pulido",0);
+    static final DeferredBlock<StairBlock> ESCALERA_PULIDA = Registro.BLOQUES.register("marmol_pulido_escalera",
+        () -> new StairBlock(PULIDO.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(PULIDO.get())));
+    static final DeferredBlock<SlabBlock> LOSA_PULIDA = Registro.BLOQUES.register("marmol_pulido_losa",
+        () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(PULIDO.get())));
     static final DeferredBlock<Block> LADRILLO = simple("ladrillos_celestiales",0);
     static final DeferredBlock<Block> TALLADO = simple("marmol_cincelado",0);
     static final DeferredBlock<Block> ORO = simple("oro_divino",0);
@@ -39,7 +45,7 @@ final class MaterialesSantuario {
     static final DeferredBlock<Glifo> GLIFO = Registro.BLOQUES.registerBlock("glifo_lunar",Glifo::new,piedra().lightLevel(s -> 15));
 
     static void registrar() {
-        for (DeferredBlock<?> b : new DeferredBlock<?>[]{MARMOL,PULIDO,LADRILLO,TALLADO,ORO,FIRME,LUZ,ROCA,COLUMNA,TRAZO,SELLO,GLIFO})
+        for (DeferredBlock<?> b : new DeferredBlock<?>[]{MARMOL,PULIDO,ESCALERA_PULIDA,LOSA_PULIDA,LADRILLO,TALLADO,ORO,FIRME,LUZ,ROCA,COLUMNA,TRAZO,SELLO,GLIFO})
             Registro.OBJETOS.registerSimpleBlockItem(b);
     }
 

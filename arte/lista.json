@@ -190,6 +190,9 @@
     "block/altar_talla_activo": {"tamano":[16,16],"tipo":"definitiva"},
     "block/altar_mesa": {"tamano":[16,16],"tipo":"definitiva"},
     "block/altar_mesa_activo": {"tamano":[16,16],"tipo":"definitiva"},
-    "block/altar_pulso": {"tamano":[16,64],"tipo":"definitiva"}
+    "block/altar_pulso": {"tamano":[16,64],"tipo":"definitiva"},
+    "entity/aelyra": {"tamano":[512,512],"tipo":"definitiva"},
+    "entity/aelyra_brillo": {"tamano":[512,512],"tipo":"definitiva"},
+    "entity/aelyra_fx_filo": {"tamano":[512,512],"tipo":"definitiva"}
   }
 }

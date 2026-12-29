@@ -1,0 +1,9 @@
+{
+  "base": "eb0d9a7abc20fcd723297a10c2e86fd93d4038b0",
+  "texturas": {},
+  "sonidos": {},
+  "textos": {
+    "block.moonlight_cielo.marmol_pulido_losa": {"es":"Losa de mármol pulido","en":"Polished Marble Slab"},
+    "block.moonlight_cielo.marmol_pulido_escalera": {"es":"Escaleras de mármol pulido","en":"Polished Marble Stairs"}
+  }
+}

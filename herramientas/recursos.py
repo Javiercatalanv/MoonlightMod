@@ -108,7 +108,8 @@ for n in VITRALES:
     pon(A / f"models/item/{panel}.json", {"parent": mc("item/generated"), "render_type": mc("translucent"), "textures": {"layer0": m(f"block/vitral_{n}")}})
 # Escaleras, losas y muros de los dos ladrillos
 LADRILLOS = ("ladrillo_lunar", "ladrillo_nocturno")
-for b in LADRILLOS + GRADAS:
+MARMOL = ("marmol_pulido",)
+for b in LADRILLOS + GRADAS + MARMOL:
     t = {k: m(f"block/{b}") for k in ("bottom", "top", "side")}
     for sufijo, padre in (("", "stairs"), ("_adentro", "inner_stairs"), ("_afuera", "outer_stairs")):
         pon(A / f"models/block/{b}_escalera{sufijo}.json", {"parent": mc(f"block/{padre}"), "textures": t})
@@ -129,6 +130,10 @@ for b in LADRILLOS + GRADAS:
     pon(A / f"models/block/{b}_losa_arriba.json", {"parent": mc("block/slab_top"), "textures": t})
     pon(A / f"blockstates/{b}_losa.json", {"variants": {"type=bottom": {"model": m(f"block/{b}_losa")}, "type=top": {"model": m(f"block/{b}_losa_arriba")},
         "type=double": {"model": m(f"block/{b}")}}})
+    if b in MARMOL:
+        for f in ("escalera", "losa"):
+            pon(A / f"models/item/{b}_{f}.json", {"parent": m(f"block/{b}_{f}")})
+        continue
     for parte, padre in (("poste", "template_wall_post"), ("lado", "template_wall_side"), ("alto", "template_wall_side_tall"), ("mano", "wall_inventory")):
         pon(A / f"models/block/{b}_muro_{parte}.json", {"parent": mc(f"block/{padre}"), "textures": {"wall": m(f"block/{b}")}})
     pon(A / f"blockstates/{b}_muro.json", {"multipart": [{"apply": {"model": m(f"block/{b}_muro_poste")}, "when": {"up": "true"}}] + [
@@ -265,8 +270,8 @@ tabla("arbusto_estelar", bolsa(cosa("arbusto_estelar"), sobrevive), {**bolsa(cos
     "block": m("arbusto_estelar"), "properties": {"edad": "2"}}]})
 for n in VITRALES:
     for v in (f"vitral_{n}", f"panel_vitral_{n}"): tabla(v, bolsa(cosa(v), sobrevive))
-for b in LADRILLOS:
-    for f in ("escalera", "muro"): tabla(f"{b}_{f}", bolsa(cosa(f"{b}_{f}"), sobrevive))
+for b in LADRILLOS + MARMOL:
+    for f in (("escalera",) if b in MARMOL else ("escalera", "muro")): tabla(f"{b}_{f}", bolsa(cosa(f"{b}_{f}"), sobrevive))
     tabla(f"{b}_losa", bolsa(cosa(f"{b}_losa", {"function": mc("set_count"), "count": 2, "add": False, "conditions": [{"condition": mc("block_state_property"),
         "block": m(f"{b}_losa"), "properties": {"type": "double"}}]}, {"function": mc("explosion_decay")})))
 def edad(e): return {"condition": mc("block_state_property"), "block": m("cristal_cometa"), "properties": {"edad": str(e)}}
@@ -361,9 +366,9 @@ pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "templa
 # Etiquetas
 from materiales_santuario import nombres as MATERIALES_SANTUARIO, generar as generar_materiales
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(f"{b}_{f}") for b in MARMOL for f in ("escalera","losa")] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
-    for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS])
+    for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS + (MARMOL if f != "muro" else ())])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
 etiqueta(f"{ID}/tags/item/armadura_rey.json", [m(n) for n in REY])
 etiqueta("minecraft/tags/block/needs_diamond_tool.json", [m("mineral_selenita")])
@@ -629,6 +634,13 @@ SONIDOS.update({
     "altar_entrada": ('Cruzas el umbral lunar', 'You cross the lunar threshold'),
     "altar_cierre": ('Se sella el altar', 'Altar seals shut'),
 })
+SONIDOS.update({
+    "aelyra_aparicion": ('Aelyra despliega las alas', 'Aelyra unfurls her wings'),
+    "aelyra_aviso": ('Aelyra prepara el tajo', 'Aelyra prepares a slash'),
+    "aelyra_tajo": ('Aelyra lanza el tajo creciente', 'Aelyra unleashes a crescent slash'),
+    "aelyra_fase": ('Aelyra cambia de fase', 'Aelyra changes phase'),
+    "aelyra_caida": ('Aelyra cae', 'Aelyra falls'),
+})
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
     "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})
@@ -666,5 +678,7 @@ disparo("libro", "libro_moonlight", ("Queda espacio en el margen", "Room in the 
 donde = D / "advancement/libro.json"; dato = json.loads(donde.read_text(encoding="utf-8")); dato["criteria"] = {"completo": dato["criteria"]["logra"]}; pon(donde, dato)
 
 generar_materiales(A,T,m,pon,tabla,bolsa,cosa,sobrevive)
+T[f"block.{ID}.marmol_pulido_losa"] = ("Losa de mármol pulido", "Polished Marble Slab")
+T[f"block.{ID}.marmol_pulido_escalera"] = ("Escaleras de mármol pulido", "Polished Marble Stairs")
 for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})
 pon(A / "lang/en_us.json", {k: v[1] for k, v in T.items()})

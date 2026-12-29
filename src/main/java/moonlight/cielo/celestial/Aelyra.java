@@ -105,7 +105,7 @@ public final class Aelyra extends Monster {
         getNavigation().stop();
         golpeados.clear();
         empezar(accion, fase());
-        if (accion == Accion.TAJO_CRECIENTE) playSound(Sonidos.DESENVAINAR.get(), 3, 0.8F);
+        if (accion == Accion.TAJO_CRECIENTE) playSound(Sonidos.AELYRA_AVISO.get(), 3, 1F);
     }
 
     /** Entra en escena: por un momento no hace nada ni se la puede herir. */
@@ -144,7 +144,7 @@ public final class Aelyra extends Monster {
             getNavigation().stop();
             empezar(Accion.CAMBIO_FASE, fase() + 1);
             descanso = DESCANSO;
-            playSound(Sonidos.FRACTURA.get(), 4, 0.8F);
+            playSound(Sonidos.AELYRA_FASE.get(), 4, 1F);
             encuentro.avisar("aelyra_fase" + fase());
         }
         int t = (int) (level().getGameTime() - estado().inicio());
@@ -188,7 +188,7 @@ public final class Aelyra extends Monster {
 
     private void tajo(int t) {
         quieta();
-        if (t == Accion.TAJO_CRECIENTE.aviso) playSound(Sonidos.TAJO.get(), 4, 0.8F);
+        if (t == Accion.TAJO_CRECIENTE.aviso) playSound(Sonidos.AELYRA_TAJO.get(), 4, 1F);
         var estado = estado();
         for (var persona : encuentro.presentes()) {
             var d = persona.position().subtract(estado.origen());
@@ -228,8 +228,8 @@ public final class Aelyra extends Monster {
         super.die(origen);
         if (!(level() instanceof ServerLevel mundo) || !dead) return;
         empezar(Accion.CAIDA, fase());
-        mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 160, 0.6, 1.4, 0.6, 0.15);
-        playSound(Sonidos.CORONA.get(), 4, 0.8F);
+        mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 42, 0.6, 1.4, 0.6, 0.08);
+        playSound(Sonidos.AELYRA_CAIDA.get(), 4, 1F);
     }
 
     /** Cae más lento que una criatura cualquiera. */

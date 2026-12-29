@@ -340,6 +340,11 @@
   "subtitulo.moonlight_cielo.altar_apertura": "Se abre el paso al santuario",
   "subtitulo.moonlight_cielo.altar_entrada": "Cruzas el umbral lunar",
   "subtitulo.moonlight_cielo.altar_cierre": "Se sella el altar",
+  "subtitulo.moonlight_cielo.aelyra_aparicion": "Aelyra despliega las alas",
+  "subtitulo.moonlight_cielo.aelyra_aviso": "Aelyra prepara el tajo",
+  "subtitulo.moonlight_cielo.aelyra_tajo": "Aelyra lanza el tajo creciente",
+  "subtitulo.moonlight_cielo.aelyra_fase": "Aelyra cambia de fase",
+  "subtitulo.moonlight_cielo.aelyra_caida": "Aelyra cae",
   "logro.moonlight_cielo.raiz": "La noche en que cayó el cielo",
   "logro.moonlight_cielo.raiz.texto": "Recoge un fragmento de cometa",
   "logro.moonlight_cielo.lingote": "Luz sólida",
@@ -377,5 +382,7 @@
   "block.moonlight_cielo.luminaria_celestial": "Luminaria celestial",
   "block.moonlight_cielo.roca_celestial_antigua": "Roca celestial antigua",
   "block.moonlight_cielo.cara_obelisco": "Cara de obelisco",
-  "block.moonlight_cielo.glifo_lunar": "Glifo lunar"
+  "block.moonlight_cielo.glifo_lunar": "Glifo lunar",
+  "block.moonlight_cielo.marmol_pulido_losa": "Losa de mármol pulido",
+  "block.moonlight_cielo.marmol_pulido_escalera": "Escaleras de mármol pulido"
 }

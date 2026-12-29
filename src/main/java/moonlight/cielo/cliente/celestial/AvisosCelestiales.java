@@ -3,6 +3,7 @@ package moonlight.cielo.cliente.celestial;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import moonlight.cielo.celestial.Aelyra;
+import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.logica.celestial.Accion;
 import moonlight.cielo.logica.celestial.Tajo;
 import net.minecraft.client.renderer.LightTexture;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class AvisosCelestiales {
     private static final ResourceLocation LISO = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final ResourceLocation CRECIENTE = MoonLightCielo.id("textures/entity/aelyra_fx_filo.png");
     private static final int POR_ARCO = 8, A_LO_LARGO = 14;
     /** El piso del santuario es azul noche, con caminos de mármol claro: el borde lleva una línea clara y otra oscura para leerse en ambos. */
     private static final float[] ZONA = {0.70F, 0.27F, 1}, SOMBRA = {0.10F, 0.03F, 0.28F}, BORDE = {1, 0.88F, 1}, FILO = {0.93F, 0.97F, 1};
@@ -65,6 +67,27 @@ final class AvisosCelestiales {
             for (int g = 0; g < POR_ARCO; g++) {
                 celda(pose, pincel, arco, A_LO_LARGO - 0.31, A_LO_LARGO, g, g + 1, 0.07F, SOMBRA, 0.9F * apaga, estado.rumbo());
                 celda(pose, pincel, arco, A_LO_LARGO - 0.20, A_LO_LARGO - 0.07, g, g + 1, 0.08F, BORDE, 0.9F * apaga, estado.rumbo());
+            }
+        }
+        // El frente visible se mueve entre las posiciones exactas del tick anterior y del actual.
+        if (t > a.aviso && t <= a.aviso + a.ejecuta) {
+            var hoja = pinceles.getBuffer(RenderType.entityTranslucentEmissive(CRECIENTE));
+            double atras = Tajo.filo(t - 1);
+            for (int i = 0; i < Tajo.ARCOS.length; i++) {
+                for (int g = 0; g < POR_ARCO; g++) {
+                    for (int k = 0; k < 4; k++) {
+                        int lado = k < 2 ? g : g + 1;
+                        boolean frente = k == 1 || k == 2;
+                        double r = frente ? filo : atras;
+                        var p = punto(r, estado.rumbo() + grados(i, lado));
+                        double n = (r - Tajo.DESDE) * A_LO_LARGO / (Tajo.HASTA - Tajo.DESDE);
+                        int j = Math.min(A_LO_LARGO - 1, (int) n);
+                        float y = Mth.lerp((float) (n - j), alto(i, j, lado), alto(i, j + 1, lado));
+                        hoja.addVertex(pose.last(), (float) p.x, y + 0.09F, (float) p.z)
+                            .setColor(1F, 1F, 1F, 1F).setUv((float) lado / POR_ARCO, frente ? 1F : 0F)
+                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                    }
+                }
             }
         }
         pose.popPose();

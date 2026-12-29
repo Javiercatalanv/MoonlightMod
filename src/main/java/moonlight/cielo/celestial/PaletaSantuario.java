@@ -45,7 +45,7 @@ final class PaletaSantuario {
             case CINCELADO -> MaterialesSantuario.TALLADO.get().defaultBlockState();
             case ORO -> MaterialesSantuario.ORO.get().defaultBlockState();
             case LUZ -> MaterialesSantuario.LUZ.get().defaultBlockState();
-            case LOSA -> Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState();
+            case LOSA -> MaterialesSantuario.LOSA_PULIDA.get().defaultBlockState();
             case ESCALERA -> escalera(giro);
             case ESCALERA_ALTA -> escalera(giro).setValue(StairBlock.HALF, Half.TOP);
             case ROCA -> MaterialesSantuario.ROCA.get().defaultBlockState();
@@ -61,7 +61,7 @@ final class PaletaSantuario {
     }
 
     private static BlockState escalera(int giro) {
-        return Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.from2DDataValue(giro));
+        return MaterialesSantuario.ESCALERA_PULIDA.get().defaultBlockState().setValue(StairBlock.FACING, Direction.from2DDataValue(giro));
     }
 
     /** Las caras de un obelisco, apagadas o encendidas. */

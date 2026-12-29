@@ -92,8 +92,8 @@ final class Escena {
     }
 
     static void invoca(ServerLevel mundo) {
-        suena(mundo, Vec3.atCenterOf(Santuario.altar()), SoundEvents.BEACON_POWER_SELECT, 4, 0.6F);
-        chispas(mundo, ParticleTypes.END_ROD, Santuario.centro().add(0, 2.5, 0), 260, 1.2, 2.4, 0.2);
+        suena(mundo, Santuario.centro().add(0, 2.5, 0), Sonidos.AELYRA_APARICION.get(), 4, 1F);
+        chispas(mundo, ParticleTypes.END_ROD, Santuario.centro().add(0, 2.5, 0), 32, 1.2, 2.4, 0.06);
         for (var quien : mundo.players()) letrero(quien, "aelyra", ChatFormatting.LIGHT_PURPLE);
     }
 

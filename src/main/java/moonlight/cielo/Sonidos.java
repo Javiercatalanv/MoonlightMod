@@ -15,6 +15,12 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_ENTRADA = sonido("altar_entrada");
     public static final DeferredHolder<SoundEvent, SoundEvent> ALTAR_CIERRE = sonido("altar_cierre");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_APARICION = sonido("aelyra_aparicion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_AVISO = sonido("aelyra_aviso");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_TAJO = sonido("aelyra_tajo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_FASE = sonido("aelyra_fase");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_CAIDA = sonido("aelyra_caida");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> CAIDA = sonido("caida");
     public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_LEJOS = sonido("meteorito_lejos");
     public static final DeferredHolder<SoundEvent, SoundEvent> METEORITO_CERCA = sonido("meteorito_cerca");
