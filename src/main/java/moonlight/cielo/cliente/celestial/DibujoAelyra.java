@@ -111,7 +111,7 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
                 case DECREASED -> 8;
                 default -> 0;
             };
-            EntradaLunar.dibujar(Trazos.filigrana(pinceles.getBuffer(Trazos.LUZ), pose), quien.tiempo(parcial),
+            EntradaLunar.dibujar(PincelIII.entrada(pose, pinceles), quien.tiempo(parcial),
                 new moonlight.cielo.logica.Meteorito.Punto(altar.x,altar.y,altar.z), detalle);
         }
         DestellosAelyra.dibujar(quien, parcial, pose, pinceles);
