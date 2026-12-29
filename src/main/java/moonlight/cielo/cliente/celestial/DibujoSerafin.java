@@ -173,8 +173,8 @@ final class DibujoSerafin extends MobRenderer<SerafinLunar, DibujoSerafin.Cuerpo
         float recibe = Mth.clamp((va - Serafines.VIAJA) / Serafines.DESHACE, 0, 1), queda = 1 - Mth.clamp((va - 38) / 6, 0, 1);
         pose.pushPose();
         pose.translate(pecho.x, pecho.y, pecho.z);
-        bola(luz, pose, 0.25 + 0.75 * recibe, 0xFFE7A8, 0.45F * recibe * queda);
-        bola(luz, pose, 0.5 + 1.5 * recibe, 0xC79BFF, 0.22F * recibe * queda);
+        bola(luz, pose, 0.25 + 0.75 * recibe, 0xFFE7A8, 0.22F * recibe * queda);
+        bola(luz, pose, 0.5 + 1.5 * recibe, 0xC79BFF, 0.12F * recibe * queda);
         pose.popPose();
         if (va > 34) {
             pose.pushPose();
