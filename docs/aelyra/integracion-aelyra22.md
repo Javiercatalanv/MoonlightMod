@@ -31,4 +31,19 @@ De paso apareció otra dependencia parecida: la prueba de la arena fallaba segú
 
 ## 3. Pruebas
 
-@PRUEBAS@
+**En el servidor y automáticas:** 41 pruebas dentro de Minecraft y las trece vueltas en un servidor dedicado. Lo nuevo:
+
+- **Reproducción única:** suena la primera vez, no la segunda, y tampoco después de reiniciar el servidor.
+- **Por persona:** otra persona en el mundo ni lo oye ni gana la página.
+- **Cortes:** al cambiar de dimensión con el juramento a la mitad, se calla y no se repite. Morir no quita la página.
+- **Turno:** si Aelyra está diciendo su desafío, las alas se abren igual y el juramento espera a que termine.
+
+**Dos juegos conectados, con 100 ms de atraso:** Luna abre las alas con sus teclas. Las dos ven las alas; el juramento lo oye solo Luna, una vez y por el control de Voces. Al abrir el libro, el último pliego está en el de Luna y no en el de Sol. También pasaron las pruebas con una persona a 0 y 300 ms.
+
+**Dentro del juego:**
+
+- La mezcla: el juramento aparta el fondo, cede ante un aviso de ataque, vuelve, y al callarse todo queda como antes.
+- El aura, el sello y las alas deshaciéndose, en capturas.
+- La página en español y en inglés, en las escalas 1, 2 y 3, con un nombre de 16 letras anchas y con menos movimiento. Quien no la tiene ve «La novena noche» igual que siempre.
+
+**Rendimiento,** sin tarjeta de video y con la misma cámara: con las alas y el aura, entre 0,4 ms menos y 0,9 ms más por cuadro que con las alas cosméticas. Es la diferencia normal entre una medición y otra.
