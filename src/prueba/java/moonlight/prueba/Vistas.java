@@ -1640,6 +1640,7 @@ public final class Vistas {
 
     /** Una cámara quieta, en lugares de la arena. */
     private void camaraEn(Vec3 ojo, Vec3 hacia) {
+        cliente(() -> camaraNueva = -1, 0);
         servidor((mundo, jugador) -> {
             orden("kill @e[type=armor_stand,tag=camara]");
             var d = hacia.subtract(ojo);
