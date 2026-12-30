@@ -128,6 +128,8 @@ public final class RedCliente {
         }
     }
 
+    private final Map<String, Boolean> seisAlas = new java.util.HashMap<>();
+    private int tecla;
     private boolean volvio;
 
     private void tickDos() {
@@ -144,6 +146,22 @@ public final class RedCliente {
         }
         if (juego.screen != null && !(juego.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) juego.setScreen(null);
         luce(yo);
+        for (var quien : juego.level.players()) {
+            int hace = moonlight.cielo.cliente.celestial.EclipseVisual.hace(quien);
+            boolean tiene = hace >= 0;
+            if (tiene == (seisAlas.getOrDefault(quien.getGameProfile().getName(), false))) continue;
+            seisAlas.put(quien.getGameProfile().getName(), tiene);
+            System.out.println("RED cliente " + yo.getGameProfile().getName() + ": " + (tiene ? "ve las seis alas de " + quien.getGameProfile().getName() + " en el tick " + hace : "ya no ve las seis alas de " + quien.getGameProfile().getName()));
+        }
+        // Del 11 al 13, una tecla de la corona, una sola vez.
+        if (yo.experienceLevel != tecla) {
+            tecla = yo.experienceLevel;
+            if (tecla >= 11 && tecla <= 13 && !yo.getGameProfile().getName().equals("Sol")) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(new int[] {90, 88, 86}[tecla - 11], 0));
+        }
+        if (yo.experienceLevel == 6 && yo.getGameProfile().getName().equals("Sol") && yo.tickCount > 40) {
+            irse();
+            return;
+        }
         boolean sol = yo.getGameProfile().getName().equals("Sol");
         Aelyra ella = null;
         CerrojoLunar cerrojo = null;
@@ -222,6 +240,7 @@ public final class RedCliente {
     private void irse() {
         System.out.println("RED Sol se desconecta");
         seFue = 60;
+        seisAlas.clear();
         serie = -1;
         juego.level.disconnect();
         juego.disconnect(new net.minecraft.client.gui.screens.TitleScreen());

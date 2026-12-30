@@ -303,6 +303,51 @@ public final class RedServidor {
             for (var quien : List.of("Sol", "Luna")) System.out.println("RED premio " + quien + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.ALMA.get())
                 + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.CORONA.get()) + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.ORO.get()) + "|" + Acceso.victorias(servidor, de(quien).getUUID()));
         });
+        // Las seis alas de Luna, apretando sus teclas de verdad. Sol las ve, se va a la mitad y vuelve; después Luna cobra.
+        var saco = new net.minecraft.world.entity.monster.Zombie[1];
+        paso(() -> true, () -> {
+            var luna = de("Luna");
+            lleva("Luna", 0, 10);
+            lleva("Sol", 4, 15);
+            luna.getInventory().selected = 0;
+            luna.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.LUNARIS.get()));
+            moonlight.cielo.celestial.Cosmeticos.vestir(luna, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.CORONA.get()));
+            servidor.getCommands().performPrefixedCommand(luna.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario juramento");
+            saco[0] = net.minecraft.world.entity.EntityType.ZOMBIE.create(luna.serverLevel());
+            saco[0].setNoAi(true);
+            saco[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+            saco[0].setHealth(500);
+            saco[0].moveTo(luna.getX(), luna.getY(), luna.getZ() + 2);
+            luna.serverLevel().addFreshEntity(saco[0]);
+        });
+        for (int n = 0; n < 4; n++) {
+            int va = n;
+            espera(72);
+            paso(() -> true, () -> toca(va == 3 ? 13 : va % 2 == 0 ? 11 : 12));
+            espera(14);
+            paso(() -> true, () -> {
+                toca(0);
+                var luna = de("Luna");
+                luna.invulnerableTime = 0;
+                float antes = luna.getHealth();
+                var nivel = luna.serverLevel();
+                boolean vuela = va == 0 || va == 2;
+                luna.hurt(vuela ? nivel.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(nivel, saco[0], new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null), saco[0])
+                    : nivel.damageSources().mobAttack(saco[0]), 10);
+                System.out.println("RED defensa " + va + "|" + (antes - luna.getHealth()));
+            });
+        }
+        espera(30);
+        paso(() -> true, () -> toca(6));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        espera(30);
+        paso(() -> true, () -> {
+            float antes = saco[0].getHealth();
+            de("Luna").attack(saco[0]);
+            System.out.println("RED deuda|" + (antes - saco[0].getHealth()));
+        });
+        espera(40);
         paso(() -> true, () -> {
             System.out.println("RED completo");
             servidor.halt(false);

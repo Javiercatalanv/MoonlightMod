@@ -64,6 +64,11 @@ if bien:
     bien &= que([g for g, _ in gestos['Sol']][:2] == ['RESISTENCIA_I', 'RESPIRO'] and [g for g, _ in gestos['Sol']].count('ULTIMA_MIRADA') == 1 and gestos['Sol'][-1][0] == 'ULTIMA_MIRADA' and int(gestos['Sol'][-1][1]) > 4, f"Sol se fue en el segundo tajo y volvió a mitad de la última mirada, sin verla desde el principio: {gestos['Sol']}")
     ven = {n: t.count(f'cliente {n}: ve a Sol con alas+halo') for n, t in (('Sol', sol), ('Luna', luna))}
     bien &= que(ven['Sol'] >= 3 and ven['Luna'] >= 3, f'las dos ven las alas y el halo de Sol, también cada vez que vuelve: {ven}')
+    defensas = re.findall(r'RED defensa (\d)\|([\d.]+)', s)
+    bien &= que([round(float(x)) for _, x in defensas] == [6, 6, 6, 2], f'las teclas de Luna llegaron a tiempo y cada defensa evitó lo suyo: {defensas}')
+    alas = {n: re.findall(rf'cliente {n}: ve las seis alas de Luna en el tick (\d+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
+    bien &= que(len(alas['Luna']) == 1 and int(alas['Luna'][0]) <= 16 and len(alas['Sol']) == 2 and int(alas['Sol'][0]) <= 16 and int(alas['Sol'][1]) > 60, f'las dos ven las seis alas, y Sol, que volvió a la mitad, en el momento en que van: {alas}')
+    bien &= que('ya no ve las seis alas de Luna' in sol and 'ya no ve las seis alas de Luna' in luna, 'al cobrar la deuda se cierran para las dos')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
     premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
     bien &= que(premios == {'Sol': '1|1|2|1', 'Luna': '1|1|2|1'}, f'un alma, una corona y dos de oro divino cada una: {premios}')

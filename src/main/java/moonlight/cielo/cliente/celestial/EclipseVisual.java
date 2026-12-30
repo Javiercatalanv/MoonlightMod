@@ -202,6 +202,12 @@ public final class EclipseVisual {
         pintar(id, Esqueleto.de(id).pose(clip, t), pose, pinceles, luz, alfa);
     }
 
+    /** Hace cuántos ticks se abrieron las de esa persona, o -1 si no las tiene. */
+    public static int hace(AbstractClientPlayer quien) {
+        var v = ALAS.get(quien.getUUID());
+        return v == null || !abiertas(quien) ? -1 : (int) (quien.level().getGameTime() - v.inicio());
+    }
+
     /** Si esa persona tiene las seis alas a la vista en este momento. Mientras tanto no se dibujan ni las otras alas, ni élitros, ni capa. */
     static boolean abiertas(AbstractClientPlayer quien) {
         var v = ALAS.get(quien.getUUID());
