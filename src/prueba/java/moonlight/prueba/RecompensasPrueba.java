@@ -211,7 +211,10 @@ public final class RecompensasPrueba {
 
     /** Lo que vive de verdad un tiempo: así se aplican los atributos y los efectos de llevar el conjunto. */
     private static void pasa(ServerPlayer quien, int ticks) {
-        for (int n = 0; n < ticks; n++) quien.doTick();
+        for (int n = 0; n < ticks; n++) {
+            quien.tickCount++;
+            quien.doTick();
+        }
         quien.getFoodData().setFoodLevel(20);
     }
 
@@ -230,10 +233,11 @@ public final class RecompensasPrueba {
         return quita;
     }
 
-    private static double recibe(ServerPlayer quien, ServerPlayer otro, float cuanto) {
+    /** De una criatura y en dificultad normal, que no cambia el golpe. Entre personas, en estas pruebas no se puede. */
+    private static double recibe(ServerPlayer quien, net.minecraft.world.entity.LivingEntity otro, float cuanto) {
         quien.setHealth(quien.getMaxHealth());
         quien.invulnerableTime = 0;
-        quien.hurt(otro.damageSources().playerAttack(otro), cuanto);
+        quien.hurt(otro.damageSources().mobAttack(otro), cuanto);
         double quita = quien.getMaxHealth() - quien.getHealth();
         quien.setHealth(quien.getMaxHealth());
         return quita;
@@ -242,7 +246,8 @@ public final class RecompensasPrueba {
     @GameTest(template = "vacio", batch = "balance", timeoutTicks = 400)
     public static void elEquipoNuevoSuperaAlAnterior(GameTestHelper ayuda) {
         var quien = persona(ayuda, 210);
-        var otro = persona(ayuda, 220);
+        var otro = EntityType.IRON_GOLEM.create(ayuda.getLevel());
+        ayuda.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         // Quien recién llega no recibe daño por 60 ticks.
         ayuda.runAfterDelay(90, () -> {
             var filo = ayuda.getLevel().registryAccess().holderOrThrow(Enchantments.SHARPNESS);
@@ -285,7 +290,7 @@ public final class RecompensasPrueba {
             System.out.println(aguanta + String.format(Locale.ROOT, "|las dos cosas %.3f|Lunaris contra Eclipse %.3f y con Filo V %.3f", suma, limpia, filosa));
             ayuda.assertTrue(limpia > 1.1 && limpia < 1.16 && filosa > 1.08 && filosa < 1.16, "Lunaris: " + limpia + " y " + filosa);
             ayuda.assertTrue(suma > 1.08 && suma < 1.17, "el conjunto: " + suma);
-            AelyraPrueba.sacar(ayuda, quien, otro);
+            AelyraPrueba.sacar(ayuda, quien);
             ayuda.succeed();
         });
     }
