@@ -126,6 +126,12 @@ public final class ReyEspectral extends Entity {
         return false;
     }
 
+    /** Minecraft pone estas criaturas entre las neutrales, y así no se podía cortar lo que estaban haciendo sonar. */
+    @Override
+    public net.minecraft.sounds.SoundSource getSoundSource() {
+        return net.minecraft.sounds.SoundSource.HOSTILE;
+    }
+
     @Override
     public boolean isPickable() {
         return false;

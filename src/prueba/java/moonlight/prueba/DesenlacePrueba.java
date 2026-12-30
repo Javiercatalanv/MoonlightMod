@@ -3,6 +3,7 @@ package moonlight.prueba;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.UUID;
+import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.FlechaCelestial;
 import moonlight.cielo.celestial.PedestalReliquia;
 import moonlight.cielo.celestial.Reliquias;
@@ -37,6 +38,16 @@ public final class DesenlacePrueba {
             int pesa = paquete.readableBytes();
             ayuda.assertTrue(UltimaEscena.CODEC.decode(paquete).equals(escena) && paquete.readableBytes() == 0, "no llegó igual en " + acto);
             ayuda.assertTrue(pesa < 80, "pesa " + pesa + " bytes");
+        }
+        ayuda.succeed();
+    }
+
+    /** Los sonidos se cortan por su canal: todo lo que suena en la pelea va en el mismo. */
+    @GameTest(template = "vacio")
+    public static void loQueSuenaSePuedeCortar(GameTestHelper ayuda) {
+        for (var tipo : List.of(Celestial.AELYRA, Celestial.REY, Celestial.CERROJO, Celestial.SERAFIN, Celestial.REFLEJO)) {
+            var quien = tipo.get().create(ayuda.getLevel());
+            ayuda.assertTrue(quien != null && quien.getSoundSource() == net.minecraft.sounds.SoundSource.HOSTILE, tipo.getId() + " suena en otro canal");
         }
         ayuda.succeed();
     }
