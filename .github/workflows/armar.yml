@@ -28,9 +28,12 @@ jobs:
           python3 herramientas/progresion.py
       - name: Lógica
         run: |
-          javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/main/java/moonlight/cielo/logica/celestial/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java
+          javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/main/java/moonlight/cielo/logica/celestial/*.java src/main/java/moonlight/cielo/logica/eclipse/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java
           java -cp /tmp/logica PruebaLogica
           java -cp /tmp/logica PruebaAtaques
+          java -cp /tmp/logica PruebaCorona
+          java -cp /tmp/logica PruebaAmparo
+          java -cp /tmp/logica PruebaLimites
           java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaFaseTres rapido
           java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaUltimaOrden
           java -cp /tmp/logica moonlight.actualizador.PruebaActualizador

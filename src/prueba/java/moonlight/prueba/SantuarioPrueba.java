@@ -38,6 +38,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -146,6 +149,8 @@ public final class SantuarioPrueba {
             case "9" -> novena();
             case "10" -> decima();
             case "11" -> undecima();
+            case "12" -> duodecima();
+            case "13" -> decimotercera();
             default -> primera();
         }
     }
@@ -1918,6 +1923,283 @@ public final class SantuarioPrueba {
             quien.stopSleepInBed(true, true);
             for (int x = 11; x <= 14; x++) for (int z = 11; z <= 14; z++) tierra.setChunkForced(x, z, false);
             System.out.println("SANTUARIO vuelta 11 completa");
+            servidor.halt(false);
+        });
+    }
+
+    // ------------------------------------------------------------- Eternal Eclipse, en la aelyra.21
+
+    private net.minecraft.world.entity.monster.Zombie saco;
+
+    /** Un tick de esa persona: las de prueba no avanzan solas. */
+    private static void vive(ServerPlayer quien) {
+        quien.tickCount++;
+        quien.doTick();
+        quien.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** Espera tantos ticks con esas personas avanzando. */
+    private void viven(String que, int ticks, java.util.function.Supplier<ServerPlayer[]> quienes, Runnable hacer) {
+        paso("empieza: " + que, () -> true, () -> marca = servidor.getTickCount());
+        paso(que, () -> {
+            for (var quien : quienes.get()) vive(quien);
+            return servidor.getTickCount() - marca >= ticks;
+        }, hacer);
+    }
+
+    /** Cuánto le quita de verdad ese golpe. */
+    private static float recibe(LivingEntity quien, net.minecraft.world.damagesource.DamageSource como, float cuanto) {
+        quien.invulnerableTime = 0;
+        float antes = quien.getHealth() + quien.getAbsorptionAmount();
+        quien.hurt(como, cuanto);
+        return antes - quien.getHealth() - quien.getAbsorptionAmount();
+    }
+
+    private static boolean casi(double a, double b) {
+        return Math.abs(a - b) < 0.02;
+    }
+
+    private void prepararCombate(ServerPlayer quien, Item mano) {
+        fuerte(quien);
+        quien.getInventory().clearContent();
+        enMano(quien, mano);
+        Cosmeticos.vestir(quien, new ItemStack(Reliquias.CORONA.get()));
+        llevar(quien, mar, Vec3.atBottomCenterOf(altar.south(4)));
+    }
+
+    private net.minecraft.world.damagesource.DamageSource delSaco() {
+        return mar.damageSources().mobAttack(saco);
+    }
+
+    private net.minecraft.world.damagesource.DamageSource flechaDelSaco() {
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(mar, saco, new ItemStack(Items.ARROW), null);
+        return mar.damageSources().arrow(flecha, saco);
+    }
+
+    /** Las tres marcas, alternando, con sus esperas de verdad. */
+    private void tresMarcas() {
+        for (int n = 0; n < 3; n++) {
+            boolean vuela = n % 2 == 0;
+            viven("puede la defensa " + n, 71, () -> new ServerPlayer[] {ana}, () -> {
+                moonlight.cielo.celestial.Juramento.intentar(ana, vuela ? 1 : 2);
+                ana.setHealth(200);
+                float quita = recibe(ana, vuela ? flechaDelSaco() : delSaco(), 10);
+                que(casi(quita, 6), "evita cuatro: " + quita);
+            });
+        }
+        viven("puede la unión", 71, () -> new ServerPlayer[] {ana}, () -> {});
+    }
+
+    private void duodecima() {
+        paso("prepara el estanque", () -> true, () -> {
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            ana = persona("Ana");
+            beto = persona("SinVencer");
+            for (var quien : List.of(ana, beto)) alMar(quien);
+            que(!moonlight.cielo.celestial.Juramento.conoce(ana), "todavía no sabe nada");
+        });
+        despues("se abre para el secreto", 20, () -> abrirCon(ana));
+        paso("entran al secreto", () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto);
+            for (var quien : List.of(ana, beto)) {
+                quien.getInventory().clearContent();
+                quien.getInventory().setItem(20, new ItemStack(Reliquias.CORONA.get()));
+            }
+            toca(ana, Recuerdos.ESTANQUE, 2);
+        });
+        // Sin alma, quitándosela en el camino, y con todo.
+        for (int caso = 0; caso < 3; caso++) {
+            int va = caso;
+            despues("lanza la piedra, caso " + va, va == 0 ? Recuerdos.ORILLA + 5 : Recuerdos.NOVENA + 5, () -> {
+                if (va > 0) ana.getInventory().setItem(21, new ItemStack(Castillos.ALMA.get()));
+                toca(ana, Recuerdos.ESTANQUE, 2);
+            });
+            despues("antes del noveno rebote, caso " + va, 110, () -> {
+                que(!moonlight.cielo.celestial.Juramento.conoce(ana), "antes del rebote no");
+                if (va == 1) ana.getInventory().setItem(21, ItemStack.EMPTY);
+            });
+            despues("después del noveno rebote, caso " + va, 12, () -> {
+                que(moonlight.cielo.celestial.Juramento.conoce(ana) == (va == 2), "caso " + va + ": " + moonlight.cielo.celestial.Juramento.conoce(ana));
+                if (va == 2) que(tiene(ana, Castillos.ALMA) == 1 && tiene(ana, Reliquias.CORONA) == 1, "no se gasta nada");
+            });
+        }
+        despues("afuera", 5, () -> {
+            que(!moonlight.cielo.celestial.Juramento.conoce(beto), "el otro no se entera");
+            orden("moonlight santuario cerrar");
+        });
+        // --- las defensas
+        despues("el saco", 40, () -> {
+            saco = EntityType.ZOMBIE.create(mar);
+            saco.setNoAi(true);
+            saco.setPersistenceRequired();
+            saco.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            saco.setHealth(1000);
+            saco.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.STONE_BUTTON));
+            saco.moveTo(altar.getX() + 0.5, altar.getY(), altar.getZ() + 6.5, 180, 0);
+            mar.addFreshEntity(saco);
+            for (var quien : List.of(ana, beto)) prepararCombate(quien, Reliquias.LUNARIS.get());
+            moonlight.cielo.celestial.Juramento.intentar(beto, 2);
+            que(casi(recibe(beto, delSaco(), 10), 10), "sin el secreto la corona no hace nada");
+        });
+        viven("la guardia", 20, () -> new ServerPlayer[] {ana}, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 2);
+            float antes = saco.getHealth();
+            que(casi(recibe(ana, mar.damageSources().indirectMagic(saco, saco), 10), 10) && casi(recibe(ana, mar.damageSources().explosion(null, saco), 10), 10), "ni magia ni explosiones");
+            que(saco.getHealth() == antes, "y no gastan la defensa");
+            saco.invulnerableTime = 0;
+            que(casi(recibe(ana, delSaco(), 10), 6), "cuerpo a cuerpo");
+            que(saco.getHealth() < antes, "devuelve un poco");
+            moonlight.cielo.celestial.Juramento.intentar(ana, 2);
+            moonlight.cielo.celestial.Juramento.intentar(ana, 1);
+            que(casi(recibe(ana, delSaco(), 10), 10) && casi(recibe(ana, flechaDelSaco(), 10), 10), "no se puede repetir antes de tiempo");
+            // Quitarse la corona y ponérsela, o salir y volver, no borra la espera.
+            ana.setData(Cosmeticos.LLEVA, Cosmeticos.NADA);
+            vive(ana);
+            Cosmeticos.vestir(ana, new ItemStack(Reliquias.CORONA.get()));
+            moonlight.cielo.celestial.Juramento.intentar(ana, 2);
+            que(casi(recibe(ana, delSaco(), 10), 10), "tampoco cambiándose la corona");
+            ana = volver(ana);
+            prepararCombate(ana, Reliquias.LUNARIS.get());
+            moonlight.cielo.celestial.Juramento.intentar(ana, 2);
+            que(casi(recibe(ana, delSaco(), 10), 10), "ni reconectándose");
+        });
+        // --- la unión y la deuda, con la espada
+        tresMarcas();
+        var golpeNormal = new float[1];
+        paso("se abre con la unión", () -> true, () -> {
+            saco.setHealth(1000);
+            float antes = saco.getHealth();
+            ana.attack(saco);
+            golpeNormal[0] = antes - saco.getHealth();
+            que(golpeNormal[0] > 5, "el golpe de siempre: " + golpeNormal[0]);
+            // Una flecha de antes no cobra.
+            dardo = flechaDe(ana);
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            que(casi(recibe(ana, delSaco(), 12), 4), "la unión evita ocho");
+            que(casi(recibe(ana, delSaco(), 10), 8), "con las alas abiertas, un 20 % menos");
+        });
+        viven("la deuda", 25, () -> new ServerPlayer[] {ana}, () -> {
+            float suelta = recibe(saco, mar.damageSources().arrow(dardo, ana), 10);
+            que(casi(suelta, sinDeuda(10)), "la flecha de antes pega como siempre: " + suelta);
+            // Una vaca al frente y el saco en el barrido: rozarlo no cobra.
+            var vaca = EntityType.COW.create(mar);
+            vaca.setNoAi(true);
+            vaca.moveTo(saco.getX() + 0.6, saco.getY(), saco.getZ(), 0, 0);
+            mar.addFreshEntity(vaca);
+            ana.setOnGround(true);
+            saco.invulnerableTime = 0;
+            ana.attack(vaca);
+            vaca.discard();
+        });
+        viven("cobra una vez", 25, () -> new ServerPlayer[] {ana}, () -> {
+            saco.invulnerableTime = 0;
+            float antes = saco.getHealth();
+            ana.attack(saco);
+            float quita = antes - saco.getHealth();
+            que(Math.abs(quita - (golpeNormal[0] * 1.15F + 4)) < 0.1, "un 15 % más cuatro: " + golpeNormal[0] + " y " + quita);
+        });
+        viven("la segunda, normal", 25, () -> new ServerPlayer[] {ana}, () -> {
+            saco.invulnerableTime = 0;
+            float antes = saco.getHealth();
+            ana.attack(saco);
+            que(Math.abs(antes - saco.getHealth() - golpeNormal[0]) < 0.1, "ya no queda deuda");
+        });
+        // --- en recarga la unión defiende pero no abre
+        tresMarcas();
+        paso("en recarga", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            que(casi(recibe(ana, delSaco(), 12), 4) && casi(recibe(ana, delSaco(), 10), 10), "defiende, pero las alas esperan");
+        });
+        viven("pasa la recarga", 1850, () -> new ServerPlayer[] {ana}, () -> enMano(ana, Reliquias.ARCO.get()));
+        // --- con el arco
+        tresMarcas();
+        paso("se abre con el arco", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            dardo = flechaDe(ana);
+            var otra = flechaDe(ana);
+            float quita = recibe(saco, mar.damageSources().arrow(dardo, ana), 10), despues = recibe(saco, mar.damageSources().arrow(otra, ana), 10);
+            que(Math.abs(quita - (sinDeuda(10) * 1.15F + 4)) < 0.1 && casi(despues, sinDeuda(10)), "la primera flecha cobra y la segunda no: " + quita + " y " + despues);
+        });
+        // --- la tregua
+        viven("otra recarga", 1850, () -> new ServerPlayer[] {ana}, () -> {});
+        tresMarcas();
+        paso("se abre para esperar", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            ana.setHealth(100);
+            ana.getFoodData().setFoodLevel(10);
+        });
+        viven("todavía no cura", 170, () -> new ServerPlayer[] {ana}, () -> que(casi(ana.getHealth(), 100), "antes de tiempo no: " + ana.getHealth()));
+        viven("la tregua cura una vez", 40, () -> new ServerPlayer[] {ana}, () -> que(casi(ana.getHealth(), 102), "un corazón: " + ana.getHealth()));
+        // --- cortes a la mitad
+        viven("una recarga más", 1850, () -> new ServerPlayer[] {ana}, () -> {});
+        tresMarcas();
+        paso("muere con las alas abiertas", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            ana.getInventory().clearContent();
+            matar(ana);
+            ana = renacer(ana);
+            prepararCombate(ana, Reliquias.LUNARIS.get());
+            que(casi(recibe(ana, delSaco(), 10), 10), "murió: ya no la cubren");
+            que(moonlight.cielo.celestial.Juramento.conoce(ana), "pero el secreto queda");
+        });
+        tresMarcas();
+        paso("tampoco se salta la recarga", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            que(casi(recibe(ana, delSaco(), 10), 10), "morir no la reinicia");
+            // Órdenes sin sentido, y muchas juntas.
+            for (int n = -5; n < 300; n++) moonlight.cielo.celestial.Juramento.intentar(ana, n);
+            saco.discard();
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 12 completa");
+            servidor.halt(false);
+        });
+    }
+
+    private AbstractArrow dardo;
+
+    /** Una flecha del Plenilunio que sale ahora. */
+    private AbstractArrow flechaDe(ServerPlayer quien) {
+        var flecha = new net.minecraft.world.entity.projectile.Arrow(mar, quien, new ItemStack(Items.ARROW), new ItemStack(Reliquias.ARCO.get()));
+        flecha.setNoGravity(true);
+        flecha.moveTo(quien.getX(), quien.getY() + 40, quien.getZ());
+        mar.addFreshEntity(flecha);
+        return flecha;
+    }
+
+    /** Lo que quitan diez puntos de una flecha del Plenilunio al saco, sin nada más. */
+    private float sinDeuda(float cuanto) {
+        float entra = cuanto * 1.15F, armadura = saco.getArmorValue();
+        return entra * (1 - Math.min(20, Math.max(armadura / 5, armadura - 4 * entra / 8)) / 25);
+    }
+
+    /** Después de cerrar el servidor. */
+    private void decimotercera() {
+        paso("tras reiniciar", () -> true, () -> {
+            ana = persona("Ana");
+            que(moonlight.cielo.celestial.Juramento.conoce(ana), "el secreto sigue");
+            que(Cosmeticos.de(ana).corona().is(Reliquias.CORONA.get()), "y la corona puesta");
+            fuerte(ana);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            alMar(ana);
+            saco = EntityType.ZOMBIE.create(mar);
+            saco.setNoAi(true);
+            saco.moveTo(altar.getX() + 0.5, altar.getY(), altar.getZ() + 4.5, 180, 0);
+            mar.addFreshEntity(saco);
+            enMano(ana, Reliquias.LUNARIS.get());
+        });
+        tresMarcas();
+        paso("la recarga también", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            que(casi(recibe(ana, delSaco(), 10), 10), "reiniciar no adelanta las alas");
+            saco.discard();
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 13 completa");
             servidor.halt(false);
         });
     }

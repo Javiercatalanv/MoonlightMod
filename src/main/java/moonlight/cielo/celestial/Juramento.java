@@ -135,6 +135,16 @@ public final class Juramento {
         mandar(quien, new Vista(quien.getUUID(), DESCUBRE, ahora(quien), -1, 0, 0, 0, 0, 0, 0, null), false);
     }
 
+    /** Para el comando: como si acabara de descubrirlo y de descansar. */
+    static void probar(ServerPlayer quien) {
+        quitar(quien);
+        memoria(quien).juramentos.remove(quien.getUUID());
+        memoria(quien).eclipseHasta.remove(quien.getUUID());
+        memoria(quien).defensaHasta.remove(quien.getUUID());
+        descubrir(quien);
+        mandar(quien, new Vista(quien.getUUID(), CUENTA, -1, -1, 0, 0, 0, 0, 0, 0, null), false);
+    }
+
     // ------------------------------------------------------------- lo que se manda
 
     private static void suena(ServerPlayer quien, SoundEvent que) {

@@ -588,6 +588,7 @@ T = {
     # La visita de quien ya venció. Los textos son de ChatGPT
     "mensaje.moonlight_cielo.visita": ("El santuario te recuerda. Hay grabados que antes no estaban", "The sanctuary remembers you. There are engravings that were not here before"),
     "mensaje.moonlight_cielo.visita_si": ("Visita de prueba, desde cero", "Test visit, from scratch"),
+    "mensaje.moonlight_cielo.juramento_si": ("Juramento de prueba, sin esperas", "Test oath, with no cooldowns"),
     "mensaje.moonlight_cielo.visita_no": ("Hay que haber entrado al santuario, y que Aelyra no esté", "You must have entered the sanctuary, with Aelyra absent"),
     "mensaje.moonlight_cielo.grabado_oeste": ("«Apagué mi lámpara para que las luciérnagas pudieran mostrarte el camino»", "“I put out my lamp so the fireflies could show you the way”"),
     "mensaje.moonlight_cielo.grabado_este": ("«Dejé la mano detrás de la llama. Así podías ver, en el muro, que te estaba saludando»", "“I held my hand behind the flame. That way you could see, on the wall, that I was waving at you”"),

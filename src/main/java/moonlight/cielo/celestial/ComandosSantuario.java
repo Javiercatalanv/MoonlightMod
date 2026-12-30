@@ -29,6 +29,11 @@ public final class ComandosSantuario {
             .then(Commands.literal("entrar").executes(contexto ->
                 responde(contexto, Acceso.entrar(contexto.getSource().getPlayerOrException()) ? null : "santuario_no_abierto", null)))
             .then(Commands.literal("visita").executes(contexto -> responde(contexto, Visita.probar(contexto.getSource().getPlayerOrException()) ? null : "visita_no", "visita_si")))
+            // El secreto del estanque sin tener que ir, y las recargas en cero. Solo para probar.
+            .then(Commands.literal("juramento").executes(contexto -> {
+                Juramento.probar(contexto.getSource().getPlayerOrException());
+                return responde(contexto, null, "juramento_si");
+            }))
             .then(Commands.literal("invocar").executes(contexto -> responde(contexto, Acceso.invocar(contexto.getSource().getServer()), null)))
             .then(Commands.literal("cerrar").executes(contexto -> {
                 Acceso.cerrar(contexto.getSource().getServer());
