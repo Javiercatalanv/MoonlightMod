@@ -6,7 +6,12 @@ from pathlib import Path
 R = Path(__file__).parent.parent / "src/main/resources"
 ID = "moonlight_cielo"
 A, D = R / "assets" / ID, R / "data" / ID
+# Los modelos que entregó arte (Arte 19). Este programa no los escribe: antes los hacía él, y los volvería a dejar como estaban.
+DE_ARTE = {f"models/block/{n}.json" for n in ("altar_celestial", "altar_celestial_abierto", "altar_eclipse", "cristal_eclipse", "pedestal_lunar", "pedestal_lunar_lleno", "trono_lunar")}
 def pon(donde, dato):
+    if donde.is_relative_to(A) and donde.relative_to(A).as_posix() in DE_ARTE:
+        assert donde.exists(), f"falta el modelo de arte {donde.name}"
+        return
     donde.parent.mkdir(parents=True, exist_ok=True)
     donde.write_text(json.dumps(dato, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 def m(n): return f"{ID}:{n}"
@@ -181,6 +186,7 @@ pon(D / "worldgen/structure/ruinas_celestiales.json", {"type": m("ruinas_celesti
 pon(D / "worldgen/structure_set/ruinas_celestiales.json", {"structures": [{"structure": m("ruinas_celestiales"), "weight": 1}],
     "placement": {"type": mc("random_spread"), "spacing": 24, "separation": 10, "salt": 20270103, "exclusion_zone": {"other_set": m("castillos"), "chunk_count": 5}}})
 pon(D / "tags/worldgen/structure/en_mapas.json", {"values": [m("castillo")]})
+pon(D / "tags/worldgen/structure/ruinas_en_mapa.json", {"values": [m("ruinas_celestiales")]})
 
 # La dimensión: islas flotantes, partiendo de las cuentas de Minecraft para las suyas
 def suma(a, b): return {"type": mc("add"), "argument1": a, "argument2": b}
@@ -616,6 +622,9 @@ T = {
     "mensaje.moonlight_cielo.ultima_orden": ("%s: «Descansen»", "%s: “Rest”"),
     "mensaje.moonlight_cielo.aelyra_no_fase4": ("Primero lleva a Aelyra a la fase IV dentro del santuario: /moonlight aelyra fase 4", "First bring Aelyra to phase IV inside the sanctuary: /moonlight aelyra fase 4"),
     "mensaje.moonlight_cielo.aelyra_no_santuario": ("Solo se puede ver dentro del santuario", "It can only be seen inside the sanctuary"),
+    "mensaje.moonlight_cielo.dormir_cometa": ("Esta noche cae el cometa, y si duermes te lo pierdes hasta el próximo. Acuéstate otra vez para dormir igual", "The comet falls tonight, and if you sleep you will miss it until the next one. Lie down again to sleep anyway"),
+    "mensaje.moonlight_cielo.altar_ofrenda": ("El altar recuerda tu ofrenda. El Eclipse vuelve", "The altar remembers your offering. The Eclipse returns"),
+    "item.moonlight_cielo.mapa_ruinas": ("Mapa a las ruinas de mármol", "Map to the Marble Ruins"),
     "mensaje.moonlight_cielo.premio": ("Recibes: %s", "You receive: %s"),
     "mensaje.moonlight_cielo.premio_no_cabe": ("Hay un premio esperándote: deja un espacio libre en el inventario", "A reward is waiting for you: free up an inventory slot"),
     "entity.moonlight_cielo.rey_espectral": ("Vaelkor", "Vaelkor"),

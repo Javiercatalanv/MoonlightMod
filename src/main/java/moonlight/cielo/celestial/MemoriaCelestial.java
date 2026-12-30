@@ -47,6 +47,8 @@ public final class MemoriaCelestial extends SavedData {
     final Set<UUID> coronados = new LinkedHashSet<>();
     /** Quienes ya recibieron el trofeo: también es uno por persona. */
     final Set<UUID> trofeos = new LinkedHashSet<>();
+    /** Quienes ya recibieron el mapa del Moon King. */
+    final Set<UUID> mapas = new LinkedHashSet<>();
     /** Lo que encontró cada persona en sus visitas, un bit por lugar de `Recuerdos`. */
     final Map<UUID, Integer> recuerdos = new HashMap<>();
     final List<Pendiente> pendientes = new ArrayList<>();
@@ -103,6 +105,7 @@ public final class MemoriaCelestial extends SavedData {
         datos.put("premios", deben);
         datos.put("coronados", ids(coronados));
         datos.put("trofeos", ids(trofeos));
+        datos.put("mapas", ids(mapas));
         var vistos = new CompoundTag();
         recuerdos.forEach((quien, cuales) -> vistos.putInt(quien.toString(), cuales));
         datos.put("recuerdos", vistos);
@@ -141,6 +144,7 @@ public final class MemoriaCelestial extends SavedData {
         }
         for (var id : datos.getList("coronados", Tag.TAG_INT_ARRAY)) memoria.coronados.add(NbtUtils.loadUUID(id));
         for (var id : datos.getList("trofeos", Tag.TAG_INT_ARRAY)) memoria.trofeos.add(NbtUtils.loadUUID(id));
+        for (var id : datos.getList("mapas", Tag.TAG_INT_ARRAY)) memoria.mapas.add(NbtUtils.loadUUID(id));
         var vistos = datos.getCompound("recuerdos");
         for (var quien : vistos.getAllKeys()) memoria.recuerdos.put(UUID.fromString(quien), vistos.getInt(quien));
         for (var cada : datos.getList("pendientes", Tag.TAG_COMPOUND)) {

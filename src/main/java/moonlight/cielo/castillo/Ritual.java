@@ -131,7 +131,8 @@ public abstract class Ritual {
                 mundo.playSound(null, cual, Sonidos.RAYO.get(), SoundSource.HOSTILE, 3F, 0.7F + va * 0.12F);
             }
             if (tiempo < CADA * (cristales.size() + 1)) return false;
-            if (!Eclipse.invocar(mundo, centro)) devolver();
+            if (Eclipse.invocar(mundo, centro)) Eclipse.pagado(mundo, centro);
+            else devolver();
             return true;
         }
 

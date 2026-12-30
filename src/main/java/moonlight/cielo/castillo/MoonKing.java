@@ -540,6 +540,7 @@ public final class MoonKing extends Monster {
             alma.setUnlimitedLifetime();
             mundo.addFreshEntity(alma);
         }
+        if (mundo.dimension() == moonlight.cielo.mar.Mar.LLAVE) moonlight.cielo.celestial.Acceso.mapaDelRey(mundo, participantes, blockPosition());
         mundo.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.5, getZ(), 120, 0.6, 1.2, 0.6, 0.12);
         if (trono != null) {
             for (int i = 0; i < 15; i++)

@@ -26,16 +26,18 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public final class AltarBloque extends Block {
     public static final BooleanProperty VENCIDO = BooleanProperty.create("vencido");
+    /** Los cuatro cristales ya se entregaron, y todavía nadie ha vencido con ellos. */
+    public static final BooleanProperty OFRENDA = BooleanProperty.create("ofrenda");
     public static final int LEJOS = 4;
 
     public AltarBloque(Properties propiedades) {
         super(propiedades);
-        registerDefaultState(stateDefinition.any().setValue(VENCIDO, false));
+        registerDefaultState(stateDefinition.any().setValue(VENCIDO, false).setValue(OFRENDA, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> definicion) {
-        definicion.add(VENCIDO);
+        definicion.add(VENCIDO, OFRENDA);
     }
 
     @Override
@@ -69,11 +71,31 @@ public final class AltarBloque extends Block {
 
     /** Empieza el ritual si están los cuatro; si no, dice cuántos van. */
     static Component llamar(ServerLevel mundo, BlockPos donde) {
+        if (mundo.getBlockState(donde).getValue(OFRENDA) && !Eclipse.hay(mundo, donde)) {
+            return Component.translatable("mensaje.moonlight_cielo." + (Eclipse.invocar(mundo, donde) ? "altar_ofrenda" : "altar_ya_esta"));
+        }
         var hay = cristales(mundo, donde);
         if (hay.size() < 4) return Component.translatable("mensaje.moonlight_cielo.altar_cristales", hay.size(), LEJOS);
         if (Eclipse.hay(mundo, donde)) return Component.translatable("mensaje.moonlight_cielo.altar_ya_esta");
         Ritual.eclipse(mundo, donde, hay);
         return Component.translatable("mensaje.moonlight_cielo.altar_enciende");
+    }
+
+    static void anota(ServerLevel mundo, BlockPos altar, boolean ofrenda, boolean vencido) {
+        var estado = mundo.getBlockState(altar);
+        if (estado.is(Mar.ALTAR.get())) mundo.setBlock(altar, estado.setValue(OFRENDA, ofrenda).setValue(VENCIDO, vencido || estado.getValue(VENCIDO)), Block.UPDATE_ALL);
+    }
+
+    /**
+     * El Eclipse se fue sin que lo vencieran: los cuatro cristales vuelven a su lugar. Si alguno no cabe no vuelve ninguno, y es
+     * el altar el que recuerda que ya se pagaron. Nunca las dos cosas: así no se repiten.
+     */
+    static void devolver(ServerLevel mundo, BlockPos altar) {
+        var estado = mundo.getBlockState(altar);
+        if (!estado.is(Mar.ALTAR.get()) || !estado.getValue(OFRENDA)) return;
+        for (var lado : Direction.Plane.HORIZONTAL) if (!mundo.getBlockState(altar.relative(lado, LEJOS)).canBeReplaced()) return;
+        mundo.setBlock(altar, estado.setValue(OFRENDA, false), Block.UPDATE_ALL);
+        for (var lado : Direction.Plane.HORIZONTAL) mundo.setBlock(altar.relative(lado, LEJOS), Mar.CRISTAL_ECLIPSE.get().defaultBlockState(), Block.UPDATE_ALL);
     }
 
     public static List<BlockPos> cristales(ServerLevel mundo, BlockPos altar) {

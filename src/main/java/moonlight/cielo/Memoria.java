@@ -99,7 +99,24 @@ public final class Memoria extends SavedData {
         return Math.max(1, numero);
     }
 
+    /** El mineral de cometa que puso alguien, y de qué cometa es. 0 si no lo recuerda. */
+    private final Map<net.minecraft.core.GlobalPos, Integer> puestos = new HashMap<>();
+
+    public void puso(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> mundo, BlockPos donde, int cual) {
+        puestos.put(net.minecraft.core.GlobalPos.of(mundo, donde.immutable()), cual);
+        setDirty();
+    }
+
+    /** De qué cometa era el que alguien puso ahí, y lo olvida. Nulo si ahí no puso nadie. */
+    public Integer quitar(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> mundo, BlockPos donde) {
+        var cual = puestos.remove(net.minecraft.core.GlobalPos.of(mundo, donde));
+        if (cual != null) setDirty();
+        return cual;
+    }
+
     public void abrio(BlockPos donde) {
+        // El cráter nuevo trae su propio mineral.
+        puestos.keySet().removeIf(p -> p.dimension() == net.minecraft.world.level.Level.OVERWORLD && Fragmentos.cerca(donde, p.pos()));
         crateres.add(new Marca(donde.immutable(), numero()));
         if (crateres.size() > CRATERES) crateres.removeFirst();
         setDirty();
@@ -172,6 +189,15 @@ public final class Memoria extends SavedData {
         cielo.forEach((quien, estrellas) ->
             dibujos.putIntArray(quien.toString(), estrellas.stream().mapToInt(Integer::intValue).toArray()));
         datos.put("cielo", dibujos);
+        var minerales = new net.minecraft.nbt.ListTag();
+        puestos.forEach((donde, cual) -> {
+            var uno = new CompoundTag();
+            uno.putString("mundo", donde.dimension().location().toString());
+            uno.putLong("lugar", donde.pos().asLong());
+            uno.putInt("cometa", cual);
+            minerales.add(uno);
+        });
+        datos.put("minerales", minerales);
         var pares = new CompoundTag();
         hilos.forEach((uno, otro) -> pares.putUUID(uno.toString(), otro));
         datos.put("hilos", pares);
@@ -199,6 +225,12 @@ public final class Memoria extends SavedData {
         for (var quien : dibujos.getAllKeys()) {
             var estrellas = IntStream.of(dibujos.getIntArray(quien)).boxed().toList();
             if (Constelacion.valida(estrellas)) memoria.cielo.put(UUID.fromString(quien), estrellas);
+        }
+        for (var cada : datos.getList("minerales", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var uno = (CompoundTag) cada;
+            var mundo = net.minecraft.resources.ResourceLocation.tryParse(uno.getString("mundo"));
+            if (mundo != null) memoria.puestos.put(net.minecraft.core.GlobalPos.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, mundo),
+                BlockPos.of(uno.getLong("lugar"))), uno.getInt("cometa"));
         }
         var pares = datos.getCompound("hilos");
         for (var quien : pares.getAllKeys()) memoria.hilos.put(UUID.fromString(quien), pares.getUUID(quien));

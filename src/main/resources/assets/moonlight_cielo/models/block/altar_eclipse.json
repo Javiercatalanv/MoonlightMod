@@ -1,7 +1,1 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "side": "moonlight_cielo:block/altar_eclipse",
-    "end": "moonlight_cielo:block/altar_eclipse_arriba"
-  }
-}
+{"parent":"minecraft:block/block","textures":{"obsidiana":"moonlight_cielo:block/reliquias/obsidiana","sello_eclipse":"moonlight_cielo:block/reliquias/sello_eclipse","particle":"#obsidiana"},"elements":[{"name":"piedra del eclipse","from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#obsidiana","uv":[0,0,16,16],"cullface":"north"},"south":{"texture":"#obsidiana","uv":[0,0,16,16],"cullface":"south"},"east":{"texture":"#obsidiana","uv":[0,0,16,16],"cullface":"east"},"west":{"texture":"#obsidiana","uv":[0,0,16,16],"cullface":"west"},"up":{"texture":"#sello_eclipse","uv":[0,0,16,16],"cullface":"up"},"down":{"texture":"#obsidiana","uv":[0,0,16,16],"cullface":"down"}}}]}

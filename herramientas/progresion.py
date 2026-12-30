@@ -25,7 +25,7 @@ ETAPAS = [
 CASTILLO = ["marmol_selenita", "lunar_cincelado", "obsidiana_real", "hierro_lunar", "cristal_celestial", "baldosa_ceremonial", "nocturno_envejecido", "candelabro_lunar", "marmol_selenita_escalera",
     "nocturno_envejecido_escalera", "ladrillo_nocturno"]
 # Ni se fabrican ni se encuentran, a propósito: son de una estructura que no se rompe, del modo creativo, o adornan solo el santuario
-APARTE = {"altar_celestial", "altar_eclipse", "atril_lunar", "farol_estelar", "portal_lunar", "pedestal_lunar", "trono_lunar", "mandoble_rey", "mapa_castillo", "cara_obelisco", "glifo_lunar",
+APARTE = {"altar_celestial", "altar_eclipse", "atril_lunar", "farol_estelar", "portal_lunar", "pedestal_lunar", "trono_lunar", "mandoble_rey", "mapa_castillo", "mapa_ruinas", "cara_obelisco", "glifo_lunar",
     "incrustacion_astral", "piedra_firmamento", "roca_celestial_antigua"}
 
 def nombres(archivo): return set(re.findall(r'"name": "' + ID + r'(\w+)"', archivo.read_text(encoding="utf-8")))

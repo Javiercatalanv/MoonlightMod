@@ -12,5 +12,5 @@ for i,n in enumerate(['altar_celestial','altar_celestial_abierto']):
         for f in b['faces'].values():
             assert all(0<=v<=16 for v in f['uv'])
             assert (A/'textures'/(modelo['textures'][f['texture'][1:]].split(':')[1]+'.png')).is_file()
-        print(i,*b['from'],*b['to'],*(v for k in ('south','up') for v in [modelo['textures'][b['faces'][k]['texture'][1:]].split(':')[1],*b['faces'][k]['uv']]))
+        print(i,*b['from'],*b['to'],*(v for k in ('south','up') for f in [b['faces'].get(k) or next(iter(b['faces'].values()))] for v in [modelo['textures'][f['texture'][1:]].split(':')[1],*f['uv']]))
 assert leer('textures/block/altar_pulso.png.mcmeta')['animation']['frametime']==6

@@ -378,6 +378,34 @@ public final class Acceso {
         if (memoria.trofeos.add(quien)) suyo.add(Reliquias.TROFEO_OBJETO.get().getDefaultInstance());
     }
 
+    /** Algo que se ganó esa persona, en cualquier parte del mod: se escribe ya, y espera a que esté y le quepa. */
+    public static void premio(MinecraftServer servidor, UUID quien, ItemStack que) {
+        var memoria = MemoriaCelestial.de(servidor);
+        memoria.premios.computeIfAbsent(quien, id -> new java.util.ArrayList<>()).add(que);
+        memoria.asegurar(servidor);
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure> RUINAS =
+        net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.STRUCTURE, moonlight.cielo.MoonLightCielo.id("ruinas_en_mapa"));
+
+    /** La primera vez que alguien vence al Moon King, su mapa a las ruinas de mármol más cercanas. Uno por persona, para siempre. */
+    public static void mapaDelRey(ServerLevel mundo, java.util.Collection<UUID> quienes, BlockPos desde) {
+        var memoria = MemoriaCelestial.de(mundo.getServer());
+        var faltan = quienes.stream().filter(id -> id != null && !memoria.mapas.contains(id)).toList();
+        if (faltan.isEmpty()) return;
+        var ruinas = mundo.findNearestMapStructure(RUINAS, desde, 60, false);
+        // Si no hay ninguna cerca no se le anota: lo recibirá la próxima vez.
+        if (ruinas == null) return;
+        var mapa = net.minecraft.world.item.MapItem.create(mundo, ruinas.getX(), ruinas.getZ(), (byte) 2, true, true);
+        net.minecraft.world.item.MapItem.renderBiomePreviewMap(mundo, mapa);
+        net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(mapa, ruinas, "+", net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X);
+        mapa.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.moonlight_cielo.mapa_ruinas"));
+        for (var id : faltan) {
+            memoria.mapas.add(id);
+            premio(mundo.getServer(), id, mapa.copy());
+        }
+    }
+
     /** Quien venció estando desconectado, o antes de que existiera el logro, lo recibe al entrar. */
     @SubscribeEvent
     static void reconoce(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent evento) {

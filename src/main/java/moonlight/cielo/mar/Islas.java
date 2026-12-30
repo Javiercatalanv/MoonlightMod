@@ -102,7 +102,8 @@ public final class Islas {
 
     /** Deja el altar y sus faroles como nuevos, aunque alguien haya cavado alrededor. */
     public static void arena(ServerLevel mundo, BlockPos altar) {
-        pon(mundo, altar, Mar.ALTAR.get().defaultBlockState());
+        // Lo que el altar recuerda no se borra: antes perder contra él lo dejaba como si nunca lo hubieran vencido.
+        if (!mundo.getBlockState(altar).is(Mar.ALTAR.get())) pon(mundo, altar, Mar.ALTAR.get().defaultBlockState());
         for (var farol : faroles(altar)) {
             for (int y = 1; y <= ALTO_FAROL; y++) pon(mundo, farol.below(y), Mar.LADRILLO.get().defaultBlockState());
             pon(mundo, farol, Mar.FAROL.get().defaultBlockState());

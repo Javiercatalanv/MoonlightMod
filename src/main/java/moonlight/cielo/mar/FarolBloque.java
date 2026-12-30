@@ -31,6 +31,7 @@ public final class FarolBloque extends Block {
         if (estado.getValue(BlockStateProperties.LIT)) return InteractionResult.PASS;
         if (mundo instanceof ServerLevel servidor) {
             servidor.setBlock(donde, estado.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL);
+            Eclipse.ayudo(servidor, donde, quien.getUUID());
             servidor.playSound(null, donde, Sonidos.FAROL.get(), SoundSource.BLOCKS, 2F, 1F);
             servidor.sendParticles(ParticleTypes.END_ROD, donde.getX() + 0.5, donde.getY() + 0.5, donde.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.1);
         }

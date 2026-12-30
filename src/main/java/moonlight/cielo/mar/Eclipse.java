@@ -126,7 +126,24 @@ public final class Eclipse extends Monster {
     }
 
     static boolean hay(ServerLevel mundo, BlockPos altar) {
+        // Al volver a cargar la zona, los bloques llegan antes que las criaturas: hasta saberlo, se cuenta como que sí.
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            int cx = (altar.getX() >> 4) + x, cz = (altar.getZ() >> 4) + z;
+            if (mundo.hasChunk(cx, cz) && !mundo.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return true;
+        }
         return !mundo.getEntitiesOfClass(Eclipse.class, new AABB(altar).inflate(64)).isEmpty();
+    }
+
+    /** Vino por los cuatro cristales: el altar lo recuerda hasta que lo venzan. */
+    public static void pagado(ServerLevel mundo, BlockPos altar) {
+        AltarBloque.anota(mundo, altar, true, false);
+    }
+
+    /** Quienes hicieron algo por vencerlo: lo hirieron o encendieron una estrella. Las dos mitades recuerdan a los mismos. */
+    private final java.util.Set<UUID> participantes = new java.util.LinkedHashSet<>();
+
+    static void ayudo(ServerLevel mundo, BlockPos farol, UUID quien) {
+        for (var cada : mundo.getEntitiesOfClass(Eclipse.class, new AABB(farol).inflate(64))) cada.participantes.add(quien);
     }
 
     /** Falso si ya hay uno peleando ahí. */
@@ -358,6 +375,7 @@ public final class Eclipse extends Monster {
             Islas.faroles(mundo, altar, true);
             if (otra != null) otra.discard();
             discard();
+            if (altar != null) AltarBloque.devolver(mundo, altar);
             return false;
         }
         int luces = Islas.encendidos(mundo, altar);
@@ -423,6 +441,7 @@ public final class Eclipse extends Monster {
         if (nueva == null) return;
         nueva.fase = fase;
         nueva.altar = altar;
+        nueva.participantes.addAll(participantes);
         nueva.guia = false;
         nueva.segunda = true;
         nueva.otra = getUUID();
@@ -608,6 +627,12 @@ public final class Eclipse extends Monster {
         }
         // La orden de matar de un administrador no respeta fases.
         if (origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) sinPiso = true;
+        // Antes del golpe: si es el último, el reparto ocurre adentro.
+        if (!level().isClientSide && isAlive() && origen.getEntity() instanceof ServerPlayer jugador) {
+            participantes.add(jugador.getUUID());
+            var queda = otra();
+            if (queda != null) queda.participantes.add(jugador.getUUID());
+        }
         return super.hurt(origen, cuanto);
     }
 
@@ -618,6 +643,7 @@ public final class Eclipse extends Monster {
         astro.cortar();
         var queda = otra();
         if (queda != null) {
+            queda.participantes.addAll(participantes);
             if (guia) {
                 queda.guia = true;
                 queda.debil = debil;
@@ -632,13 +658,15 @@ public final class Eclipse extends Monster {
         var personas = cerca(64);
         if (altar != null) {
             Islas.faroles(mundo, altar, true);
-            var estado = mundo.getBlockState(altar);
-            if (estado.is(Mar.ALTAR.get())) mundo.setBlock(altar, estado.setValue(AltarBloque.VENCIDO, true), Block.UPDATE_ALL);
+            AltarBloque.anota(mundo, altar, false, true);
         }
         mundo.playSound(null, blockPosition(), Sonidos.ECLIPSE_CAE.get(), SoundSource.HOSTILE, 6F, 1F);
         mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 300, 1, 1, 1, 0.4);
-        // Un corazón por cada persona que peleó, aunque haya ganado un solo golpe.
-        for (int n = 0; n < Math.max(1, personas.size()); n++) {
+        // Un corazón para cada quien: los que ayudaron, también si cayeron o se fueron, y los que estaban ahí. Se anota y espera
+        // a que le quepa, igual que los premios de Aelyra. Si nadie peleó, queda uno en el suelo.
+        for (var persona : personas) participantes.add(persona.getUUID());
+        for (var id : participantes) moonlight.cielo.celestial.Acceso.premio(mundo.getServer(), id, Mar.CORAZON.get().getDefaultInstance());
+        if (participantes.isEmpty()) {
             var premio = new ItemEntity(mundo, getX(), getY() + 1, getZ(), Mar.CORAZON.get().getDefaultInstance());
             premio.setGlowingTag(true);
             premio.setUnlimitedLifetime();
@@ -681,11 +709,16 @@ public final class Eclipse extends Monster {
         datos.putBoolean("guia", guia);
         datos.putBoolean("segunda", segunda);
         if (otra != null) datos.putUUID("otra", otra);
+        var lista = new net.minecraft.nbt.ListTag();
+        participantes.forEach(id -> lista.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        datos.put("participantes", lista);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag datos) {
         super.readAdditionalSaveData(datos);
+        participantes.clear();
+        for (var id : datos.getList("participantes", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) participantes.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
         if (datos.hasUUID("otra")) {
             otra = datos.getUUID("otra");
             fase = Mth.clamp(datos.getInt("fase"), 0, 2);

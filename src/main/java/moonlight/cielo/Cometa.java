@@ -89,6 +89,32 @@ public final class Cometa {
         }
     }
 
+    /** Quienes ya saben que se la van a perder, y hasta cuándo vale haberlo sabido. */
+    private static final java.util.Map<java.util.UUID, Long> AVISADOS = new java.util.HashMap<>();
+    /** Medio minuto para acostarse otra vez. */
+    private static final int VALE_AVISO = 600;
+
+    /** Si hoy es la Noche del Cometa y todavía no termina de caer. Vale también de día, con tormenta. */
+    public static boolean seLaPierde(MinecraftServer servidor) {
+        long tiempo = servidor.overworld().getDayTime();
+        var ciclo = Memoria.de(servidor).ciclo(tiempo);
+        return ciclo.noche(tiempo) == ciclo.largo() && Ciclo.hora(tiempo) < Ciclo.CAIDA_HASTA;
+    }
+
+    /** Dormir se salta la caída. La primera vez no se acuesta y se le explica; si insiste, duerme. */
+    @SubscribeEvent
+    static void dormir(net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent evento) {
+        if (evento.getProblem() != null || !(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != net.minecraft.world.level.Level.OVERWORLD || !seLaPierde(quien.server)) return;
+        long ahora = quien.level().getGameTime();
+        var antes = AVISADOS.put(quien.getUUID(), ahora);
+        if (antes != null && ahora - antes >= 0 && ahora - antes <= VALE_AVISO) {
+            AVISADOS.remove(quien.getUUID());
+            return;
+        }
+        evento.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
+        quien.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.dormir_cometa").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+    }
+
     private static void avisar(MinecraftServer servidor, Red.Estado ahora) {
         if (ahora.equals(dicho)) return;
         // Al partir no se anuncia nada: solo cuando de verdad cambió la noche.
@@ -222,6 +248,7 @@ public final class Cometa {
 
     @SubscribeEvent
     static void cerro(ServerStoppedEvent evento) {
+        AVISADOS.clear();
         EN_EL_AIRE.clear();
         dicho = null;
         siguienteId = 0;

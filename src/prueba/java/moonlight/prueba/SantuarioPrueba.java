@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import moonlight.cielo.Cometa;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.celestial.Cosmeticos;
 import moonlight.cielo.celestial.Visita;
@@ -144,6 +145,7 @@ public final class SantuarioPrueba {
             case "8" -> octava();
             case "9" -> novena();
             case "10" -> decima();
+            case "11" -> undecima();
             default -> primera();
         }
     }
@@ -1734,6 +1736,196 @@ public final class SantuarioPrueba {
             System.out.println("SANTUARIO vuelta 10 completa");
             servidor.halt(false);
         });
+    }
+
+    // ------------------------------------------------------------- la progresión aprobada en la aelyra.20
+
+    private List<moonlight.cielo.mar.Eclipse> eclipses() {
+        return mar.getEntitiesOfClass(moonlight.cielo.mar.Eclipse.class, new AABB(moonlight.cielo.mar.Islas.ALTAR).inflate(80), Entity::isAlive);
+    }
+
+    private long cristalesPuestos() {
+        return moonlight.cielo.mar.AltarBloque.cristales(mar, moonlight.cielo.mar.Islas.ALTAR).size();
+    }
+
+    private boolean ofrenda() {
+        return mar.getBlockState(moonlight.cielo.mar.Islas.ALTAR).getValue(moonlight.cielo.mar.AltarBloque.OFRENDA);
+    }
+
+    private static int mapas(ServerPlayer quien) {
+        return quien.getInventory().countItem(Items.FILLED_MAP);
+    }
+
+    /** El mapa del rey, los cristales y el corazón del Eclipse, el mineral con toque de seda y el aviso antes de dormir. */
+    private void undecima() {
+        var ofrecen = moonlight.cielo.mar.Islas.ALTAR;
+        paso("se prepara el Mar", () -> true, () -> {
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            moonlight.cielo.mar.Islas.preparar(mar);
+            for (int x = -2; x <= 2; x++) for (int z = 0; z <= 6; z++) mar.setChunkForced(x, z, true);
+            grupo.clear();
+            for (var nombre : List.of("Mapa0", "Mapa1", "Mapa2")) {
+                grupo.add(persona(nombre));
+                persona(grupo.size() - 1).getInventory().clearContent();
+                llevar(persona(grupo.size() - 1), mar, Vec3.atBottomCenterOf(ofrecen.offset(0, 0, -6)));
+                persona(grupo.size() - 1).setInvulnerable(true);
+            }
+        });
+        // --- el Moon King
+        despues("el rey cae la primera vez", 40, () -> {
+            for (int van = 0; van < 2; van++) {
+                var rey = moonlight.cielo.criatura.Criaturas.REY.get().create(mar);
+                rey.moveTo(0, 90, 40, 0, 0);
+                mar.addFreshEntity(rey);
+                for (int n = 0; n <= van; n++) {
+                    rey.invulnerableTime = 0;
+                    rey.hurt(mar.damageSources().playerAttack(persona(n)), 5);
+                }
+                rey.hurt(mar.damageSources().genericKill(), Float.MAX_VALUE);
+                que(rey.isDeadOrDying(), "cayó");
+            }
+        });
+        despues("cada uno su mapa", 60, () -> {
+            System.out.println("SANTUARIO mapas: " + grupo.stream().map(SantuarioPrueba::mapas).toList());
+            que(mapas(persona(0)) == 1 && mapas(persona(1)) == 1 && mapas(persona(2)) == 0, "uno por persona, solo la primera vez, y solo a quien peleó");
+            var mapa = persona(0).getInventory().items.stream().filter(m -> m.is(Items.FILLED_MAP)).findFirst().orElseThrow();
+            var marcas = mapa.get(net.minecraft.core.component.DataComponents.MAP_DECORATIONS);
+            que(marcas != null && marcas.decorations().size() == 1, "marca un lugar");
+            var marca = marcas.decorations().values().iterator().next();
+            que(Math.hypot(marca.x() - altar.getX(), marca.z() - altar.getZ()) < 1500, "y es el de unas ruinas: " + marca.x() + ", " + marca.z() + ", con el altar en " + altar);
+            for (var quien : grupo) quien.getInventory().clearContent();
+        });
+        // --- los cristales
+        paso("la ofrenda de cuatro cristales", () -> true, () -> {
+            mar.setBlockAndUpdate(ofrecen, Mar.ALTAR.get().defaultBlockState().setValue(moonlight.cielo.mar.AltarBloque.VENCIDO, true));
+            for (var lado : Direction.Plane.HORIZONTAL) mar.setBlockAndUpdate(ofrecen.relative(lado, 4), Mar.CRISTAL_ECLIPSE.get().defaultBlockState());
+            tocar(persona(0), ofrecen);
+        });
+        paso("el Eclipse viene", () -> !eclipses().isEmpty(), () -> {
+            que(cristalesPuestos() == 0 && ofrenda(), "el altar guarda la ofrenda");
+            tocar(persona(0), ofrecen);
+            que(eclipses().size() == 1, "tocarlo de nuevo no trae otro");
+            for (var quien : grupo) alMar(quien);
+        });
+        paso("se va sin que lo venzan", () -> eclipses().isEmpty(), () -> {
+            que(cristalesPuestos() == 4 && !ofrenda(), "los cuatro cristales vuelven: " + cristalesPuestos());
+            que(mar.getBlockState(ofrecen).getValue(moonlight.cielo.mar.AltarBloque.VENCIDO), "y el altar sigue pidiendo cristales, no un bloque lunar");
+            llevar(persona(0), mar, Vec3.atBottomCenterOf(ofrecen.offset(0, 0, -6)));
+            tocar(persona(0), ofrecen);
+        });
+        paso("vuelve con los mismos", () -> !eclipses().isEmpty(), () -> {
+            que(cristalesPuestos() == 0 && ofrenda(), "ofrecidos otra vez");
+            // Alguien tapa un lugar: entonces no vuelve ninguno, y es el altar el que lo recuerda.
+            mar.setBlockAndUpdate(ofrecen.relative(Direction.EAST, 4), Blocks.STONE.defaultBlockState());
+            alMar(persona(0));
+        });
+        paso("se va con un lugar tapado", () -> eclipses().isEmpty(), () -> {
+            que(cristalesPuestos() == 0 && ofrenda(), "no aparece ninguno a medias");
+            mar.setBlockAndUpdate(ofrecen.relative(Direction.EAST, 4), Blocks.AIR.defaultBlockState());
+            for (int n = 0; n < 2; n++) llevar(persona(n), mar, Vec3.atBottomCenterOf(ofrecen.offset(0, 0, -6)));
+            tocar(persona(0), ofrecen);
+            que(eclipses().size() == 1, "vuelve sin pagar de nuevo");
+        });
+        // --- el corazón
+        despues("cae el Eclipse", 30, () -> {
+            // Mapa2 enciende una estrella y se va; Mapa1 tiene el inventario lleno; Mapa0 solo está ahí.
+            var farol = BlockPos.betweenClosedStream(ofrecen.offset(-24, 0, -24), ofrecen.offset(24, 8, 24)).filter(d -> mar.getBlockState(d).is(Mar.FAROL.get())).map(BlockPos::immutable).findFirst().orElseThrow();
+            llevar(persona(2), mar, Vec3.atBottomCenterOf(farol.offset(1, 0, 0)));
+            tocar(persona(2), farol);
+            alMar(persona(2));
+            for (int n = 0; n < 36; n++) persona(1).getInventory().setItem(n, new ItemStack(Items.DIRT, 64));
+            for (int n = 0; n < 4 && !eclipses().isEmpty(); n++) for (var cada : eclipses()) cada.hurt(mar.damageSources().genericKill(), Float.MAX_VALUE);
+            que(eclipses().isEmpty(), "cayó");
+            que(!ofrenda() && cristalesPuestos() == 0, "ahora sí se gastaron");
+        });
+        despues("el corazón es de cada uno", 60, () -> {
+            que(tiene(persona(0), Mar.CORAZON) == 1 && tiene(persona(2), Mar.CORAZON) == 1, "uno para quien estaba y uno para quien ayudó y se fue");
+            que(tiene(persona(1), Mar.CORAZON) == 0 && Acceso.debe(servidor, persona(1).getUUID(), Mar.CORAZON.get()) == 1, "al que no le cabe, le espera");
+            que(mar.getEntitiesOfClass(ItemEntity.class, new AABB(ofrecen).inflate(80), o -> o.getItem().is(Mar.CORAZON.get())).isEmpty(), "no queda ninguno en el suelo");
+            persona(1).getInventory().setItem(5, ItemStack.EMPTY);
+        });
+        despues("y le llega al hacer espacio", 60, () -> {
+            que(tiene(persona(1), Mar.CORAZON) == 1 && Acceso.debe(servidor, persona(1).getUUID(), Mar.CORAZON.get()) == 0, "uno, una vez");
+            tocar(persona(0), ofrecen);
+            que(eclipses().isEmpty() && !moonlight.cielo.castillo.Ritual.hay(ofrecen), "sin cristales no vuelve");
+            for (int x = -2; x <= 2; x++) for (int z = 0; z <= 6; z++) mar.setChunkForced(x, z, false);
+        });
+        // --- el mineral con toque de seda
+        var tierra = servidor.overworld();
+        var crater = new BlockPos(200, tierra.getMinBuildHeight() + 20, 200);
+        paso("un mineral de cometa en su cráter", () -> true, () -> {
+            for (int x = 11; x <= 14; x++) for (int z = 11; z <= 14; z++) tierra.setChunkForced(x, z, true);
+        });
+        despues("con toque de seda recuerda su cometa", 40, () -> {
+            var quien = persona(0);
+            var memoria = moonlight.cielo.Memoria.de(servidor);
+            for (var d : BlockPos.betweenClosed(crater.offset(-3, 0, -3), crater.offset(3, 3, 3))) tierra.setBlockAndUpdate(d, Blocks.AIR.defaultBlockState());
+            for (var d : BlockPos.betweenClosed(crater.offset(-3, -1, -3), crater.offset(3, -1, 3))) tierra.setBlockAndUpdate(d, Blocks.STONE.defaultBlockState());
+            memoria.abrio(crater);
+            int suyo = memoria.cometaDe(crater);
+            que(suyo > 0, "el cráter tiene número");
+            llevar(quien, tierra, Vec3.atBottomCenterOf(crater.offset(2, 0, 0)));
+            quien.getInventory().clearContent();
+            var pico = new ItemStack(Items.DIAMOND_PICKAXE);
+            pico.enchant(servidor.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+            quien.getInventory().setItem(0, pico);
+            quien.getInventory().selected = 0;
+            tierra.setBlockAndUpdate(crater, moonlight.cielo.Registro.MINERAL_COMETA.get().defaultBlockState());
+            quien.gameMode.destroyBlock(crater);
+            var mineral = sueltos(tierra, crater, moonlight.cielo.Registro.MINERAL_COMETA_OBJETO.get());
+            que(mineral.size() == 1 && Integer.valueOf(suyo).equals(mineral.getFirst().get(moonlight.cielo.Registro.COMETA.get())), "el bloque sale con su número: " + mineral);
+            // Otro cometa cae ahí mismo: el mineral que se pone sigue siendo del suyo.
+            memoria.caidos(9_000_000);
+            memoria.abrio(crater);
+            int otro = memoria.cometaDe(crater);
+            que(otro != suyo, "es otro cometa");
+            quien.getInventory().setItem(0, mineral.getFirst().copy());
+            tocar(quien, crater.below());
+            que(tierra.getBlockState(crater).is(moonlight.cielo.Registro.MINERAL_COMETA.get()), "quedó puesto");
+            quien.getInventory().setItem(0, new ItemStack(Items.DIAMOND_PICKAXE));
+            quien.gameMode.destroyBlock(crater);
+            var trozos = sueltos(tierra, crater, moonlight.cielo.Registro.FRAGMENTO_COMETA.get());
+            que(!trozos.isEmpty() && trozos.stream().allMatch(t -> Integer.valueOf(suyo).equals(t.get(moonlight.cielo.Registro.COMETA.get()))), "los fragmentos son del primero, no del cráter nuevo: " + trozos);
+            // Uno que no recuerda nada tampoco aprende del cráter.
+            quien.getInventory().setItem(0, new ItemStack(moonlight.cielo.Registro.MINERAL_COMETA_OBJETO.get()));
+            tocar(quien, crater.below());
+            quien.getInventory().setItem(0, new ItemStack(Items.DIAMOND_PICKAXE));
+            quien.gameMode.destroyBlock(crater);
+            que(sueltos(tierra, crater, moonlight.cielo.Registro.FRAGMENTO_COMETA.get()).stream().allMatch(t -> t.get(moonlight.cielo.Registro.COMETA.get()) == null), "sin número sigue sin número");
+        });
+        // --- dormir
+        paso("se acuesta en la Noche del Cometa", () -> true, () -> {
+            var quien = persona(0);
+            quien.setInvulnerable(true);
+            var cama = crater.offset(0, 0, 1);
+            tierra.setBlockAndUpdate(cama, Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+            llevar(quien, tierra, Vec3.atBottomCenterOf(cama.above()));
+            var ciclo = moonlight.cielo.Memoria.de(servidor).ciclo(tierra.getDayTime());
+            long dia = moonlight.cielo.logica.Ciclo.dia(tierra.getDayTime());
+            while (ciclo.noche(dia * 24000) != ciclo.largo()) dia++;
+            tierra.setDayTime(dia * 24000 + 13500);
+            tierra.updateSkyBrightness();
+            que(Cometa.seLaPierde(servidor), "es la noche del cometa");
+            var primera = quien.startSleepInBed(cama);
+            que(primera.left().isPresent() && !quien.isSleeping(), "la primera vez se le avisa y no se acuesta: " + primera);
+            var segunda = quien.startSleepInBed(cama);
+            que(segunda.right().isPresent() && quien.isSleeping(), "si insiste, duerme: " + segunda);
+            quien.stopSleepInBed(true, true);
+            tierra.setDayTime(dia * 24000 + 19000);
+            tierra.updateSkyBrightness();
+            que(!Cometa.seLaPierde(servidor) && quien.startSleepInBed(cama).right().isPresent(), "cuando ya cayó, no se avisa nada");
+            quien.stopSleepInBed(true, true);
+            for (int x = 11; x <= 14; x++) for (int z = 11; z <= 14; z++) tierra.setChunkForced(x, z, false);
+            System.out.println("SANTUARIO vuelta 11 completa");
+            servidor.halt(false);
+        });
+    }
+
+    private static List<ItemStack> sueltos(ServerLevel mundo, BlockPos donde, Item que) {
+        var hay = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(donde).inflate(4), o -> o.getItem().is(que));
+        var cosas = hay.stream().map(o -> o.getItem().copy()).toList();
+        hay.forEach(Entity::discard);
+        return cosas;
     }
 
     // ------------------------------------------------------------- al azar
