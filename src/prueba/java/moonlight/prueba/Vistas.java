@@ -473,7 +473,7 @@ public final class Vistas {
             }
             case "dominios" -> {
                 dominios();
-                pasos.add(new Paso(() -> true, juego::stop, 1000));
+                return;
             }
             case "seisalas" -> {
                 seisAlas();
@@ -2340,12 +2340,22 @@ public final class Vistas {
     // ------------------------------------------------------------- los dominios de los soberanos y las criaturas, en la aelyra.23
 
     /** De cada bloque adornado que esté cargado: qué caras cambian, y que ninguna se agregue ni se repita. */
+    private final int[] alturas = {0, 80};
+
+    private void enAlturas(int desde, int hasta) {
+        cliente(() -> {
+            alturas[0] = desde;
+            alturas[1] = hasta;
+        }, 0);
+    }
+
     private int adornadas(String cuando) {
         var azar = net.minecraft.util.RandomSource.create(1);
         int bloques = 0, caras = 0, cargados = 0;
         for (long uno : moonlight.cielo.cliente.dominio.Acabados.donde()) {
             var donde = BlockPos.of(uno);
-            if (!juego.level.hasChunkAt(donde)) continue;
+            // Cerca de una catedral puede haber ruinas: cada una se cuenta por su altura.
+            if (!juego.level.hasChunkAt(donde) || donde.getY() < alturas[0] || donde.getY() > alturas[1]) continue;
             cargados++;
             var estado = juego.level.getBlockState(donde);
             var modelo = juego.getBlockRenderer().getBlockModel(estado);
@@ -2421,10 +2431,8 @@ public final class Vistas {
         enRuinas(altar, 2, 2, 4, 160, -12);
         espera(300);
         foto("p5_ruinas");
-        cliente(() -> {
-            int hay = adornadas("ruinas");
-            if (hay != 96 && hay != 154) throw new AssertionError("en las ruinas hay " + hay);
-        }, 0);
+        enAlturas(84, 110);
+        cuenta("ruinas", 96);
         enRuinas(altar, -5, 6, -15, -30, 10);
         foto("p5_ruinas_dorso");
         // El santuario.
@@ -2438,6 +2446,7 @@ public final class Vistas {
             jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 211, 0);
         }, 300);
         foto("p5_santuario");
+        enAlturas(0, 300);
         cuenta("santuario", 392);
         servidor((mundo, jugador) -> {
             var a = arena(0, 14, 26);
