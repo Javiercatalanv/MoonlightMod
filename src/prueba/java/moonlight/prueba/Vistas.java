@@ -2405,6 +2405,22 @@ public final class Vistas {
         foto("ee_tregua");
         servidor((mundo, jugador) -> orden("tick rate 20"), 20);
         ultimoPliego();
+        mezclaDelJuramento();
+    }
+
+    /** El juramento va con quien lo oye, aparta el fondo, cede ante un aviso de ataque y vuelve. */
+    private void mezclaDelJuramento() {
+        cliente(() -> juego.level.playLocalSound(juego.player.getX(), juego.player.getY(), juego.player.getZ(), moonlight.cielo.Sonidos.EE_JURAMENTO.get(), net.minecraft.sounds.SoundSource.VOICE, 0.9F, 1, false), 8);
+        cliente(() -> comprueba("suena, entero, y aparta el fondo", moonlight.cielo.cliente.celestial.Mezcla.cedido() == 0 && moonlight.cielo.cliente.celestial.Mezcla.apartado() == 1), 0);
+        cliente(() -> juego.level.playLocalSound(juego.player.getX(), juego.player.getY(), juego.player.getZ(), moonlight.cielo.Sonidos.AELYRA_ORBITAS_AVISO.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1, 1, false), 8);
+        cliente(() -> comprueba("cede ante el aviso", moonlight.cielo.cliente.celestial.Mezcla.cedido() == 1), 40);
+        cliente(() -> comprueba("vuelve después", moonlight.cielo.cliente.celestial.Mezcla.cedido() == 0), 0);
+        cliente(() -> juego.getSoundManager().stop(moonlight.cielo.Sonidos.EE_JURAMENTO.getId(), net.minecraft.sounds.SoundSource.VOICE), 20);
+        cliente(() -> comprueba("al callarse, el fondo vuelve", moonlight.cielo.cliente.celestial.Mezcla.cedido() == -1 && moonlight.cielo.cliente.celestial.Mezcla.apartado() == 0), 0);
+    }
+
+    private static void comprueba(String que, boolean bien) {
+        System.out.println("MEZCLA " + (bien ? "bien: " : "failed at: ") + que + " (" + moonlight.cielo.cliente.celestial.Mezcla.cedido() + ", " + moonlight.cielo.cliente.celestial.Mezcla.apartado() + ")");
     }
 
     private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
