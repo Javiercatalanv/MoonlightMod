@@ -28,7 +28,8 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
 
     ModeloAelyra(ResourceManager recursos) {
         for (int n = 0; n < cuerpos.length; n++) {
-            cuerpos[n] = new Esqueleto(recursos, "aelyra_" + FASES[n].toLowerCase(java.util.Locale.ROOT));
+            // El último cuerpo lo usa también el desenlace.
+            cuerpos[n] = n == 2 ? Esqueleto.de("aelyra_iii") : new Esqueleto(recursos, "aelyra_" + FASES[n].toLowerCase(java.util.Locale.ROOT));
             halos[n] = cuerpos[n].hueso("halo");
             for (var accion : Accion.values()) {
                 var clip = cuerpos[n].clip(accion.name());
@@ -77,6 +78,7 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             float fin = Mth.clamp((u - 0.36F) / 0.64F, 0, 1);
             brillo *= 1 - fin * fin * (3 - 2 * fin);
         }
+        if (accion == Accion.AGOTADA) brillo *= 0.45F + 0.2F * Mth.sin(t * 0.12F);
         if (accion == Accion.ATURDIDA && u < 1) brillo *= 0.35F + 0.25F * Mth.sin(t * 0.5F);
         luna = accion == Accion.CAIDA ? 0.74F * (1 - Math.min(1, u * u * (3 - 2 * u))) : 0.74F + 0.26F * pulso;
     }
@@ -94,6 +96,11 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             clip = sale ? "SALIDA_" + FASES[cuerpo] : "ENTRADA_" + FASES[cuerpo];
             if (!sale) t -= RELEVO;
         } else if (accion == Accion.CAIDA) t = Math.min(t, accion.dura());
+        else if (accion == Accion.AGOTADA) {
+            // Sostiene el final del reconocimiento hasta que alguien termine el duelo.
+            clip = Accion.RECONOCIMIENTO.name();
+            t = Accion.RECONOCIMIENTO.dura();
+        }
         else if (t > accion.dura()) {
             t -= accion.dura();
             clip = Accion.REPOSO.name();

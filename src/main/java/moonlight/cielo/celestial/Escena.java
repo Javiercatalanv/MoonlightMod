@@ -6,6 +6,7 @@ import moonlight.cielo.logica.celestial.Astros;
 import moonlight.cielo.logica.celestial.Danza;
 import moonlight.cielo.logica.celestial.Juicio;
 import moonlight.cielo.logica.celestial.Prision;
+import moonlight.cielo.logica.celestial.UltimaOrden;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,7 @@ final class Escena {
         mundo.playSound(null, donde.x, donde.y, donde.z, que, SoundSource.BLOCKS, volumen, tono);
     }
 
-    private static void letrero(ServerPlayer quien, String clave, ChatFormatting color) {
+    static void letrero(ServerPlayer quien, String clave, ChatFormatting color) {
         quien.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(10, 50, 20));
         quien.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
             Component.translatable("titulo.moonlight_cielo." + clave).withStyle(color)));
@@ -135,10 +136,14 @@ final class Escena {
             case REFLEJO_LUNAR -> new Voces[] {Voces.REFLEJO_AVISA};
             case JUICIO -> new Voces[] {Voces.JUICIO_AVISA, Voces.JUICIO_ULTIMO, Voces.JUICIO_LUZ};
             case PRISION -> new Voces[] {Voces.PRISION_AVISA, Voces.PRISION_CIERRA, Voces.PRISION_GIRA};
+            case ARISE -> new Voces[] {Voces.ECLIPSE_ASPIRA, Voces.SOMBRA_EXTIENDE, Voces.ONDA_SOBERANO, Voces.REGRESO_DESCIENDE, Voces.SOMBRA_MARMOL};
+            case SELLOS -> new Voces[] {Voces.BARRERA_TEJE};
+            case SUPERNOVA -> new Voces[] {Voces.SUPERNOVA_CONCENTRA, Voces.SUPERNOVA_PULSO};
             case ORBITAS -> new Voces[] {Voces.ORBITAS_AVISA, Voces.ORBITAS_PARTE, Voces.ORBITAS_GIRA, Voces.ORBITAS_CAMBIA};
             default -> new Voces[0];
         };
         for (var cual : cuales) calla(mundo, cual.que.get().getLocation(), SoundSource.HOSTILE);
+        if (que == Accion.ARISE) calla(mundo, Sonidos.REY_ARISE.getId(), SoundSource.HOSTILE);
         if (que == Accion.TAJO_CRECIENTE) calla(mundo, Sonidos.AELYRA_AVISO.getId(), SoundSource.HOSTILE);
     }
 
@@ -146,7 +151,7 @@ final class Escena {
     static void calla(ServerLevel mundo, Dialogo dialogo) {
         dialogo.cortar();
         for (var cual : Voces.values()) calla(mundo, cual.que.get().getLocation(), SoundSource.HOSTILE);
-        for (var cual : java.util.List.of(Sonidos.AELYRA_AVISO, Sonidos.AELYRA_TAJO, Sonidos.AELYRA_FASE)) calla(mundo, cual.getId(), SoundSource.HOSTILE);
+        for (var cual : java.util.List.of(Sonidos.AELYRA_AVISO, Sonidos.AELYRA_TAJO, Sonidos.AELYRA_FASE, Sonidos.REY_ARISE)) calla(mundo, cual.getId(), SoundSource.HOSTILE);
         calla(mundo, Sonidos.AELYRA_APARICION.getId(), SoundSource.BLOCKS);
     }
 
@@ -334,6 +339,112 @@ final class Escena {
 
     static void orbitasGolpea(ServerPlayer quien) {
         voz(quien.serverLevel(), quien.position().add(0, 1, 0), Voces.ORBITAS_GOLPE);
+    }
+
+    // ------------------------------------------------------------- la fase IV y el desenlace
+    // Los tiempos salen de `UltimaOrden`. Todo suena una vez para todos: quien vuelve a mitad de camino no oye de nuevo lo que ya pasó.
+
+    /** Para todos los que están, desde ese lado y con la misma fuerza: lo que viene del cielo no se oye menos por estar lejos. */
+    private static void rodea(ServerLevel mundo, Vec3 de, Voces cual, float fuerza, float tono) {
+        for (var quien : mundo.players()) {
+            var hacia = de.subtract(quien.getEyePosition());
+            var aqui = quien.getEyePosition().add(hacia.lengthSqr() < 9 ? hacia : hacia.normalize().scale(3));
+            quien.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(cual.que.get()),
+                SoundSource.HOSTILE, aqui.x, aqui.y, aqui.z, fuerza, tono, mundo.random.nextLong()));
+        }
+    }
+
+    private static Vec3 cielo() {
+        return Santuario.centro().add(0, 60, -90);
+    }
+
+    static void eclipseEmpieza(Aelyra ella) {
+        ella.encuentro.dialogo.cortar();
+        ella.encuentro.dialogo.decir(Frase.REGRESO, UltimaOrden.VOZ_REGRESO, 4);
+        ella.encuentro.dialogo.decir(Frase.VAELKOR, UltimaOrden.VOZ_VAELKOR, 10);
+    }
+
+    static void eclipse(ServerLevel mundo, Aelyra ella, ReyEspectral rey, int t) {
+        if (t == 0 || t == 112 || t == 221 || t == 324 || t == 422) rodea(mundo, cielo(), Voces.ECLIPSE_ASPIRA, 0.35F, 1);
+        for (int n = 0; n < UltimaOrden.APAGADAS; n++) {
+            if (t == UltimaOrden.apaga(n)) rodea(mundo, cielo(), n % 3 == 0 ? Voces.GEMA_APAGA_1 : n % 3 == 1 ? Voces.GEMA_APAGA_2 : Voces.GEMA_APAGA_3, n < UltimaOrden.APAGADAS - 1 ? 0.4F : 0.6F, 1);
+        }
+        for (int n = 0; n < 3; n++) {
+            // Uno por grupo de caballeros, no uno por caballero.
+            if (t == UltimaOrden.EMERGE + n * UltimaOrden.GRUPO) voz(rey, Voces.GUARDIA_EMERGE, 1 - 0.05F * n);
+            if (t == UltimaOrden.ANCLA + n * UltimaOrden.GRUPO) voz(rey, Voces.ESCUDO_ANCLA, 1 + 0.04F * n);
+        }
+        switch (t) {
+            case UltimaOrden.SOMBRA -> voz(rey, Voces.SOMBRA_EXTIENDE, 1);
+            case UltimaOrden.GRITO -> {
+                ella.encuentro.dialogo.ocupar(45);
+                rey.playSound(Sonidos.REY_ARISE.get(), 6, 1);
+                voz(rey, Voces.ONDA_SOBERANO, 1);
+                rodea(mundo, cielo(), Voces.REGRESO_DESCIENDE, 0.5F, 1);
+                anillo(mundo, rey.position().add(0, 0.2, 0), 24, 2.4, polvo(0x5B2A86, 1.2F), REGRESO);
+            }
+            case UltimaOrden.LLEGA -> {
+                rodea(mundo, Santuario.centro().add(0, 12, -36), Voces.SOMBRA_MARMOL, 0.6F, 1);
+                chispas(mundo, REGRESO, Santuario.centro().add(0, 12, -36), 18, 0.5, 0.7, 0);
+            }
+            default -> {}
+        }
+    }
+
+    /** Se rompió un obelisco, y con ese van `van`. */
+    static void selloRoto(ServerLevel mundo, int cual, int van) {
+        var donde = Santuario.obelisco(cual).add(0, 2.5, 0);
+        rodea(mundo, donde, switch (van) {
+            case 1 -> Voces.SELLO_FRACTURA_1;
+            case 2 -> Voces.SELLO_FRACTURA_2;
+            case 3 -> Voces.SELLO_FRACTURA_3;
+            default -> Voces.SELLO_FRACTURA_4;
+        }, 0.85F, 1);
+        chispas(mundo, ParticleTypes.END_ROD, donde, 30, 1.3, 1, 0.08);
+    }
+
+    static void barreraTeje(ReyEspectral rey) {
+        voz(rey, Voces.BARRERA_TEJE, 1);
+    }
+
+    static void supernova(Aelyra ella, ReyEspectral rey, int t, boolean barrera) {
+        if (t == UltimaOrden.CONCENTRA) voz(ella, Voces.SUPERNOVA_CONCENTRA, 1);
+        else if (t == UltimaOrden.DESCARGA) voz(ella, Voces.SUPERNOVA_PULSO, 1);
+        if (!barrera) return;
+        if (t == UltimaOrden.CONTACTO) voz(rey, Voces.LUZ_CONTRA_ESCUDOS, 1);
+        else if (t == UltimaOrden.CONTACTO + 6) voz(rey, Voces.BARRERA_RESISTE, 1);
+    }
+
+    /** Se suma al sonido de la caída, que ya viene bajando. */
+    static void rodillas(Aelyra ella) {
+        voz(ella, Voces.RODILLAS_MARMOL, 1);
+    }
+
+    private static void dice(ServerLevel mundo, Vec3 desde, Frase frase) {
+        mundo.playSound(null, desde.x, desde.y, desde.z, frase.que.get(), Frase.CANAL, Frase.VOLUMEN, 1);
+    }
+
+    /** El desenlace, tick a tick. La pelea ya se ganó: aquí no se decide nada. */
+    static void desenlace(ServerLevel mundo, ReyEspectral rey, UltimaEscena.Acto acto, int t) {
+        var ella = ReyEspectral.junto(rey.position()).add(0, 3, 0);
+        switch (acto) {
+            case PROMESA -> {
+                if (t == 0) dice(mundo, ella, Frase.PROMESA);
+                else if (t == UltimaOrden.VOZ_ESPERANZA) dice(mundo, ella, Frase.ESPERANZA);
+                else if (t == UltimaOrden.CONTACTO_MANOS) chispas(mundo, ORO, rey.position().add(-0.58, 2.13, -4.46), 8, 0.1, 0.1, 0);
+            }
+            case EQUILIBRIO -> {
+                if (t == UltimaOrden.CORONA - 54) suena(mundo, rey.position().add(0, 3, 0), Sonidos.ALTAR_DESPERTAR.get(), 3, 0.9F);
+                if (t != UltimaOrden.ORDEN) return;
+                var id = rey.escena().portador();
+                var lleva = id == null ? null : mundo.getPlayerByUUID(id);
+                for (var quien : mundo.players()) {
+                    letrero(quien, "descansen", ChatFormatting.LIGHT_PURPLE);
+                    if (lleva != null) quien.displayClientMessage(Component.translatable("mensaje.moonlight_cielo.ultima_orden", lleva.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+                }
+            }
+            default -> {}
+        }
     }
 
     /** El primer tick en que pega una zona. */

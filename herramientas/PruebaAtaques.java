@@ -334,7 +334,7 @@ final class PruebaAtaques {
         que(Eleccion.posibles(1, 5, true, 5, false, true).size() == 6 && Eleccion.posibles(1, 5, true, 5, false, false).size() == 5, "los de la fase II");
         que(Eleccion.posibles(1, 5, true, 5, true, true).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR)), "acompañada solo usa el tajo y la lluvia");
         que(Eleccion.posibles(2, 5, true, 5, false, true).equals(List.of(Accion.TAJO_CRECIENTE, Accion.LLUVIA_LUNAR)), "entre los suyos, la fase III usa el tajo y la lluvia");
-        for (var accion : Accion.values()) que(accion.ataca() == List.of("TAJO_CRECIENTE", "LLUVIA_LUNAR", "GRAVEDAD", "PLUMAS", "DANZA", "METEORITOS", "SERAFINES", "REFLEJO_LUNAR", "JUICIO", "PRISION", "ORBITAS").contains(accion.name()), "si ataca " + accion);
+        for (var accion : Accion.values()) que(accion.ataca() == List.of("TAJO_CRECIENTE", "LLUVIA_LUNAR", "GRAVEDAD", "PLUMAS", "DANZA", "METEORITOS", "SERAFINES", "REFLEJO_LUNAR", "JUICIO", "PRISION", "ORBITAS", "SUPERNOVA").contains(accion.name()), "si ataca " + accion);
 
         int veces = nada.length > 0 ? Integer.parseInt(nada[0]) : 1500;
         medir("LLUVIA              ", n -> LLUVIA, false, Accion.LLUVIA_LUNAR.dura(), veces);

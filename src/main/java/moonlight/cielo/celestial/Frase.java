@@ -22,7 +22,7 @@ public enum Frase {
     /** I am the last light you will see. */
     JUICIO(Sonidos.AELYRA_VOZ_JUICIO, 55, false),
 
-    // Para el regreso de Vaelkor. Están registradas y nada las dice todavía.
+    // Del regreso de Vaelkor. Las dos primeras, en la fase IV; las otras, cuando se toman de las manos.
     /** One star still burns. */
     REGRESO(Sonidos.AELYRA_VOZ_REGRESO, 51, true),
     /** Vaelkor? */
@@ -39,7 +39,7 @@ public enum Frase {
     final DeferredHolder<SoundEvent, SoundEvent> que;
     /** Hasta qué tick se le entiende. Lo que sigue es solo eco. */
     public final int habla;
-    /** Si todavía no puede sonar en una pelea. */
+    /** Si solo puede sonar desde la fase IV. */
     public final boolean reservada;
 
     Frase(DeferredHolder<SoundEvent, SoundEvent> que, int habla, boolean reservada) {

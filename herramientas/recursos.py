@@ -363,10 +363,25 @@ forma("marco_lunar", ["rlr", "rcr", "rlr"], {"r": "roca_cometa", "l": "lingote_l
 pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item("espada_lunar"),
     "addition": item("corazon_eclipse"), "result": {"id": m("espada_eclipse"), "count": 1}})
 
+# Las reliquias. Sus íconos y modelos vienen de ChatGPT; aquí va solo lo que los une al juego
+DE_CERCA = {"thirdperson_righthand": ([75, 45, 0], [0, 2.5, 0], 0.375), "firstperson_righthand": ([0, 45, 0], [0, 0, 0], 0.4), "gui": ([20, 215, 0], [0, 0, 0], 0.6), "ground": ([0, 0, 0], [0, 3, 0], 0.4), "fixed": ([0, 180, 0], [0, 0, 0], 0.6)}
+def dibujada(n, escala=1): pon(A / f"models/item/{n}.json", {"parent": mc("builtin/entity"), "gui_light": "front" if escala != 1 else "side", "textures": {"particle": m("block/marmol_celestial")},
+    "display": {k: {"rotation": r, "translation": t, "scale": [round(e * escala, 4)] * 3} for k, (r, t, e) in DE_CERCA.items()}})
+dibujada("corona_equilibrio", 1.5)
+for n in ("pedestal_luz_eterna", "pedestal_sombras"):
+    dibujada(n)
+    pon(A / f"models/block/{n}.json", {"textures": {"particle": m("block/marmol_celestial")}})
+    pon(A / f"blockstates/{n}.json", {"variants": {"": {"model": m(f"block/{n}")}}})
+    tabla(n, bolsa(cosa(n), sobrevive))
+# Lunaris es plana en el inventario y con volumen en la mano
+plana = {"parent": mc("item/handheld"), "textures": {"layer0": m("item/lunaris")}}
+pon(A / "models/item/lunaris.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "base": {"parent": m("item/lunaris_3d")},
+    "perspectives": {k: plana for k in ("gui", "ground", "fixed")}})
+
 # Etiquetas
 from materiales_santuario import nombres as MATERIALES_SANTUARIO, generar as generar_materiales
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(f"{b}_{f}") for b in MARMOL for f in ("escalera","losa")] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m("pedestal_luz_eterna"), m("pedestal_sombras")] + [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(f"{b}_{f}") for b in MARMOL for f in ("escalera","losa")] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
     for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS + (MARMOL if f != "muro" else ())])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
@@ -379,11 +394,14 @@ etiqueta(f"{ID}/tags/item/siempre_luna_llena.json", [m("espada_eclipse")])
 etiqueta("minecraft/tags/block/needs_iron_tool.json", [m("mineral_cometa"), m("bloque_lunar")])
 etiqueta("minecraft/tags/block/small_flowers.json", [m("flor_lunar")])
 etiqueta("minecraft/tags/item/small_flowers.json", [m("flor_lunar")])
-etiqueta("minecraft/tags/item/swords.json", [m("espada_lunar"), m("espada_eclipse")])
+etiqueta("minecraft/tags/item/swords.json", [m("espada_lunar"), m("espada_eclipse"), m("lunaris")])
+etiqueta("minecraft/tags/item/arrows.json", [m("flecha_celestial")])
+for t in ("bow", "durability"): etiqueta(f"minecraft/tags/item/enchantable/{t}.json", [m("arco_plenilunio")])
+LUZ = {"casco_lunar": "casco_luz_eterna", "pechera_lunar": "pechera_luz_eterna", "pantalones_lunares": "pantalones_luz_eterna", "botas_lunares": "botas_luz_eterna"}
 for t, n in (("pickaxes", "pico_lunar"), ("axes", "hacha_lunar"), ("shovels", "pala_lunar"), ("hoes", "azada_lunar"),
     ("head_armor", "casco_lunar"), ("chest_armor", "pechera_lunar"), ("leg_armor", "pantalones_lunares"), ("foot_armor", "botas_lunares")):
     otra, real = dict(zip(PLANOS[4:], SELENITA)).get(n), dict(zip(PLANOS[4:], REY)).get(n)
-    etiqueta(f"minecraft/tags/item/{t}.json", [m(n)] + ([m(otra), m(real)] if otra else []))
+    etiqueta(f"minecraft/tags/item/{t}.json", [m(n)] + ([m(otra), m(real), m(LUZ[n])] if otra else []))
 etiqueta(f"{ID}/tags/item/herramientas_lunares.json", [m(n) for n in MANO + ["espada_eclipse"]])
 etiqueta(f"{ID}/tags/item/armadura_lunar.json", [m(n) for n in PLANOS[4:]])
 etiqueta(f"{ID}/tags/block/crater_reemplazable.json", ["#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld", "#minecraft:small_flowers",
@@ -513,6 +531,48 @@ T = {
     "mensaje.moonlight_cielo.aelyra_fase1": ("Aelyra despliega más luz", "Aelyra unfolds more light"),
     "mensaje.moonlight_cielo.aelyra_fase2": ("Aelyra se alza en todo su esplendor", "Aelyra rises in full splendor"),
     "mensaje.moonlight_cielo.aelyra_fase3": ("La luz de Aelyra empieza a quebrarse", "Aelyra's light begins to break"),
+    # Fase IV
+    "titulo.moonlight_cielo.arise": ("Regreso", "Return"),
+    "titulo.moonlight_cielo.sellos": ("Rompe los cuatro sellos", "Break the Four Seals"),
+    "titulo.moonlight_cielo.barrera": ("¡A la barrera!", "To the Barrier!"),
+    "titulo.moonlight_cielo.sin_barrera": ("No hay barrera", "No Barrier"),
+    "titulo.moonlight_cielo.agotada": ("Termina el duelo", "End the Duel"),
+    "titulo.moonlight_cielo.descansen": ("«Descansen»", "“Rest”"),
+    "mensaje.moonlight_cielo.aelyra_eclipse": ("Las gemas del cielo se apagan. Nada hiere a Aelyra", "The gems in the sky go dark. Nothing can hurt Aelyra"),
+    "mensaje.moonlight_cielo.aelyra_sellos": ("Toca los cuatro obeliscos encendidos, en cualquier orden. Con ellos se teje la barrera", "Touch the four lit obelisks, in any order. They weave the barrier"),
+    "mensaje.moonlight_cielo.aelyra_sellos_otra": ("Rompe los sellos que faltan: viene otra supernova", "Break the remaining seals: another supernova is coming"),
+    "mensaje.moonlight_cielo.aelyra_sellos_apura": ("Quedan diez segundos para romper los sellos", "Ten seconds left to break the seals"),
+    "mensaje.moonlight_cielo.aelyra_sello_roto": ("Sello roto: %s de %s", "Seal broken: %s of %s"),
+    "mensaje.moonlight_cielo.aelyra_barrera": ("Vuelve al círculo de Vaelkor, en el medio de la arena. Afuera, la supernova hiere", "Get back to Vaelkor’s circle, at the center of the arena. Outside it, the supernova burns"),
+    "mensaje.moonlight_cielo.aelyra_barrera_cierra": ("La supernova empieza en tres segundos", "The supernova begins in three seconds"),
+    "mensaje.moonlight_cielo.aelyra_sin_barrera": ("Quedaron sellos en pie: la luz alcanzará a todos", "Seals still stand: the light will reach everyone"),
+    "mensaje.moonlight_cielo.aelyra_agotada": ("La barrera resistió. Aelyra está agotada", "The barrier held. Aelyra is exhausted"),
+    "mensaje.moonlight_cielo.objetivo_sellos": ("Sellos rotos: %s de %s · %s s", "Seals broken: %s of %s · %s s"),
+    "mensaje.moonlight_cielo.objetivo_barrera": ("Vuelve a la barrera · %s s", "Return to the barrier · %s s"),
+    "mensaje.moonlight_cielo.ultima_orden": ("%s: «Descansen»", "%s: “Rest”"),
+    "mensaje.moonlight_cielo.aelyra_no_fase4": ("Primero lleva a Aelyra a la fase IV dentro del santuario: /moonlight aelyra fase 4", "First bring Aelyra to phase IV inside the sanctuary: /moonlight aelyra fase 4"),
+    "mensaje.moonlight_cielo.aelyra_no_santuario": ("Solo se puede ver dentro del santuario", "It can only be seen inside the sanctuary"),
+    "mensaje.moonlight_cielo.premio": ("Recibes: %s", "You receive: %s"),
+    "mensaje.moonlight_cielo.premio_no_cabe": ("Hay un premio esperándote: deja un espacio libre en el inventario", "A reward is waiting for you: free up an inventory slot"),
+    "entity.moonlight_cielo.rey_espectral": ("Vaelkor", "Vaelkor"),
+    "entity.moonlight_cielo.flecha_celestial": ("Flecha celestial", "Celestial Arrow"),
+    "item.moonlight_cielo.alma_aelyra": ("Alma de Aelyra", "Soul of Aelyra"),
+    "item.moonlight_cielo.corona_equilibrio": ("Corona del Equilibrio", "Crown of Balance"),
+    "item.moonlight_cielo.lunaris": ("Lunaris", "Lunaris"),
+    "item.moonlight_cielo.arco_plenilunio": ("Arco del Plenilunio", "Full Moon Bow"),
+    "item.moonlight_cielo.flecha_celestial": ("Flecha celestial", "Celestial Arrow"),
+    "item.moonlight_cielo.casco_luz_eterna": ("Casco de la Luz Eterna", "Eternal Light Helmet"),
+    "item.moonlight_cielo.pechera_luz_eterna": ("Pechera de la Luz Eterna", "Eternal Light Chestplate"),
+    "item.moonlight_cielo.pantalones_luz_eterna": ("Pantalones de la Luz Eterna", "Eternal Light Leggings"),
+    "item.moonlight_cielo.botas_luz_eterna": ("Botas de la Luz Eterna", "Eternal Light Boots"),
+    "item.moonlight_cielo.alas_aelyra": ("Alas de Aelyra", "Wings of Aelyra"),
+    "item.moonlight_cielo.halo_luz_eterna": ("Halo de la Luz Eterna", "Eternal Light Halo"),
+    "block.moonlight_cielo.pedestal_luz_eterna": ("Pedestal de la Luz Eterna", "Eternal Light Pedestal"),
+    "block.moonlight_cielo.pedestal_sombras": ("Pedestal de las Sombras", "Pedestal of Shadows"),
+    "detalle.moonlight_cielo.alma_aelyra": ("Recuerdo de la última orden", "A memento of the last order"),
+    "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. Solo se luce", "Aelyra’s light and Vaelkor’s shadow. Cosmetic only"),
+    "detalle.moonlight_cielo.alas_aelyra": ("Solo se lucen: no dejan volar", "Cosmetic only: they do not grant flight"),
+    "detalle.moonlight_cielo.halo_luz_eterna": ("Solo se luce", "Cosmetic only"),
     "mensaje.moonlight_cielo.aelyra_amparo": ("Una luz ampara a Aelyra: nada la hiere hasta que lleguen sus serafines", "A light shields Aelyra: nothing can hurt her until her seraphs arrive"),
     "mensaje.moonlight_cielo.aelyra_serafines_vuelven": ("Los serafines le devuelven su luz a Aelyra", "The seraphs return their light to Aelyra"),
     "mensaje.moonlight_cielo.aelyra_vencida": ("Aelyra cayó", "Aelyra has fallen"),
@@ -705,6 +765,29 @@ SONIDOS.update({
     "aelyra_orbitas_cambia": ('Las órbitas están por cambiar', 'The orbits are about to shift'),
     "aelyra_orbitas_golpe": ('Golpea un cuerpo celeste', 'A celestial body strikes'),
     "aelyra_orbitas_termina": ('Los cuerpos celestes se apagan', 'The celestial bodies fade'),
+})
+# Fase IV y desenlace
+SONIDOS.update({
+    "aelyra_barrera_resiste": ('La barrera resiste', 'Barrier holds'),
+    "aelyra_barrera_teje": ('Se teje la barrera', 'Barrier forms'),
+    "aelyra_eclipse_aspira": ('El eclipse absorbe la luz', 'Eclipse draws in light'),
+    "aelyra_escudo_ancla": ('Escudos se clavan en el suelo', 'Shields plant into the ground'),
+    "aelyra_gema_apaga_1": ('Una gema se apaga', 'A gem fades'),
+    "aelyra_gema_apaga_2": ('Una gema se apaga', 'A gem fades'),
+    "aelyra_gema_apaga_3": ('Una gema se apaga', 'A gem fades'),
+    "aelyra_guardia_emerge": ('Surge la guardia', 'The guard rises'),
+    "aelyra_luz_contra_escudos": ('La luz golpea los escudos', 'Light strikes the shields'),
+    "aelyra_onda_soberano": ('Se expande la sombra del soberano', "The sovereign's shadow spreads"),
+    "aelyra_regreso_desciende": ('Desciende Regreso', 'Return descends'),
+    "aelyra_rodillas_marmol": ('Aelyra cae de rodillas', 'Aelyra falls to her knees'),
+    "aelyra_sello_fractura_1": ('Se rompe el primer sello', 'First seal breaks'),
+    "aelyra_sello_fractura_2": ('Se rompe el segundo sello', 'Second seal breaks'),
+    "aelyra_sello_fractura_3": ('Se rompe el tercer sello', 'Third seal breaks'),
+    "aelyra_sello_fractura_4": ('Se rompe el cuarto sello', 'Fourth seal breaks'),
+    "aelyra_sombra_extiende": ('Una sombra se extiende', 'A shadow stretches'),
+    "aelyra_sombra_marmol": ('La sombra recorre el mármol', 'Shadow crosses the marble'),
+    "aelyra_supernova_concentra": ('Se concentra la supernova', 'Supernova charges'),
+    "aelyra_supernova_pulso": ('Estalla la supernova', 'Supernova erupts'),
 })
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",

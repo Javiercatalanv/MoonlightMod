@@ -40,6 +40,8 @@ public final class Celestial {
         DATOS.register("zonas_celestiales", () -> EntityDataSerializer.forValueType(ZonasCelestiales.CODEC));
     static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<JaulaCelestial>> JAULA =
         DATOS.register("jaula_celestial", () -> EntityDataSerializer.forValueType(JaulaCelestial.CODEC));
+    static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<UltimaEscena>> ESCENA =
+        DATOS.register("ultima_escena", () -> EntityDataSerializer.forValueType(UltimaEscena.CODEC));
 
     /** No se guarda en el mundo: si el servidor se cae, no puede quedar una suelta. Solo la trae un `Encuentro`. */
     public static final DeferredHolder<EntityType<?>, EntityType<Aelyra>> AELYRA = TIPOS.register("aelyra",
@@ -58,6 +60,11 @@ public final class Celestial {
     public static final DeferredHolder<EntityType<?>, EntityType<CerrojoLunar>> CERROJO = TIPOS.register("cerrojo_lunar",
         () -> EntityType.Builder.<CerrojoLunar>of(CerrojoLunar::new, MobCategory.MISC).sized(0.8F, 1.6F).fireImmune().noSave().noSummon()
             .clientTrackingRange(10).updateInterval(20).build("cerrojo_lunar"));
+
+    /** Vaelkor y todo lo que se dibuja con él en la fase IV y el desenlace. Una sola por pelea. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ReyEspectral>> REY = TIPOS.register("rey_espectral",
+        () -> EntityType.Builder.<ReyEspectral>of(ReyEspectral::new, MobCategory.MISC).sized(1F, 3.4F).fireImmune().noSave().noSummon()
+            .clientTrackingRange(12).updateInterval(20).build("rey_espectral"));
 
     /** La luz del Juicio y el estallido de la jaula. Está en la etiqueta que ignora los escudos. */
     static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> RESPLANDOR =
@@ -90,6 +97,7 @@ public final class Celestial {
 
     public static void registrar(IEventBus bus) {
         MaterialesSantuario.registrar();
+        Reliquias.registrar(bus);
         DATOS.register(bus);
         VELAS.register(bus);
         TIPOS.register(bus);
@@ -101,6 +109,7 @@ public final class Celestial {
             evento.put(REFLEJO.get(), ReflejoLunar.atributos().build());
         });
         NeoForge.EVENT_BUS.register(Encuentro.class);
+        NeoForge.EVENT_BUS.register(UltimaFase.class);
         NeoForge.EVENT_BUS.register(Acceso.class);
         NeoForge.EVENT_BUS.register(Proteccion.class);
     }

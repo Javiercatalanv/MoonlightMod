@@ -1,0 +1,585 @@
+{
+  "base": "feat/aelyra-hito4-integracion / 1.0.0-beta.15-aelyra.15 / ZIP SHA256 97c318511d4ec60f665aa9ca1d0610a4417acecf6188cc8443f5a0833a47ad8a",
+  "texturas": {
+    "entity/alas_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/alas_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/alas_aelyra_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/alma_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/alma_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/arco_plenilunio": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_0_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_1_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/arco_plenilunio_pulling_2_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/botas_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/botas_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/botas_luz_eterna_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/caballero_10": {
+      "tipo": "definitiva",
+      "tamano": [
+        128,
+        128
+      ]
+    },
+    "entity/caballero_10_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        128,
+        128
+      ]
+    },
+    "entity/casco_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/casco_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/casco_luz_eterna_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/corona_equilibrio": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "entity/corona_equilibrio_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "entity/flecha_celestial": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/flecha_celestial_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/flecha_celestial_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/halo_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/halo_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/halo_luz_eterna_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/lunaris": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/lunaris_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/lunaris_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pantalones_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pantalones_luz_eterna_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pechera_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pechera_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pechera_luz_eterna_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pedestal_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pedestal_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pedestal_sombras": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/pedestal_sombras_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/vaelkor": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/vaelkor_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "item/alas_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/alas_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/alma_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/alma_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_0_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_1_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/arco_plenilunio_pulling_2_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/botas_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/botas_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/casco_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/casco_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/flecha_celestial": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/flecha_celestial_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/halo_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/halo_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/lunaris": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/lunaris_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/pantalones_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/pechera_luz_eterna": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/pechera_luz_eterna_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "models/armor/luz_eterna_layer_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        256
+      ]
+    },
+    "models/armor/luz_eterna_layer_1_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        256
+      ]
+    },
+    "models/armor/luz_eterna_layer_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        256
+      ]
+    }
+  },
+  "sonidos": {
+    "aelyra_barrera_resiste": {
+      "es": "La barrera resiste",
+      "en": "Barrier holds"
+    },
+    "aelyra_barrera_teje": {
+      "es": "Se teje la barrera",
+      "en": "Barrier forms"
+    },
+    "aelyra_eclipse_aspira": {
+      "es": "El eclipse absorbe la luz",
+      "en": "Eclipse draws in light"
+    },
+    "aelyra_escudo_ancla": {
+      "es": "Escudos se clavan en el suelo",
+      "en": "Shields plant into the ground"
+    },
+    "aelyra_gema_apaga_1": {
+      "es": "Una gema se apaga",
+      "en": "A gem fades"
+    },
+    "aelyra_gema_apaga_2": {
+      "es": "Una gema se apaga",
+      "en": "A gem fades"
+    },
+    "aelyra_gema_apaga_3": {
+      "es": "Una gema se apaga",
+      "en": "A gem fades"
+    },
+    "aelyra_guardia_emerge": {
+      "es": "Surge la guardia",
+      "en": "The guard rises"
+    },
+    "aelyra_luz_contra_escudos": {
+      "es": "La luz golpea los escudos",
+      "en": "Light strikes the shields"
+    },
+    "aelyra_onda_soberano": {
+      "es": "Se expande la sombra del soberano",
+      "en": "The sovereign's shadow spreads"
+    },
+    "aelyra_regreso_desciende": {
+      "es": "Desciende Regreso",
+      "en": "Return descends"
+    },
+    "aelyra_rodillas_marmol": {
+      "es": "Aelyra cae de rodillas",
+      "en": "Aelyra falls to her knees"
+    },
+    "aelyra_sello_fractura_1": {
+      "es": "Se rompe el primer sello",
+      "en": "First seal breaks"
+    },
+    "aelyra_sello_fractura_2": {
+      "es": "Se rompe el segundo sello",
+      "en": "Second seal breaks"
+    },
+    "aelyra_sello_fractura_3": {
+      "es": "Se rompe el tercer sello",
+      "en": "Third seal breaks"
+    },
+    "aelyra_sello_fractura_4": {
+      "es": "Se rompe el cuarto sello",
+      "en": "Fourth seal breaks"
+    },
+    "aelyra_sombra_extiende": {
+      "es": "Una sombra se extiende",
+      "en": "A shadow stretches"
+    },
+    "aelyra_sombra_marmol": {
+      "es": "La sombra recorre el mármol",
+      "en": "Shadow crosses the marble"
+    },
+    "aelyra_supernova_concentra": {
+      "es": "Se concentra la supernova",
+      "en": "Supernova charges"
+    },
+    "aelyra_supernova_pulso": {
+      "es": "Estalla la supernova",
+      "en": "Supernova erupts"
+    }
+  },
+  "textos": {}
+}

@@ -52,13 +52,15 @@ final class ModeloArmadura extends HumanoidModel<LivingEntity> {
         var lunar = new ModeloArmadura("lunar");
         var selenita = new ModeloArmadura("selenita");
         var rey = new ModeloArmadura("rey");
+        var luz = new ModeloArmadura("luz_eterna");
         bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> {
-            for (var modelo : List.of(lunar, selenita, rey)) modelo.leer(recursos);
+            for (var modelo : List.of(lunar, selenita, rey, luz)) modelo.leer(recursos);
         }));
         bus.addListener((RegisterClientExtensionsEvent evento) -> {
             evento.registerItem(lunar.puesta(), Registro.CASCO_LUNAR.get(), Registro.PECHERA_LUNAR.get());
             evento.registerItem(selenita.puesta(), Registro.CASCO_SELENITA.get(), Registro.PECHERA_SELENITA.get());
             evento.registerItem(rey.puesta(), Registro.CASCO_REY.get(), Registro.PECHERA_REY.get());
+            evento.registerItem(luz.puesta(), moonlight.cielo.celestial.Reliquias.CASCO.get(), moonlight.cielo.celestial.Reliquias.PECHERA.get());
         });
     }
 

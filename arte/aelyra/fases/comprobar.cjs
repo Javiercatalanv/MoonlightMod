@@ -5,6 +5,8 @@ const R = '../../../src/main/', C = R + 'resources/assets/moonlight_cielo/celest
 const dura = Object.fromEntries([...fs.readFileSync(R + 'java/moonlight/cielo/logica/celestial/Accion.java', 'utf8').matchAll(/([A-Z_]+)\(\d+, (\d+), (\d+), (\d+)\)/g)].map(([, n, ...d]) => [n, d.reduce((s, x) => s + +x, 0)]));
 assert(dura.DANZA === 139);
 const pide = {i: ['REPOSO', 'APARICION', 'TAJO_CRECIENTE', 'CAIDA', 'SALIDA_I', 'LLUVIA_LUNAR', 'GRAVEDAD'], ii: ['REPOSO', 'ENTRADA_II', 'SALIDA_II', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'PLUMAS', 'DANZA', 'METEORITOS', 'SERAFINES', 'REFLEJO_LUNAR', 'ATURDIDA', 'CAIDA'], iii: ['REPOSO', 'ENTRADA_III', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'CAMBIO_FASE', 'CAIDA', 'JUICIO', 'PRISION', 'ORBITAS']};
+const historia = {SUPERNOVA:120, RECONOCIMIENTO:72, RECONCILIACION:150, DESPEDIDA:96};
+pide.iii.push(...Object.keys(historia));
 const juego = {}, arboles = {};
 for (const f of ['i', 'ii', 'iii']) {
   const bb = lee('Aelyra-' + f.toUpperCase() + '.bbmodel'), j = juego[f] = lee(C + 'aelyra_' + f + '.json'), arbol = arboles[f] = {};
@@ -20,11 +22,17 @@ for (const f of ['i', 'ii', 'iii']) {
     if (dura[a.name] && a.name !== 'REPOSO') assert.equal(c.ticks, dura[a.name], a.name + ' no dura lo del contrato');
     for (const p of c.channels) for (const [k, q] of p.keys.entries()) assert(q.every(Number.isFinite) && (!k || q[0] > p.keys[k - 1][0]));
   }
-  // Todo clip que no sea la caída vuelve al primer cuadro del reposo.
+  // Los clips narrativos terminan en una pose propia. Comprobar el enlace con su sucesor.
   const pose = (n, fin) => Object.fromEntries(j.animations[n].channels.map(c => [c.bone + c.ch, (fin ? c.keys.at(-1) : c.keys[0]).slice(1)]).filter(([k, v]) => !k.startsWith('flecha') && v.some(x => Math.abs(x - (k.endsWith('s') ? 1 : 0)) > 1e-3 && Math.abs(Math.abs(x) - 360) > 1e-3)));
   const reposo = pose('REPOSO');
   for (const n of Object.keys(j.animations)) {
     const parte = pose(n, false), acaba = pose(n, true);
+    if (f === 'iii' && Object.hasOwn(historia, n)) {
+      assert.equal(j.animations[n].ticks, historia[n], n);
+      const anterior = {SUPERNOVA:'REPOSO', RECONOCIMIENTO:'SUPERNOVA', RECONCILIACION:'CAIDA', DESPEDIDA:'RECONCILIACION'}[n];
+      assert.deepEqual(parte, pose(anterior, true), anterior + ' no enlaza con ' + n);
+      continue;
+    }
     if (!n.startsWith('ENTRADA') && n !== 'APARICION') assert.deepEqual(parte, reposo, f + ' ' + n + ' no parte del reposo');
     if (!n.startsWith('SALIDA') && n !== 'CAIDA') assert.deepEqual(acaba, reposo, f + ' ' + n + ' no termina en el reposo');
   }

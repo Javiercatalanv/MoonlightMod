@@ -184,6 +184,9 @@ final class EfectosAelyra {
         }
         boolean limite = quien.fase() == 1 && quien.getHealth() <= quien.getMaxHealth() * Serafines.LLAMA + 0.5F;
         if (accion == Accion.SERAFINES && limite && t < Accion.SERAFINES.aviso + 10) amparo(quien, t, ahora, pose, pinceles);
+        // En la fase IV un golpe que no hiere se nota igual que en el amparo.
+        double paro = ahora - quien.paro();
+        if (quien.intocable() && paro >= 0 && paro < 9) onda(pinceles.getBuffer(Trazos.LUZ), pose, 2.2 + paro * 0.4, 2.7, 0xFFC867, 0.5F * (float) (1 - paro / 9));
         if (accion == Accion.SERAFINES) sellos(quien.estado().rumbo(), t, pose, pinceles);
         if (accion == Accion.ATURDIDA) mareo(t, pose, pinceles);
     }

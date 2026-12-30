@@ -40,6 +40,11 @@ interface Recinto {
         return false;
     }
 
+    /** Quien abrió el lugar, si alguien lo abrió. */
+    default java.util.UUID portador() {
+        return null;
+    }
+
     default boolean cuenta(ServerPlayer quien) {
         return true;
     }

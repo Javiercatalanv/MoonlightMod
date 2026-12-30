@@ -53,6 +53,15 @@ public final class Orbitas {
     }
 
     public static void dibujar(double t, boolean frente, java.util.function.IntToDoubleFunction brillo, double regreso, double llamada, Punto p) {
+        dibujar(t,frente,brillo,regreso,llamada,null,p);
+    }
+
+    public static void eclipse(EclipseRegreso e, boolean frente, Punto p) {
+        dibujar(e.reloj(),frente,e::brillo,e.pulso(),0,e,p);
+    }
+
+    private static void dibujar(double t, boolean frente, java.util.function.IntToDoubleFunction brillo,
+                                double regreso, double llamada, EclipseRegreso e, Punto p) {
         // Intercalar por capas para que una cinta no atraviese una gema en un cruce.
         for (int capa = 0; capa < 2; capa++) for (int k = 0; k < 2; k++) {
             double giro = Math.toRadians((k == 0 ? 14 : -32) + 6 * Math.sin(t * Math.PI / 60 + k));
@@ -61,6 +70,7 @@ public final class Orbitas {
             double inclinacion = k == 0 ? .29 : .44;
             int inicio = frente ? N / 2 : 0;
             double avance = t * (k == 0 ? 1 : -1.5);
+            if (k==1 && e!=null) avance -= e.adelanto()*40/Math.PI;
             if (capa == 0) for (int i = inicio; i < inicio + N / 2; i++) {
                 double a = i * PASO, b = a + PASO;
                 double x = radio * Math.cos(a), y = radio * inclinacion * Math.sin(a);
@@ -79,19 +89,22 @@ public final class Orbitas {
                 double u = x*c-y*s, v = x*s+y*c;
                 int indice = k*8+j;
                 double luz = brillo.applyAsDouble(indice);
+                boolean vacia = e!=null && indice==15 && e.edad()>=EclipseRegreso.ARISE && e.regresa()<.5;
+                if (vacia) luz=0;
                 int tono = tinte(colorGema(indice), luz);
                 if (llamada>0) {
                     rombo(p,u,v,4+3.4*llamada,((int)(llamada*93)<<24)|(tono&0xffffff));
                     rombo(p,u,v,3+1.4*llamada,((int)(llamada*174)<<24)|0xffe4a3);
                 }
-                if (indice==15 && regreso>0) {
+                if (!vacia && indice==15 && regreso>0) {
                     rombo(p,u,v,5.8+regreso,((int)(regreso*52)<<24) | (tono&0xffffff));
                     rombo(p,u,v,4.6,((int)(regreso*95)<<24) | (tono&0xffffff));
                 }
                 rombo(p,u,v,3.85,0x50000000 | (tono & 0xffffff));
                 rombo(p,u,v,2.65,0xff713b28);
                 rombo(p,u,v,2.36,tinte(0xffffcf72,.6+.4*luz));
-                rombo(p,u,v,1.96,tono);
+                rombo(p,u,v,1.96,vacia ? 0xff080719 : luz==0 ? 0xff252039 : tono);
+                if (e!=null && luz==0) continue;
                 rombo(p,u-.25,v+.36,.55+.63*llamada,tinte(0xdbffffff,luz*luz));
             }
         }

@@ -55,7 +55,28 @@ public enum Voces {
     ORBITAS_GIRA("aelyra_orbitas_gira", Sonidos.AELYRA_ORBITAS_GIRA::get, 3, 1, true),
     ORBITAS_CAMBIA("aelyra_orbitas_cambia", Sonidos.AELYRA_ORBITAS_CAMBIA::get, 4, 1, true),
     ORBITAS_GOLPE("aelyra_orbitas_golpe", Sonidos.AELYRA_ORBITAS_GOLPE::get, 2, 1, false),
-    ORBITAS_TERMINA("aelyra_orbitas_termina", Sonidos.AELYRA_ORBITAS_TERMINA::get, 3, 1, false);
+    ORBITAS_TERMINA("aelyra_orbitas_termina", Sonidos.AELYRA_ORBITAS_TERMINA::get, 3, 1, false),
+    // Fase IV y desenlace.
+    BARRERA_RESISTE("aelyra_barrera_resiste", Sonidos.AELYRA_BARRERA_RESISTE::get, 5, 1, false),
+    BARRERA_TEJE("aelyra_barrera_teje", Sonidos.AELYRA_BARRERA_TEJE::get, 5, 1, true),
+    ECLIPSE_ASPIRA("aelyra_eclipse_aspira", Sonidos.AELYRA_ECLIPSE_ASPIRA::get, 4, 1, false),
+    ESCUDO_ANCLA("aelyra_escudo_ancla", Sonidos.AELYRA_ESCUDO_ANCLA::get, 3, 1, false),
+    GEMA_APAGA_1("aelyra_gema_apaga_1", Sonidos.AELYRA_GEMA_APAGA_1::get, 4, 1, false),
+    GEMA_APAGA_2("aelyra_gema_apaga_2", Sonidos.AELYRA_GEMA_APAGA_2::get, 4, 1, false),
+    GEMA_APAGA_3("aelyra_gema_apaga_3", Sonidos.AELYRA_GEMA_APAGA_3::get, 4, 1, false),
+    GUARDIA_EMERGE("aelyra_guardia_emerge", Sonidos.AELYRA_GUARDIA_EMERGE::get, 3, 1, false),
+    LUZ_CONTRA_ESCUDOS("aelyra_luz_contra_escudos", Sonidos.AELYRA_LUZ_CONTRA_ESCUDOS::get, 5, 1, false),
+    ONDA_SOBERANO("aelyra_onda_soberano", Sonidos.AELYRA_ONDA_SOBERANO::get, 5, 1, false),
+    REGRESO_DESCIENDE("aelyra_regreso_desciende", Sonidos.AELYRA_REGRESO_DESCIENDE::get, 5, 1, false),
+    RODILLAS_MARMOL("aelyra_rodillas_marmol", Sonidos.AELYRA_RODILLAS_MARMOL::get, 3, 1, false),
+    SELLO_FRACTURA_1("aelyra_sello_fractura_1", Sonidos.AELYRA_SELLO_FRACTURA_1::get, 5, 1, false),
+    SELLO_FRACTURA_2("aelyra_sello_fractura_2", Sonidos.AELYRA_SELLO_FRACTURA_2::get, 5, 1, false),
+    SELLO_FRACTURA_3("aelyra_sello_fractura_3", Sonidos.AELYRA_SELLO_FRACTURA_3::get, 5, 1, false),
+    SELLO_FRACTURA_4("aelyra_sello_fractura_4", Sonidos.AELYRA_SELLO_FRACTURA_4::get, 5, 1, false),
+    SOMBRA_EXTIENDE("aelyra_sombra_extiende", Sonidos.AELYRA_SOMBRA_EXTIENDE::get, 4, 1, false),
+    SOMBRA_MARMOL("aelyra_sombra_marmol", Sonidos.AELYRA_SOMBRA_MARMOL::get, 4, 1, false),
+    SUPERNOVA_CONCENTRA("aelyra_supernova_concentra", Sonidos.AELYRA_SUPERNOVA_CONCENTRA::get, 6, 1, true),
+    SUPERNOVA_PULSO("aelyra_supernova_pulso", Sonidos.AELYRA_SUPERNOVA_PULSO::get, 6, 1, true);
 
     final String id;
     final Supplier<SoundEvent> que;

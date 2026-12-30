@@ -68,6 +68,28 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         return false;
     }
 
+    /** El entorno de ahora. Durante la fase IV y el desenlace manda el eclipse; `queda` va de 1 a 0 mientras el cielo vuelve a ser el de siempre. */
+    private record Vista(AmbienteSantuario luz, EclipseRegreso eclipse, double queda) {
+        double sombra() {
+            return eclipse == null ? 0 : eclipse.oscuridad() * queda;
+        }
+
+        void orbitas(double tiempo, boolean frente, Orbitas.Punto p) {
+            if (eclipse != null) Orbitas.eclipse(eclipse, frente, p);
+            else Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), luz.llamada(), p);
+        }
+    }
+
+    private static Vista vista(ClientLevel mundo, float parcial, double tiempo) {
+        for (var rey : mundo.getEntitiesOfClass(moonlight.cielo.celestial.ReyEspectral.class, new AABB(Santuario.CENTRO).inflate(60))) {
+            if (rey.isRemoved()) continue;
+            boolean vuelve = rey.escena().acto() == moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO;
+            double u = vuelve ? Math.clamp((rey.tiempo(parcial) - 116) / 350, 0, 1) : 0, f = 1 - EclipseRegreso.suave(u);
+            return new Vista(new AmbienteSantuario(f, f, f, .5 + .5 * Math.sin(tiempo * Math.PI), 0), new EclipseRegreso(rey.escena().eclipse(), rey.eclipse(parcial), u), f);
+        }
+        return new Vista(ambiente(mundo, parcial, tiempo), null, 0);
+    }
+
     private static AmbienteSantuario ambiente(ClientLevel mundo, float parcial, double tiempo) {
         for (var a : mundo.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(60))) {
             if (!a.isRemoved()) return AmbienteSantuario.muestra(a.fase(), a.accion(), a.tiempo(parcial), tiempo);
@@ -79,7 +101,9 @@ public final class CieloSantuario extends DimensionSpecialEffects {
     public boolean renderSky(ClientLevel mundo, int ticks, float parcial, Matrix4f matriz, Camera camara, Matrix4f proyeccion, boolean niebla,
         Runnable ponerNiebla) {
         double tiempo = Orbitas.reloj(mundo.getGameTime(), parcial);
-        var luz = ambiente(mundo, parcial, tiempo);
+        var vista = vista(mundo, parcial, tiempo);
+        var luz = vista.luz();
+        float oscuro = (float) (1 - .62 * vista.sombra());
         float fase = (float) (tiempo * Math.PI / 2);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -90,7 +114,7 @@ public final class CieloSantuario extends DimensionSpecialEffects {
             var c = CIELO[franja + (punta < 2 ? 0 : 1)];
             double giro = (n + (punta == 1 || punta == 2 ? 1 : 0)) * Math.PI * 2 / VUELTA, alto = Math.toRadians(c[0]);
             domo.addVertex(matriz, (float) (Math.cos(alto) * Math.sin(giro)) * 100, (float) Math.sin(alto) * 100, (float) (Math.cos(alto) * Math.cos(giro)) * 100)
-                .setColor(luz.cielo(c[1],1), luz.cielo(c[2],2), luz.cielo(c[3],3), 1F);
+                .setColor(luz.cielo(c[1],1)*oscuro, luz.cielo(c[2],2)*oscuro, luz.cielo(c[3],3)*oscuro, 1F);
         }
         BufferUploader.drawWithShader(domo.buildOrThrow());
         CieloCliente.sumarLuz();
@@ -100,22 +124,41 @@ public final class CieloSantuario extends DimensionSpecialEffects {
             });
             // La opacidad del disco oculta los segmentos traseros y las estrellas.
             RenderSystem.defaultBlendFunc();
-            anillos(matriz, tiempo, luz, false);
+            anillos(matriz, tiempo, vista, false);
             luna(matriz);
-            anillos(matriz, tiempo, luz, true);
+            if (vista.sombra() > 0) sombra(matriz, vista.sombra());
+            anillos(matriz, tiempo, vista, true);
         } finally {
             CieloCliente.dejarDeSumar();
         }
         return true;
     }
 
-    private static void anillos(Matrix4f matriz, double tiempo, AmbienteSantuario luz, boolean frente) {
+    private static final double DISCO = 29.6;
+
+    /** La sombra del eclipse, solo donde tapa la Luna: entra por un lado y al final queda apenas un filo encendido. */
+    private static void sombra(Matrix4f matriz, double cuanto) {
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, BLANCO);
+        var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        double corre = DISCO * (.05 + 2 * (1 - cuanto));
+        int filas = 48;
+        for (int n = 0; n < filas; n++) for (int k = 0; k < 4; k++) {
+            double y = DISCO * (-1 + 2.0 * (n + (k < 2 ? 0 : 1)) / filas), medio = Math.sqrt(Math.max(0, DISCO * DISCO - y * y));
+            double a = Math.min(medio, corre - medio), x = k == 0 || k == 3 ? a : medio;
+            malla.addVertex(matriz, (float) x, (float) (100 * Orbitas.SEN + y * Orbitas.COS), (float) (-100 * Orbitas.COS + y * Orbitas.SEN))
+                .setUv(.5F, .5F).setColor(10, 7, 26, 250);
+        }
+        BufferUploader.drawWithShader(malla.buildOrThrow());
+    }
+
+    private static void anillos(Matrix4f matriz, double tiempo, Vista vista, boolean frente) {
         // Con una textura blanca, aunque el color ya viene en la malla: los paquetes de shaders reemplazan por su propio cielo
         // todo lo que se dibuja sin textura, y los anillos no se veían.
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BLANCO);
         var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), luz.llamada(), (x, y, color) ->
+        vista.orbitas(tiempo, frente, (x, y, color) ->
             malla.addVertex(matriz, (float)x, (float)(100 * Orbitas.SEN + y * Orbitas.COS),
                 (float)(-100 * Orbitas.COS + y * Orbitas.SEN)).setUv(.5F, .5F)
                 .setColor((color >>> 16) & 255, (color >>> 8) & 255, color & 255, color >>> 24));
@@ -134,7 +177,8 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         if (mundo == null || !(mundo.effects() instanceof CieloSantuario)) return;
         float parcial = evento.getPartialTick().getGameTimeDeltaPartialTick(false);
         double tiempo = Orbitas.reloj(mundo.getGameTime(), parcial);
-        var luz = ambiente(mundo, parcial, tiempo);
+        var vista = vista(mundo, parcial, tiempo);
+        var luz = vista.luz();
         if (luz.presencia() > 0) pilares(luz, tiempo, evento.getCamera().getPosition());
         if (!Shaders.activos()) return;
         RenderSystem.enableDepthTest();
@@ -161,7 +205,7 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         var cuadro = new double[8];
         for (boolean frente : new boolean[] {false, true}) {
             var va = new int[1];
-            Orbitas.dibujar(tiempo, frente, luz::brillo, luz.ocaso() * (.68 + .32*luz.pulso()), luz.llamada(), (x, y, color) -> {
+            vista.orbitas(tiempo, frente, (x, y, color) -> {
                 cuadro[va[0] * 2] = x;
                 cuadro[va[0] * 2 + 1] = y;
                 if (++va[0] < 4) return;

@@ -13,6 +13,8 @@ final class Dialogo {
 
     private final ArrayDeque<Turno> esperan = new ArrayDeque<>();
     private final ServerLevel mundo;
+    /** Si ya empezó la fase IV: solo entonces puede decir las que hablan de Vaelkor. */
+    boolean ultima;
     private Frase suena;
     private long hasta;
 
@@ -22,7 +24,7 @@ final class Dialogo {
 
     /** La dice dentro de `en` ticks, o hasta `paciencia` ticks después si en ese momento está hablando. */
     void decir(Frase frase, int en, int paciencia) {
-        if (frase.reservada) return;
+        if (frase.reservada && !ultima) return;
         long ahora = mundo.getGameTime();
         esperan.add(new Turno(frase, ahora + en, ahora + en + paciencia));
     }

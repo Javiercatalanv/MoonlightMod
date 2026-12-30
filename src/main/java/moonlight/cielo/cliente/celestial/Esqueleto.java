@@ -31,6 +31,38 @@ final class Esqueleto {
 
     private static final int DATOS = 21;
 
+    /** Un modelo leído sirve para todos los que lo dibujan: cada uno pone su pose justo antes. Al recargar los recursos se leen de nuevo. */
+    private static final Map<String, Esqueleto> LEIDOS = new HashMap<>();
+
+    static Esqueleto de(String cual) {
+        return LEIDOS.computeIfAbsent(cual, n -> new Esqueleto(net.minecraft.client.Minecraft.getInstance().getResourceManager(), n));
+    }
+
+    static void olvidar() {
+        LEIDOS.clear();
+    }
+
+    /** Deja puesta la pose de ese clip en ese tick. */
+    Esqueleto pose(String clip, float t) {
+        quieto();
+        sumar(clip, t);
+        posar();
+        return this;
+    }
+
+    /** La de un clip que viene de otro: `k` va de 0, todo el primero, a 1. */
+    Esqueleto pose(String antes, float u, String clip, float t, float k) {
+        if (k >= 1) return pose(clip, t);
+        quieto();
+        sumar(antes, u);
+        var desde = suma.clone();
+        quieto();
+        sumar(clip, t);
+        mezclar(desde, k * k * (3 - 2 * k));
+        posar();
+        return this;
+    }
+
     final int cuantos;
     private final int[] padre;
     private final float[][] base, caras, piel;

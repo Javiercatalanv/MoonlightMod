@@ -37,10 +37,14 @@ public final class MemoriaCelestial extends SavedData {
     final Set<UUID> participantes = new LinkedHashSet<>();
     /** Quienes murieron en esta pelea: no vuelven a ella. */
     final Set<UUID> caidos = new LinkedHashSet<>();
-    /** Cuántas veces ha vencido cada persona. De aquí saldrán los premios, cuando existan. */
+    /** Cuántas veces ha vencido cada persona. */
     final Map<UUID, Integer> victorias = new HashMap<>();
     /** Quienes estaban desconectados cuando los demás vencieron, y cuántos ticks les quedan para volver y que cuente. */
     final Map<UUID, Integer> porVolver = new HashMap<>();
+    /** Lo que se ganó cada persona y todavía no recibe. Se anota al vencer, una sola vez, y espera lo que haga falta. */
+    final Map<UUID, List<ItemStack>> premios = new HashMap<>();
+    /** Quienes ya se ganaron la corona: es una por persona. */
+    final Set<UUID> coronados = new LinkedHashSet<>();
     final List<Pendiente> pendientes = new ArrayList<>();
     /** Ya aparecieron en su altar, pero ese mundo todavía no se guarda en el disco. */
     final List<Pendiente> entregados = new ArrayList<>();
@@ -86,6 +90,14 @@ public final class MemoriaCelestial extends SavedData {
         var vuelven = new CompoundTag();
         porVolver.forEach((quien, queda) -> vuelven.putInt(quien.toString(), queda));
         datos.put("porVolver", vuelven);
+        var deben = new CompoundTag();
+        premios.forEach((quien, cosas) -> {
+            var lista = new ListTag();
+            for (var cosa : cosas) lista.add(cosa.save(registros));
+            deben.put(quien.toString(), lista);
+        });
+        datos.put("premios", deben);
+        datos.put("coronados", ids(coronados));
         var esperan = new ListTag();
         for (var lista : List.of(pendientes, entregados)) for (var p : lista) {
             var uno = lugar(p.altar);
@@ -113,6 +125,13 @@ public final class MemoriaCelestial extends SavedData {
         for (var quien : ganadas.getAllKeys()) memoria.victorias.put(UUID.fromString(quien), ganadas.getInt(quien));
         var vuelven = datos.getCompound("porVolver");
         for (var quien : vuelven.getAllKeys()) memoria.porVolver.put(UUID.fromString(quien), vuelven.getInt(quien));
+        var deben = datos.getCompound("premios");
+        for (var quien : deben.getAllKeys()) {
+            var cosas = new ArrayList<ItemStack>();
+            for (var cosa : deben.getList(quien, Tag.TAG_COMPOUND)) ItemStack.parse(registros, cosa).ifPresent(cosas::add);
+            if (!cosas.isEmpty()) memoria.premios.put(UUID.fromString(quien), cosas);
+        }
+        for (var id : datos.getList("coronados", Tag.TAG_INT_ARRAY)) memoria.coronados.add(NbtUtils.loadUUID(id));
         for (var cada : datos.getList("pendientes", Tag.TAG_COMPOUND)) {
             var uno = (CompoundTag) cada;
             var altar = lugar(uno);

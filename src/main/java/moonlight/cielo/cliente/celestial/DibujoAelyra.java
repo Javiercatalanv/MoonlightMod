@@ -50,12 +50,14 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
     }
 
     public static void registrar(IEventBus bus) {
+        DibujoReliquias.registrar(bus);
         bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> {
             evento.registerBlockEntityRenderer(Celestial.VELA.get(), contexto -> new DibujoRitual());
             evento.registerEntityRenderer(Celestial.AELYRA.get(), DibujoAelyra::new);
             evento.registerEntityRenderer(Celestial.SERAFIN.get(), DibujoSerafin::new);
             evento.registerEntityRenderer(Celestial.REFLEJO.get(), DibujoReflejo::new);
             evento.registerEntityRenderer(Celestial.CERROJO.get(), DibujoCerrojo::new);
+            evento.registerEntityRenderer(Celestial.REY.get(), DibujoRey::new);
         });
     }
 

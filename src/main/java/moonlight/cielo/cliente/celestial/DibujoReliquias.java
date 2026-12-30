@@ -1,0 +1,222 @@
+package moonlight.cielo.cliente.celestial;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Supplier;
+import moonlight.cielo.celestial.FlechaCelestial;
+import moonlight.cielo.celestial.PedestalReliquia;
+import moonlight.cielo.celestial.Reliquias;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+
+/** Cómo se ven las reliquias: en la mano, puestas, volando y sobre un pedestal. Aquí no hay ninguna regla. */
+final class DibujoReliquias {
+    private DibujoReliquias() {}
+
+    static void registrar(IEventBus bus) {
+        bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> {
+            evento.registerEntityRenderer(Reliquias.FLECHA_LANZADA.get(), Vuela::new);
+            evento.registerBlockEntityRenderer(Reliquias.VITRINA.get(), contexto -> new Exhibe());
+        });
+        bus.addListener((EntityRenderersEvent.AddLayers evento) -> {
+            for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) dibujo.addLayer(new Puestas(dibujo));
+        });
+        bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> Esqueleto.olvidar()));
+        bus.addListener((RegisterClientExtensionsEvent evento) -> evento.registerItem(new IClientItemExtensions() {
+            private BlockEntityWithoutLevelRenderer uno;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (uno == null) uno = new EnMano();
+                return uno;
+            }
+        }, Reliquias.CORONA.get(), Reliquias.PEDESTAL_LUZ_OBJETO.get(), Reliquias.PEDESTAL_SOMBRAS_OBJETO.get()));
+        // Un arco que no es el del juego tiene que decir él mismo cuánto está tensado.
+        bus.addListener((FMLClientSetupEvent evento) -> evento.enqueueWork(() -> {
+            ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pull"), (objeto, mundo, quien, semilla) ->
+                quien == null || quien.getUseItem() != objeto ? 0 : (objeto.getUseDuration(quien) - quien.getUseItemRemainingTicks()) / 20F);
+            ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pulling"), (objeto, mundo, quien, semilla) ->
+                quien != null && quien.isUsingItem() && quien.getUseItem() == objeto ? 1 : 0);
+        }));
+    }
+
+    /** Las dos pasadas de un modelo ya posado, con el origen de `pose` en su base y los ejes del juego. */
+    private static void pintar(String cual, Esqueleto modelo, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+        pose.pushPose();
+        pose.scale(-1, -1, 1);
+        pose.translate(0, -1.5, 0);
+        dosPasadas(cual, modelo, pose, pinceles, luz, golpe);
+        pose.popPose();
+    }
+
+    private static void dosPasadas(String cual, Esqueleto modelo, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+        modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityCutoutNoCull(DibujoAelyra.entidad(cual))), luz, golpe, -1);
+        modelo.brillar(pose, pinceles.getBuffer(RenderType.eyes(DibujoAelyra.entidad(cual + "_brillo"))), hueso -> -1);
+    }
+
+    private static Esqueleto quieto(String cual) {
+        var modelo = Esqueleto.de(cual);
+        modelo.quieto();
+        modelo.posar();
+        return modelo;
+    }
+
+    /** Las que no tienen un ícono plano: se dibujan con su modelo también en el inventario. */
+    private static final class EnMano extends BlockEntityWithoutLevelRenderer {
+        EnMano() {
+            super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+        }
+
+        @Override
+        public void renderByItem(ItemStack objeto, ItemDisplayContext donde, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+            boolean corona = objeto.is(Reliquias.CORONA.get());
+            String cual = corona ? "corona_equilibrio" : objeto.is(Reliquias.PEDESTAL_LUZ_OBJETO.get()) ? "pedestal_luz_eterna" : "pedestal_sombras";
+            pose.pushPose();
+            pose.translate(0.5, corona ? 0.3 : 0, 0.5);
+            pintar(cual, quieto(cual), pose, pinceles, luz, golpe);
+            pose.popPose();
+        }
+    }
+
+    private static final class Exhibe implements BlockEntityRenderer<PedestalReliquia.Vitrina> {
+        @Override
+        public void render(PedestalReliquia.Vitrina vitrina, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+            String cual = vitrina.getBlockState().is(Reliquias.PEDESTAL_LUZ.get()) ? "pedestal_luz_eterna" : "pedestal_sombras";
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pintar(cual, quieto(cual), pose, pinceles, luz, golpe);
+            if (!vitrina.que().isEmpty() && vitrina.getLevel() != null) {
+                double ahora = vitrina.getLevel().getGameTime() % 24000 + parcial;
+                // Lo más bajo de la reliquia queda sobre `fx_exhibicion`, a 17,5 unidades.
+                pose.translate(0, 17.5 / 16 + 0.42 + 0.0275 * Math.sin(ahora * 0.06), 0);
+                pose.mulPose(Axis.YP.rotationDegrees((float) (ahora * 1.5 % 360)));
+                pose.scale(0.8F, 0.8F, 0.8F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(vitrina.que(), ItemDisplayContext.FIXED, luz, OverlayTexture.NO_OVERLAY, pose, pinceles, vitrina.getLevel(), 0);
+            }
+            pose.popPose();
+        }
+    }
+
+    private static final class Vuela extends EntityRenderer<FlechaCelestial> {
+        Vuela(EntityRendererProvider.Context contexto) {
+            super(contexto);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(FlechaCelestial cual) {
+            return DibujoAelyra.entidad("flecha_celestial");
+        }
+
+        @Override
+        public void render(FlechaCelestial cual, float giro, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(parcial, cual.yRotO, cual.getYRot()) - 90));
+            pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(parcial, cual.xRotO, cual.getXRot())));
+            float tiembla = cual.shakeTime - parcial;
+            if (tiembla > 0) pose.mulPose(Axis.ZP.rotationDegrees(-Mth.sin(tiembla * 3) * tiembla));
+            // El origen del modelo es el culatín; el de la flecha está cerca de la punta.
+            pose.translate(-0.7, 0, 0);
+            pintar("flecha_celestial", Esqueleto.de("flecha_celestial").pose("CARGADA", cual.tickCount + parcial), pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+            super.render(cual, giro, parcial, pose, pinceles, luz);
+        }
+    }
+
+    /** Lo que se lleva puesto y no es armadura del juego. */
+    private static final class Puestas extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+        /** Cuánto brilla cada pieza en el encendido: pares de tick e intensidad, de ChatGPT (`conjunto_luz.json`). */
+        private static final float[] LUZ_ALAS = {0, 0, 45, 0, 54, 1, 62, 0.41F, 79, 0.82F, 90, 0}, LUZ_HALO = {0, 0, 57, 0, 66, 1, 74, 0.41F, 79, 0.82F, 90, 0};
+        private static final int ENCIENDE = 90;
+
+        /** Desde cuándo lleva puesta esa pieza cada quien, para mostrar el encendido una vez. */
+        private final Map<AbstractClientPlayer, float[]> desde = new WeakHashMap<>();
+
+        Puestas(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> dibujo) {
+            super(dibujo);
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
+            boolean alas = lleva(quien, EquipmentSlot.CHEST, Reliquias.ALAS), halo = lleva(quien, EquipmentSlot.HEAD, Reliquias.HALO), corona = lleva(quien, EquipmentSlot.HEAD, Reliquias.CORONA);
+            var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1});
+            // Quien ya las traía puestas al aparecer no vuelve a encenderse.
+            float recien = quien.tickCount < 40 ? -1000 : edad;
+            cuando[0] = !alas ? -1 : cuando[0] == -1 ? recien : cuando[0];
+            cuando[1] = !halo ? -1 : cuando[1] == -1 ? recien : cuando[1];
+            if (quien.isInvisible()) return;
+            if (alas) {
+                pose.pushPose();
+                getParentModel().body.translateAndRotate(pose);
+                float t = edad - cuando[0];
+                pieza("alas_aelyra", t, edad, LUZ_ALAS, pose, pinceles, luz);
+                pose.popPose();
+            }
+            if (halo) {
+                pose.pushPose();
+                // Sigue la altura de la cabeza, pero no se inclina con ella.
+                pose.translate(0, getParentModel().head.y / 16, 0);
+                pieza("halo_luz_eterna", edad - cuando[1], edad, LUZ_HALO, pose, pinceles, luz);
+                pose.popPose();
+            }
+            if (corona) {
+                pose.pushPose();
+                getParentModel().head.translateAndRotate(pose);
+                pose.translate(0, -1.5 - 7.2 / 16, 0);
+                dosPasadas("corona_equilibrio", quieto("corona_equilibrio"), pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+        }
+
+        private static boolean lleva(AbstractClientPlayer quien, EquipmentSlot donde, Supplier<? extends Item> que) {
+            return quien.getItemBySlot(donde).is(que.get());
+        }
+
+        private static void pieza(String cual, float t, float edad, float[] curva, PoseStack pose, MultiBufferSource pinceles, int luz) {
+            var modelo = Esqueleto.de(cual);
+            boolean enciende = t >= 0 && t < ENCIENDE;
+            modelo.quieto();
+            // El halo gira siempre, por su cuenta.
+            if (cual.startsWith("halo")) modelo.sumar("ORBITA", edad);
+            if (enciende) modelo.sumar("ENERGIA_CELESTIAL", t);
+            else if (!cual.startsWith("halo")) modelo.sumar("REPOSO", t < 0 ? edad : t - ENCIENDE);
+            modelo.posar();
+            dosPasadas(cual, modelo, pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
+            float f = enciende ? curva(curva, t) : 0;
+            // La máscara del pulso va sobre la malla entera, con profundidad y sin sumar blanco.
+            if (f > 0.01F) modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucentEmissive(DibujoAelyra.entidad(cual + "_pulso"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Trazos.color(0xFFFFFF, f));
+        }
+
+        private static float curva(float[] puntos, float t) {
+            for (int n = 0; n + 3 < puntos.length; n += 2) if (t <= puntos[n + 2]) return Mth.lerp((t - puntos[n]) / (puntos[n + 2] - puntos[n]), puntos[n + 1], puntos[n + 3]);
+            return 0;
+        }
+    }
+}

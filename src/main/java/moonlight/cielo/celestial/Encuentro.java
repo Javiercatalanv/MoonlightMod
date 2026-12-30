@@ -172,6 +172,14 @@ public final class Encuentro {
         return recinto.pilares();
     }
 
+    /** Quien lleva la corona: el que abrió el santuario si está peleando, y si no, cualquiera de los presentes. */
+    UUID portador() {
+        var abrio = recinto.portador();
+        var estan = presentes();
+        for (var quien : estan) if (quien.getUUID().equals(abrio)) return abrio;
+        return estan.isEmpty() ? null : estan.getFirst().getUUID();
+    }
+
     boolean en(ServerLevel cual) {
         return cual == mundo;
     }
@@ -184,9 +192,9 @@ public final class Encuentro {
         return Set.copyOf(participantes);
     }
 
-    void avisar(String clave) {
+    void avisar(String clave, Object... datos) {
         for (var persona : presentes()) {
-            persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo." + clave).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            persona.displayClientMessage(Component.translatable("mensaje.moonlight_cielo." + clave, datos).withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
     }
 
@@ -252,7 +260,7 @@ public final class Encuentro {
             return;
         }
         // Dorada mientras nada la hiere, para que se note también en la barra.
-        barra.setColor(jefa.amparada() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE);
+        barra.setColor(jefa.amparada() || jefa.intocable() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE);
         barra.setProgress(Mth.clamp(jefa.getHealth() / jefa.getMaxHealth(), 0, 1));
         // Por diferencia: así no queda la barra a quien se fue, murió o se desconectó.
         for (var persona : List.copyOf(barra.getPlayers())) if (!personas.contains(persona)) barra.removePlayer(persona);
@@ -271,6 +279,8 @@ public final class Encuentro {
         if (!gano) Escena.calla(mundo, dialogo);
         barra.removeAllPlayers();
         jefa.compania.limpiar();
+        // Con victoria el rey se queda a mostrar el desenlace; si no, se va con ella y los obeliscos se apagan.
+        if (jefa.ultima != null) jefa.ultima.cerrar(gano);
         if (!jefa.isRemoved()) jefa.discard();
         actual = null;
         recinto.cerrar(gano);

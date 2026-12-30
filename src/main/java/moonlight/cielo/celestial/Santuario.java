@@ -96,6 +96,12 @@ public final class Santuario {
         for (var cara : PlanoSantuario.sellos(cual)) mundo.setBlock(lugar(cara), PaletaSantuario.sello(si), 3);
     }
 
+    /** Si ese bloque es una de las cuatro caras de ese obelisco. */
+    static boolean cara(int cual, BlockPos donde) {
+        for (var cara : PlanoSantuario.sellos(cual)) if (lugar(cara).equals(donde)) return true;
+        return false;
+    }
+
     public static boolean encendido(ServerLevel mundo, int cual) {
         var estado = mundo.getBlockState(lugar(PlanoSantuario.sellos(cual).getFirst()));
         return PaletaSantuario.esSello(estado) && estado.getValue(BlockStateProperties.LIT);

@@ -54,11 +54,13 @@ function clips(m, solo) {
   const salen = {};
   for (const a of m.animations) {
     if (solo && !solo.includes(a.name)) continue;
+    // Las manos de la escena conjunta necesitan la precisión del exportador de Arte 10.
+    const decimales = ['SUPERNOVA','RECONOCIMIENTO','RECONCILIACION','DESPEDIDA'].includes(a.name) ? 6 : 3;
     const canales = [];
     for (const b of Object.values(a.animators)) for (const [canal, letra] of [['position', 'p'], ['rotation', 'r'], ['scale', 's']]) {
       const claves = b.keyframes.filter(k => k.channel === canal).map(k => {
         if (k.interpolation !== 'linear' || Math.abs(k.time * 20 - Math.round(k.time * 20)) > 1e-3) throw Error('Usar claves lineales a 20 Hz: ' + a.name + ' ' + b.name);
-        const {x, y, z} = k.data_points[0]; return [Math.round(k.time * 20), +(+x).toFixed(3), +(+y).toFixed(3), +(+z).toFixed(3)];
+        const {x, y, z} = k.data_points[0]; return [Math.round(k.time * 20), +(+x).toFixed(decimales), +(+y).toFixed(decimales), +(+z).toFixed(decimales)];
       }).sort((x, y) => x[0] - y[0]);
       if (claves.length) canales.push({bone: b.name, ch: letra, keys: claves});
     }

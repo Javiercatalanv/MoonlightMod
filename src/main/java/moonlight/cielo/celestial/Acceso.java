@@ -249,6 +249,11 @@ public final class Acceso {
         }
 
         @Override
+        public UUID portador() {
+            return memoria().portador;
+        }
+
+        @Override
         public int paciencia() {
             return ausentes.isEmpty() ? SOLOS : Integer.MAX_VALUE;
         }
@@ -275,14 +280,17 @@ public final class Acceso {
         }
         // También quien cayó peleando. A quien está desconectado se le cuenta si alcanza a volver.
         for (var quien : memoria.participantes) {
-            if (!ausentes.contains(quien)) memoria.victorias.merge(quien, 1, Integer::sum);
+            if (!ausentes.contains(quien)) acreditar(memoria, quien);
             else if (mundo.getServer().getPlayerList().getPlayer(quien) == null) memoria.porVolver.put(quien, margen(quien));
         }
         ausentes.clear();
         memoria.estado = Estado.VICTORIA;
         memoria.asegurar(mundo.getServer());
         tiempo = 0;
-        Escena.vence(mundo);
+        // Si hay desenlace, la celebración espera a que termine. Se puede salir igual en cualquier momento.
+        var rey = ReyEspectral.desenlace(mundo);
+        if (rey == null) Escena.vence(mundo);
+        else rey.alFinal = () -> Escena.vence(mundo);
         for (var quien : mundo.players()) quien.displayClientMessage(dice("santuario_vuelve"), false);
     }
 
@@ -296,6 +304,7 @@ public final class Acceso {
         var mundo = Santuario.mundo(servidor);
         var pelea = Encuentro.actual();
         if (pelea != null && pelea.en(mundo)) pelea.terminar();
+        ReyEspectral.despedir(mundo);
         barrer(mundo, memoria);
         for (var quien : adentro(mundo)) {
             if (!quien.isAlive()) continue;
@@ -347,6 +356,43 @@ public final class Acceso {
         }
         var nace = Vec3.atBottomCenterOf(servidor.overworld().getSharedSpawnPos());
         quien.teleportTo(servidor.overworld(), nace.x, nace.y, nace.z, quien.getYRot(), 0);
+    }
+
+    // ------------------------------------------------------------- los premios
+
+    /** Una victoria más, con lo que se gana. Pasa una sola vez por pelea y persona, y no depende de que se vea el desenlace. */
+    private static void acreditar(MemoriaCelestial memoria, UUID quien) {
+        memoria.victorias.merge(quien, 1, Integer::sum);
+        var suyo = memoria.premios.computeIfAbsent(quien, id -> new java.util.ArrayList<>());
+        suyo.add(Reliquias.ALMA.get().getDefaultInstance());
+        if (memoria.coronados.add(quien)) suyo.add(Reliquias.CORONA.get().getDefaultInstance());
+    }
+
+    /** Quienes ya saben que no les cabe. */
+    private static final Set<UUID> llenos = new HashSet<>();
+
+    /** Lo que se le debe a cada quien, cuando esté y le quepa. Quien mira el desenlace lo recibe al final. */
+    private static void premiar(MinecraftServer servidor, ServerLevel mundo, MemoriaCelestial memoria) {
+        boolean mirando = ReyEspectral.desenlace(mundo) != null, dio = false;
+        for (var id : List.copyOf(memoria.premios.keySet())) {
+            var quien = servidor.getPlayerList().getPlayer(id);
+            if (quien == null || !quien.isAlive() || quien.isSpectator() || mirando && quien.level() == mundo) continue;
+            var suyo = memoria.premios.get(id);
+            while (!suyo.isEmpty() && quien.getInventory().getFreeSlot() >= 0) {
+                var cosa = suyo.removeFirst();
+                quien.displayClientMessage(dice("premio", cosa.getHoverName()), false);
+                quien.getInventory().add(cosa);
+                dio = true;
+            }
+            if (suyo.isEmpty()) {
+                memoria.premios.remove(id);
+                llenos.remove(id);
+            } else if (llenos.add(id)) quien.displayClientMessage(dice("premio_no_cabe"), false);
+        }
+        if (!dio) return;
+        // Las dos cosas a la vez: si no, un corte de golpe lo entregaría dos veces o ninguna.
+        memoria.asegurar(servidor);
+        servidor.getPlayerList().saveAll();
     }
 
     // ------------------------------------------------------------- las cosas de la gente
@@ -472,6 +518,7 @@ public final class Acceso {
         else avanzar(servidor, mundo, memoria);
         if (!memoria.porVolver.isEmpty()) esperar(servidor, memoria);
         if (!mundo.players().isEmpty()) vigilar(servidor, mundo, memoria);
+        if (!memoria.premios.isEmpty() && servidor.getTickCount() % 20 == 0) premiar(servidor, mundo, memoria);
         if (!memoria.pendientes.isEmpty() && servidor.getTickCount() % 10 == 0) entregar(servidor, memoria);
     }
 
@@ -541,7 +588,7 @@ public final class Acceso {
             var quien = servidor.getPlayerList().getPlayer(id);
             if (quien != null) {
                 memoria.porVolver.remove(id);
-                memoria.victorias.merge(id, 1, Integer::sum);
+                acreditar(memoria, id);
                 quien.displayClientMessage(dice("santuario_a_tiempo"), false);
                 memoria.asegurar(servidor);
             } else if (memoria.porVolver.merge(id, -1, Integer::sum) <= 0) {
@@ -607,5 +654,6 @@ public final class Acceso {
         gastado.clear();
         ausentes.clear();
         abandonaron.clear();
+        llenos.clear();
     }
 }

@@ -92,6 +92,13 @@ final class MaterialesSantuario {
     static final class Sello extends Block {
         Sello(Properties p) { super(p); registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.LIT,false)); }
         protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(BlockStateProperties.LIT); }
+        /** Encendido es un sello de la fase IV: se rompe tocándolo con la mano o con lo que se lleve. Quien decide es `UltimaFase`. */
+        @Override protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack que, BlockState s, net.minecraft.world.level.Level mundo, BlockPos pos,
+            net.minecraft.world.entity.player.Player quien, net.minecraft.world.InteractionHand mano, net.minecraft.world.phys.BlockHitResult golpe) {
+            if (!s.getValue(BlockStateProperties.LIT) || mundo.dimension() != Santuario.LLAVE) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            UltimaFase.toca(quien, pos);
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(mundo.isClientSide);
+        }
     }
     static final class Glifo extends Block {
         static final IntegerProperty GEMA=IntegerProperty.create("gema",0,15);

@@ -578,5 +578,125 @@
     "sounds": [
       "moonlight_cielo:aelyra_orbitas_termina"
     ]
+  },
+  "aelyra_barrera_resiste": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_barrera_resiste",
+    "sounds": [
+      "moonlight_cielo:aelyra_barrera_resiste"
+    ]
+  },
+  "aelyra_barrera_teje": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_barrera_teje",
+    "sounds": [
+      "moonlight_cielo:aelyra_barrera_teje"
+    ]
+  },
+  "aelyra_eclipse_aspira": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_eclipse_aspira",
+    "sounds": [
+      "moonlight_cielo:aelyra_eclipse_aspira"
+    ]
+  },
+  "aelyra_escudo_ancla": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_escudo_ancla",
+    "sounds": [
+      "moonlight_cielo:aelyra_escudo_ancla"
+    ]
+  },
+  "aelyra_gema_apaga_1": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_apaga_1",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_apaga_1"
+    ]
+  },
+  "aelyra_gema_apaga_2": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_apaga_2",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_apaga_2"
+    ]
+  },
+  "aelyra_gema_apaga_3": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_apaga_3",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_apaga_3"
+    ]
+  },
+  "aelyra_guardia_emerge": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_guardia_emerge",
+    "sounds": [
+      "moonlight_cielo:aelyra_guardia_emerge"
+    ]
+  },
+  "aelyra_luz_contra_escudos": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_luz_contra_escudos",
+    "sounds": [
+      "moonlight_cielo:aelyra_luz_contra_escudos"
+    ]
+  },
+  "aelyra_onda_soberano": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_onda_soberano",
+    "sounds": [
+      "moonlight_cielo:aelyra_onda_soberano"
+    ]
+  },
+  "aelyra_regreso_desciende": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_regreso_desciende",
+    "sounds": [
+      "moonlight_cielo:aelyra_regreso_desciende"
+    ]
+  },
+  "aelyra_rodillas_marmol": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_rodillas_marmol",
+    "sounds": [
+      "moonlight_cielo:aelyra_rodillas_marmol"
+    ]
+  },
+  "aelyra_sello_fractura_1": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sello_fractura_1",
+    "sounds": [
+      "moonlight_cielo:aelyra_sello_fractura_1"
+    ]
+  },
+  "aelyra_sello_fractura_2": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sello_fractura_2",
+    "sounds": [
+      "moonlight_cielo:aelyra_sello_fractura_2"
+    ]
+  },
+  "aelyra_sello_fractura_3": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sello_fractura_3",
+    "sounds": [
+      "moonlight_cielo:aelyra_sello_fractura_3"
+    ]
+  },
+  "aelyra_sello_fractura_4": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sello_fractura_4",
+    "sounds": [
+      "moonlight_cielo:aelyra_sello_fractura_4"
+    ]
+  },
+  "aelyra_sombra_extiende": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sombra_extiende",
+    "sounds": [
+      "moonlight_cielo:aelyra_sombra_extiende"
+    ]
+  },
+  "aelyra_sombra_marmol": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_sombra_marmol",
+    "sounds": [
+      "moonlight_cielo:aelyra_sombra_marmol"
+    ]
+  },
+  "aelyra_supernova_concentra": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_supernova_concentra",
+    "sounds": [
+      "moonlight_cielo:aelyra_supernova_concentra"
+    ]
+  },
+  "aelyra_supernova_pulso": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_supernova_pulso",
+    "sounds": [
+      "moonlight_cielo:aelyra_supernova_pulso"
+    ]
   }
 }

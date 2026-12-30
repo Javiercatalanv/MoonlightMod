@@ -64,6 +64,8 @@ public final class Aelyra extends Monster {
 
     Encuentro encuentro;
     Compania compania;
+    /** La fase IV en el santuario. Nula antes de empezar, y siempre donde no hay obeliscos. */
+    UltimaFase ultima;
     private float vida = 2000;
     private int descanso = ENTRA;
     private boolean sinPiso;
@@ -122,7 +124,7 @@ public final class Aelyra extends Monster {
     /** Lo que hace ahora. Si ya pasó su tiempo es reposo, aunque no haya llegado otra acción. */
     public Accion accion() {
         var estado = estado();
-        return estado.accion() == Accion.CAIDA || level().getGameTime() - estado.inicio() <= estado.accion().dura() ? estado.accion() : Accion.REPOSO;
+        return estado.accion().sigue() || level().getGameTime() - estado.inicio() <= estado.accion().dura() ? estado.accion() : Accion.REPOSO;
     }
 
     /** Ticks desde que empezó la acción. Nunca parte de cero para quien llega tarde. */
@@ -144,6 +146,15 @@ public final class Aelyra extends Monster {
         var antes = estado();
         entityData.set(ESTADO, new EstadoCelestial(antes.serie() + 1, fase, accion, level().getGameTime(), origen, getYRot(), semilla,
             presa == null ? List.of() : List.of(presa.getId())));
+    }
+
+    /** Pasa a ese momento de la fase IV, mirando al sur, hacia el medio de la arena. */
+    void pasa(Accion accion) {
+        getNavigation().stop();
+        borrarZonas();
+        setYRot(0);
+        yBodyRot = yHeadRot = 0;
+        empezar(accion, fase());
     }
 
     /** Lanza ese ataque ya, hacia quien le toque. */
@@ -231,6 +242,8 @@ public final class Aelyra extends Monster {
         // Al volver a la segunda, los serafines pueden venir de nuevo.
         compania.reiniciar();
         reparto = new Reparto();
+        if (ultima != null) ultima.cerrar(false);
+        ultima = null;
         empezar(Accion.CAMBIO_FASE, cual);
         descanso = DESCANSO;
         super.setHealth(cual == 0 ? VIDA_INTERNA : VIDA_INTERNA * PISOS[cual - 1]);
@@ -272,6 +285,14 @@ public final class Aelyra extends Monster {
             empezar(Accion.ATURDIDA, fase());
             descanso = DESCANSO;
             Escena.aturdida(this);
+        }
+        // Con obeliscos, la última fase es la orden de Vaelkor y no más ataques al azar.
+        if (fase() == 3 && encuentro.pilares() && accion() != Accion.CAMBIO_FASE && (ultima != null || (ultima = UltimaFase.empezar(this)) != null)) {
+            ultima.avanzar();
+            if (accion() == Accion.REPOSO || !accion().ataca() || accion() == Accion.SUPERNOVA) {
+                quieta();
+                return;
+            }
         }
         int t = (int) (level().getGameTime() - estado().inicio());
         switch (accion()) {
@@ -522,6 +543,11 @@ public final class Aelyra extends Monster {
         return fase() == 1 && accion() == Accion.SERAFINES && tiempo(0) < Accion.SERAFINES.aviso && getHealth() <= VIDA_INTERNA * Serafines.LLAMA + 0.5F;
     }
 
+    /** En la fase IV, hasta que resistan la supernova. */
+    public boolean intocable() {
+        return fase() == 3 && (accion() == Accion.ARISE || accion() == Accion.SELLOS || accion() == Accion.SUPERNOVA);
+    }
+
     private static final byte AMPARO = 70;
     private int ultimoAmparo;
     /** En qué tick del mundo paró el último golpe. Solo lo usa el dibujo. */
@@ -593,7 +619,7 @@ public final class Aelyra extends Monster {
             return super.hurt(origen, cuanto);
         }
         if (accion() == Accion.CAMBIO_FASE || accion() == Accion.APARICION || origen.is(DamageTypes.IN_WALL) || Compania.propio(origen.getEntity())) return false;
-        if (encuentro != null && amparada()) {
+        if (encuentro != null && (amparada() || intocable())) {
             ampara(origen);
             return false;
         }
@@ -610,6 +636,7 @@ public final class Aelyra extends Monster {
         if (encuentro != null) Escena.interrumpe(this, accion());
         if (compania != null) compania.despedir();
         empezar(Accion.CAIDA, fase());
+        if (ultima != null) ultima.cae();
         mundo.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.2, getZ(), 42, 0.6, 1.4, 0.6, 0.08);
         playSound(Sonidos.AELYRA_CAIDA.get(), 4, 1F);
     }
@@ -624,6 +651,7 @@ public final class Aelyra extends Monster {
     @Override
     protected void tickDeath() {
         deathTime++;
+        if (ultima != null) ultima.cayendo(deathTime);
         if (deathTime >= Accion.CAIDA.dura() && !level().isClientSide && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
