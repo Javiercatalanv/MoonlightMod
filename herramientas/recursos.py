@@ -915,6 +915,9 @@ SONIDOS.update({
     "aelyra_corona_portador": ('La corona reconoce al portador', 'The crown recognizes its bearer'),
     "aelyra_guardia_disuelve": ('Los caballeros se desvanecen', 'The knights fade away'),
 })
+SONIDOS.update({'ee_reflejo': ('El agua revela el juramento', 'Water reveals the oath'), 'ee_velo': ('El velo detiene una flecha', 'The veil deflects a projectile'), 'ee_guardia': ('La guardia responde', 'The guard strikes back'), 'ee_union': ('Se unen los soberanos', 'The sovereigns unite'), 'ee_amparo': ('Se despliegan seis alas', 'Six wings unfurl'), 'ee_deuda': ('La sombra devuelve el golpe', 'Shadow strikes back'), 'ee_tregua': ('La luz cierra la herida', 'Light heals the wound')})
+T.update({'key.moonlight_cielo.ee_luz': ('Velo del alba', 'Dawn Veil'), 'key.moonlight_cielo.ee_sombra': ('Guardia del ocaso', 'Dusk Guard'), 'key.moonlight_cielo.ee_union': ('Unión', 'Union'), 'ee.moonlight_cielo.secreto': ('La corona despierta. Alterna el Velo del alba [%s], contra lo que vuela, y la Guardia del ocaso [%s], contra lo que golpea. Con tres marcas, detén un golpe con la Unión [%s] y Lunaris o el Arco del Plenilunio en la mano.', 'The crown awakens. Alternate the Dawn Veil [%s], against what flies, and the Dusk Guard [%s], against what strikes. At three marks, stop a blow with Union [%s] while holding Lunaris or the Full Moon Bow.'),
+    'ee.moonlight_cielo.elige': ('Golpea y la sombra cobra la deuda. Espera y la luz cierra la herida', 'Strike and shadow collects the debt. Wait and light closes the wound')})
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",
     "sounds": [m(n)] + [m(f"{n}_{i}") for i in range(2, VARIANTES.get(n, 1)+1)]} for n in SONIDOS})

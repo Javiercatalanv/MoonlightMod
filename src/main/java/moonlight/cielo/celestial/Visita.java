@@ -51,6 +51,11 @@ public final class Visita {
         }
     }
 
+    /** Lanzó la piedra llevando la corona y el alma. */
+    private boolean candidato;
+    /** En qué tick del lanzamiento cae el noveno rebote. */
+    static final int NOVENO = 116;
+
     private Visita() {}
 
     /** Entró por el altar con el santuario en calma. Solo cuenta para quien ya venció. */
@@ -108,10 +113,21 @@ public final class Visita {
             var quien = servidor.getPlayerList().getPlayer(id);
             // Quien se desconectó sigue en la misma visita si vuelve antes de que se acabe.
             if (quien == null) return Acceso.estado(servidor) != Estado.ABIERTO;
-            if (sirve(quien)) return false;
+            if (sirve(quien)) {
+                VAN.get(id).noveno(quien);
+                return false;
+            }
             manda(quien, Aviso.NADA);
             return true;
         });
+    }
+
+    /** Al noveno rebote se mira otra vez lo que lleva. Si le falta algo, o no estaba en ese momento, puede lanzar otra. */
+    private void noveno(ServerPlayer quien) {
+        long va = quien.level().getGameTime() - lanza;
+        if (!candidato || va < NOVENO) return;
+        candidato = false;
+        if (va == NOVENO && Juramento.apto(quien)) Juramento.descubrir(quien);
     }
 
     @SubscribeEvent
@@ -171,6 +187,7 @@ public final class Visita {
             quien.displayClientMessage(dice("estanque"), false);
         } else {
             lanza = ahora;
+            candidato = vencio && Juramento.apto(quien);
             if (vencio) Logros.dar(quien, Logros.CUENTAS_DEL_REY);
             suena(quien, Sonidos.AELYRA_NUEVE_REBOTES.get(), 0.39F);
         }

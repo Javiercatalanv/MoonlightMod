@@ -117,6 +117,7 @@ public final class Celestial {
         NeoForge.EVENT_BUS.register(Cosmeticos.class);
         NeoForge.EVENT_BUS.register(Acceso.class);
         NeoForge.EVENT_BUS.register(Visita.class);
+        NeoForge.EVENT_BUS.register(Juramento.class);
         NeoForge.EVENT_BUS.register(Proteccion.class);
     }
 }

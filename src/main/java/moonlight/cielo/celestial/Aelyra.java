@@ -462,7 +462,7 @@ public final class Aelyra extends Monster {
             var d = persona.position().subtract(centro);
             if (t < respiro.getOrDefault(persona.getUUID(), 0) || !Astros.golpea(u, d.x, d.y, d.z, fase)) continue;
             respiro.put(persona.getUUID(), t + Astros.RESPIRO);
-            persona.hurt(damageSources().mobAttack(this), Astros.DANO);
+            Juramento.deArea(() -> persona.hurt(damageSources().mobAttack(this), Astros.DANO));
             Escena.orbitasGolpea(persona);
         }
     }
@@ -498,7 +498,7 @@ public final class Aelyra extends Monster {
             if (ahora == zona.nace() + zona.aviso()) Escena.golpeZona(this, zona);
             for (var persona : encuentro.presentes()) {
                 if (zona.golpea(ahora, persona.getX(), persona.getY(), persona.getZ()) && tocadas.add(new Tocada(zona.numero(), persona.getUUID()))) {
-                    persona.hurt(damageSources().mobAttack(this), zona.dano());
+                    Juramento.deArea(() -> persona.hurt(damageSources().mobAttack(this), zona.dano()));
                 }
             }
         }

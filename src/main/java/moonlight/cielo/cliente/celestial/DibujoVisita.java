@@ -90,6 +90,7 @@ public final class DibujoVisita {
             actor(new Actor(detalle ? "estanque_equilibrio" : "estanque_plano", "BASE", 0, 1, new float[3], 1, 0, new float[0][]), 0, Recuerdos.ESTANQUE, 0, pose, pinceles);
             if (visita.aparicion() >= 0) escena("orilla", (float) (ahora - visita.aparicion()), Recuerdos.ESTANQUE, 0, pose, pinceles);
             if (visita.lanza() >= 0) escena("novena_noche", (float) (ahora - visita.lanza()), Recuerdos.ESTANQUE, 0, pose, pinceles);
+            EclipseVisual.agua(pose, pinceles, visita.lanza(), juego.level.getGameTime());
         }
         pose.popPose();
         pinceles.endBatch();

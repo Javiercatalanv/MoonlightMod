@@ -49,6 +49,10 @@ public final class MemoriaCelestial extends SavedData {
     final Set<UUID> trofeos = new LinkedHashSet<>();
     /** Quienes ya recibieron el mapa del Moon King. */
     final Set<UUID> mapas = new LinkedHashSet<>();
+    /** Quienes descubrieron el secreto del estanque. */
+    final Set<UUID> juramentos = new LinkedHashSet<>();
+    /** Hasta cuándo esperan las seis alas y las defensas de la corona, en el reloj del mundo principal. */
+    final Map<UUID, Long> eclipseHasta = new HashMap<>(), defensaHasta = new HashMap<>();
     /** Lo que encontró cada persona en sus visitas, un bit por lugar de `Recuerdos`. */
     final Map<UUID, Integer> recuerdos = new HashMap<>();
     final List<Pendiente> pendientes = new ArrayList<>();
@@ -109,6 +113,11 @@ public final class MemoriaCelestial extends SavedData {
         var vistos = new CompoundTag();
         recuerdos.forEach((quien, cuales) -> vistos.putInt(quien.toString(), cuales));
         datos.put("recuerdos", vistos);
+        var ee = new CompoundTag();
+        eclipseHasta.forEach((quien, hasta) -> ee.putLong("e" + quien, hasta));
+        defensaHasta.forEach((quien, hasta) -> ee.putLong("d" + quien, hasta));
+        juramentos.forEach(quien -> ee.putBoolean("j" + quien, true));
+        datos.put("eternal_eclipse", ee);
         var esperan = new ListTag();
         for (var lista : List.of(pendientes, entregados)) for (var p : lista) {
             var uno = lugar(p.altar);
@@ -145,6 +154,17 @@ public final class MemoriaCelestial extends SavedData {
         for (var id : datos.getList("coronados", Tag.TAG_INT_ARRAY)) memoria.coronados.add(NbtUtils.loadUUID(id));
         for (var id : datos.getList("trofeos", Tag.TAG_INT_ARRAY)) memoria.trofeos.add(NbtUtils.loadUUID(id));
         for (var id : datos.getList("mapas", Tag.TAG_INT_ARRAY)) memoria.mapas.add(NbtUtils.loadUUID(id));
+        var ee = datos.getCompound("eternal_eclipse");
+        for (var clave : ee.getAllKeys()) {
+            if (clave.length() != 37) continue;
+            var quien = UUID.fromString(clave.substring(1));
+            switch (clave.charAt(0)) {
+                case 'j' -> { if (ee.getBoolean(clave)) memoria.juramentos.add(quien); }
+                case 'e' -> memoria.eclipseHasta.put(quien, Math.max(0, ee.getLong(clave)));
+                case 'd' -> memoria.defensaHasta.put(quien, Math.max(0, ee.getLong(clave)));
+                default -> { }
+            }
+        }
         var vistos = datos.getCompound("recuerdos");
         for (var quien : vistos.getAllKeys()) memoria.recuerdos.put(UUID.fromString(quien), vistos.getInt(quien));
         for (var cada : datos.getList("pendientes", Tag.TAG_COMPOUND)) {

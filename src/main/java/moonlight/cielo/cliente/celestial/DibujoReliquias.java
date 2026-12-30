@@ -58,6 +58,7 @@ final class DibujoReliquias {
         }));
         bus.addListener(ArmaduraLuz::registrar);
         PantallaCosmeticos.registrar(bus);
+        EclipseVisual.registrar(bus);
         bus.addListener((RegisterClientExtensionsEvent evento) -> evento.registerItem(new IClientItemExtensions() {
             private BlockEntityWithoutLevelRenderer uno;
 
@@ -104,14 +105,14 @@ final class DibujoReliquias {
                     capas.set(n, new net.minecraft.client.renderer.entity.layers.ElytraLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>(dibujo, modelos) {
                         @Override
                         public boolean shouldRender(ItemStack objeto, AbstractClientPlayer quien) {
-                            return Cosmeticos.de(quien).alas().isEmpty() && super.shouldRender(objeto, quien);
+                            return Cosmeticos.de(quien).alas().isEmpty() && !EclipseVisual.abiertas(quien) && super.shouldRender(objeto, quien);
                         }
                     });
                 } else if (capas.get(n).getClass() == net.minecraft.client.renderer.entity.layers.CapeLayer.class) {
                     capas.set(n, new net.minecraft.client.renderer.entity.layers.CapeLayer(dibujo) {
                         @Override
                         public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
-                            if (Cosmeticos.de(quien).alas().isEmpty()) super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
+                            if (Cosmeticos.de(quien).alas().isEmpty() && !EclipseVisual.abiertas(quien)) super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
                         }
                     });
                 }
@@ -282,7 +283,8 @@ final class DibujoReliquias {
             cuando[1] = !halo ? -1 : cuando[1] == -1 ? recien : cuando[1];
             cuando[2] = !corona ? -1 : cuando[2] == -1 ? recien : cuando[2];
             if (quien.isInvisible()) return;
-            if (alas) {
+            EclipseVisual.cuerpo(quien, getParentModel(), pose, pinceles, luz, parcial, cuanto);
+            if (alas && !EclipseVisual.abiertas(quien)) {
                 pose.pushPose();
                 getParentModel().body.translateAndRotate(pose);
                 if (quien.getItemBySlot(EquipmentSlot.HEAD).is(Reliquias.CASCO.get())) {

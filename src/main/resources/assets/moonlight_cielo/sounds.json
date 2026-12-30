@@ -866,5 +866,47 @@
     "sounds": [
       "moonlight_cielo:aelyra_guardia_disuelve"
     ]
+  },
+  "ee_reflejo": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_reflejo",
+    "sounds": [
+      "moonlight_cielo:ee_reflejo"
+    ]
+  },
+  "ee_velo": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_velo",
+    "sounds": [
+      "moonlight_cielo:ee_velo"
+    ]
+  },
+  "ee_guardia": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_guardia",
+    "sounds": [
+      "moonlight_cielo:ee_guardia"
+    ]
+  },
+  "ee_union": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_union",
+    "sounds": [
+      "moonlight_cielo:ee_union"
+    ]
+  },
+  "ee_amparo": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_amparo",
+    "sounds": [
+      "moonlight_cielo:ee_amparo"
+    ]
+  },
+  "ee_deuda": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_deuda",
+    "sounds": [
+      "moonlight_cielo:ee_deuda"
+    ]
+  },
+  "ee_tregua": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_tregua",
+    "sounds": [
+      "moonlight_cielo:ee_tregua"
+    ]
   }
 }

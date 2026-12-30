@@ -154,7 +154,7 @@ public final class SerafinLunar extends Monster {
         for (var persona : compania.encuentro.presentes()) {
             // Un pilar lo tapa.
             if (rayo.golpea(ahora, persona.getX(), persona.getY(), persona.getZ()) && hasLineOfSight(persona) && tocados.add(persona.getUUID())) {
-                persona.hurt(damageSources().mobAttack(this), rayo.dano());
+                Juramento.deArea(() -> persona.hurt(damageSources().mobAttack(this), rayo.dano()));
             }
         }
     }
