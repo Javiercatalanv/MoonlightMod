@@ -115,7 +115,7 @@ public final class RedCliente {
 
     // ------------------------------------------------------------- con dos personas
 
-    private int seFue = -1, pego;
+    private int seFue = -1, pego, trono = -1;
     private final Map<String, String> lucen = new java.util.HashMap<>();
     private net.minecraft.world.level.Level enCual;
 
@@ -151,6 +151,11 @@ public final class RedCliente {
         if (juego.screen instanceof moonlight.cielo.cliente.LibroPantalla libro) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": abre el libro, último pliego: " + libro.conUltimoPliego());
         if (juego.screen != null && !(juego.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) juego.setScreen(null);
         luce(yo);
+        int va = (int) moonlight.cielo.cliente.dominio.DibujoTronos.despierta(moonlight.cielo.celestial.Santuario.TRONO);
+        if (va >= 0 != trono >= 0) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": " + (va >= 0 ? "el trono se enciende, en el tick " + va + (volvio ? ", al volver" : "") : "el trono terminó de encenderse"));
+        // Llegar tarde a esto no es volver a la pelea, que se anota aparte.
+        if (va >= 0) volvio = false;
+        trono = va;
         for (var quien : juego.level.players()) {
             int hace = moonlight.cielo.cliente.celestial.EclipseVisual.hace(quien);
             boolean tiene = hace >= 0;
@@ -189,6 +194,7 @@ public final class RedCliente {
             }
         }
         if (ella == null) return;
+        if (va >= 0 && va < 58) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": Aelyra se adelantó, en el tick " + va);
         int t = (int) ella.tiempo(0);
         if (ella.estado().serie() != serie) {
             serie = ella.estado().serie();

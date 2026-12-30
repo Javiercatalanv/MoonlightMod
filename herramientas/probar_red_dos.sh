@@ -42,6 +42,8 @@ def que(si, texto):
     return bool(si)
 bien = que({'rescate_1', 'rescate_2', 'juntas', 'vuelve_prision', 'vuelve_orbitas'} <= set(r), f'se jugó todo: {sorted(r)}')
 if bien:
+    tronos = {n: re.findall(rf'cliente {n}: el trono se enciende, en el tick (\d+)(, al volver)?', t) for n, t in (('Sol', sol), ('Luna', luna))}
+    bien &= que('RED trono|true|true' in s and len(tronos['Luna']) == 1 and int(tronos['Luna'][0][0]) <= 6 and len(tronos['Sol']) == 2 and int(tronos['Sol'][0][0]) <= 6 and tronos['Sol'][1][1] and 0 < int(tronos['Sol'][1][0]) < 60 and 'se adelantó' not in sol + luna and all('terminó de encenderse' in t for t in (sol, luna)), f'el trono se enciende para las dos, Sol se fue y al volver lo vio donde iba, y Aelyra no apareció antes: {tronos}')
     una, otra = (r[f'rescate_{n}'][0].split() for n in (1, 2))
     bien &= que({una[0], otra[0]} == {'Sol', 'Luna'}, f'les tocó una vez a cada una: {una[0]} y {otra[0]}')
     for n, (quien, t) in enumerate((una, otra), 1):

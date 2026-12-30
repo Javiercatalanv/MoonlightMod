@@ -186,7 +186,19 @@ public final class RedServidor {
             for (var quien : List.of("Sol", "Luna")) servidor.getCommands().performPrefixedCommand(de(quien).createCommandSourceStack().withPermission(4), "moonlight santuario entrar");
         });
         espera(260);
-        paso(() -> List.of("Sol", "Luna").stream().allMatch(n -> de(n).connection.latency() >= Integer.getInteger("moonlight.red.ms", 0) * 0.7), () -> como("moonlight santuario invocar"));
+        paso(() -> List.of("Sol", "Luna").stream().allMatch(n -> de(n).connection.latency() >= Integer.getInteger("moonlight.red.ms", 0) * 0.7), () -> {
+            // En cámara lenta, para que Sol alcance a irse y volver mientras el trono se enciende.
+            orden("tick rate 2");
+            como("moonlight santuario invocar");
+            toca(6);
+        });
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null && de("Sol").tickCount > 4, () -> {
+            toca(0);
+            System.out.println("RED trono|" + moonlight.cielo.Tronos.despierta(de("Sol").serverLevel(), moonlight.cielo.celestial.Santuario.TRONO) + "|" + (Encuentro.actual() == null));
+        });
+        espera(3);
+        paso(() -> true, () -> orden("tick rate 20"));
         paso(() -> Encuentro.actual() != null && Encuentro.actual().jefa().accion() != Accion.APARICION, () -> {});
         paso(() -> true, () -> orden("moonlight aelyra fase 3"));
         espera(50);
