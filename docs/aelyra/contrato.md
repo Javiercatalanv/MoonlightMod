@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.20**, que está en la rama `feat/aelyra-20` y no en `main`. **Es la base estable del desarrollo privado,** aprobada por Javier el 30 de diciembre de 2026: la aelyra.21 parte de aquí.
+Al día con **aelyra.21**, que está en la rama `feat/aelyra-21` y no en `main`. Sale de la aelyra.20, la base estable del desarrollo privado que Javier aprobó el 30 de diciembre de 2026. Lo nuevo, Eternal Eclipse, está en la sección 25.
 
 ## 0. Cómo va
 
@@ -440,7 +440,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 54 | Arco del Plenilunio: +15 % sobre un arco común | **Aprobado y hecho** en la aelyra.19. `balance.md` |
 | 55 | Corona del Equilibrio en su propia ranura, sin defensa | **Aprobado y hecho** en la aelyra.19. Sección 23 |
 | 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Aprobado por Javier** (30 de diciembre de 2026) |
-| 57 | Eternal Eclipse | **Reservada.** Única ampliación futura de las mecánicas del equipo. Sin programar |
+| 57 | Eternal Eclipse | **Integrado** en la aelyra.21, con balance provisional. Sección 25 |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
 | 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
 | 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
@@ -821,3 +821,47 @@ La versión pasó a 8. **Cliente y servidor deben tener la misma aelyra.19.**
 ### Red
 
 La versión sigue en 8, pero **cliente y servidor deben tener la misma aelyra.20:** el altar tiene un estado nuevo.
+
+## 25. Lo que agrega la aelyra.21: Eternal Eclipse
+
+### El secreto
+
+- En una visita al santuario, después de vencer, lanzar la piedra en el estanque con la **Corona del Equilibrio** (puesta o guardada) y un **alma del Moon King** en el inventario. Hay que tenerlas al lanzar y en el **noveno rebote** (tick 116).
+- No gasta nada. Se aprende una vez por persona y se guarda con el mundo.
+- Sin el secreto, la corona sigue siendo solo para lucirla.
+
+### Las defensas
+
+Con la corona en su ranura. Las teclas se pueden cambiar en Controles.
+
+| Tecla | Defensa | Contra |
+| --- | --- | --- |
+| Z | Velo del alba | Algo que vino volando |
+| X | Guardia del ocaso | Un golpe de cerca. Devuelve hasta 3 |
+| V | Unión, con tres marcas | Cualquiera de los dos |
+
+- Cada una cubre **un golpe** durante 24 ticks y evita hasta **4**; la unión, hasta **8**. La espera es de 70 ticks para las tres. **Si llega un golpe del otro tipo, se pierde.**
+- Una marca se gana al evitar al menos 1 punto alternando defensas: Z, X, Z o al revés. Las marcas duran 400 ticks desde la última.
+- **Solo contra criaturas hostiles, nunca entre personas.** Se cuenta lo que queda después de armadura, encantamientos y escudo.
+- **No detienen lo que cae en todo un lugar:** explosiones, magia, espinas, zonas, Órbitas, rayos de serafín ni Supernova. «De cerca» son 6 bloques desde el borde de la criatura.
+
+### Las seis alas
+
+- Se abren si la unión evita al menos 1 punto con **Lunaris o el Arco del Plenilunio** en la mano principal. Duran hasta 180 ticks y la recarga es de 1800, desde que se abren.
+- Mientras están abiertas: **−20 %** a los golpes que las defensas podrían detener.
+- Terminan de una sola forma:
+  - **Deuda:** el primer golpe directo de Lunaris, o de una flecha del Plenilunio disparada con las alas abiertas, pega **+15 %** y suma la mitad de lo que evitó la unión, hasta **4**. Una vez. El barrido no cobra.
+  - **Tregua:** si no se cobró, cura hasta **2** puntos de vida.
+- **Se pierden sin cobrar ni curar** al morir, salir, cambiar de dimensión o quitarse la corona. El secreto y las esperas quedan guardados, también si el servidor se reinicia.
+- Mientras se ven, reemplazan a las alas cosméticas, los élitros y la capa.
+
+### Red
+
+- **La versión pasó a 9.** Servidor y jugadores necesitan la misma aelyra.21.
+- `ee_orden` (cliente a servidor): solo qué tecla. El servidor decide blanco, tiempo y daño.
+- `ee_vista` (servidor a cliente): lo que se ve. Las alas y sus cierres van a todos los que miran; las marcas, esperas y sonidos, solo a su dueño. Quien llega a la mitad recibe el momento en que van.
+- Se guarda en el archivo del santuario, bajo `eternal_eclipse`. Los mundos anteriores se leen igual.
+
+### Para probar
+
+`/moonlight santuario juramento`, con permiso de operador: da el secreto y borra las esperas de quien lo escribe.

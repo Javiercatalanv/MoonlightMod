@@ -65,4 +65,22 @@ Con la misma espada, la Luz Eterna pega 14,4 y la del rey 15,6: **un 8 % menos**
 
 ## 5. Lo que ya no se hará
 
-Creciente celestial, Marca lunar y Última esperanza quedan **descartadas**. La única ampliación importante de las mecánicas del equipo será Eternal Eclipse, que se diseña aparte y no está programada.
+Creciente celestial, Marca lunar y Última esperanza quedan **descartadas**. La única ampliación importante de las mecánicas del equipo es Eternal Eclipse, en la sección 6.
+
+## 6. Eternal Eclipse, desde la aelyra.21 (provisional)
+
+Números del paquete, sin cambios. Lo que resulta al juntarlos con el equipo:
+
+| Con | Qué pasa | ¿Problema? |
+| --- | --- | --- |
+| **Luz Eterna** | Minecraft detiene como mucho el 80 %. Con las alas abiertas sube a **84 %**, hasta 9 segundos cada 90. Un golpe de 20 baja de 3,6 a 2,9 | No |
+| **Cualquier armadura muy buena** | La defensa evita 4 **después** de la armadura. Con Luz Eterna un golpe de 20 deja 3,6 y se anula entero, cada 3,5 segundos si se acierta la tecla | **A mirar jugando.** Es lo más fuerte de la habilidad |
+| **La misma, contra criaturas débiles** | Si el golpe ya llega en menos de 1, no da marca | No, pero sorprende: cuesta más cargarla con criaturas débiles |
+| **Lunaris** | Un golpe cada 90 segundos con +15 % y hasta +4 | No |
+| **Plenilunio** | Su +15 % y el de las alas se multiplican en esa única flecha: 32 % más, y hasta +4 | No: es una sola |
+| **Barrido y flechas de antes** | No cobran la deuda | Corregido |
+| **Aelyra** | Su vida va en otra escala: los 4 puntos valían 8 con una sola persona, y más con más gente | **Corregido:** ahora valen 4 siempre |
+| **Órbitas, zonas, rayos y Supernova** | Una defensa podía anularlos o devolverlos | **Corregido:** no se detienen |
+| **Tótem, espinas, escudo** | El escudo va primero. Lo devuelto no vuelve a rebotar | No |
+
+**Si resulta demasiado,** lo primero que bajaría es lo que evita cada defensa, de 4 a 3. Es un solo número y no cambia el diseño.
