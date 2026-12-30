@@ -14,10 +14,15 @@ import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.Frase;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
+import moonlight.cielo.celestial.Reliquias;
+import moonlight.cielo.celestial.ReyEspectral;
 import moonlight.cielo.celestial.Ruinas;
 import moonlight.cielo.celestial.Santuario;
+import moonlight.cielo.celestial.UltimaEscena.Acto;
 import moonlight.cielo.libro.Libro;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.PlanoSantuario;
+import moonlight.cielo.logica.celestial.UltimaOrden;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -131,6 +136,8 @@ public final class SantuarioPrueba {
             case "3" -> tercera();
             case "4" -> cuarta();
             case "5" -> alAzar();
+            case "6" -> sexta();
+            case "7" -> septima();
             default -> primera();
         }
     }
@@ -664,6 +671,441 @@ public final class SantuarioPrueba {
         });
     }
 
+    // ------------------------------------------------------------- la fase IV
+
+    private ServerPlayer dina;
+    private float vidaBeto, vidaCaro;
+    private long inicioSellos;
+
+    private Aelyra jefa() {
+        return Encuentro.actual().jefa();
+    }
+
+    /** El rey, si está. Nunca puede haber dos. */
+    private ReyEspectral rey() {
+        var todos = santuario.getEntitiesOfClass(ReyEspectral.class, new AABB(Santuario.CENTRO).inflate(80));
+        que(todos.size() < 2, "hay " + todos.size() + " reyes");
+        return todos.isEmpty() ? null : todos.getFirst();
+    }
+
+    private boolean acto(Acto cual) {
+        var rey = rey();
+        return rey != null && rey.escena().acto() == cual;
+    }
+
+    private int rotos() {
+        return UltimaOrden.rotos(rey().escena().rotos());
+    }
+
+    private int encendidos() {
+        int van = 0;
+        for (int n = 0; n < UltimaOrden.SELLOS; n++) if (Santuario.encendido(santuario, n)) van++;
+        return van;
+    }
+
+    private static BlockPos sello(int cual, int cara) {
+        var p = PlanoSantuario.sellos(cual).get(cara);
+        return Santuario.CENTRO.offset(p[0], p[1], p[2]);
+    }
+
+    /** Se para frente a esa cara y la toca. */
+    private void romper(ServerPlayer quien, int cual, int cara) {
+        var o = PlanoSantuario.obelisco(cual);
+        var p = PlanoSantuario.sellos(cual).get(cara);
+        llevar(quien, santuario, Santuario.centro().add(o[0] + (p[0] - o[0]) * 2.6, 0, o[1] + (p[2] - o[1]) * 2.6));
+        tocar(quien, sello(cual, cara));
+    }
+
+    private void golpear(ServerPlayer quien, BlockPos donde) {
+        net.neoforged.neoforge.common.CommonHooks.onLeftClickBlock(quien, donde, Direction.SOUTH, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+    }
+
+    private void al(ServerPlayer quien, double x, double z) {
+        llevar(quien, santuario, Santuario.centro().add(x, 0, z));
+    }
+
+    /** Con mucha vida, para poder contar cuánto se le quita. */
+    private static void fuerte(ServerPlayer quien) {
+        quien.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        quien.setHealth(200);
+        quien.setInvulnerable(false);
+    }
+
+    /** Cuántas veces se le mostró ese mensaje desde que se conectó. */
+    private long vio(ServerPlayer quien, String clave) {
+        return canales.get(quien.getUUID()).outboundMessages().stream().filter(enviado ->
+            enviado instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat
+                && chat.content().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents texto
+                && texto.getKey().equals("mensaje.moonlight_cielo." + clave)).count();
+    }
+
+    private ServerPlayer volver(ServerPlayer quien) {
+        servidor.getPlayerList().remove(quien);
+        var nuevo = persona(quien.getScoreboardName());
+        nuevo.hasChangedDimension();
+        return nuevo;
+    }
+
+    private static int tiene(ServerPlayer quien, java.util.function.Supplier<? extends Item> que) {
+        return quien.getInventory().countItem(que.get());
+    }
+
+    private void nadaQueda(String cuando) {
+        que(rey() == null, "el rey sigue " + cuando);
+        que(encendidos() == 0, "quedaron obeliscos encendidos " + cuando);
+        que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella sigue " + cuando);
+        que(santuario.getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "quedó una jaula " + cuando);
+    }
+
+    private void abrirCon(ServerPlayer quien) {
+        if (quien.level() != mar) alMar(quien);
+        enMano(quien, Celestial.CORONA.get());
+        tocar(quien, altar);
+        que(es(Estado.ABRIENDO), "se abre");
+    }
+
+    /** La fase IV entera, sus fallas y lo que se gana. */
+    private void sexta() {
+        paso("prepara la fase IV", () -> true, () -> {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            orden("gamerule naturalRegeneration false");
+            // En fácil o en difícil Minecraft cambia lo que quita un golpe.
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            ana = persona("Uno");
+            beto = persona("Dos");
+            caro = persona("Tres");
+            dina = persona("Mira");
+            for (var quien : List.of(ana, beto, caro, dina)) {
+                quien.getInventory().clearContent();
+                alMar(quien);
+            }
+        });
+        despues("la abren", 10, () -> abrirCon(ana));
+        paso("entran tres", () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto, caro);
+            tocar(ana, Santuario.altar());
+            que(es(Estado.PELEA), "pelean");
+            for (var quien : List.of(ana, beto, caro)) quien.setInvulnerable(true);
+        });
+        for (var especial : moonlight.cielo.logica.celestial.Reparto.ESPECIALES) {
+            var nombre = especial.name().toLowerCase(java.util.Locale.ROOT);
+            paso("fase III, para " + nombre, () -> jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 3") == 1, "a la III"));
+            paso("empieza " + nombre, () -> jefa().fase() == 2 && jefa().accion() != Accion.CAMBIO_FASE, () -> que(orden("moonlight aelyra ataque " + nombre) == 1, "ataca"));
+            paso("baja del 20 % en medio de " + nombre, () -> jefa().accion() == especial && jefa().tiempo(0) > especial.aviso + 20, () -> {
+                if (especial == Accion.PRISION) que(!santuario.getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "había jaulas");
+                for (int n = 0; n < 4000 && jefa().getHealth() / jefa().getMaxHealth() > 0.2001F; n++) golpe();
+                que(jefa().fase() == 2, "no se salta la transición");
+            });
+            paso("cambia de fase desde " + nombre, () -> jefa().accion() == Accion.CAMBIO_FASE, () -> {
+                que(jefa().fase() == 3, "va a la IV");
+                que(jefa().zonas().isEmpty(), "quedaron zonas");
+            });
+            paso("empieza el eclipse desde " + nombre, () -> jefa().accion() == Accion.ARISE, () -> {
+                que(santuario.getEntitiesOfClass(moonlight.cielo.celestial.CerrojoLunar.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "quedó una jaula");
+                que(acto(Acto.ECLIPSE) && encendidos() == 0, "empieza el eclipse, con los obeliscos apagados");
+                que(golpe() == 0, "durante el eclipse nada la hiere");
+            });
+        }
+        despues("el eclipse no hiere a nadie y no deja romper sellos", 40, () -> {
+            for (var quien : List.of(ana, beto, caro)) fuerte(quien);
+            romper(ana, 0, 0);
+            que(rotos() == 0, "todavía no se puede");
+            beto = volver(beto);
+        });
+        despues("vuelve a mitad del eclipse", 60, () -> {
+            que(adentro(beto) && acto(Acto.ECLIPSE), "sigue en el mismo eclipse");
+            que(oyo(beto, Frase.ALMA) == 0, "no oye lo que ya pasó");
+        });
+        paso("se abren los sellos", () -> acto(Acto.SELLOS), () -> {
+            for (var quien : List.of(ana, beto, caro)) que(quien.getHealth() == 200, quien.getScoreboardName() + " perdió vida en el eclipse");
+            que(oyo(ana, Frase.VAELKOR) == 1 && oyo(ana, Frase.REGRESO) == 1, "dijo lo suyo una sola vez");
+            que(encendidos() == 4, "los cuatro obeliscos encendidos");
+            que(jefa().position().distanceTo(Santuario.centro().add(0, 0, UltimaOrden.ELLA)) < 0.01, "ella está al norte");
+            var e = rey().escena();
+            inicioSellos = e.inicio();
+            que(e.limite() - e.inicio() == UltimaOrden.plazo(3, 4), "el plazo es para tres personas: " + (e.limite() - e.inicio()));
+            que(golpe() == 0, "sigue intocable");
+        });
+        paso("los toques que no valen", () -> true, () -> {
+            al(ana, 0, 0);
+            tocar(ana, sello(0, 0));
+            golpear(ana, sello(0, 0));
+            que(rotos() == 0, "desde lejos no");
+            caro.setGameMode(GameType.SPECTATOR);
+            romper(caro, 0, 0);
+            golpear(caro, sello(0, 0));
+            que(rotos() == 0, "un espectador no");
+            caro.setGameMode(GameType.SURVIVAL);
+            dina.setGameMode(GameType.CREATIVE);
+            romper(dina, 0, 0);
+            golpear(dina, sello(0, 0));
+            que(rotos() == 0, "quien vino a mirar no");
+            var p = sello(0, 0);
+            mar.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
+            llevar(ana, mar, Vec3.atCenterOf(p).add(1, 0, 0));
+            golpear(ana, p);
+            que(rotos() == 0, "desde otra dimensión no");
+            mar.setChunkForced(p.getX() >> 4, p.getZ() >> 4, false);
+            alMar(ana);
+            tocar(ana, altar);
+            que(adentro(ana), "volvió por el altar");
+            romper(ana, 0, 0);
+            ana.getInventory().selected = 0;
+            tocar(ana, sello(0, 0).above());
+            que(rotos() == 1, "bien parada sí");
+        });
+        despues("dos personas en el mismo sello", 2, () -> {
+            long vio = vio(ana, "aelyra_sello_roto");
+            romper(ana, 1, 0);
+            romper(beto, 1, 1);
+            golpear(caro, sello(1, 2));
+            romper(caro, 1, 2);
+            golpear(caro, sello(1, 2));
+            que(rotos() == 2, "cuenta una vez: van " + rotos());
+            que(encendidos() == 2, "se apagó entero");
+            que(vio(ana, "aelyra_sello_roto") == vio + 1, "se avisó una vez");
+            beto = volver(beto);
+        });
+        despues("vuelve a mitad de los sellos", 5, () -> {
+            que(adentro(beto) && rotos() == 2 && acto(Acto.SELLOS), "todo sigue igual");
+            matar(ana);
+        });
+        despues("quien cayó no toca más", 5, () -> {
+            que(es(Estado.PELEA), "siguen dos");
+            ana = renacer(ana);
+            tocar(ana, altar);
+            que(!adentro(ana), "no puede volver");
+            al(beto, 1.5, 1.5);
+            al(caro, 20, 20);
+            // En Minecraft la vida máxima no se guarda si no la da un objeto.
+            fuerte(beto);
+        });
+        paso("se acaba el plazo sin barrera", () -> acto(Acto.SUPERNOVA), () -> {
+            que(santuario.getGameTime() - inicioSellos == UltimaOrden.plazo(3, 4), "al tick justo: " + (santuario.getGameTime() - inicioSellos));
+            que(!rey().escena().barrera(), "sin barrera");
+            que(beto.getHealth() == 200 && caro.getHealth() == 200, "nadie herido todavía");
+        });
+        paso("la luz hiere a los dos y se intenta otra vez", () -> acto(Acto.SELLOS), () -> {
+            que(beto.getHealth() == 200 - UltimaOrden.DANO, "a quien está en el medio, una vez: " + beto.getHealth());
+            que(caro.getHealth() == 200 - UltimaOrden.DANO, "a quien está lejos, una vez: " + caro.getHealth());
+            que(rotos() == 2 && encendidos() == 2, "los que se rompieron siguen rotos");
+            var e = rey().escena();
+            que(e.limite() - e.inicio() == UltimaOrden.plazo(2, 2), "el plazo es para dos sellos y dos personas");
+            que(es(Estado.PELEA) && golpe() == 0, "sigue intocable");
+            romper(beto, 2, 3);
+        });
+        despues("rompen el último", 5, () -> {
+            romper(caro, 3, 0);
+            que(rotos() == 4 && encendidos() == 0 && acto(Acto.VUELVE) && rey().escena().barrera(), "se teje la barrera");
+            var e = rey().escena();
+            que(e.limite() - e.inicio() == UltimaOrden.VUELVE, "tiempo para volver");
+            romper(caro, 3, 1);
+            que(rotos() == 4 && golpe() == 0, "nada más que romper");
+            al(beto, 3, -3);
+            al(caro, UltimaOrden.REFUGIO + 0.3, 0);
+            vidaBeto = beto.getHealth();
+            vidaCaro = caro.getHealth();
+        });
+        paso("llega la supernova", () -> acto(Acto.SUPERNOVA), () -> que(golpe() == 0 && rey().escena().barrera(), "con barrera"));
+        paso("la resisten", () -> acto(Acto.AGOTADA), () -> {
+            que(beto.getHealth() == vidaBeto, "adentro no hiere");
+            que(caro.getHealth() == vidaCaro - UltimaOrden.DANO, "afuera, una sola vez: " + (vidaCaro - caro.getHealth()));
+            que(jefa().accion() == Accion.RECONOCIMIENTO && es(Estado.PELEA), "la luz no gana la pelea");
+        });
+        despues("queda agotada y espera", 300, () -> {
+            que(es(Estado.PELEA) && acto(Acto.AGOTADA) && jefa().accion() == Accion.AGOTADA, "nadie gana solo");
+            que(Acceso.victorias(servidor, beto.getUUID()) == 0, "sin victoria");
+            que(golpe() > 0, "ahora sí se la hiere");
+            caro = volver(caro);
+        });
+        despues("vuelve cuando está agotada", 5, () -> {
+            que(adentro(caro) && acto(Acto.AGOTADA), "sigue todo igual");
+            for (int n = 0; n < 36; n++) beto.getInventory().setItem(n, new ItemStack(Items.DIRT, 64));
+            fuerte(caro);
+            servidor.getPlayerList().remove(caro);
+            for (int n = 0; n < 4000 && jefa().isAlive(); n++) {
+                jefa().invulnerableTime = 0;
+                jefa().hurt(santuario.damageSources().playerAttack(beto), 60);
+            }
+            que(jefa().isDeadOrDying(), "la vencieron");
+            que(acto(Acto.CAIDA) && es(Estado.PELEA), "cae, y todavía no es victoria");
+        });
+        paso("la victoria y el desenlace", () -> es(Estado.VICTORIA), () -> {
+            que(acto(Acto.PROMESA) && Encuentro.actual() == null, "empieza la promesa, sin pelea");
+            que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella ya no es una criatura");
+            que(Acceso.victorias(servidor, ana.getUUID()) == 1 && Acceso.victorias(servidor, beto.getUUID()) == 1, "cuenta para quien cayó y para quien siguió");
+            que(Acceso.victorias(servidor, caro.getUUID()) == 0, "falta que vuelva quien se desconectó");
+            caro = persona("Tres");
+            caro.hasChangedDimension();
+        });
+        despues("premios sin repetir", 60, () -> {
+            que(adentro(caro) && Acceso.victorias(servidor, caro.getUUID()) == 1, "volvió y también es suya");
+            que(rey().escena().portador().equals(beto.getUUID()) || rey().escena().portador().equals(caro.getUUID()), "la corona es para alguien que está");
+            que(tiene(ana, Reliquias.ALMA) == 1 && tiene(ana, Reliquias.CORONA) == 1, "quien está afuera ya recibió lo suyo");
+            que(tiene(caro, Reliquias.ALMA) == 0 && Acceso.debe(servidor, caro.getUUID()) == 2, "quien mira lo recibe al final");
+            caro = volver(caro);
+        });
+        paso("salir a mitad de la escena", () -> acto(Acto.DESPEDIDA), () -> {
+            que(adentro(caro), "volvió a la escena");
+            tocar(caro, Santuario.altar());
+            que(caro.level() == mar, "se puede salir cuando se quiera");
+        });
+        despues("recibe lo suyo afuera", 30, () -> que(tiene(caro, Reliquias.ALMA) == 1 && tiene(caro, Reliquias.CORONA) == 1, "una de cada una"));
+        paso("termina la escena", () -> rey() == null, () -> {
+            que(es(Estado.VICTORIA) && adentro(beto), "la escena no echa a nadie");
+            nadaQueda("después del desenlace");
+        });
+        despues("con el inventario lleno no se pierde nada", 60, () -> {
+            que(tiene(beto, Reliquias.ALMA) == 0 && Acceso.debe(servidor, beto.getUUID()) == 2, "se le guarda");
+            que(vio(beto, "premio_no_cabe") == 1, "se le dijo una vez");
+            beto.getInventory().setItem(20, ItemStack.EMPTY);
+        });
+        despues("cabe una", 30, () -> {
+            que(tiene(beto, Reliquias.ALMA) + tiene(beto, Reliquias.CORONA) == 1 && Acceso.debe(servidor, beto.getUUID()) == 1, "recibió una");
+            beto.getInventory().setItem(21, ItemStack.EMPTY);
+        });
+        despues("cabe la otra", 30, () -> beto.getInventory().setItem(22, ItemStack.EMPTY));
+        despues("y nada más", 100, () -> {
+            for (var quien : List.of(ana, beto, caro)) que(tiene(quien, Reliquias.ALMA) == 1 && tiene(quien, Reliquias.CORONA) == 1 && Acceso.debe(servidor, quien.getUUID()) == 0, quien.getScoreboardName() + " tiene una de cada una");
+            que(tiene(dina, Reliquias.ALMA) == 0, "quien vino a mirar no gana nada");
+            alMar(dina);
+            dina.setGameMode(GameType.SURVIVAL);
+            tocar(beto, Santuario.altar());
+        });
+        paso("se cierra y se vuelve a abrir", () -> es(Estado.DORMIDO), () -> {
+            nadaQueda("al cerrar");
+            abrirCon(ana);
+        });
+        // La segunda victoria da otra alma y ninguna corona, y cerrar a mitad de la escena no deja nada.
+        paso("otra victoria", () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto);
+            tocar(ana, Santuario.altar());
+        });
+        paso("directo a agotada", () -> jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
+        paso("salta", () -> acto(Acto.ECLIPSE), () -> que(orden("moonlight aelyra ataque agotada") == 1, "agotada"));
+        despues("la vencen otra vez", 10, () -> jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
+        paso("cerrar a mitad del desenlace", () -> acto(Acto.EQUILIBRIO), () -> {
+            que(orden("moonlight santuario cerrar") == 1 && es(Estado.DORMIDO), "se cierra");
+            nadaQueda("al cerrar a mitad de la escena");
+        });
+        despues("otra alma, la misma corona", 40, () -> {
+            for (var quien : List.of(ana, beto)) que(tiene(quien, Reliquias.ALMA) == 2 && tiene(quien, Reliquias.CORONA) == 1, quien.getScoreboardName() + ": " + tiene(quien, Reliquias.ALMA) + " almas");
+        });
+        // Una orden de administrador la termina en cualquier momento, sin desenlace.
+        for (var momento : List.of(Acto.ECLIPSE, Acto.SELLOS, Acto.SUPERNOVA)) {
+            hasta(momento, List.of("Uno"));
+            paso("una orden la termina en " + momento, () -> true, () -> jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
+            paso("sin desenlace desde " + momento, () -> es(Estado.VICTORIA), () -> {
+                nadaQueda("tras la orden");
+                orden("moonlight santuario cerrar");
+            });
+        }
+        // Todos se van, de una forma distinta en cada momento.
+        int modo = 0;
+        for (var momento : List.of(Acto.ECLIPSE, Acto.SELLOS, Acto.VUELVE, Acto.SUPERNOVA, Acto.AGOTADA)) abandonar(momento, modo++ % 3);
+        for (int cuantos : new int[] {1, 4, 8}) grupo(cuantos);
+        hasta(Acto.SELLOS, List.of("Uno", "Dos"));
+        despues("se corta el servidor en plena fase IV", 10, () -> {
+            romper(persona(0), 0, 0);
+            que(rotos() == 1, "con un sello roto");
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            decirMedidas();
+            System.out.println("SANTUARIO vuelta 6 completa");
+            servidor.halt(false);
+        });
+    }
+
+    private final java.util.List<ServerPlayer> grupo = new java.util.ArrayList<>();
+
+    private ServerPlayer persona(int cual) {
+        return grupo.get(cual);
+    }
+
+    /** Un grupo nuevo entra y llega a ese acto de la fase IV. */
+    private void hasta(Acto momento, List<String> nombres) {
+        paso("se junta un grupo de " + nombres.size(), () -> es(Estado.DORMIDO), () -> {
+            grupo.clear();
+            for (var nombre : nombres) {
+                var ya = servidor.getPlayerList().getPlayerByName(nombre);
+                if (ya == null) ya = persona(nombre);
+                if (ya.isDeadOrDying()) ya = renacer(ya);
+                ya.hasChangedDimension();
+                alMar(ya);
+                grupo.add(ya);
+            }
+        });
+        despues("abre para " + momento, 10, () -> abrirCon(persona(0)));
+        paso("entran para " + momento, () -> es(Estado.ABIERTO), () -> {
+            entran(grupo.toArray(ServerPlayer[]::new));
+            for (var quien : grupo) fuerte(quien);
+            tocar(persona(0), Santuario.altar());
+        });
+        paso("fase IV para " + momento, () -> jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
+        paso("salta a " + momento, () -> acto(Acto.ECLIPSE), () -> {
+            if (momento != Acto.ECLIPSE) orden("moonlight aelyra ataque " + switch (momento) {
+                case SELLOS, VUELVE -> "sellos";
+                case SUPERNOVA -> "supernova";
+                default -> "agotada";
+            });
+            if (momento == Acto.VUELVE) for (int n = 0; n < 4; n++) romper(persona(n % grupo.size()), n, n);
+            que(acto(momento), "llegó a " + momento);
+        });
+    }
+
+    private void abandonar(Acto momento, int modo) {
+        hasta(momento, List.of("Uno", "Dos"));
+        despues("se van todos en " + momento + " de la forma " + modo, 20, () -> {
+            for (var quien : grupo) switch (modo) {
+                case 0 -> matar(quien);
+                case 1 -> alMar(quien);
+                default -> servidor.getPlayerList().remove(quien);
+            }
+        });
+        // Quien se desconecta o se va tiene su minuto para volver.
+        paso("se pierde en " + momento, () -> es(Estado.DORMIDO), () -> {
+            nadaQueda("tras abandonar en " + momento);
+            que(Encuentro.actual() == null, "sin pelea");
+        });
+    }
+
+    /** Con esa cantidad de personas: el plazo, los sellos repartidos, y la mitad adentro y la mitad afuera. */
+    private void grupo(int cuantos) {
+        hasta(Acto.SELLOS, java.util.stream.IntStream.range(0, cuantos).mapToObj(n -> n == 0 ? "Uno" : "Grupo" + n).toList());
+        despues("plazo para " + cuantos, 5, () -> {
+            var e = rey().escena();
+            que(e.limite() - e.inicio() == UltimaOrden.plazo(cuantos, 4), "el plazo de " + cuantos);
+            // Todos tocan en el mismo tick, varios el mismo.
+            for (int n = 0; n < Math.max(4, cuantos); n++) romper(persona(n % cuantos), n % 4, n / 4);
+            que(rotos() == 4 && acto(Acto.VUELVE), "los cuatro, con " + cuantos);
+            for (int n = 0; n < cuantos; n++) al(persona(n), n % 2 == 0 ? 0.5 * n - 1.5 : 12 + n, 1);
+        });
+        paso("la resisten " + cuantos, () -> acto(Acto.AGOTADA), () -> {
+            for (int n = 0; n < cuantos; n++) que(persona(n).getHealth() == (n % 2 == 0 ? 200 : 200 - UltimaOrden.DANO), "la persona " + n + " quedó con " + persona(n).getHealth());
+            for (var quien : grupo) matar(quien);
+        });
+        paso("se cierra con " + cuantos, () -> es(Estado.DORMIDO), () -> nadaQueda("con " + cuantos));
+    }
+
+    private void septima() {
+        paso("después del corte en la fase IV", () -> true, () -> {
+            que(es(Estado.DORMIDO) && Encuentro.actual() == null, "no quedó nada andando");
+            ana = persona("Uno");
+        });
+        paso("quien estaba volvió", () -> ana.level() == mar, () -> {
+            ana.hasChangedDimension();
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+        });
+        despues("se abre limpio", 20, () -> abrirCon(ana));
+        paso("sin restos de la fase IV", () -> es(Estado.ABIERTO), () -> {
+            nadaQueda("tras reiniciar");
+            que(orden("moonlight santuario construir") == 0, "completo");
+            orden("moonlight santuario cerrar");
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 7 completa");
+            servidor.halt(false);
+        });
+    }
+
     // ------------------------------------------------------------- al azar
 
     private static final int CUANTOS = 8, TICKS = 15_000;
@@ -672,7 +1114,7 @@ public final class SantuarioPrueba {
     private final ServerPlayer[] gente = new ServerPlayer[CUANTOS];
     private final int[] mal = new int[4];
     private final int[] visitas = new int[ESTADOS.length];
-    private int llevo, invocadas, vencidas;
+    private int llevo, invocadas, vencidas, malRey, escenas;
 
     /** Ocho personas haciendo cualquier cosa, en cualquier orden. Cada una lleva una estrella del Nether, que no se puede perder ni repetir. */
     private void alAzar() {
@@ -723,7 +1165,13 @@ public final class SantuarioPrueba {
                 recoger(gente[n]);
             }
         } else if (adentro(quien)) {
-            if (dado < 14) matar(quien);
+            if (Encuentro.actual() != null && dado >= 60) {
+                // En la fase IV, cualquiera toca cualquier cosa o salta a cualquier momento.
+                if (dado < 90) romper(quien, azar.nextInt(4), azar.nextInt(4));
+                else if (dado < 94 && Encuentro.actual().jefa().accion() != Accion.APARICION) orden("moonlight aelyra fase 4");
+                else if (dado < 97 && Encuentro.actual().jefa().fase() == 3) orden("moonlight aelyra ataque " + List.of("sellos", "supernova", "agotada").get(azar.nextInt(3)));
+            }
+            else if (dado < 14) matar(quien);
             else if (dado < 18) alMar(quien);
             else if (dado < 24) llevar(quien, santuario, Santuario.centro().add(80, -20, 5));
             else if (dado < 60) tocar(quien, Santuario.altar());
@@ -762,6 +1210,11 @@ public final class SantuarioPrueba {
         boolean cae = false;
         for (var quien : santuario.players()) if (quien.isAlive() && quien.getY() < Santuario.CENTRO.getY() - 9) cae = true;
         mal[2] = cae ? mal[2] + 1 : 0;
+        var rey = rey();
+        if (rey != null && rey.escena().acto().desenlace()) escenas++;
+        // Nunca dos reyes, y ninguno sin su pelea o su victoria.
+        malRey = rey != null && estado != Estado.PELEA && estado != Estado.VICTORIA ? malRey + 1 : 0;
+        que(malRey < 4, "quedó un rey con el santuario " + estado);
         que(mal[0] < 4, "nadie queda adentro con el santuario dormido");
         que(mal[1] < 4, "la pelea y el estado dicen lo mismo, y dicen " + estado + " y " + pelea);
         que(mal[2] < 4, "nadie queda cayendo");
@@ -788,6 +1241,24 @@ public final class SantuarioPrueba {
         }
         System.out.println("SANTUARIO al azar: " + invocadas + " peleas, hasta " + vencidas + " victorias por persona, ticks por estado "
             + java.util.Arrays.toString(visitas) + ", en el suelo" + donde);
+        nadaQueda("al final");
+        // Por cada victoria, un alma: en alguien, en el suelo o todavía guardada.
+        int almas = 0, coronas = 0, ganadas = 0, primeras = 0;
+        for (var quien : gente) {
+            if (!quien.isDeadOrDying()) {
+                almas += tiene(quien, Reliquias.ALMA);
+                coronas += tiene(quien, Reliquias.CORONA);
+            }
+            almas += Acceso.debe(servidor, quien.getUUID());
+            ganadas += Acceso.victorias(servidor, quien.getUUID());
+            if (Acceso.victorias(servidor, quien.getUUID()) > 0) primeras++;
+        }
+        for (var mundo : servidor.getAllLevels()) for (var algo : mundo.getAllEntities()) if (algo instanceof ItemEntity objeto) {
+            if (objeto.getItem().is(Reliquias.ALMA.get())) almas += objeto.getItem().getCount();
+            if (objeto.getItem().is(Reliquias.CORONA.get())) coronas += objeto.getItem().getCount();
+        }
+        System.out.println("SANTUARIO premios: " + almas + " almas y " + coronas + " coronas, por " + ganadas + " victorias de " + primeras + " personas; " + escenas + " ticks de desenlace");
+        que(almas + coronas == ganadas + primeras, "los premios calzan con las victorias");
         que(total == CUANTOS, "hay " + total + " estrellas de " + CUANTOS);
         que(invocadas > 3 && vencidas > 0, "alcanzó a pasar de todo");
         decirMedidas();

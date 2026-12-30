@@ -26,8 +26,9 @@ grep -q 'All dimensions are saved' "$juego/logs/latest.log" || { echo 'SANTUARIO
 git worktree remove --force /tmp/moonlight_viejo
 
 # 1 y 2: el ciclo completo y un cierre a media pelea. 3 y 4: un corte de golpe. 5: ocho personas haciendo cualquier cosa.
+# 6 y 7: la fase IV entera, sus fallas, los premios, grupos de 1, 2, 3, 4 y 8, y un corte a media fase IV.
 servidor() { for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$juego" ] && echo $p; done; true; }
-for vuelta in 1 2 3 4 5; do
+for vuelta in ${VUELTAS:-1 2 3 4 5 6 7}; do
     echo "== vuelta $vuelta"
     MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 &
     corre=$!

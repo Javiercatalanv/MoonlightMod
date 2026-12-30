@@ -368,6 +368,11 @@ public final class Acceso {
         if (memoria.coronados.add(quien)) suyo.add(Reliquias.CORONA.get().getDefaultInstance());
     }
 
+    /** Cuántas cosas ganó esa persona y todavía no recibe. */
+    public static int debe(MinecraftServer servidor, UUID quien) {
+        return MemoriaCelestial.de(servidor).premios.getOrDefault(quien, List.of()).size();
+    }
+
     /** Quienes ya saben que no les cabe. */
     private static final Set<UUID> llenos = new HashSet<>();
 
