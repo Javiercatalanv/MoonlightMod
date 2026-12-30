@@ -2142,6 +2142,19 @@ public final class SantuarioPrueba {
         });
         viven("todavía no cura", 170, () -> new ServerPlayer[] {ana}, () -> que(casi(ana.getHealth(), 100), "antes de tiempo no: " + ana.getHealth()));
         viven("la tregua cura una vez", 40, () -> new ServerPlayer[] {ana}, () -> que(casi(ana.getHealth(), 102), "un corazón: " + ana.getHealth()));
+        // --- contra Aelyra, cuya vida va en otra escala
+        viven("la recarga para ella", 1850, () -> new ServerPlayer[] {ana}, () -> enMano(ana, Reliquias.ARCO.get()));
+        tresMarcas();
+        paso("la deuda contra Aelyra", () -> true, () -> {
+            var ella = moonlight.cielo.celestial.Celestial.AELYRA.get().create(mar);
+            ella.moveTo(ana.getX(), ana.getY() + 30, ana.getZ());
+            float normal = recibe(ella, mar.damageSources().arrow(flechaDe(ana), ana), 10);
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            recibe(ana, delSaco(), 12);
+            float cobra = recibe(ella, mar.damageSources().arrow(flechaDe(ana), ana), 10);
+            que(normal > 0 && Math.abs(cobra - normal * 1.15F - 2) < 0.05, "con 2000 de vida, cuatro puntos son dos de los suyos: " + normal + " y " + cobra);
+            ella.discard();
+        });
         // --- cortes a la mitad
         viven("una recarga más", 1850, () -> new ServerPlayer[] {ana}, () -> {});
         tresMarcas();
@@ -2192,6 +2205,7 @@ public final class SantuarioPrueba {
     private void decimotercera() {
         paso("tras reiniciar", () -> true, () -> {
             ana = persona("Ana");
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
             que(moonlight.cielo.celestial.Juramento.conoce(ana), "el secreto sigue");
             que(Cosmeticos.de(ana).corona().is(Reliquias.CORONA.get()), "y la corona puesta");
             fuerte(ana);

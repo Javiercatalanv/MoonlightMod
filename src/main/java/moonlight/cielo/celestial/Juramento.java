@@ -275,7 +275,8 @@ public final class Juramento {
         float golpe = e.atacar(ahora, evento.getNewDamage());
         var r = e.impacto(ahora, arco ? Arma.ARCO : Arma.LUNARIS, inicio, true);
         if (r.extraSolicitado() <= 0) return;
-        evento.setNewDamage(golpe + (float) r.extraSolicitado());
+        // La vida de Aelyra va en otra escala: sin esto, los cuatro puntos valdrían más cuantas más personas peleen.
+        evento.setNewDamage(golpe + (float) r.extraSolicitado() * (blanco instanceof Aelyra ella ? ella.escala() : 1));
         enviar(quien, e, arco ? DEUDA_ARCO : DEUDA_LUNARIS, inicio, punto(blanco, quien, origen.getDirectEntity()));
         suena(quien, Sonidos.EE_DEUDA.get());
     }

@@ -658,6 +658,11 @@ public final class Aelyra extends Monster {
         super.setHealth(encuentro == null || sinPiso ? cuanta : Math.max(cuanta, piso()));
     }
 
+    /** Cuánto de su vida interna es un punto de daño: su vida cambia con la cantidad de personas. */
+    float escala() {
+        return VIDA_INTERNA / vida * (compania != null && compania.haySerafines() ? Serafines.ESCUDO : 1);
+    }
+
     @Override
     public boolean hurt(DamageSource origen, float cuanto) {
         if (level().isClientSide) return false;
@@ -670,7 +675,7 @@ public final class Aelyra extends Monster {
             ampara(origen);
             return false;
         }
-        boolean dolio = super.hurt(origen, cuanto * VIDA_INTERNA / vida * (compania != null && compania.haySerafines() ? Serafines.ESCUDO : 1));
+        boolean dolio = super.hurt(origen, cuanto * escala());
         if (dolio && encuentro != null && origen.getEntity() instanceof ServerPlayer jugador) encuentro.participa(jugador);
         return dolio;
     }

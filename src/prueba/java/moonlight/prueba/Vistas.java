@@ -2318,7 +2318,6 @@ public final class Vistas {
         camaraEn(arena(-1.3, 1.7, 7.4), arena(0.1, 1.45, 4));
         espera(12);
         foto("ee_seis_alas_frente");
-        mideAlas("seis_alas");
         servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() - 14), 0);
         cliente(() -> {
             juego.setCameraEntity(juego.player);
@@ -2357,7 +2356,9 @@ public final class Vistas {
         }, 4);
         foto("ee_flecha");
         servidor((mundo, jugador) -> orden("tick rate 20"), 0);
-        camaraEn(arena(-2.2, 1.9, 7.4), arena(0, 1.4, 4));
+        camaraEn(arena(-1.3, 1.7, 7.4), arena(0.1, 1.45, 4));
+        espera(12);
+        mideAlas("seis_alas");
         // Falló: el resto de la ventana, y la luz.
         vaPorAlas(184);
         servidor((mundo, jugador) -> orden("tick rate 1"), 1);
