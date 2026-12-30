@@ -21,7 +21,13 @@ for quien in Sol Luna; do
     MOONLIGHT_RED_QUIEN=$quien timeout 1000 xvfb-run -a -s "-screen 0 480x270x24" ./gradlew --no-daemon --console=plain --project-cache-dir /tmp/gradle_$quien runRedCliente > /tmp/red_$quien.txt 2>&1 &
     sleep 25
 done
-for n in $(seq 900); do sleep 1; grep -qaE 'RED completo|AssertionError|Stopping server' /tmp/red_servidor.txt && break; done
+rm -f /tmp/red_bytes.txt
+for n in $(seq 900); do
+    sleep 1
+    # Lo que el servidor lleva mandado por cada conexión, según el sistema.
+    ss -tinH state established '( sport = :25598 )' 2>/dev/null | tr '\n' ' ' | sed "s/^/$(date +%s) /; s/$/\n/" >> /tmp/red_bytes.txt
+    grep -qaE 'RED completo|AssertionError|Stopping server' /tmp/red_servidor.txt && break
+done
 sleep 3
 for p in $(pgrep java); do case "$(readlink /proc/$p/cwd)" in "$srv"|"$PWD"/build/redcliente*) kill -9 $p;; esac; done
 sudo tc qdisc del dev lo root 2>/dev/null
@@ -61,5 +67,16 @@ if bien:
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
     premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
     bien &= que(premios == {'Sol': '1|1|2|1', 'Luna': '1|1|2|1'}, f'un alma, una corona y dos de oro divino cada una: {premios}')
+# Cuánto baja por persona, con todo: posiciones, terreno, sonidos y avisos.
+van, pasos = {}, []
+for linea in open('/tmp/red_bytes.txt', errors='replace'):
+    hora = int(linea.split()[0])
+    for puerto, bytes_ in re.findall(r':25598\s+\S+?:(\d+)\s.*?bytes_sent:(\d+)', linea):
+        antes = van.get(puerto)
+        if antes and hora > antes[0]: pasos.append((int(bytes_) - antes[1]) / (hora - antes[0]) / 1024)
+        van[puerto] = (hora, int(bytes_))
+if pasos:
+    pasos.sort()
+    print(f'RED por persona: {pasos[len(pasos) // 2]:.1f} KB por segundo en el medio, {pasos[len(pasos) * 95 // 100]:.1f} en el 95 %, {pasos[-1]:.0f} al entrar, en {len(pasos)} segundos')
 raise SystemExit(0 if bien else 1)
 P

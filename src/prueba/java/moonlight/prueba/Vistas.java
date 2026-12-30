@@ -466,6 +466,10 @@ public final class Vistas {
                 mejoras("mejoras".equals(System.getenv("MOONLIGHT_SOLO")));
                 return;
             }
+            case "corona" -> {
+                corona();
+                return;
+            }
             case "visita" -> {
                 visita();
                 return;
@@ -2053,6 +2057,77 @@ public final class Vistas {
         servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE), 0);
         toma(false, 100);
         servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+    }
+
+    /** La aelyra.19: la corona con cada casco, las alas y el halo, el trofeo, las gemas del libro y el rey con ella. */
+    private void corona() {
+        entraConDos("Estrella", "Nube");
+        servidor((mundo, jugador) -> {
+            var nombres = List.of("Luna", "Sol", "Estrella", "Nube");
+            var cascos = List.of(moonlight.cielo.celestial.Reliquias.CASCO.get(), moonlight.cielo.Registro.CASCO_REY.get(), net.minecraft.world.item.Items.AIR, net.minecraft.world.item.Items.DIAMOND_HELMET);
+            for (int n = 0; n < 4; n++) {
+                var quien = jugador.getServer().getPlayerList().getPlayerByName(nombres.get(n));
+                quien.setGameMode(GameType.CREATIVE);
+                quien.getInventory().clearContent();
+                var a = arena(n * 2.2 - 3.3, 0, 4);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
+                quien.setYHeadRot(0);
+                quien.hasChangedDimension();
+                if (n == 0) for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
+                    quien.setItemSlot(pieza.get().getEquipmentSlot(), new net.minecraft.world.item.ItemStack(pieza.get()));
+                quien.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(cascos.get(n)));
+                viste(quien, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get(), moonlight.cielo.celestial.Reliquias.CORONA.get());
+            }
+            var lejos = arena(0, 0, -8);
+            jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
+            var base = net.minecraft.core.BlockPos.containing(arena(0, 0, 9));
+            jugador.serverLevel().setBlockAndUpdate(base, moonlight.cielo.celestial.Reliquias.TROFEO.get().defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        }, 30);
+        servidor((mundo, jugador) -> {
+            for (var quien : jugador.getServer().getPlayerList().getPlayers()) if (quien != jugador) muestra(quien, jugador);
+        }, 0);
+        camaraEn(arena(0, 2.2, 9), arena(0, 1.5, 4));
+        espera(130);
+        foto("corona_frente");
+        camaraEn(arena(-6.6, 2.4, 6.2), arena(-1, 1.7, 3.8));
+        espera(20);
+        foto("corona_lado");
+        camaraEn(arena(0.9, 1, 11), arena(0, 0.6, 9));
+        espera(20);
+        foto("trofeo");
+        servidor((mundo, jugador) -> {
+            viste(jugador, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get(), moonlight.cielo.celestial.Reliquias.CORONA.get());
+            moonlight.cielo.celestial.Cosmeticos.abrir(jugador);
+        }, 40);
+        foto("ranuras");
+        servidor((mundo, jugador) -> jugador.closeContainer(), 10);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0b0000_0011_0000_0111)), 20);
+        libro(Entrada.Seccion.LUGARES, Entrada.OCHO_NOCHES, "libro_tapa_abre");
+        cliente(() -> {
+            // La tapa se salta con un clic, y después se toca la segunda gema.
+            juego.screen.mouseClicked(1, 1, 0);
+        }, 5);
+        cliente(() -> juego.screen.mouseClicked((juego.screen.width - 296) / 2.0 + 20 + 4 + 27 + 13, (juego.screen.height - 192) / 2.0 + 18 + 16 + 13, 0), 5);
+        foto("libro_gemas");
+        libro(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE, "libro_pasa");
+        cliente(() -> juego.screen.mouseClicked(1, 1, 0), 5);
+        foto("libro_novena");
+        cliente(() -> juego.setScreen(null), 5);
+        servidor((mundo, jugador) -> {
+            for (var quien : jugador.getServer().getPlayerList().getPlayers()) quien.setInvulnerable(true);
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.serverLevel().removeBlock(net.minecraft.core.BlockPos.containing(arena(0, 0, 9)), false);
+            como(jugador, "moonlight santuario invocar");
+        }, 100);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 660), () -> {}, 0));
+        // El rey, de frente y a medio salir de la pantalla: lo que se deja de dibujar no se tiene que notar.
+        camaraEn(arena(0, 4, 22), arena(0, 4, -4));
+        espera(10);
+        foto("rey_frente");
+        camaraEn(arena(0, 4, 22), arena(16, 4, 4));
+        espera(10);
+        foto("rey_borde");
     }
 
     /** Hasta que Aelyra vaya en ese gesto del cierre. */
