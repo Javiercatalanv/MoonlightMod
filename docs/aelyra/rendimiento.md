@@ -1,10 +1,67 @@
-# Rendimiento de la aelyra.19
+# Rendimiento de la aelyra.20, y comparación con la .19
 
 Cada dato dice de dónde sale:
 
 - **Medido:** un programa lo midió con el juego o el servidor andando.
 - **Leído:** sale del código y no se midió.
 - **Falta:** necesita una tarjeta de video o personas.
+
+## 1. En corto
+
+- **Los cuadros no cambiaron** respecto a la aelyra.19, ni con todas las texturas nuevas puestas.
+- **El servidor sigue muy liviano:** menos de 1,1 ms por tick en la pelea, de los 50 que tiene.
+- **La memoria del servidor no crece** después de 16 peleas.
+- **Lo que sí pesa más es la memoria de video:** hasta unos 60 MB, y solo si se usa el libro.
+- **Los FPS reales no se saben.** Aquí no hay tarjeta de video.
+
+## 2. Cuadros, .19 contra .20 (medido, sin tarjeta de video)
+
+Tres vueltas de cada una, en la misma máquina, a 1280 × 720. Milisegundos por cuadro, en el medio.
+
+| Escena | aelyra.19 | aelyra.20 | |
+| --- | --- | --- | --- |
+| Quieta, desde arriba | 39,1 | 39,2 | +0,3 % |
+| Quieta, desde el suelo | 32,1 | 32,2 | +0,5 % |
+| Órbitas, aviso | 49,3 | 49,3 | +0,1 % |
+| Órbitas, desde arriba | 48,8 | 48,9 | +0,1 % |
+| Órbitas, desde el suelo | 43,6 | 43,5 | −0,2 % |
+| Juicio | 44,1 | 43,8 | −0,6 % |
+| Prisión | 31,7 | 31,7 | −0,1 % |
+| Eclipse | 31,5 | 32,1 | +1,9 % |
+| Regreso de Vaelkor | 33,1 | 33,3 | +0,5 % |
+| Sellos | 41,4 | 40,8 | −1,4 % |
+| Supernova, desde el suelo | 33,4 | 33,9 | +1,6 % |
+| Supernova, desde arriba | 40,2 | 40,3 | +0,2 % |
+| Promesa | 35,4 | 35,8 | +1,0 % |
+| Equilibrio | 37,1 | 37,5 | +1,0 % |
+
+Las diferencias son del mismo tamaño que entre una vuelta y otra de la misma versión. **No compares estos números con los de más abajo:** esa vez tocó una máquina más rápida.
+
+## 3. Memoria de video (calculado, no medido)
+
+| Qué | Cuánto | Cuándo |
+| --- | --- | --- |
+| Texturas de bloques a 32 píxeles | Unos 0,3 MB más | Siempre |
+| Libro en las manos | 8 MB | Desde que alguien lo lleva a la vista |
+| Libro en la pantalla | 8 MB | Desde que se abre |
+| Láminas | Hasta 18 MB | De a una, según lo que se lee |
+| Hoja que se dobla | Unos 33 MB a 1920 × 1080, 130 MB en 4K | Desde la primera hoja hasta cerrar el libro. Después se liberan |
+
+## 4. Servidor (medido)
+
+La pelea no cambió. En esta vuelta, con una máquina más lenta que la de la .19: de 0,38 a 1,04 ms por tick con una persona, y de 0,40 a 0,59 con ocho. La red es la misma: 4,6 KB por segundo o menos, el 95 % del tiempo.
+
+**Lo nuevo casi no trabaja.** El altar y el mineral solo actúan al tocarlos. Buscar las ruinas para el mapa ocurre una vez por persona; en la prueba no se notó, pero en un mundo grande puede dar un tirón corto.
+
+## 5. Falta probar con tarjeta de video o con personas
+
+- FPS reales, con y sin shaders, y en un computador modesto.
+- Cuatro o más personas de verdad.
+- El libro en un computador con poca memoria de video.
+
+---
+
+# Mediciones de la aelyra.19
 
 ## 1. En corto
 

@@ -32,7 +32,7 @@ Rutas de recursos, bajo `src/main/resources/assets/moonlight_cielo/`:
 | Ícono de la hoja | `textures/item/hoja_lunar.png` | 16 × 16 |
 | Tapa | `textures/gui/libro_tapa.png` | 148 × 192 |
 | Dos páginas abiertas | `textures/gui/libro_paginas.png` | 296 × 192 |
-| Láminas | `textures/gui/grimorio/`: `indice`, `receta`, `seccion_…` y `entrada_…` | 864 × 576, y `receta` 232 × 84 |
+| Láminas | `textures/gui/grimorio/`: `indice`, `receta`, `seccion_…` y `entrada_…` | 432 × 288, y `receta` 116 × 42 |
 | Modelo de la pantalla | `celestial/grimorio.json`, `textures/entity/grimorio.png` y `_brillo` | 1024 × 1024 |
 | Modelo de las manos | Los mismos nombres con `grimorio_ligero` | 1024 × 1024 |
 | Íconos de las gemas | `textures/item/logros/gema_00_verdad.png` … `gema_15_regreso.png` | 64 × 64 |
