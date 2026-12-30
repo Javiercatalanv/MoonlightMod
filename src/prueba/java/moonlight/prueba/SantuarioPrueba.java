@@ -1947,6 +1947,11 @@ public final class SantuarioPrueba {
         }, hacer);
     }
 
+    /** Quien recién entra o renace no recibe daño por 60 ticks: eso es de Minecraft, y aquí se pasa de una vez. */
+    private static void sinGracia(ServerPlayer quien) {
+        for (int n = 0; n < 61; n++) quien.tick();
+    }
+
     /** Cuánto le quita de verdad ese golpe. */
     private static float recibe(LivingEntity quien, net.minecraft.world.damagesource.DamageSource como, float cuanto) {
         quien.invulnerableTime = 0;
@@ -2061,6 +2066,7 @@ public final class SantuarioPrueba {
             que(casi(recibe(ana, delSaco(), 10), 10), "tampoco cambiándose la corona");
             ana = volver(ana);
             prepararCombate(ana, Reliquias.LUNARIS.get());
+            sinGracia(ana);
             moonlight.cielo.celestial.Juramento.intentar(ana, 2);
             que(casi(recibe(ana, delSaco(), 10), 10), "ni reconectándose");
         });
@@ -2143,6 +2149,7 @@ public final class SantuarioPrueba {
             matar(ana);
             ana = renacer(ana);
             prepararCombate(ana, Reliquias.LUNARIS.get());
+            sinGracia(ana);
             que(casi(recibe(ana, delSaco(), 10), 10), "murió: ya no la cubren");
             que(moonlight.cielo.celestial.Juramento.conoce(ana), "pero el secreto queda");
         });
@@ -2191,6 +2198,7 @@ public final class SantuarioPrueba {
             saco.moveTo(altar.getX() + 0.5, altar.getY(), altar.getZ() + 4.5, 180, 0);
             mar.addFreshEntity(saco);
             enMano(ana, Reliquias.LUNARIS.get());
+            sinGracia(ana);
         });
         tresMarcas();
         paso("la recarga también", () -> true, () -> {
