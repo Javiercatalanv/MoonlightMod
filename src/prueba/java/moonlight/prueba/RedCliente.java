@@ -119,6 +119,8 @@ public final class RedCliente {
     private void luce(LocalPlayer yo) {
         if (enCual != juego.level) lucen.clear();
         enCual = juego.level;
+        // Quien se fue y vuelve se anota de nuevo.
+        lucen.keySet().retainAll(juego.level.players().stream().map(quien -> quien.getGameProfile().getName()).toList());
         for (var quien : juego.level.players()) {
             var lleva = moonlight.cielo.celestial.Cosmeticos.de(quien);
             String ve = (lleva.alas().isEmpty() ? "" : "alas") + (lleva.halo().isEmpty() ? "" : "+halo"), nombre = quien.getGameProfile().getName();

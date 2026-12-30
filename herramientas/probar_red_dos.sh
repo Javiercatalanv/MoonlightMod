@@ -55,7 +55,7 @@ if bien:
     bien &= que([x[0] for x in regresa] in (['ECLIPSE', 'AGOTADA', 'PROMESA'], ['ECLIPSE', 'AGOTADA', 'DESPEDIDA']), f'se fue y volvió en el eclipse, en el cierre y en el desenlace: {regresa}')
     gestos = {n: re.findall(rf'cliente {n}: gesto (\w+) en el tick (\d+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
     bien &= que([g for g, _ in gestos['Luna']] == ['RESISTENCIA_I', 'RESPIRO', 'RESISTENCIA_II', 'ULTIMA_MIRADA'], f"Luna vio los cuatro gestos en orden: {gestos['Luna']}")
-    bien &= que([g for g, _ in gestos['Sol']][:3] == ['RESISTENCIA_I', 'RESPIRO', 'RESISTENCIA_II'] and gestos['Sol'][-1][0] == 'ULTIMA_MIRADA' and int(gestos['Sol'][-1][1]) > 4, f"Sol volvió a mitad del gesto, sin repetirlo: {gestos['Sol']}")
+    bien &= que([g for g, _ in gestos['Sol']][:2] == ['RESISTENCIA_I', 'RESPIRO'] and [g for g, _ in gestos['Sol']].count('ULTIMA_MIRADA') == 1 and gestos['Sol'][-1][0] == 'ULTIMA_MIRADA' and int(gestos['Sol'][-1][1]) > 4, f"Sol se fue en el segundo tajo y volvió a mitad de la última mirada, sin verla desde el principio: {gestos['Sol']}")
     ven = {n: t.count(f'cliente {n}: ve a Sol con alas+halo') for n, t in (('Sol', sol), ('Luna', luna))}
     bien &= que(ven['Sol'] >= 3 and ven['Luna'] >= 3, f'las dos ven las alas y el halo de Sol, también cada vez que vuelve: {ven}')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
