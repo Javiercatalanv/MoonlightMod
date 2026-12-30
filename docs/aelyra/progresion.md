@@ -1,6 +1,6 @@
 # Progresión en supervivencia: de un mundo nuevo a Aelyra
 
-Aelyra.19. Se revisó de tres maneras:
+Al día con la aelyra.20. Se revisó de tres maneras:
 
 - **Con un programa** (`herramientas/progresion.py`) que lee las recetas y el botín de verdad y avanza etapa por etapa. Corre en cada compilación y falla si algo queda sin camino.
 - **En un servidor dedicado,** con personas simuladas: santuario, pelea, premios, muertes y reinicios.
@@ -10,7 +10,7 @@ Aelyra.19. Se revisó de tres maneras:
 
 ## Resultado
 
-**Se puede llegar de un mundo nuevo a la derrota de Aelyra.** Los 96 objetos de supervivencia tienen camino. Había un error grave y tres menores, ya corregidos. Quedan ocho puntos de diseño que necesitan tu decisión.
+**Se puede llegar de un mundo nuevo a la derrota de Aelyra.** Los 96 objetos de supervivencia tienen camino. Había un error grave y tres menores, ya corregidos. Los ocho puntos de diseño ya están decididos y hechos: sección 3.
 
 ## 1. El camino
 
@@ -20,7 +20,7 @@ Aelyra.19. Se revisó de tres maneras:
 | Noche del Cometa | Esperar: una cada 8 noches | Fragmentos, cristal, equipo lunar, marcos |
 | Mar de la Luna | 12 marcos y fragmentos de **tres cometas distintos** | Selenita, ruinas con cofres, hojas del libro |
 | Eclipse | Un bloque lunar, en el altar junto a la isla de llegada | Corazón del Eclipse, su espada |
-| Castillo y Moon King | Un mapa de las ruinas | Alma, armadura del rey |
+| Castillo y Moon King | Un mapa de las ruinas | Alma, armadura del rey, **mapa a las ruinas de mármol** |
 | Ruinas de mármol | Corona dormida y un alma del rey | Corona del Eclipse Eterno |
 | Santuario y Aelyra | La Corona, que no se gasta | Alma, dos de oro divino, Corona del Equilibrio, trofeo |
 | Después | Volver a vencerla | Lunaris o arco, Luz Eterna, alas, halo, novena noche y gemas |
@@ -36,22 +36,22 @@ Aelyra.19. Se revisó de tres maneras:
 
 Al cerrarse el servidor durante la guardia del Moon King, los caballeros quedaban sueltos para siempre. Ahora se van, y las ofrendas quedan en los pedestales.
 
-## 3. Necesitan tu aprobación
+## 3. Lo que decidió Javier, hecho en la aelyra.20
 
-No cambié nada de esto, porque toca la dificultad o los requisitos.
-
-| N.º | Qué pasa | Propuesta |
+| N.º | Decisión | Cómo quedó |
 | --- | --- | --- |
-| 1 | **Las ruinas de mármol no tienen mapa ni pista.** Hay una por cada zona de 384 × 384 bloques, entre islas separadas por vacío. Los castillos sí tienen mapa | Que el Moon King deje un mapa a la más cercana la primera vez |
-| 2 | **Tres cometas son 24 noches:** unas 4 horas de juego durmiendo siempre, 8 sin dormir | Dejarlo, o bajar a dos cometas. En un servidor basta con que lo haga una persona |
-| 3 | **Dormir en la Noche del Cometa la pierde,** y nada lo avisa | Un aviso al acostarse esa noche |
-| 4 | **Perder contra el Eclipse invocado cuesta los cuatro cristales.** Contra el rey, reintentar es gratis | Igualarlos: que los cristales queden hasta vencerlo |
-| 5 | El mineral del cometa sacado con toque de seda pierde de qué cometa era | Que lo conserve |
-| 6 | Lo que cae al vacío del Mar se pierde. A las personas las devuelve | Dejarlo así: todo se puede volver a conseguir |
-| 7 | El corazón del Eclipse cae al suelo, uno por persona cercana, y cualquiera lo puede tomar | Que sea personal, como el alma del rey |
-| 8 | En dificultad pacífica no hay jefes. El altar y el trono lo dicen al tocarlos | Dejarlo |
+| 1 | Mapa a las ruinas de mármol | El Moon King lo deja con la primera victoria de cada persona. Quien ya lo venció lo recibe en la próxima. Es un mapa de Minecraft, marcado |
+| 2 | Tres cometas | Se mantiene |
+| 3 | Aviso al dormir en la Noche del Cometa | La primera vez no se acuesta y se le explica. Si insiste antes de medio minuto, duerme. Cuando el cometa ya cayó, no avisa |
+| 4 | Los cristales del Eclipse se gastan solo al vencerlo | Si el Eclipse se va sin que lo venzan, los cuatro vuelven a su lugar. Si algo tapa uno, no vuelve ninguno y el altar recuerda la ofrenda |
+| 5 | El mineral con toque de seda recuerda su cometa | También después de ponerlo. Moverlo a otro cráter no lo cambia de cometa |
+| 6 | Lo que cae al vacío se pierde | Se mantiene |
+| 7 | El corazón del Eclipse es personal | Uno para cada quien ayudó: hirió, encendió una estrella o estaba ahí. También si cayó, se fue o tiene el inventario lleno: le espera |
+| 8 | Sin jefes en pacífico | Se mantiene |
 
-**Las que más importan son la 1 y la 3.** Son donde alguien sin ayuda se puede quedar detenido.
+**Me equivoqué en el informe de la aelyra.19.** Dije que perder contra el Eclipse invocado costaba otros cuatro cristales. En realidad el altar olvidaba que ya lo habían vencido, y el siguiente intento pedía solo un bloque lunar. Ahora no olvida: quien pierde recupera sus cristales y con ellos vuelve a intentarlo.
+
+**Nada de esto se puede repetir para ganar de más.** Los cristales están en el suelo o los recuerda el altar, nunca las dos cosas. Mapas y corazones usan el registro de premios, que ya estaba probado con cortes y reinicios.
 
 ## 4. Objetos indispensables
 

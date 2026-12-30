@@ -1,10 +1,10 @@
-# El libro MoonLight: cómo funciona hoy
+# El grimorio de los soberanos: cómo funciona
 
-Para quien va a rehacerlo: modelo 3D, animaciones e interfaz. Describe la **aelyra.19**. No propone ningún diseño, y no se hizo arte provisional.
+Al día con la **aelyra.20**, que integra el arte de Arte 17-20.
 
 ## Lo esencial
 
-- El libro es **un objeto plano de 16 × 16** y **una pantalla propia**. No usa el libro de Minecraft ni ninguna biblioteca.
+- El libro es **un ícono plano en el inventario, un modelo en volumen en las manos y una pantalla propia**. No usa el libro de Minecraft ni ninguna biblioteca.
 - **El objeto no guarda nada.** Lo leído es de la persona, así que perder el libro no pierde los capítulos.
 - **El servidor decide qué está abierto.** La pantalla solo lo muestra.
 - Se puede cambiar toda la pantalla sin tocar capítulos, textos, desbloqueos ni mundos.
@@ -17,6 +17,8 @@ Para quien va a rehacerlo: modelo 3D, animaciones e interfaz. Describe la **aely
 | Lista de capítulos, secciones y qué los abre | `libro/Entrada.java` |
 | Bloque del atril | `libro/AtrilBloque.java` |
 | La pantalla | `cliente/LibroPantalla.java` |
+| El modelo, el doblez de las hojas y el cierre | `cliente/celestial/DibujoLibro.java` |
+| El paso de páginas, sin Minecraft | `logica/GiroLibro.java` |
 | Quién abre la pantalla | `cliente/Pantallas.java`, método `leer` |
 | Mensajes | `Red.java`: `Leer` y `Gema` |
 | Textos, en español e inglés | `herramientas/libro_textos.py` |
@@ -30,8 +32,11 @@ Rutas de recursos, bajo `src/main/resources/assets/moonlight_cielo/`:
 | Ícono de la hoja | `textures/item/hoja_lunar.png` | 16 × 16 |
 | Tapa | `textures/gui/libro_tapa.png` | 148 × 192 |
 | Dos páginas abiertas | `textures/gui/libro_paginas.png` | 296 × 192 |
+| Láminas | `textures/gui/grimorio/`: `indice`, `receta`, `seccion_…` y `entrada_…` | 864 × 576, y `receta` 232 × 84 |
+| Modelo de la pantalla | `celestial/grimorio.json`, `textures/entity/grimorio.png` y `_brillo` | 1024 × 1024 |
+| Modelo de las manos | Los mismos nombres con `grimorio_ligero` | 1024 × 1024 |
 | Íconos de las gemas | `textures/item/logros/gema_00_verdad.png` … `gema_15_regreso.png` | 64 × 64 |
-| Modelo del objeto | `models/item/libro_moonlight.json`, tipo `item/generated` | |
+| Modelo del objeto | `models/item/libro_moonlight.json`: plano en inventario, suelo y marco; en volumen en las manos | |
 | Atril | `models/block/atril_lunar.json`, `textures/block/atril_lunar_paginas.png` | |
 | Voces de las gemas | `sounds.json`, `Sonidos.GEMAS` | 16 |
 
@@ -50,13 +55,30 @@ El servidor revisa cada `Gema`: el número va de 0 a 15, la persona ya venció y
 
 | Estado | Condición en el código | Qué se ve |
 | --- | --- | --- |
-| Abriéndose | `abriendo < 14` | La tapa, quieta 8 ticks y después corriéndose hacia el lomo durante 6. Un clic la salta |
+| Abriéndose | `abriendo < 14` | El modelo con su clip `ABRIR`. Un clic la salta. Después las páginas aparecen encima en 3 ticks |
+| Pasando hoja | `giro.anda()` | La hoja doblada en ocho partes, 18 ticks |
 | Índice | `seccion == null` | La luna, cuántas hojas lleva y las seis secciones |
 | Lista | `seccion != null`, `entrada == null` | Descripción a la izquierda, capítulos a la derecha |
 | Capítulo | `entrada != null` | Dibujo o criatura, título y texto, de a dos páginas |
 | Las gemas | `entrada == OCHO_NOCHES` | Cuadrícula de 4 × 4, y al lado la promesa y su respuesta |
 
-No hay animación al pasar página ni al cerrar. Solo suena `BOOK_PAGE_TURN`.
+### La hoja que se dobla
+
+1. Al empezar, los dos pliegos se dibujan una vez aparte, con el texto real, el idioma y la escala del momento.
+2. Esos dibujos se reparten en ocho franjas que siguen los huesos `hoja_0` a `hoja_7` de `PASAR` o `VOLVER`.
+3. Debajo quedan los pliegos de verdad: el de antes a un lado y el que sigue al otro.
+4. El lugar nuevo se confirma cuando la hoja termina de caer.
+
+| Si a mitad de una hoja… | Pasa esto |
+| --- | --- |
+| se pide otra | Espera una sola, y la hoja se apura al triple |
+| se pide volver a donde se estaba | La misma hoja se devuelve desde donde va |
+| cambia el tamaño, la escala o el idioma | Se corta y queda en lo último confirmado |
+| se cierra el libro | El juego vuelve enseguida |
+
+**Al cerrar** no hay que esperar: la pantalla se va y el libro se cierra encima del juego, bajando hacia la mano, durante 14 ticks.
+
+**Con «Efectos de distorsión» en 0** no hay modelo ni hojas doblándose: se ve la tapa plana de siempre y las páginas cambian directo.
 
 **Se recuerda el último lugar** (`ultimaSeccion`, `ultimaEntrada`) hasta cerrar el juego.
 
@@ -76,7 +98,7 @@ No pausa el juego. No hay búsqueda, marcadores ni manejo con control. El lector
 - Pantalla: 296 × 192. Margen izquierdo 20, página derecha desde 160, arriba 18.
 - Texto: 116 de ancho por página, 9 por renglón. **9 renglones** en la primera página del capítulo y **16** en las demás.
 - El texto se reparte solo con `font.split`. `\n\n` separa párrafos.
-- Cada capítulo de una lista ocupa 23. **Caben siete por sección.** Historia, Criaturas y Equipo ya tienen siete: uno más se saldría de la página.
+- Cada capítulo de una lista ocupa 23, o 21 si son siete. **Caben siete por sección.** Historia, Criaturas y Equipo ya tienen siete: uno más se saldría de la página.
 - Colores: tinta `232A55`, títulos `3D2A78`, apagado `8C88AE`, marca `4F7FD9` al 19 %.
 
 ## Qué abre cada capítulo
@@ -111,13 +133,11 @@ Las victorias están en el archivo del santuario: `Acceso.victorias`.
 
 | Pieza | Punto de entrada |
 | --- | --- |
-| Interfaz | Reemplazar `LibroPantalla`. Basta con respetar el constructor `(hojas, santuario, vencio, gemas)`, `ir(seccion, entrada)` y mandar `Red.Gema` al leer una |
-| Modelo 3D en la mano | `models/item/libro_moonlight.json`. Si necesita animarse, un `BlockEntityWithoutLevelRenderer`, como los que ya usa el mod en `cliente/celestial/DibujoReliquias.java` |
-| Animación al abrir | `Pantallas.leer`: ahí llega la orden, antes de mostrar nada |
-| Libro sobre el atril | `AtrilBloque` no tiene `BlockEntity`. Para animarlo hay que agregársela |
 | Capítulo nuevo | Una línea en `Entrada` y su texto en `libro_textos.py`. Si no calzan, `recursos.py` se detiene |
+| Lámina de un capítulo | `textures/gui/grimorio/entrada_<nombre>.png`. Si no existe, se ve el ícono del capítulo |
+| Libro sobre el atril | `AtrilBloque` no tiene `BlockEntity`. Para animarlo hay que agregársela |
 
-Para que otras personas vean a alguien abrir el libro haría falta un mensaje nuevo. Hoy solo se entera quien lo abre.
+Para que otras personas vean a alguien abrir el libro haría falta un mensaje nuevo. Hoy lo ven cerrado en su mano.
 
 ## Lo que no debe cambiar
 
@@ -130,10 +150,10 @@ Para que otras personas vean a alguien abrir el libro haría falta un mensaje nu
 ## Cómo probarlo
 
 - `elLibroSeCompletaConHojas` y las pruebas de las gemas en `SantuarioPrueba` cubren los desbloqueos. No dependen del dibujo.
-- `Vistas.java` abre la pantalla directo con `new LibroPantalla(…)`. Si cambia el constructor, hay que cambiarlo ahí.
+- `PruebaLogica` aprieta 200.000 veces al azar el paso de páginas.
+- La escena `grimorio` de `Vistas.java` lo abre, lo apura con 300 órdenes, cambia la escala con la hoja en el aire y lo cierra a la mitad.
 - Conviene revisar todas las escalas de interfaz, español e inglés, y ventana chica. Minecraft asegura 320 × 240 como mínimo: una pantalla más grande que eso no siempre cabe.
 
 ## Sin resolver
 
-- Los textos en inglés de las gemas los traduje yo y son provisionales.
-- «El farol apagado» y «Las cuentas del rey» son borradores en español. No están en el libro.
+Está en `pendientes-aelyra20.md`.

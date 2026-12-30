@@ -1,0 +1,179 @@
+archivo,clase,cambió entre aelyra.18 y .19,instalado igual al paquete,nota
+celestial/alas_aelyra.json,Requiere adaptación,No,Sí,NADO reemplaza la pose detenida de CIERRE
+celestial/grimorio.json,Requiere adaptación,No,Sí,El completo va en la pantalla
+celestial/grimorio_ligero.json,Requiere adaptación,No,Sí,El ligero va en las manos
+celestial/pechera_luz_eterna.json,Requiere adaptación,No,Sí,Junto con quitar el estiramiento de ArmaduraLuz
+models/block/altar_celestial.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/altar_celestial_abierto.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/altar_eclipse.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/cristal_eclipse.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/pedestal_lunar.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/pedestal_lunar_lleno.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+models/block/trono_lunar.json,Requiere adaptación,No,Sí,Sin cambios en el archivo. recursos.py lo reescribía: ya no lo toca
+textures/block/baldosa_ceremonial.png,Compatible directamente,No,Sí,
+textures/block/bloque_lunar.png,Compatible directamente,No,Sí,
+textures/block/candelabro_lunar.png,Compatible directamente,No,Sí,
+textures/block/cara_obelisco_0.png,Compatible directamente,No,Sí,
+textures/block/cara_obelisco_1.png,Compatible directamente,No,Sí,
+textures/block/columna_celestial_00.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/columna_celestial_01.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/columna_celestial_10.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/columna_celestial_11.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/cristal_celestial.png,Compatible directamente,No,Sí,
+textures/block/farol_estelar.png,Compatible directamente,No,Sí,
+textures/block/farol_estelar_apagado.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_0.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_1.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_10.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_11.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_12.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_13.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_14.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_15.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_2.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_3.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_4.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_5.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_6.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_7.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_8.png,Compatible directamente,No,Sí,
+textures/block/glifo_lunar_9.png,Compatible directamente,No,Sí,
+textures/block/hierro_lunar.png,Compatible directamente,No,Sí,
+textures/block/incrustacion_astral_0.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_1.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_10.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_11.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_12.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_13.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_14.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_15.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_2.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_3.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_4.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_5.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_6.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_7.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_8.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/incrustacion_astral_9.png,Compatible directamente,No,Sí,El verificador de uniones se actualizó a 32 píxeles
+textures/block/ladrillo_lunar.png,Compatible directamente,No,Sí,
+textures/block/ladrillo_nocturno.png,Compatible directamente,No,Sí,
+textures/block/ladrillos_celestiales.png,Compatible directamente,No,Sí,
+textures/block/luminaria_celestial.png,Compatible directamente,No,Sí,
+textures/block/lunar_cincelado.png,Compatible directamente,No,Sí,
+textures/block/marmol_celestial.png,Compatible directamente,No,Sí,
+textures/block/marmol_celestial_1.png,Compatible directamente,No,Sí,
+textures/block/marmol_celestial_2.png,Compatible directamente,No,Sí,
+textures/block/marmol_cincelado.png,Compatible directamente,No,Sí,
+textures/block/marmol_pulido.png,Compatible directamente,No,Sí,
+textures/block/marmol_selenita.png,Compatible directamente,No,Sí,
+textures/block/nocturno_agrietado.png,Compatible directamente,No,Sí,
+textures/block/nocturno_envejecido.png,Compatible directamente,No,Sí,
+textures/block/obsidiana_real.png,Compatible directamente,No,Sí,
+textures/block/oro_divino.png,Compatible directamente,No,Sí,
+textures/block/piedra_firmamento.png,Compatible directamente,No,Sí,
+textures/block/piedra_firmamento_1.png,Compatible directamente,No,Sí,
+textures/block/piedra_firmamento_2.png,Compatible directamente,No,Sí,
+textures/block/reliquias/amparo.png,Compatible directamente,No,Sí,
+textures/block/reliquias/amparo_abierto.png,Compatible directamente,No,Sí,
+textures/block/reliquias/amparo_abierto.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/cielo.png,Compatible directamente,No,Sí,
+textures/block/reliquias/cielo_abierto.png,Compatible directamente,No,Sí,
+textures/block/reliquias/cielo_abierto.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/creciente.png,Compatible directamente,No,Sí,
+textures/block/reliquias/faceta.png,Compatible directamente,No,Sí,
+textures/block/reliquias/faceta.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/linaje.png,Compatible directamente,No,Sí,
+textures/block/reliquias/marfil.png,Compatible directamente,No,Sí,
+textures/block/reliquias/noche.png,Compatible directamente,No,Sí,
+textures/block/reliquias/obsidiana.png,Compatible directamente,No,Sí,
+textures/block/reliquias/ofrenda.png,Compatible directamente,No,Sí,
+textures/block/reliquias/ofrenda_llena.png,Compatible directamente,No,Sí,
+textures/block/reliquias/ofrenda_llena.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/oro.png,Compatible directamente,No,Sí,
+textures/block/reliquias/pilar.png,Compatible directamente,No,Sí,
+textures/block/reliquias/pilar_lleno.png,Compatible directamente,No,Sí,
+textures/block/reliquias/pilar_lleno.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/ribete.png,Compatible directamente,No,Sí,
+textures/block/reliquias/sello_eclipse.png,Compatible directamente,No,Sí,
+textures/block/reliquias/sello_eclipse.png.mcmeta,Compatible directamente,No,Sí,
+textures/block/reliquias/terciopelo.png,Compatible directamente,No,Sí,
+textures/block/roca_celestial_antigua.png,Compatible directamente,No,Sí,
+textures/block/roca_celestial_antigua_1.png,Compatible directamente,No,Sí,
+textures/block/roca_celestial_antigua_2.png,Compatible directamente,No,Sí,
+textures/block/vitral_azul.png,Compatible directamente,No,Sí,
+textures/block/vitral_azul_canto.png,Compatible directamente,No,Sí,
+textures/block/vitral_celeste.png,Compatible directamente,No,Sí,
+textures/block/vitral_celeste_canto.png,Compatible directamente,No,Sí,
+textures/block/vitral_claro.png,Compatible directamente,No,Sí,
+textures/block/vitral_claro_canto.png,Compatible directamente,No,Sí,
+textures/block/vitral_morado.png,Compatible directamente,No,Sí,
+textures/block/vitral_morado_canto.png,Compatible directamente,No,Sí,
+textures/block/vitral_rosado.png,Compatible directamente,No,Sí,
+textures/block/vitral_rosado_canto.png,Compatible directamente,No,Sí,
+textures/entity/grimorio.png,Requiere adaptación,No,Sí,El completo va en la pantalla
+textures/entity/grimorio_brillo.png,Requiere adaptación,No,Sí,El completo va en la pantalla
+textures/entity/grimorio_ligero.png,Requiere adaptación,No,Sí,El ligero va en las manos
+textures/entity/grimorio_ligero_brillo.png,Requiere adaptación,No,Sí,El ligero va en las manos
+textures/gui/cosmeticos/boton.png,Requiere adaptación,No,Sí,Reemplaza el botón dibujado por código
+textures/gui/cosmeticos/boton_activo.png,Requiere adaptación,No,Sí,Reemplaza el botón dibujado por código
+textures/gui/cosmeticos/fondo.png,Conflicto resuelto,No,Adaptado,Era de dos ranuras. Se instaló la maqueta de tres de Opcionales
+textures/gui/grimorio/entrada_adornos_aelyra.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_armadura_rey.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_armas_aelyra.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_castillos.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_cometa.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_constelaciones.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_eclipse.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_equipo_lunar.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_espada_eclipse.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_gemas_lunares.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_hilo.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_1.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_2.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_3.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_4.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_5.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_historia_6.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_luz_eterna.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_mar.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_materiales.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_medusa.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_moon_king.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_moon_knight.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_portal.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_ritual_eclipse.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_ritual_rey.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_selenita.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_sombra.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_sombra_rey.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/entrada_vigia.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/entrada_zorro.png,Opcional,No,Sí,Instalada como reserva: ese capítulo muestra la criatura en vivo
+textures/gui/grimorio/indice.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/receta.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_criaturas.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_equipo.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_historia.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_inicio.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_lugares.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/grimorio/seccion_poderes.png,Requiere adaptación,No,Sí,Enlazada en LibroPantalla
+textures/gui/libro_paginas.png,Compatible directamente,No,Sí,
+textures/gui/libro_tapa.png,Requiere adaptación,No,Sí,"Se ve solo si se pidieron menos efectos de pantalla. Si no, se ve el modelo"
+textures/item/alma_rey.png,Compatible directamente,No,Sí,
+textures/item/azada_lunar.png,Compatible directamente,No,Sí,
+textures/item/corazon_eclipse.png,Compatible directamente,No,Sí,
+textures/item/espada_eclipse.png,Compatible directamente,No,Sí,
+textures/item/espada_lunar.png,Compatible directamente,No,Sí,
+textures/item/esquirla_cristal.png,Compatible directamente,No,Sí,
+textures/item/fragmento_cometa.png,Compatible directamente,No,Sí,
+textures/item/fruta_estelar.png,Compatible directamente,No,Sí,
+textures/item/hacha_lunar.png,Compatible directamente,No,Sí,
+textures/item/hilo_rojo.png,Compatible directamente,No,Sí,
+textures/item/hoja_lunar.png,Compatible directamente,No,Sí,
+textures/item/insignia_lunar.png,Compatible directamente,No,Sí,
+textures/item/libro_moonlight.png,Compatible directamente,No,Sí,
+textures/item/lingote_divino.png,Compatible directamente,No,Sí,
+textures/item/lingote_lunar.png,Compatible directamente,No,Sí,
+textures/item/mandoble_rey.png,Compatible directamente,No,Sí,
+textures/item/pala_lunar.png,Compatible directamente,No,Sí,
+textures/item/pico_lunar.png,Compatible directamente,No,Sí,
+textures/item/selenita.png,Compatible directamente,No,Sí,

@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.19**, que está en la rama `feat/aelyra-19` y no en `main`.
+Al día con **aelyra.20**, que está en la rama `feat/aelyra-20` y no en `main`.
 
 ## 0. Cómo va
 
@@ -439,10 +439,12 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 51 | Creciente celestial, Marca lunar y Última esperanza | **Descartadas por Javier** (30 de diciembre de 2026) |
 | 54 | Arco del Plenilunio: +15 % sobre un arco común | **Aprobado y hecho** en la aelyra.19. `balance.md` |
 | 55 | Corona del Equilibrio en su propia ranura, sin defensa | **Aprobado y hecho** en la aelyra.19. Sección 23 |
-| 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Lo decidí yo.** Falta que Javier lo confirme |
+| 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Aprobado por Javier** (30 de diciembre de 2026) |
 | 57 | Eternal Eclipse | **Reservada.** Única ampliación futura de las mecánicas del equipo. Sin programar |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
-| 59 | Mapa a las ruinas, aviso al dormir en la Noche del Cometa y otros seis puntos | **Esperan a Javier.** `progresion.md`, sección 3 |
+| 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
+| 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
+| 61 | Arte 17-20 v1.1 | **Aprobado e integrado** en la aelyra.20. `arte17-20.csv` e `integracion-aelyra20.md` |
 | 47 | «Heaven's Collapse» y «Divine Execution» | **Sin programar.** Propuestas aparte, sección 20 |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
@@ -792,3 +794,30 @@ Los dos Juicios de la fase IV, las voces nuevas de Vaelkor y las noches, y Etern
 ### Red
 
 La versión pasó a 8. **Cliente y servidor deben tener la misma aelyra.19.**
+
+## 24. Lo que agrega la aelyra.20
+
+### Progresión
+
+- **Altar del Eclipse:** tiene un estado más, `ofrenda`. Está encendido desde que se entregan los cuatro cristales hasta que alguien vence. `vencido` ya no se borra al volver a llamarlo.
+- **Premios personales:** `Acceso.premio` sirve para cualquier parte del mod. Lo usan Aelyra, el Eclipse y el mapa del Moon King.
+- **Minerales puestos a mano:** `Memoria` guarda dónde y de qué cometa. Un cráter nuevo borra los de su lugar.
+
+### El grimorio
+
+- **Todo lo decide el servidor, igual que antes.** No cambió ningún mensaje, dato guardado ni condición.
+- `GiroLibro` lleva el paso de páginas sin nada de Minecraft: un lugar confirmado, un giro andando y como mucho una orden esperando.
+- `DibujoLibro` dibuja el modelo y dobla la hoja con los clips del grimorio.
+- **Cerrar nunca espera:** el juego vuelve enseguida y el libro se cierra encima.
+- El detalle está en `grimorio.md`.
+
+### Arte
+
+- **`recursos.py` ya no escribe los siete modelos de bloque de arte.** Están en `DE_ARTE`. Las láminas del libro llevan un `.mcmeta` que sí escribe él.
+- **Las hombreras** traen su altura en el modelo. Se quitó el estiramiento del código. El ajuste al agacharse sigue en el código, sin cambios.
+- **Al nadar** las alas usan `NADO`.
+- **Ranuras:** halo en (98, 18), alas en (98, 40) y corona en (98, 62).
+
+### Red
+
+La versión sigue en 8, pero **cliente y servidor deben tener la misma aelyra.20:** el altar tiene un estado nuevo.
