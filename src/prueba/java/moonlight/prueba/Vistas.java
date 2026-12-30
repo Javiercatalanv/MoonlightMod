@@ -2385,7 +2385,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> {
             jugador.setGameMode(GameType.SPECTATOR);
             castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
-            System.out.println("CASTILLO " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas() + " vueltas");
+            System.out.println("CASTILLO " + castillo.lugar(0, 0, 0));
         }, 20);
         enCastillo(-1, 3, 27, 6, 4.0, 22, 500, "p5_coro");
         cuenta("catedral", 58);

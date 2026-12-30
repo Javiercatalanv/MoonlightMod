@@ -361,7 +361,7 @@ public final class RedServidor {
             var mar = servidor.getLevel(moonlight.cielo.mar.Mar.LLAVE);
             var castillo = moonlight.cielo.castillo.Castillos.cercano(mar, net.minecraft.core.BlockPos.ZERO);
             var aqui = net.minecraft.world.phys.Vec3.atBottomCenterOf(castillo.lugar(0, 0, 24));
-            System.out.println("RED catedral " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas());
+            System.out.println("RED catedral " + castillo.lugar(0, 0, 0));
             for (var quien : List.of("Sol", "Luna")) {
                 de(quien).setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
                 de(quien).teleportTo(mar, aqui.x, aqui.y, aqui.z, 0, 0);
