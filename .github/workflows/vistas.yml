@@ -55,7 +55,7 @@ jobs:
           MOONLIGHT_SOLO: medir
         run: |
           mkdir -p build/vistas
-          git fetch -q --depth 1 origin feat/aelyra-hito4-integracion
+          git fetch -q --depth 1 origin feat/aelyra-18
           for vuelta in 1 2 3; do for cual in antes ahora; do
             rm -rf src/main src/prueba build/vistas/saves
             git checkout -q $([ $cual = antes ] && echo FETCH_HEAD || echo HEAD) -- src/main src/prueba
