@@ -225,7 +225,7 @@ public final class EclipseVisual {
         if (v == null || v.inicio() < 0 || quien.isInvisible()) return;
         var juego = Minecraft.getInstance();
         // En primera persona no se dibuja el propio cuerpo; su retrato del inventario, sí.
-        if (quien == juego.player && juego.options.getCameraType().isFirstPerson() && juego.screen == null) return;
+        if (quien == juego.getCameraEntity() && juego.options.getCameraType().isFirstPerson() && juego.screen == null) return;
         float t = quien.level().getGameTime() - v.inicio() + parcial, fin = v.fin() < 0 ? Float.POSITIVE_INFINITY : v.fin() - v.inicio(), u = t - fin;
         int dura = dura(v);
         if (t < 0 || (v.modo() == Juramento.ABRE ? t >= Eclipse.DURACION : u >= dura)) return;

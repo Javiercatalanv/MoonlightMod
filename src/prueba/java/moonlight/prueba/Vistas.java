@@ -2297,14 +2297,14 @@ public final class Vistas {
             jugador.serverLevel().addFreshEntity(saco);
         }, 20);
         abreSeisAlas(moonlight.cielo.celestial.Reliquias.LUNARIS.get());
-        camaraEn(arena(1.4, 2, 0.4), arena(0, 1.5, 4));
+        camaraEn(arena(1.1, 2.3, -0.4), arena(0, 1.5, 4));
         servidor((mundo, jugador) -> orden("tick rate 2"), 0);
-        espera(12);
+        vaPorAlas(14);
         foto("ee_amparo");
         espera(12);
         servidor((mundo, jugador) -> orden("tick rate 20"), 40);
         foto("ee_seis_alas");
-        camaraEn(arena(-3, 1.9, 8.2), arena(0, 1.5, 4));
+        camaraEn(arena(-2.2, 1.9, 7.2), arena(0, 1.5, 4));
         espera(5);
         foto("ee_seis_alas_frente");
         cliente(() -> {
