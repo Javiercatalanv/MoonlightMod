@@ -90,7 +90,9 @@ public final class ReyEspectral extends Entity {
         var e = escena();
         var estan = ((ServerLevel) level()).getPlayers(quien -> quien.isAlive() && !quien.isSpectator());
         if (estan.isEmpty() || estan.stream().anyMatch(quien -> quien.getUUID().equals(e.portador()))) return;
-        escena(new UltimaEscena(e.acto(), e.inicio(), e.eclipse(), e.rotos(), e.cuando(), e.limite(), e.teje(), estan.getFirst().getUUID()));
+        // Antes que nadie, quienes entraron por el altar: quien vino a mirar no pasa por delante.
+        var quien = estan.stream().filter(uno -> uno.hasData(Celestial.REGRESO)).findFirst().orElse(estan.getFirst());
+        escena(new UltimaEscena(e.acto(), e.inicio(), e.eclipse(), e.rotos(), e.cuando(), e.limite(), e.teje(), quien.getUUID()));
     }
 
     @Override
