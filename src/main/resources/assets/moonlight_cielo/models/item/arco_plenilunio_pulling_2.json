@@ -1,1 +1,33 @@
-{"parent":"minecraft:item/bow","textures":{"layer0":"moonlight_cielo:item/arco_plenilunio_pulling_2"},"overrides":[]}
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "moonlight_cielo:item/arco_plenilunio_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/arco_plenilunio_pulling_2"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/arco_plenilunio_pulling_2"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/arco_plenilunio_pulling_2"
+      }
+    },
+    "head": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/arco_plenilunio_pulling_2"
+      }
+    }
+  }
+}

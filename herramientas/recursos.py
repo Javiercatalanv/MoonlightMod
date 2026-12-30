@@ -378,7 +378,18 @@ plana = {"parent": mc("item/handheld"), "textures": {"layer0": m("item/lunaris")
 pon(A / "models/item/lunaris.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "base": {"parent": m("item/lunaris_3d")},
     "perspectives": {k: plana for k in ("gui", "ground", "fixed")}})
 
-# Su modelo usa la misma textura que dibujaría una entidad: hay que sumarla a las que Minecraft junta para los bloques y objetos.
+# El arco también: en la mano lo dibuja `DibujoReliquias`, según cuánto esté tensado, y en el inventario va su ícono
+pon(A / "models/item/arco_plenilunio_3d.json", {"parent": mc("builtin/entity"), "display": {
+    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9] * 3}, "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9] * 3},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68] * 3}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68] * 3}}})
+def arco(n, **mas):
+    plano = {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}}
+    pon(A / f"models/item/{n}.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "base": {"parent": m("item/arco_plenilunio_3d")},
+        "perspectives": {k: plano for k in ("gui", "ground", "fixed", "head")}, **mas})
+arco("arco_plenilunio", overrides=[{"predicate": {"pulling": 1, **({"pull": p} if p else {})}, "model": m(f"item/arco_plenilunio_pulling_{n}")} for n, p in enumerate((0, 0.65, 0.9))])
+for n in range(3): arco(f"arco_plenilunio_pulling_{n}")
+
+# El de Lunaris usa la misma textura que dibujaría una entidad: hay que sumarla a las que Minecraft junta para los bloques y objetos.
 pon(R / "assets/minecraft/atlases/blocks.json", {"sources": [{"type": "single", "resource": m("entity/lunaris")}]})
 
 # Etiquetas

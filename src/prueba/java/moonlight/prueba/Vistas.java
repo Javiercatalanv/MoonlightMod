@@ -1781,7 +1781,7 @@ public final class Vistas {
                 quien.getInventory().clearContent();
                 var a = arena(todas.indexOf(quien) * 2.6 - 2.6, 0, 4);
                 quien.setInvulnerable(true);
-                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, todas.indexOf(quien) == 0 ? 205 : 0, 0);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, todas.indexOf(quien) == 0 ? 205 : todas.indexOf(quien) == 2 ? -55 : 0, 0);
                 quien.setYHeadRot(quien.getYRot());
                 quien.setYBodyRot(quien.getYRot());
                 quien.hasChangedDimension();
@@ -1820,7 +1820,10 @@ public final class Vistas {
         }
         cliente(() -> {}, 0);
         servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 0);
-        servidor((mundo, jugador) -> muestra(luna, jugador), 2);
+        servidor((mundo, jugador) -> {
+            muestra(luna, jugador);
+            estrella.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        }, 2);
         toma(false, 110);
     }
 

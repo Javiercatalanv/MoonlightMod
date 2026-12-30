@@ -58,15 +58,26 @@ final class DibujoReliquias {
                 if (uno == null) uno = new EnMano();
                 return uno;
             }
-        }, Reliquias.CORONA.get(), Reliquias.PEDESTAL_LUZ_OBJETO.get(), Reliquias.PEDESTAL_SOMBRAS_OBJETO.get()));
+        }, Reliquias.CORONA.get(), Reliquias.PEDESTAL_LUZ_OBJETO.get(), Reliquias.PEDESTAL_SOMBRAS_OBJETO.get(), Reliquias.ARCO.get()));
         // Un arco que no es el del juego tiene que decir él mismo cuánto está tensado.
         bus.addListener((FMLClientSetupEvent evento) -> evento.enqueueWork(() -> {
-            ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pull"), (objeto, mundo, quien, semilla) ->
-                quien == null || quien.getUseItem() != objeto ? 0 : (objeto.getUseDuration(quien) - quien.getUseItemRemainingTicks()) / 20F);
+            ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pull"), (objeto, mundo, quien, semilla) -> {
+                boolean tensa = quien != null && quien.isUsingItem() && quien.getUseItem() == objeto;
+                float cuanto = tensa ? (objeto.getUseDuration(quien) - quien.getUseItemRemainingTicks()) / 20F : 0;
+                // Minecraft pregunta esto justo antes de dibujar ese mismo objeto: así sabe el dibujo cuánto está tensado.
+                if (tensa) {
+                    tensado = objeto;
+                    tension = cuanto;
+                } else if (tensado == objeto) tensado = ItemStack.EMPTY;
+                return cuanto;
+            });
             ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pulling"), (objeto, mundo, quien, semilla) ->
                 quien != null && quien.isUsingItem() && quien.getUseItem() == objeto ? 1 : 0);
         }));
     }
+
+    private static ItemStack tensado = ItemStack.EMPTY;
+    private static float tension;
 
     /** Las dos pasadas de un modelo ya posado, con el origen de `pose` en su base y los ejes del juego. */
     private static void pintar(String cual, Esqueleto modelo, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
@@ -97,6 +108,10 @@ final class DibujoReliquias {
 
         @Override
         public void renderByItem(ItemStack objeto, ItemDisplayContext donde, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+            if (objeto.is(Reliquias.ARCO.get())) {
+                arco(objeto, pose, pinceles, luz, golpe);
+                return;
+            }
             boolean corona = objeto.is(Reliquias.CORONA.get());
             String cual = corona ? "corona_equilibrio" : objeto.is(Reliquias.PEDESTAL_LUZ_OBJETO.get()) ? "pedestal_luz_eterna" : "pedestal_sombras";
             pose.pushPose();
@@ -104,6 +119,26 @@ final class DibujoReliquias {
             pintar(cual, quieto(cual), pose, pinceles, luz, golpe);
             pose.popPose();
         }
+    }
+
+    /** Dónde queda la cuerda en cada estado, en dieciseisavos: de `Cuerda.json`, de ChatGPT. */
+    private static final float[] CUERDA = {-5.112F, -6.812F, -9.272F, -11.562F};
+
+    private static void arco(ItemStack objeto, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+        boolean tensa = objeto == tensado;
+        int va = !tensa ? 0 : tension >= 0.9F ? 3 : tension >= 0.65F ? 2 : 1;
+        String cual = va == 0 ? "arco_plenilunio" : "arco_plenilunio_pulling_" + (va - 1);
+        pose.pushPose();
+        // Igual que el dibujo de un arco común, que apunta en diagonal: así sirve la postura de siempre.
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.ZP.rotationDegrees(135));
+        pose.translate(3.0 / 16, 0, 0);
+        pintar(cual, quieto(cual), pose, pinceles, luz, golpe);
+        if (tensa) {
+            pose.translate(CUERDA[va] / 16, 0, 0.864 / 16);
+            pintar("flecha_celestial", Esqueleto.de("flecha_celestial").pose("CONCENTRACION", tension * 32), pose, pinceles, luz, golpe);
+        }
+        pose.popPose();
     }
 
     private static final class Exhibe implements BlockEntityRenderer<PedestalReliquia.Vitrina> {
