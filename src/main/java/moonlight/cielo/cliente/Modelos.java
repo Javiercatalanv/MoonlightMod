@@ -406,7 +406,9 @@ final class Modelos {
 
         @Override
         protected RenderType getRenderType(MedusaEstelar quien, boolean visible, boolean casi, boolean contorno) {
-            return visible ? RenderType.entityTranslucentEmissive(TEXTURA) : super.getRenderType(quien, visible, casi, contorno);
+            // Con shaders lo emisivo se quema hasta quedar blanco, y se perdía el dibujo: ahí alcanza con su luz propia.
+            if (visible) return Shaders.activos() ? RenderType.entityTranslucent(TEXTURA) : RenderType.entityTranslucentEmissive(TEXTURA);
+            return super.getRenderType(quien, visible, casi, contorno);
         }
 
         @Override
