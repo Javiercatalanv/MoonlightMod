@@ -100,6 +100,7 @@ public final class Celestial {
     public static void registrar(IEventBus bus) {
         MaterialesSantuario.registrar();
         Reliquias.registrar(bus);
+        Cosmeticos.registrar(bus);
         DATOS.register(bus);
         VELAS.register(bus);
         TIPOS.register(bus);
@@ -112,6 +113,8 @@ public final class Celestial {
         });
         NeoForge.EVENT_BUS.register(Encuentro.class);
         NeoForge.EVENT_BUS.register(UltimaFase.class);
+        // Antes que `Acceso`: lo que cae de estas ranuras también va al altar.
+        NeoForge.EVENT_BUS.register(Cosmeticos.class);
         NeoForge.EVENT_BUS.register(Acceso.class);
         NeoForge.EVENT_BUS.register(Visita.class);
         NeoForge.EVENT_BUS.register(Proteccion.class);

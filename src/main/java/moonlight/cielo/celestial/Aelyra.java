@@ -153,17 +153,17 @@ public final class Aelyra extends Monster {
     // ------------------------------------------------------------- la pelea
 
     /** Uno de los dos últimos: con lo que le queda de fuerza, hacia quien tenga más cerca. Falso si no hay nadie. */
-    boolean tajoDebil() {
+    boolean tajoDebil(int ordinal) {
         presa = encuentro.masCerca(position());
         if (presa == null) return false;
-        atacar(Accion.TAJO_CRECIENTE);
+        atacar(Accion.TAJO_CRECIENTE, ordinal);
         debil = true;
         return true;
     }
 
     /** Se queda como está, tomando aire. */
     void pausa() {
-        empezar(Accion.REPOSO, fase());
+        empezar(Accion.REPOSO, fase(), position(), random.nextInt(), 3);
     }
 
     void gira(float hacia) {
@@ -176,9 +176,13 @@ public final class Aelyra extends Monster {
     }
 
     private void empezar(Accion accion, int fase, Vec3 origen, int semilla) {
+        empezar(accion, fase, origen, semilla, 0);
+    }
+
+    private void empezar(Accion accion, int fase, Vec3 origen, int semilla, int ordinal) {
         var antes = estado();
         entityData.set(ESTADO, new EstadoCelestial(antes.serie() + 1, fase, accion, level().getGameTime(), origen, getYRot(), semilla,
-            presa == null ? List.of() : List.of(presa.getId())));
+            presa == null ? List.of() : List.of(presa.getId()), ordinal));
     }
 
     /** Pasa a ese momento de la fase IV, mirando al sur, hacia el medio de la arena. */
@@ -192,6 +196,10 @@ public final class Aelyra extends Monster {
 
     /** Lanza ese ataque ya, hacia quien le toque. */
     void atacar(Accion accion) {
+        atacar(accion, 0);
+    }
+
+    private void atacar(Accion accion, int ordinal) {
         // Los momentos de la fase IV necesitan también a Vaelkor y a los obeliscos: los prepara ella.
         if (accion == Accion.SELLOS || accion == Accion.SUPERNOVA || accion == Accion.RECONOCIMIENTO || accion == Accion.AGOTADA) {
             if (ultima != null) ultima.saltar(accion);
@@ -214,7 +222,7 @@ public final class Aelyra extends Monster {
             // Los dos cubren toda la arena: su punto es el centro, no ella.
             case JUICIO -> empezar(accion, fase(), encuentro.centro, luz());
             case ORBITAS -> empezar(accion, fase(), encuentro.centro, random.nextInt());
-            default -> empezar(accion, fase());
+            default -> empezar(accion, fase(), position(), random.nextInt(), ordinal);
         }
         if (fase() == 2) reparto.lanza(accion, level().getGameTime(), random.nextDouble());
         paso = 0;

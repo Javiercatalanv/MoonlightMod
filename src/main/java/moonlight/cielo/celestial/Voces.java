@@ -76,7 +76,12 @@ public enum Voces {
     SOMBRA_EXTIENDE("aelyra_sombra_extiende", Sonidos.AELYRA_SOMBRA_EXTIENDE::get, 4, 1, false),
     SOMBRA_MARMOL("aelyra_sombra_marmol", Sonidos.AELYRA_SOMBRA_MARMOL::get, 4, 1, false),
     SUPERNOVA_CONCENTRA("aelyra_supernova_concentra", Sonidos.AELYRA_SUPERNOVA_CONCENTRA::get, 6, 1, true),
-    SUPERNOVA_PULSO("aelyra_supernova_pulso", Sonidos.AELYRA_SUPERNOVA_PULSO::get, 6, 1, true);
+    SUPERNOVA_PULSO("aelyra_supernova_pulso", Sonidos.AELYRA_SUPERNOVA_PULSO::get, 6, 1, true),
+    // El cierre. Son respiraciones y alas, sin palabras.
+    REPLIEGUE("aelyra_repliegue", Sonidos.AELYRA_REPLIEGUE::get, 1, 1, false),
+    ALIENTO("aelyra_aliento", Sonidos.AELYRA_ALIENTO::get, 1, 1, false),
+    SUSPIRO("aelyra_suspiro", Sonidos.AELYRA_SUSPIRO::get, 1, 1, false),
+    DESVANECER("aelyra_desvanecer", Sonidos.AELYRA_DESVANECER::get, 1, 1, false);
 
     final String id;
     final Supplier<SoundEvent> que;

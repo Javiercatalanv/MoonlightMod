@@ -104,6 +104,7 @@ public final class DibujoAelyra extends MobRenderer<Aelyra, ModeloAelyra> {
         var aqui = EfectosAelyra.lugar(quien, ahora, parcial);
         efectos.seguir(quien, getModel(), rumbo(quien, net.minecraft.util.Mth.rotLerp(parcial, quien.yBodyRotO, quien.yBodyRot)), parcial);
         getModel().preparar(quien, parcial);
+        PlumasDelCierre.seguir(quien, getModel().esqueleto(), rumbo(quien, net.minecraft.util.Mth.rotLerp(parcial, quien.yBodyRotO, quien.yBodyRot)), parcial);
         super.render(quien, giro, parcial, pose, pinceles, luz);
         if (quien.accion() == Accion.APARICION && !quien.isInvisible() &&
                 quien.level().dimension().equals(moonlight.cielo.celestial.Santuario.LLAVE)) {

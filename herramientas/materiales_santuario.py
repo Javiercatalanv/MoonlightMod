@@ -6,7 +6,7 @@ nombres={
  'ladrillos_celestiales':('Ladrillos celestiales','Celestial Bricks'),
  'marmol_cincelado':('Mármol cincelado','Carved Marble'),
  'columna_celestial':('Columna celestial','Celestial Column'),
- 'oro_divino':('Oro divino','Divine Gold'),
+ 'oro_divino':('Greca dorada','Golden Fret'),
  'piedra_firmamento':('Piedra del firmamento','Firmament Stone'),
  'incrustacion_astral':('Incrustación astral','Astral Inlay'),
  'luminaria_celestial':('Luminaria celestial','Celestial Lamp'),

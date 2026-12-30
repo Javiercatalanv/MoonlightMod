@@ -52,9 +52,14 @@ if bien:
     bien &= que(vuelve and vuelve[-1][0] == 'ORBITAS', 'al volver ve las órbitas en el tick en que van')
     if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if listo < x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}, sin contar los 60 ticks de gracia al entrar')
     regresa = re.findall(r'RED Sol regresó: ve (\w+) en el tick (\d+), quieta: (\w+)', sol)
-    bien &= que([x[0] for x in regresa] == ['ECLIPSE', 'PROMESA'] or [x[0] for x in regresa] == ['ECLIPSE', 'DESPEDIDA'], f'se fue y volvió en el eclipse y en el desenlace: {regresa}')
+    bien &= que([x[0] for x in regresa] in (['ECLIPSE', 'AGOTADA', 'PROMESA'], ['ECLIPSE', 'AGOTADA', 'DESPEDIDA']), f'se fue y volvió en el eclipse, en el cierre y en el desenlace: {regresa}')
+    gestos = {n: re.findall(rf'cliente {n}: gesto (\w+) en el tick (\d+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
+    bien &= que([g for g, _ in gestos['Luna']] == ['RESISTENCIA_I', 'RESPIRO', 'RESISTENCIA_II', 'ULTIMA_MIRADA'], f"Luna vio los cuatro gestos en orden: {gestos['Luna']}")
+    bien &= que([g for g, _ in gestos['Sol']][:3] == ['RESISTENCIA_I', 'RESPIRO', 'RESISTENCIA_II'] and gestos['Sol'][-1][0] == 'ULTIMA_MIRADA' and int(gestos['Sol'][-1][1]) > 4, f"Sol volvió a mitad del gesto, sin repetirlo: {gestos['Sol']}")
+    ven = {n: t.count(f'cliente {n}: ve a Sol con alas+halo') for n, t in (('Sol', sol), ('Luna', luna))}
+    bien &= que(ven['Sol'] >= 3 and ven['Luna'] >= 3, f'las dos ven las alas y el halo de Sol, también cada vez que vuelve: {ven}')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
-    premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+)', s))
-    bien &= que(premios == {'Sol': '1|1|1', 'Luna': '1|1|1'}, f'una alma y una corona cada una: {premios}')
+    premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
+    bien &= que(premios == {'Sol': '1|1|2|1', 'Luna': '1|1|2|1'}, f'un alma, una corona y dos de oro divino cada una: {premios}')
 raise SystemExit(0 if bien else 1)
 P

@@ -184,6 +184,12 @@ final class Esqueleto {
         }
     }
 
+    /** Estira ese hueso hacia arriba, desde su punto de giro. */
+    void estira(String cual, float cuanto) {
+        var hueso = nombres.get(cual);
+        if (hueso != null) suma[hueso * 9 + 7] += cuanto;
+    }
+
     /** Esos huesos vuelven a su lugar, aunque un clip los haya movido. */
     void suelta(java.util.function.Predicate<String> cuales) {
         nombres.forEach((nombre, hueso) -> {
@@ -227,6 +233,10 @@ final class Esqueleto {
     /** El origen de ese hueso, en los ejes del modelo. */
     Vector3f punto(int hueso) {
         return lugar[hueso].getTranslation(new Vector3f());
+    }
+
+    boolean tieneHueso(String cual) {
+        return nombres.containsKey(cual);
     }
 
     Matrix4f matriz(int hueso) {

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.Cosmeticos;
 import moonlight.cielo.celestial.Visita;
 import moonlight.cielo.logica.celestial.Recuerdos;
 import moonlight.cielo.celestial.Acceso;
@@ -968,7 +969,7 @@ public final class SantuarioPrueba {
             que(adentro(caro) && Acceso.victorias(servidor, caro.getUUID()) == 1, "volvió y también es suya");
             que(rey().escena().portador().equals(beto.getUUID()) || rey().escena().portador().equals(caro.getUUID()), "la corona es para alguien que está");
             que(tiene(ana, Reliquias.ALMA) == 1 && tiene(ana, Reliquias.CORONA) == 1, "quien está afuera ya recibió lo suyo");
-            que(tiene(caro, Reliquias.ALMA) == 0 && Acceso.debe(servidor, caro.getUUID()) == 2, "quien mira lo recibe al final");
+            que(tiene(caro, Reliquias.ALMA) == 0 && Acceso.debe(servidor, caro.getUUID()) == 3, "quien mira lo recibe al final");
             caro = volver(caro);
         });
         paso("salir a mitad de la escena", () -> acto(Acto.DESPEDIDA), () -> {
@@ -983,17 +984,20 @@ public final class SantuarioPrueba {
             nadaQueda("después del desenlace");
         });
         despues("con el inventario lleno no se pierde nada", 60, () -> {
-            que(tiene(beto, Reliquias.ALMA) == 0 && Acceso.debe(servidor, beto.getUUID()) == 2, "se le guarda");
+            que(tiene(beto, Reliquias.ALMA) == 0 && Acceso.debe(servidor, beto.getUUID()) == 3, "se le guarda");
             que(vio(beto, "premio_no_cabe") == 1, "se le dijo una vez");
             beto.getInventory().setItem(20, ItemStack.EMPTY);
         });
         despues("cabe una", 30, () -> {
-            que(tiene(beto, Reliquias.ALMA) + tiene(beto, Reliquias.CORONA) == 1 && Acceso.debe(servidor, beto.getUUID()) == 1, "recibió una");
+            que(tiene(beto, Reliquias.ALMA) + tiene(beto, Reliquias.CORONA) == 1 && Acceso.debe(servidor, beto.getUUID()) == 2, "recibió una");
             beto.getInventory().setItem(21, ItemStack.EMPTY);
         });
-        despues("cabe la otra", 30, () -> beto.getInventory().setItem(22, ItemStack.EMPTY));
+        despues("cabe la otra", 30, () -> {
+            que(Acceso.debe(servidor, beto.getUUID()) == 1, "falta una: " + Acceso.debe(servidor, beto.getUUID()));
+            beto.getInventory().setItem(22, ItemStack.EMPTY);
+        });
         despues("y nada más", 100, () -> {
-            for (var quien : List.of(ana, beto, caro)) que(tiene(quien, Reliquias.ALMA) == 1 && tiene(quien, Reliquias.CORONA) == 1 && Acceso.debe(servidor, quien.getUUID()) == 0, quien.getScoreboardName() + " tiene una de cada una");
+            for (var quien : List.of(ana, beto, caro)) que(tiene(quien, Reliquias.ALMA) == 1 && tiene(quien, Reliquias.CORONA) == 1 && tiene(quien, Reliquias.ORO) == 2 && Acceso.debe(servidor, quien.getUUID()) == 0, quien.getScoreboardName() + " tiene lo suyo, y dos de oro divino");
             que(tiene(dina, Reliquias.ALMA) == 0, "quien vino a mirar no gana nada");
             alMar(dina);
             dina.setGameMode(GameType.SURVIVAL);
@@ -1016,7 +1020,7 @@ public final class SantuarioPrueba {
             nadaQueda("al cerrar a mitad de la escena");
         });
         despues("otra alma, la misma corona", 40, () -> {
-            for (var quien : List.of(ana, beto)) que(tiene(quien, Reliquias.ALMA) == 2 && tiene(quien, Reliquias.CORONA) == 1, quien.getScoreboardName() + ": " + tiene(quien, Reliquias.ALMA) + " almas");
+            for (var quien : List.of(ana, beto)) que(tiene(quien, Reliquias.ORO) == 4 && tiene(quien, Reliquias.ALMA) == 2 && tiene(quien, Reliquias.CORONA) == 1, quien.getScoreboardName() + ": " + tiene(quien, Reliquias.ALMA) + " almas");
         });
         // Una orden de administrador la termina en cualquier momento, sin desenlace.
         for (var momento : List.of(Acto.ECLIPSE, Acto.SELLOS, Acto.SUPERNOVA)) {
@@ -1153,12 +1157,25 @@ public final class SantuarioPrueba {
             if (grupo.size() > 1) al(persona(1), 0, 16);
             que(orden("moonlight aelyra ataque cierre") == 1, "empieza el cierre");
             que(jefa().accion() == Accion.RECONOCIMIENTO, "primero se reconoce vencida");
+            respiro = new long[4];
+            respiro = respira();
             tickMarca = santuario.getGameTime();
         });
     }
 
+    private long[] respiro;
+
+    /** Cuántas veces oyó Ana cada sonido del cierre desde que empezó. */
+    private long[] respira() {
+        var cuales = List.of("repliegue", "aliento", "suspiro", "desvanecer");
+        var salen = new long[4];
+        for (int n = 0; n < 4; n++) salen[n] = sono(ana, "aelyra_" + cuales.get(n)) - respiro[n];
+        return salen;
+    }
+
     private void primerTajo() {
         paso("levanta las armas", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
+            que("RESISTENCIA_I".equals(jefa().estado().clipCierre()), "el primer gesto: " + jefa().estado().clipCierre());
             que(santuario.getGameTime() - tickMarca >= Accion.RECONOCIMIENTO.dura(), "respeta los 72 ticks: " + (santuario.getGameTime() - tickMarca));
             que(golpe() > 0, "se la puede herir mientras ataca");
             queda = ana.getHealth();
@@ -1191,12 +1208,14 @@ public final class SantuarioPrueba {
             tickMarca = santuario.getGameTime();
             que(ana.getHealth() == queda - 6, "la mitad de doce, una vez: " + (queda - ana.getHealth()));
             que(persona(1).getHealth() == 200, "a quien está lejos no");
+            que("RESPIRO".equals(jefa().estado().clipCierre()), "toma aire");
             que(golpe() > 0, "en la pausa también se la hiere");
             grupo.set(1, volver(persona(1)));
         });
         paso("el segundo", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
             que(santuario.getGameTime() - tickMarca >= UltimaOrden.PAUSA, "descansa " + (santuario.getGameTime() - tickMarca) + " ticks");
             que(adentro(persona(1)), "quien se desconectó volvió a la pausa");
+            que("RESISTENCIA_II".equals(jefa().estado().clipCierre()), "el segundo gesto");
             queda = ana.getHealth();
         });
         // Fija la dirección al avisar: a mitad del aviso se cruza al otro lado.
@@ -1210,6 +1229,9 @@ public final class SantuarioPrueba {
             que(jefa().accion() == Accion.AGOTADA && acto(Acto.AGOTADA) && es(Estado.PELEA), "sigue agotada");
             que(jefa().getHealth() == queda, "no se cura");
             que(jefa().zonas().isEmpty(), "sin nada en el piso");
+            // Reconocimiento y dos tajos; la pausa; y la última mirada, que se repite sin volver a sonar.
+            que(java.util.Arrays.equals(respira(), new long[] {3, 1, 1, 1}), "suena una vez cada cosa: " + java.util.Arrays.toString(respira()));
+            que(sono(persona(1), "aelyra_aliento") == 0 && sono(persona(1), "aelyra_repliegue") == 1, "quien volvió en la pausa no oye lo que ya pasó");
         });
         terminar("los dos tajos");
 
@@ -1440,6 +1462,7 @@ public final class SantuarioPrueba {
             gente[n].getInventory().clearContent();
             enMano(gente[n], Celestial.CORONA.get());
             gente[n].getInventory().setItem(9, new ItemStack(Items.NETHER_STAR));
+            Cosmeticos.vestir(gente[n], new ItemStack(Reliquias.ALAS.get()));
         }
     }
 
@@ -1558,22 +1581,29 @@ public final class SantuarioPrueba {
             + java.util.Arrays.toString(visitas) + ", en el suelo" + donde);
         nadaQueda("al final");
         // Por cada victoria, un alma: en alguien, en el suelo o todavía guardada.
-        int almas = 0, coronas = 0, ganadas = 0, primeras = 0;
+        int almas = 0, coronas = 0, ganadas = 0, primeras = 0, oro = 0, alas = 0;
         for (var quien : gente) {
             if (!quien.isDeadOrDying()) {
                 almas += tiene(quien, Reliquias.ALMA);
                 coronas += tiene(quien, Reliquias.CORONA);
+                oro += tiene(quien, Reliquias.ORO);
+                alas += tiene(quien, Reliquias.ALAS) + Cosmeticos.de(quien).alas().getCount();
             }
-            almas += Acceso.debe(servidor, quien.getUUID());
+            almas += Acceso.debe(servidor, quien.getUUID(), Reliquias.ALMA.get());
+            coronas += Acceso.debe(servidor, quien.getUUID(), Reliquias.CORONA.get());
+            oro += Acceso.debe(servidor, quien.getUUID(), Reliquias.ORO.get());
             ganadas += Acceso.victorias(servidor, quien.getUUID());
             if (Acceso.victorias(servidor, quien.getUUID()) > 0) primeras++;
         }
         for (var mundo : servidor.getAllLevels()) for (var algo : mundo.getAllEntities()) if (algo instanceof ItemEntity objeto) {
             if (objeto.getItem().is(Reliquias.ALMA.get())) almas += objeto.getItem().getCount();
             if (objeto.getItem().is(Reliquias.CORONA.get())) coronas += objeto.getItem().getCount();
+            if (objeto.getItem().is(Reliquias.ORO.get())) oro += objeto.getItem().getCount();
+            if (objeto.getItem().is(Reliquias.ALAS.get())) alas += objeto.getItem().getCount();
         }
-        System.out.println("SANTUARIO premios: " + almas + " almas y " + coronas + " coronas, por " + ganadas + " victorias de " + primeras + " personas; " + escenas + " ticks de desenlace");
-        que(almas + coronas == ganadas + primeras, "los premios calzan con las victorias");
+        System.out.println("SANTUARIO premios: " + almas + " almas, " + oro + " de oro divino y " + coronas + " coronas, y siguen " + alas + " alas, por " + ganadas + " victorias de " + primeras + " personas; " + escenas + " ticks de desenlace");
+        que(almas == ganadas && oro == 2 * ganadas && coronas == primeras, "los premios calzan con las victorias");
+        que(alas == CUANTOS, "hay " + alas + " alas de " + CUANTOS);
         que(total == CUANTOS, "hay " + total + " estrellas de " + CUANTOS);
         que(invocadas > 3 && vencidas > 0, "alcanzó a pasar de todo");
         decirMedidas();

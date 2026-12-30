@@ -96,6 +96,7 @@ final class UltimaFase {
         }
         var accion = ella.estado().accion();
         int t = (int) (ahora() - ella.estado().inicio());
+        Escena.cierre(ella, t);
         switch (accion) {
             case ARISE -> eclipse(t);
             case SELLOS -> sellos();
@@ -131,7 +132,7 @@ final class UltimaFase {
     private void levantarse() {
         tajos = Math.max(0, tajos);
         if (seRinde()) rendirse();
-        else if (ella.tajoDebil()) tajos++;
+        else if (ella.tajoDebil(tajos + 1)) tajos++;
     }
 
     private void cierre(Accion accion, int t) {
@@ -339,6 +340,7 @@ final class UltimaFase {
         ella.setPos(sale.lerp(ReyEspectral.junto(encuentro.centro), k * k * (3 - 2 * k)));
         // El último tajo pudo dejarla mirando a otro lado: termina de frente a él.
         ella.gira(Mth.rotLerp((float) (k * k * (3 - 2 * k)), miraba, 0));
+        Escena.cierre(ella, t);
         if (t == UltimaOrden.RODILLAS) Escena.rodillas(ella);
     }
 

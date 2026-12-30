@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " e ",
+    " o ",
+    "nnn"
+  ],
+  "key": {
+    "e": {
+      "item": "moonlight_cielo:cristal_eclipse"
+    },
+    "o": {
+      "item": "moonlight_cielo:obsidiana_real"
+    },
+    "n": {
+      "item": "moonlight_cielo:ladrillo_nocturno"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:pedestal_sombras",
+    "count": 1
+  }
+}

@@ -82,7 +82,7 @@ final class EfectosAelyra {
     }
 
     /** Un punto de su cuerpo, en el mundo. Es lo mismo que hace Minecraft al dibujar una criatura. */
-    private static Vec3 enMundo(Vector3f p, Vec3 aqui, float rumbo) {
+    static Vec3 enMundo(Vector3f p, Vec3 aqui, float rumbo) {
         double x = -p.x, y = 1.501 - p.y, z = p.z, a = Math.toRadians(180 - rumbo);
         return new Vec3(aqui.x + x * Math.cos(a) + z * Math.sin(a), aqui.y + y, aqui.z - x * Math.sin(a) + z * Math.cos(a));
     }

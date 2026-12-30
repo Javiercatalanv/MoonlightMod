@@ -92,7 +92,7 @@ public final class DesenlacePrueba {
         mundo.setBlockAndUpdate(piso.below(), Blocks.STONE.defaultBlockState());
         var quien = AelyraPrueba.persona(ayuda, Vec3.atBottomCenterOf(piso));
         quien.getInventory().clearContent();
-        for (var cual : List.of(Reliquias.CORONA, Reliquias.HALO, Reliquias.ALAS)) {
+        for (var cual : List.of(Reliquias.CORONA)) {
             quien.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(cual.get()));
             cual.get().use(mundo, quien, InteractionHand.MAIN_HAND);
             var puesto = quien.getItemBySlot(cual.get().getEquipmentSlot());

@@ -357,6 +357,9 @@
     "gui/aelyra/vida_amparo": {"tipo": "definitiva", "tamano": [200, 8]},
     "gui/aelyra/nova": {"tipo": "definitiva", "tamano": [156, 5]},
     "gui/aelyra/ala_0": {"tipo": "definitiva", "tamano": [13, 11]},
-    "gui/aelyra/ala_1": {"tipo": "definitiva", "tamano": [13, 11]}
+    "gui/aelyra/ala_1": {"tipo": "definitiva", "tamano": [13, 11]},
+    "item/lingote_divino": {"tamano": [16, 16], "tipo": "definitiva"},
+    "particle/pluma_residual": {"tipo": "definitiva", "tamano": [32, 32]},
+    "particle/chispa_residual": {"tipo": "definitiva", "tamano": [32, 32]}
   }
 }

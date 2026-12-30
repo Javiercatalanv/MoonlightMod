@@ -699,6 +699,30 @@
       "moonlight_cielo:aelyra_supernova_pulso"
     ]
   },
+  "aelyra_aliento": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_aliento",
+    "sounds": [
+      "moonlight_cielo:aelyra_aliento"
+    ]
+  },
+  "aelyra_suspiro": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_suspiro",
+    "sounds": [
+      "moonlight_cielo:aelyra_suspiro"
+    ]
+  },
+  "aelyra_repliegue": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_repliegue",
+    "sounds": [
+      "moonlight_cielo:aelyra_repliegue"
+    ]
+  },
+  "aelyra_desvanecer": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_desvanecer",
+    "sounds": [
+      "moonlight_cielo:aelyra_desvanecer"
+    ]
+  },
   "aelyra_patio_sereno": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_patio_sereno",
     "sounds": [

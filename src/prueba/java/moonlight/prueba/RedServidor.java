@@ -268,7 +268,10 @@ public final class RedServidor {
         paso(() -> Encuentro.actual().jefa().tiempo(0) >= 262, () -> resultado("vuelve_orbitas", ""));
         espera(40);
         // La fase IV: Sol se va en pleno eclipse y vuelve; después las dos tocan el mismo sello, y Sol se va otra vez en el desenlace.
-        paso(() -> true, () -> orden("moonlight aelyra fase 4"));
+        paso(() -> true, () -> {
+            for (var cual : List.of(moonlight.cielo.celestial.Reliquias.ALAS, moonlight.cielo.celestial.Reliquias.HALO)) moonlight.cielo.celestial.Cosmeticos.vestir(de("Sol"), new net.minecraft.world.item.ItemStack(cual.get()));
+            orden("moonlight aelyra fase 4");
+        });
         paso(() -> rey() != null && rey().eclipse(0) >= 100, () -> toca(5));
         paso(() -> de("Sol") == null, () -> {});
         paso(() -> de("Sol") != null, () -> toca(0));
@@ -282,9 +285,14 @@ public final class RedServidor {
         espera(100);
         paso(() -> true, () -> {
             System.out.println("RED dos_sello|" + rey().escena().rotos());
-            orden("moonlight aelyra ataque agotada");
+            orden("moonlight aelyra ataque cierre");
         });
-        espera(20);
+        // Sol se va en pleno segundo tajo y vuelve: tiene que ver el gesto en que va, no otro.
+        paso(() -> "RESISTENCIA_II".equals(Encuentro.actual().jefa().estado().clipCierre()), () -> toca(5));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        espera(60);
+        paso(() -> true, () -> System.out.println("RED servidor: gesto " + Encuentro.actual().jefa().estado().clipCierre()));
         paso(() -> true, () -> Encuentro.actual().jefa().hurt(Santuario.mundo(servidor).damageSources().genericKill(), Float.MAX_VALUE));
         paso(() -> rey() != null && rey().escena().acto() == moonlight.cielo.celestial.UltimaEscena.Acto.PROMESA && rey().tiempo(0) > 20, () -> toca(5));
         paso(() -> de("Sol") == null, () -> {});
@@ -293,7 +301,7 @@ public final class RedServidor {
         espera(60);
         paso(() -> true, () -> {
             for (var quien : List.of("Sol", "Luna")) System.out.println("RED premio " + quien + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.ALMA.get())
-                + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.CORONA.get()) + "|" + Acceso.victorias(servidor, de(quien).getUUID()));
+                + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.CORONA.get()) + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.ORO.get()) + "|" + Acceso.victorias(servidor, de(quien).getUUID()));
         });
         paso(() -> true, () -> {
             System.out.println("RED completo");

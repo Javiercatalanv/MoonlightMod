@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import moonlight.cielo.celestial.Cosmeticos;
 import moonlight.cielo.celestial.FlechaCelestial;
 import moonlight.cielo.celestial.PedestalReliquia;
 import moonlight.cielo.celestial.Reliquias;
@@ -47,13 +48,17 @@ final class DibujoReliquias {
             evento.registerBlockEntityRenderer(Reliquias.VITRINA.get(), contexto -> new Exhibe());
         });
         bus.addListener((EntityRenderersEvent.AddLayers evento) -> {
-            for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) dibujo.addLayer(new Puestas(dibujo));
+            for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) {
+                dibujo.addLayer(new Puestas(dibujo));
+                unasSolas(dibujo, evento.getEntityModels());
+            }
         });
         bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> {
             Esqueleto.olvidar();
             DibujoVisita.olvidar();
         }));
         bus.addListener(ArmaduraLuz::registrar);
+        PantallaCosmeticos.registrar(bus);
         bus.addListener((RegisterClientExtensionsEvent evento) -> evento.registerItem(new IClientItemExtensions() {
             private BlockEntityWithoutLevelRenderer uno;
 
@@ -78,6 +83,45 @@ final class DibujoReliquias {
             ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pulling"), (objeto, mundo, quien, semilla) ->
                 quien != null && quien.isUsingItem() && quien.getUseItem() == objeto ? 1 : 0);
         }));
+    }
+
+    /** Si se pudo esconder los élitros y la capa debajo de las alas. Si no, con élitros se esconden las alas. */
+    private static boolean cede = true;
+
+    /**
+     * Con las alas de Aelyra puestas, los élitros y la capa no se dibujan: se cruzarían. Siguen puestos y se vuela igual. Minecraft no deja
+     * cambiar esas capas por las buenas; si otro mod las movió de lugar, se las deja tranquilas.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void unasSolas(PlayerRenderer dibujo, net.minecraft.client.model.geom.EntityModelSet modelos) {
+        try {
+            var campo = net.minecraft.client.renderer.entity.LivingEntityRenderer.class.getDeclaredField("layers");
+            campo.setAccessible(true);
+            var capas = (java.util.List<RenderLayer>) campo.get(dibujo);
+            boolean elitros = false;
+            for (int n = 0; n < capas.size(); n++) {
+                if (capas.get(n).getClass() == net.minecraft.client.renderer.entity.layers.ElytraLayer.class) {
+                    elitros = true;
+                    capas.set(n, new net.minecraft.client.renderer.entity.layers.ElytraLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>(dibujo, modelos) {
+                        @Override
+                        public boolean shouldRender(ItemStack objeto, AbstractClientPlayer quien) {
+                            return Cosmeticos.de(quien).alas().isEmpty() && super.shouldRender(objeto, quien);
+                        }
+                    });
+                } else if (capas.get(n).getClass() == net.minecraft.client.renderer.entity.layers.CapeLayer.class) {
+                    capas.set(n, new net.minecraft.client.renderer.entity.layers.CapeLayer(dibujo) {
+                        @Override
+                        public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
+                            if (Cosmeticos.de(quien).alas().isEmpty()) super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
+                        }
+                    });
+                }
+            }
+            cede &= elitros;
+        } catch (ReflectiveOperationException | RuntimeException problema) {
+            cede = false;
+            com.mojang.logging.LogUtils.getLogger().warn("MoonLight: no se pueden esconder los élitros bajo las alas; con élitros se esconden las alas", problema);
+        }
     }
 
     private static ItemStack tensado = ItemStack.EMPTY;
@@ -206,8 +250,15 @@ final class DibujoReliquias {
 
         @Override
         public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
-            boolean alas = lleva(quien, EquipmentSlot.CHEST, Reliquias.ALAS), halo = lleva(quien, EquipmentSlot.HEAD, Reliquias.HALO), corona = lleva(quien, EquipmentSlot.HEAD, Reliquias.CORONA);
-            var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1, -1});
+            var luce = Cosmeticos.de(quien);
+            boolean alas = !luce.alas().isEmpty() && (cede || !quien.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(quien));
+            boolean halo = !luce.halo().isEmpty(), corona = lleva(quien, EquipmentSlot.HEAD, Reliquias.CORONA);
+            // Desde cuándo lleva cada una, cuándo se dibujó, y cuánto planea.
+            var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1, -1, edad, 0});
+            float pasaron = Mth.clamp(edad - cuando[3], 0, 5);
+            cuando[3] = edad;
+            cuando[4] = Mth.approach(cuando[4], quien.isFallFlying() ? 1 : 0, pasaron / 8);
+            float planea = cuando[4] * cuando[4] * (3 - 2 * cuando[4]), nada = (1 - planea) * quien.getSwimAmount(parcial);
             // Quien ya las traía puestas al aparecer no vuelve a encenderse.
             float recien = quien.tickCount < 40 ? -1000 : edad;
             cuando[0] = !alas ? -1 : cuando[0] == -1 ? recien : cuando[0];
@@ -222,15 +273,19 @@ final class DibujoReliquias {
                     float vuela = quien.isFallFlying() ? 1 : quien.getSwimAmount(parcial), agacha = quien.isCrouching() ? 1 - vuela : 0;
                     pose.translate(0, (0.4F + 2.5F * vuela + 1.15F * agacha) / 16, (0.9F + 1.5F * vuela + 0.7F * agacha) / 16);
                 }
-                float t = edad - cuando[0];
-                pieza("alas_aelyra", t, edad, LUZ_ALAS, pose, pinceles, luz);
+                pieza("alas_aelyra", edad - cuando[0], edad, LUZ_ALAS, planea, nada, pose, pinceles, luz);
                 pose.popPose();
             }
             if (halo) {
                 pose.pushPose();
-                // Sigue la altura de la cabeza, pero no se inclina con ella.
-                pose.translate(0, getParentModel().head.y / 16, 0);
-                pieza("halo_luz_eterna", edad - cuando[1], edad, LUZ_HALO, pose, pinceles, luz);
+                // Sigue la altura de la cabeza, pero de pie no se inclina con ella. Nadando o planeando sí: si no, quedaría detrás de la nuca.
+                var cabeza = getParentModel().head;
+                pose.translate(cabeza.x / 16, cabeza.y / 16, cabeza.z / 16);
+                float sigue = Math.max(planea, nada);
+                if (sigue > 0) pose.mulPose(new org.joml.Quaternionf().slerp(new org.joml.Quaternionf().rotationZYX(cabeza.zRot, cabeza.yRot, cabeza.xRot), sigue));
+                // Con la corona puesta sube, para no cruzarla. Medida de ChatGPT.
+                if (corona) pose.translate(0, -1.35 / 16, 0);
+                pieza("halo_luz_eterna", edad - cuando[1], edad, LUZ_HALO, 0, 0, pose, pinceles, luz);
                 pose.popPose();
             }
             if (corona) {
@@ -251,14 +306,18 @@ final class DibujoReliquias {
             return quien.getItemBySlot(donde).is(que.get());
         }
 
-        private static void pieza(String cual, float t, float edad, float[] curva, PoseStack pose, MultiBufferSource pinceles, int luz) {
+        private static void pieza(String cual, float t, float edad, float[] curva, float planea, float nada, PoseStack pose, MultiBufferSource pinceles, int luz) {
             var modelo = Esqueleto.de(cual);
             boolean enciende = t >= 0 && t < ENCIENDE;
             modelo.quieto();
             // El halo gira siempre, por su cuenta.
             if (cual.startsWith("halo")) modelo.sumar("ORBITA", edad);
-            if (enciende) modelo.sumar("ENERGIA_CELESTIAL", t);
-            else if (!cual.startsWith("halo")) modelo.sumar("REPOSO", t < 0 ? edad : t - ENCIENDE);
+            float quieta = 1 - planea - nada;
+            if (enciende) modelo.sumar("ENERGIA_CELESTIAL", t, quieta);
+            else if (!cual.startsWith("halo")) modelo.sumar("REPOSO", t < 0 ? edad : t - ENCIENDE, quieta);
+            // Abiertas al planear y recogidas al nadar.
+            modelo.sumar("PLANEO", edad, planea);
+            modelo.sumar("CIERRE", 30, nada);
             modelo.posar();
             dosPasadas(cual, modelo, pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
             float f = enciende ? curva(curva, t) : 0;

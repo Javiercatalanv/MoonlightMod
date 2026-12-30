@@ -5,7 +5,7 @@ const R = '../../../src/main/', C = R + 'resources/assets/moonlight_cielo/celest
 const dura = Object.fromEntries([...fs.readFileSync(R + 'java/moonlight/cielo/logica/celestial/Accion.java', 'utf8').matchAll(/([A-Z_]+)\(\d+, (\d+), (\d+), (\d+)\)/g)].map(([, n, ...d]) => [n, d.reduce((s, x) => s + +x, 0)]));
 assert(dura.DANZA === 139);
 const pide = {i: ['REPOSO', 'APARICION', 'TAJO_CRECIENTE', 'CAIDA', 'SALIDA_I', 'LLUVIA_LUNAR', 'GRAVEDAD'], ii: ['REPOSO', 'ENTRADA_II', 'SALIDA_II', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'PLUMAS', 'DANZA', 'METEORITOS', 'SERAFINES', 'REFLEJO_LUNAR', 'ATURDIDA', 'CAIDA'], iii: ['REPOSO', 'ENTRADA_III', 'TAJO_CRECIENTE', 'LLUVIA_LUNAR', 'CAMBIO_FASE', 'CAIDA', 'JUICIO', 'PRISION', 'ORBITAS']};
-const historia = {SUPERNOVA:120, RECONOCIMIENTO:72, RECONCILIACION:150, DESPEDIDA:96};
+const historia = {RESISTENCIA_I: 60, RESPIRO: 40, RESISTENCIA_II: 60, ULTIMA_MIRADA: 100, SUPERNOVA:120, RECONOCIMIENTO:72, RECONCILIACION:150, DESPEDIDA:96};
 pide.iii.push(...Object.keys(historia));
 const juego = {}, arboles = {};
 for (const f of ['i', 'ii', 'iii']) {
@@ -29,7 +29,7 @@ for (const f of ['i', 'ii', 'iii']) {
     const parte = pose(n, false), acaba = pose(n, true);
     if (f === 'iii' && Object.hasOwn(historia, n)) {
       assert.equal(j.animations[n].ticks, historia[n], n);
-      const anterior = {SUPERNOVA:'REPOSO', RECONOCIMIENTO:'SUPERNOVA', RECONCILIACION:'CAIDA', DESPEDIDA:'RECONCILIACION'}[n];
+      const anterior = {SUPERNOVA:'REPOSO', RECONOCIMIENTO:'SUPERNOVA', RECONCILIACION:'CAIDA', DESPEDIDA:'RECONCILIACION', RESISTENCIA_I:'RECONOCIMIENTO', RESPIRO:'RESISTENCIA_I', RESISTENCIA_II:'RESPIRO', ULTIMA_MIRADA:'RESISTENCIA_II'}[n];
       assert.deepEqual(parte, pose(anterior, true), anterior + ' no enlaza con ' + n);
       continue;
     }

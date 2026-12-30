@@ -361,17 +361,26 @@ public final class Acceso {
 
     // ------------------------------------------------------------- los premios
 
+    /** Cuánto oro divino recibe cada persona por victoria. */
+    static final int ORO = 2;
+
     /** Una victoria más, con lo que se gana. Pasa una sola vez por pelea y persona, y no depende de que se vea el desenlace. */
     private static void acreditar(MemoriaCelestial memoria, UUID quien) {
         memoria.victorias.merge(quien, 1, Integer::sum);
         var suyo = memoria.premios.computeIfAbsent(quien, id -> new java.util.ArrayList<>());
         suyo.add(Reliquias.ALMA.get().getDefaultInstance());
+        suyo.add(new ItemStack(Reliquias.ORO.get(), ORO));
         if (memoria.coronados.add(quien)) suyo.add(Reliquias.CORONA.get().getDefaultInstance());
     }
 
     /** Cuántas cosas ganó esa persona y todavía no recibe. */
     public static int debe(MinecraftServer servidor, UUID quien) {
         return MemoriaCelestial.de(servidor).premios.getOrDefault(quien, List.of()).size();
+    }
+
+    /** Lo mismo, contando solo ese objeto. */
+    public static int debe(MinecraftServer servidor, UUID quien, net.minecraft.world.item.Item que) {
+        return MemoriaCelestial.de(servidor).premios.getOrDefault(quien, List.of()).stream().filter(cosa -> cosa.is(que)).mapToInt(ItemStack::getCount).sum();
     }
 
     /** Quienes ya saben que no les cabe. */
@@ -386,7 +395,7 @@ public final class Acceso {
             var suyo = memoria.premios.get(id);
             while (!suyo.isEmpty() && quien.getInventory().getFreeSlot() >= 0) {
                 var cosa = suyo.removeFirst();
-                quien.displayClientMessage(dice("premio", cosa.getHoverName()), false);
+                quien.displayClientMessage(dice("premio", cosa.getCount() == 1 ? cosa.getHoverName() : Component.literal(cosa.getCount() + " × ").append(cosa.getHoverName())), false);
                 quien.getInventory().add(cosa);
                 dio = true;
             }

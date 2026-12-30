@@ -119,7 +119,7 @@ public final class Red {
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("6");
+        var red = evento.registrar("7");
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));
@@ -127,6 +127,8 @@ public final class Red {
         red.playToClient(Caer.TIPO, Caer.CODEC, (dato, contexto) -> MeteoritosCliente.recibir(dato));
         red.playToClient(Hilo.TIPO, Hilo.CODEC, (dato, contexto) -> HiloCliente.recibir(dato));
         red.playToClient(moonlight.cielo.celestial.Visita.Aviso.TIPO, moonlight.cielo.celestial.Visita.Aviso.CODEC, (dato, contexto) -> moonlight.cielo.cliente.celestial.DibujoVisita.recibir(dato));
+        red.playToClient(moonlight.cielo.celestial.Cosmeticos.Aviso.TIPO, moonlight.cielo.celestial.Cosmeticos.Aviso.CODEC, (dato, contexto) -> moonlight.cielo.celestial.Cosmeticos.recibir(dato, contexto.player()));
+        red.playToServer(moonlight.cielo.celestial.Cosmeticos.Abrir.TIPO, moonlight.cielo.celestial.Cosmeticos.Abrir.CODEC, (dato, contexto) -> moonlight.cielo.celestial.Cosmeticos.abrir(contexto.player()));
         red.playToServer(Elegir.TIPO, Elegir.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer jugador) Observatorio.elegir(jugador, dato.cual());
         });

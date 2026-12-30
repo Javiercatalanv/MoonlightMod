@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ppp",
+    "psp",
+    "ppp"
+  ],
+  "key": {
+    "p": {
+      "item": "moonlight_cielo:piedra_lunar"
+    },
+    "s": {
+      "item": "moonlight_cielo:selenita"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:marmol_celestial",
+    "count": 8
+  }
+}

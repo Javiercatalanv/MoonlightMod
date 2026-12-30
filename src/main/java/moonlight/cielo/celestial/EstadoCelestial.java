@@ -16,7 +16,20 @@ import net.minecraft.world.phys.Vec3;
  * @param semilla   de aquí salen las posiciones al azar, iguales en ambos lados
  * @param objetivos los id de quienes son el blanco, si el ataque los tiene
  */
-public record EstadoCelestial(int serie, int fase, Accion accion, long inicio, Vec3 origen, float rumbo, int semilla, List<Integer> objetivos) {
+public record EstadoCelestial(int serie, int fase, Accion accion, long inicio, Vec3 origen, float rumbo, int semilla, List<Integer> objetivos, int cierre) {
+    // No alterar el número de una acción para representar una variante de animación.
+    public EstadoCelestial(int serie, int fase, Accion accion, long inicio, Vec3 origen, float rumbo, int semilla, List<Integer> objetivos) {
+        this(serie, fase, accion, inicio, origen, rumbo, semilla, objetivos, 0);
+    }
+    public String clipCierre() {
+        if (fase != 3) return null;
+        return switch (accion) {
+            case TAJO_CRECIENTE -> cierre == 1 ? "RESISTENCIA_I" : cierre == 2 ? "RESISTENCIA_II" : null;
+            case REPOSO -> cierre == 3 ? "RESPIRO" : null;
+            case AGOTADA -> "ULTIMA_MIRADA";
+            default -> null;
+        };
+    }
     private static final int MAXIMO = 8;
     public static final EstadoCelestial NUEVO = new EstadoCelestial(0, 0, Accion.REPOSO, 0, Vec3.ZERO, 0, 0, List.of());
 
@@ -29,6 +42,7 @@ public record EstadoCelestial(int serie, int fase, Accion accion, long inicio, V
         salida.writeFloat(e.rumbo);
         salida.writeInt(e.semilla);
         salida.writeCollection(e.objetivos.size() > MAXIMO ? e.objetivos.subList(0, MAXIMO) : e.objetivos, (b, id) -> b.writeVarInt(id));
+        salida.writeByte(e.cierre);
     }, entrada -> new EstadoCelestial(entrada.readVarInt(), entrada.readByte(), Accion.de(entrada.readUnsignedByte()), entrada.readVarLong(),
-        entrada.readVec3(), entrada.readFloat(), entrada.readInt(), List.copyOf(entrada.readList(b -> b.readVarInt()))));
+        entrada.readVec3(), entrada.readFloat(), entrada.readInt(), List.copyOf(entrada.readList(b -> b.readVarInt())), entrada.readUnsignedByte()));
 }

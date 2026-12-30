@@ -139,6 +139,8 @@ final class Escena {
             case ARISE -> new Voces[] {Voces.ECLIPSE_ASPIRA, Voces.SOMBRA_EXTIENDE, Voces.ONDA_SOBERANO, Voces.REGRESO_DESCIENDE, Voces.SOMBRA_MARMOL};
             case SELLOS -> new Voces[] {Voces.BARRERA_TEJE};
             case SUPERNOVA -> new Voces[] {Voces.SUPERNOVA_CONCENTRA, Voces.SUPERNOVA_PULSO};
+            // El cierre: respiraba, o ya se apagaba.
+            case REPOSO, AGOTADA -> new Voces[] {Voces.ALIENTO, Voces.SUSPIRO, Voces.DESVANECER};
             case ORBITAS -> new Voces[] {Voces.ORBITAS_AVISA, Voces.ORBITAS_PARTE, Voces.ORBITAS_GIRA, Voces.ORBITAS_CAMBIA};
             default -> new Voces[0];
         };
@@ -428,6 +430,34 @@ final class Escena {
     /** Se suma al sonido de la caída, que ya viene bajando. */
     static void rodillas(Aelyra ella) {
         voz(ella, Voces.RODILLAS_MARMOL, 1);
+    }
+
+    /**
+     * El cierre, con los momentos y las fuerzas de ChatGPT. Lo decide el servidor en el tick justo, así que suena una vez para todos: quien
+     * vuelve no oye lo que ya pasó, y si algo lo corta, lo que faltaba no suena.
+     */
+    static void cierre(Aelyra ella, int t) {
+        var estado = ella.estado();
+        if (!(ella.level() instanceof ServerLevel mundo) || estado.fase() != 3) return;
+        var de = ella.position().add(0, 3, 0);
+        if (estado.accion() == Accion.RECONOCIMIENTO && t == 22) rodea(mundo, de, Voces.REPLIEGUE, 0.46F, 1);
+        else if (estado.accion() == Accion.CAIDA && t == 4) rodea(mundo, de, Voces.DESVANECER, 0.62F, 1);
+        else switch (estado.clipCierre()) {
+            case "RESISTENCIA_I" -> {
+                if (t == 37) rodea(mundo, de, Voces.REPLIEGUE, 0.45F, 1);
+            }
+            case "RESPIRO" -> {
+                if (t == 1) rodea(mundo, de, Voces.ALIENTO, 0.79F, 1);
+            }
+            case "RESISTENCIA_II" -> {
+                if (t == 33) rodea(mundo, de, Voces.REPLIEGUE, 0.69F, 1);
+            }
+            case "ULTIMA_MIRADA" -> {
+                if (t == 4) rodea(mundo, de, Voces.SUSPIRO, 1, 1);
+                else if (t == 37) rodea(mundo, de, Voces.DESVANECER, 0.85F, 1);
+            }
+            case null, default -> {}
+        }
     }
 
     private static void dice(ServerLevel mundo, Vec3 desde, Frase frase) {

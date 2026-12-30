@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "moonlight_cielo:marmol_pulido"
+  },
+  "result": {
+    "id": "moonlight_cielo:columna_celestial",
+    "count": 1
+  }
+}

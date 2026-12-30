@@ -1771,10 +1771,14 @@ public final class Vistas {
         var puesto = new java.util.ArrayList<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>>();
         for (var donde : net.minecraft.world.entity.EquipmentSlot.values()) if (donde != net.minecraft.world.entity.EquipmentSlot.BODY) puesto.add(com.mojang.datafixers.util.Pair.of(donde, quien.getItemBySlot(donde).copy()));
         aQuien.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(quien.getId(), puesto));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(aQuien, moonlight.cielo.celestial.Cosmeticos.aviso(quien));
     }
 
-    private static void viste(ServerPlayer quien, moonlight.cielo.celestial.Reliquias.Adorno... adornos) {
-        for (var cual : adornos) quien.setItemSlot(cual.getEquipmentSlot(), new net.minecraft.world.item.ItemStack(cual));
+    private static void viste(ServerPlayer quien, net.minecraft.world.item.Item... adornos) {
+        for (var cual : adornos) {
+            var que = new net.minecraft.world.item.ItemStack(cual);
+            if (!moonlight.cielo.celestial.Cosmeticos.vestir(quien, que)) quien.setItemSlot(((moonlight.cielo.celestial.Reliquias.Adorno) cual).getEquipmentSlot(), que);
+        }
     }
 
     private ServerPlayer estrella;

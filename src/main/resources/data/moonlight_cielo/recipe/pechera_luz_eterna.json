@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "moonlight_cielo:lingote_divino"
+  },
+  "base": {
+    "item": "moonlight_cielo:pechera_selenita"
+  },
+  "addition": {
+    "item": "moonlight_cielo:cristal_celestial"
+  },
+  "result": {
+    "id": "moonlight_cielo:pechera_luz_eterna",
+    "count": 1
+  }
+}

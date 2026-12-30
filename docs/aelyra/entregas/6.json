@@ -1,0 +1,12 @@
+{
+ "sonidos":{
+ "aelyra_aliento":{"es":"Aelyra recupera el aliento","en":"Aelyra catches her breath"},
+ "aelyra_suspiro":{"es":"Aelyra exhala","en":"Aelyra exhales"},
+ "aelyra_repliegue":{"es":"Las alas de Aelyra se repliegan","en":"Aelyra's wings fold"},
+ "aelyra_desvanecer":{"es":"Se desvanece la luz de las plumas","en":"Feather light fades"}
+ },
+ "texturas":{
+ "particle/pluma_residual":{"tipo":"definitiva","tamano":[32,32]},
+ "particle/chispa_residual":{"tipo":"definitiva","tamano":[32,32]}
+ }
+}

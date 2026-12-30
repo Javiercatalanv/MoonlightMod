@@ -68,6 +68,10 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
 
     /** `giro` en grados: 0 mira al norte y 180 al sur. */
     private static void pintar(Atlas cual, PoseStack pose, MultiBufferSource pinceles, int luz, double x, double y, double z, double giro, double escala, double deshecho) {
+        pintar(cual, pose, pinceles, luz, x, y, z, giro, escala, deshecho, 1);
+    }
+
+    private static void pintar(Atlas cual, PoseStack pose, MultiBufferSource pinceles, int luz, double x, double y, double z, double giro, double escala, double deshecho, float brillo) {
         if (deshecho >= 1 || escala <= 0) return;
         pose.pushPose();
         pose.translate(x, y, z);
@@ -76,7 +80,7 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
         pose.translate(0, -1.5, 0);
         cual.modelo.deshecho = (float) Math.max(0, deshecho);
         cual.modelo.dibujar(pose, pinceles.getBuffer(cual.base), luz, OverlayTexture.NO_OVERLAY, -1);
-        cual.modelo.brillar(pose, pinceles.getBuffer(cual.brillo), hueso -> -1);
+        cual.modelo.brillar(pose, pinceles.getBuffer(cual.brillo), hueso -> Trazos.luz(0xFFFFFF, brillo));
         cual.modelo.deshecho = 0;
         pose.popPose();
     }
@@ -144,7 +148,9 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
                 deshecho = Equilibrio.estado(t).disolver();
             }
         }
-        pintar(aelyra, pose, pinceles, luz, UltimaOrden.JUNTOS_X, 0, UltimaOrden.JUNTOS, 180, 1, deshecho);
+        pintar(aelyra, pose, pinceles, luz, UltimaOrden.JUNTOS_X, 0, UltimaOrden.JUNTOS, 180, 1, deshecho,
+            // Cayó sin luz: la recupera de a poco al levantar la mirada hacia él.
+            acto == Acto.CAIDA ? 0 : acto == Acto.PROMESA ? (float) suave(t / 40) : 1);
     }
 
     private void guardia(ReyEspectral quien, UltimaEscena escena, float t, float ec, float parcial, Vec3 aqui, PoseStack pose, MultiBufferSource pinceles, int luz) {

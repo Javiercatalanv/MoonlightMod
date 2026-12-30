@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ele",
+    "l l",
+    "eoe"
+  ],
+  "key": {
+    "e": {
+      "item": "moonlight_cielo:esquirla_cristal"
+    },
+    "l": {
+      "item": "moonlight_cielo:lingote_lunar"
+    },
+    "o": {
+      "item": "moonlight_cielo:lingote_divino"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:halo_luz_eterna",
+    "count": 1
+  }
+}

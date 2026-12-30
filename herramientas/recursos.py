@@ -156,7 +156,8 @@ pon(A / "models/block/cristal_eclipse.json", {"parent": mc("block/block"), "text
 pon(A / "blockstates/cristal_eclipse.json", {"variants": {"": {"model": m("block/cristal_eclipse")}}})
 pon(A / "models/item/cristal_eclipse.json", {"parent": m("block/cristal_eclipse")})
 REY = ["casco_rey", "pechera_rey", "pantalones_rey", "botas_rey"]
-for n in ["insignia_lunar", "alma_rey"] + REY: pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
+ETERNA = ["casco_luz_eterna", "pechera_luz_eterna", "pantalones_luz_eterna", "botas_luz_eterna"]
+for n in ["insignia_lunar", "alma_rey", "lingote_divino"] + REY: pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
 pon(A / "models/item/mandoble_rey.json", {"parent": mc("item/handheld"), "textures": {"layer0": m("item/mandoble_rey")}, "display": {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 8, 1.5], "scale": [1.7, 1.7, .9]}}})
 pon(A / "models/item/huevo_moon_knight.json", {"parent": mc("item/template_spawn_egg")})
@@ -363,6 +364,24 @@ forma("marco_lunar", ["rlr", "rcr", "rlr"], {"r": "roca_cometa", "l": "lingote_l
 pon(D / "recipe/espada_eclipse.json", {"type": mc("smithing_transform"), "template": item("bloque_lunar"), "base": item("espada_lunar"),
     "addition": item("corazon_eclipse"), "result": {"id": m("espada_eclipse"), "count": 1}})
 
+# Lo de Aelyra. Un alma, un arma. El oro divino solo lo entrega ella: por eso no tiene receta, y todo lo de su luz lo pide.
+def herreria(n, plantilla, base, suma): pon(D / f"recipe/{n}.json", {"type": mc("smithing_transform"), "template": item(plantilla), "base": item(base), "addition": item(suma), "result": {"id": m(n), "count": 1}})
+herreria("lunaris", "bloque_lunar", "espada_lunar", "alma_aelyra")
+herreria("arco_plenilunio", "bloque_lunar", mc("bow"), "alma_aelyra")
+for n, de in zip(ETERNA, SELENITA): herreria(n, "lingote_divino", de, "cristal_celestial")
+forma("alas_aelyra", ["pcp", "opo", "p p"], {"p": mc("feather"), "c": "cristal_celestial", "o": "lingote_divino"}, "equipment")
+forma("halo_luz_eterna", ["ele", "l l", "eoe"], {"e": "esquirla_cristal", "l": "lingote_lunar", "o": "lingote_divino"}, "equipment")
+forma("pedestal_luz_eterna", [" o ", " c ", "ppp"], {"o": "lingote_divino", "c": "marmol_cincelado", "p": "marmol_pulido"}, "building")
+forma("pedestal_sombras", [" e ", " o ", "nnn"], {"e": "cristal_eclipse", "o": "obsidiana_real", "n": "ladrillo_nocturno"}, "building")
+forma("flecha_celestial", ["fff", "fsf", "fff"], {"f": mc("arrow"), "s": "selenita"}, "equipment", 8)
+forma("marmol_celestial", ["ppp", "psp", "ppp"], {"p": "piedra_lunar", "s": "selenita"}, "building", 8)
+forma("marmol_pulido", ["##", "##"], {"#": "marmol_celestial"}, "building", 4)
+forma("marmol_pulido_escalera", ["#  ", "## ", "###"], {"#": "marmol_pulido"}, "building", 4)
+forma("marmol_pulido_losa", ["###"], {"#": "marmol_pulido"}, "building", 6)
+def cortada(n, de, cuantas=1): pon(D / f"recipe/{n}_cortado.json", {"type": mc("stonecutting"), "ingredient": item(de), "result": {"id": m(n), "count": cuantas}})
+for n in ("marmol_cincelado", "columna_celestial", "ladrillos_celestiales"): cortada(n, "marmol_pulido")
+cortada("marmol_pulido_escalera", "marmol_pulido"); cortada("marmol_pulido_losa", "marmol_pulido", 2)
+
 # Las reliquias. Sus íconos y modelos vienen de ChatGPT; aquí va solo lo que los une al juego
 DE_CERCA = {"thirdperson_righthand": ([75, 45, 0], [0, 2.5, 0], 0.375), "firstperson_righthand": ([0, 45, 0], [0, 0, 0], 0.4), "gui": ([20, 215, 0], [0, 0, 0], 0.6), "ground": ([0, 0, 0], [0, 3, 0], 0.4), "fixed": ([0, 180, 0], [0, 0, 0], 0.6)}
 def dibujada(n, escala=1): pon(A / f"models/item/{n}.json", {"parent": mc("builtin/entity"), "gui_light": "front" if escala != 1 else "side", "textures": {"particle": m("block/marmol_celestial")},
@@ -408,7 +427,7 @@ etiqueta("minecraft/tags/block/needs_diamond_tool.json", [m("mineral_selenita")]
 etiqueta(f"{ID}/tags/item/armadura_selenita.json", [m(n) for n in SELENITA + REY])
 etiqueta("minecraft/tags/block/mineable/shovel.json", [m("polvo_lunar")])
 etiqueta("minecraft/tags/block/dirt.json", [m("polvo_lunar")])
-etiqueta(f"{ID}/tags/item/siempre_luna_llena.json", [m("espada_eclipse")])
+etiqueta(f"{ID}/tags/item/siempre_luna_llena.json", [m("espada_eclipse"), m("lunaris")])
 etiqueta("minecraft/tags/block/needs_iron_tool.json", [m("mineral_cometa"), m("bloque_lunar")])
 etiqueta("minecraft/tags/block/small_flowers.json", [m("flor_lunar")])
 etiqueta("minecraft/tags/item/small_flowers.json", [m("flor_lunar")])
@@ -420,7 +439,7 @@ for t, n in (("pickaxes", "pico_lunar"), ("axes", "hacha_lunar"), ("shovels", "p
     ("head_armor", "casco_lunar"), ("chest_armor", "pechera_lunar"), ("leg_armor", "pantalones_lunares"), ("foot_armor", "botas_lunares")):
     otra, real = dict(zip(PLANOS[4:], SELENITA)).get(n), dict(zip(PLANOS[4:], REY)).get(n)
     etiqueta(f"minecraft/tags/item/{t}.json", [m(n)] + ([m(otra), m(real), m(LUZ[n])] if otra else []))
-etiqueta(f"{ID}/tags/item/herramientas_lunares.json", [m(n) for n in MANO + ["espada_eclipse"]])
+etiqueta(f"{ID}/tags/item/herramientas_lunares.json", [m(n) for n in MANO + ["espada_eclipse", "lunaris"]])
 etiqueta(f"{ID}/tags/item/armadura_lunar.json", [m(n) for n in PLANOS[4:]])
 etiqueta(f"{ID}/tags/block/crater_reemplazable.json", ["#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld", "#minecraft:small_flowers",
     "#minecraft:tall_flowers"] + [mc(n) for n in ("gravel", "clay", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "snow", "snow_block", "terracotta")])
@@ -616,7 +635,16 @@ T = {
     "block.moonlight_cielo.pedestal_sombras": ("Pedestal de las Sombras", "Pedestal of Shadows"),
     "detalle.moonlight_cielo.alma_aelyra": ("Recuerdo de la última orden", "A memento of the last order"),
     "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. Solo se luce", "Aelyra’s light and Vaelkor’s shadow. Cosmetic only"),
-    "detalle.moonlight_cielo.alas_aelyra": ("Solo se lucen: no dejan volar", "Cosmetic only: they do not grant flight"),
+    "detalle.moonlight_cielo.alas_aelyra": ("No dejan volar ni protegen", "They grant no flight and no protection"),
+    "detalle.moonlight_cielo.cosmetico": ("Úsala, o tecla K: va en su propia ranura, junto con la armadura", "Use it, or press K: it goes in its own slot, along with armor"),
+    "item.moonlight_cielo.lingote_divino": ("Oro divino", "Divine Gold"),
+    "detalle.moonlight_cielo.lingote_divino": ("Solo queda donde cayó Aelyra. No se fabrica", "Only found where Aelyra fell. It cannot be crafted"),
+    "menu.moonlight_cielo.cosmeticos": ("Alas y halo", "Wings and Halo"),
+    "menu.moonlight_cielo.ranura_alas": ("Alas", "Wings"),
+    "menu.moonlight_cielo.ranura_halo": ("Halo", "Halo"),
+    "menu.moonlight_cielo.solo_lucen": ("No cambian tu defensa", "Cosmetic only"),
+    "menu.moonlight_cielo.vacia": ("Ranura vacía", "Empty slot"),
+    "key.moonlight_cielo.cosmeticos": ("MoonLight: alas y halo", "MoonLight: Wings and Halo"),
     "detalle.moonlight_cielo.halo_luz_eterna": ("Solo se luce", "Cosmetic only"),
     "mensaje.moonlight_cielo.aelyra_amparo": ("Una luz ampara a Aelyra: nada la hiere hasta que lleguen sus serafines", "A light shields Aelyra: nothing can hurt her until her seraphs arrive"),
     "mensaje.moonlight_cielo.aelyra_serafines_vuelven": ("Los serafines le devuelven su luz a Aelyra", "The seraphs return their light to Aelyra"),
@@ -736,7 +764,7 @@ SONIDOS.update({
     "meteorito_cerca": ('Se aproxima un meteorito', 'Meteorite approaches'),
     "meteorito_intercepto": ('Se desintegra un meteorito en el aire', 'Meteorite shatters in the air'),
 })
-SONIDOS["rey_arise"] = 'Rey lunar: ¡Surjan!', 'Moon King: ARISE!'
+SONIDOS["rey_arise"] = 'Moon King: ¡Surjan!', 'Moon King: ARISE!'
 SONIDOS.update({
     "altar_despertar": ('La corona despierta', 'Crown awakens'),
     "altar_carga": ('El altar reúne energía', 'Altar gathers energy'),
@@ -833,6 +861,10 @@ SONIDOS.update({
     "aelyra_sombra_marmol": ('La sombra recorre el mármol', 'Shadow crosses the marble'),
     "aelyra_supernova_concentra": ('Se concentra la supernova', 'Supernova charges'),
     "aelyra_supernova_pulso": ('Estalla la supernova', 'Supernova erupts'),
+    "aelyra_aliento": ('Aelyra recupera el aliento', 'Aelyra catches her breath'),
+    "aelyra_suspiro": ('Aelyra exhala', 'Aelyra exhales'),
+    "aelyra_repliegue": ('Las alas de Aelyra se repliegan', "Aelyra's wings fold"),
+    "aelyra_desvanecer": ('Se desvanece la luz de las plumas', 'Feather light fades'),
     "aelyra_patio_sereno": ('Brisa sobre el agua', 'Breeze over water'),
     "aelyra_inscripcion": ('Se ilumina el grabado', 'The engraving lights up'),
     "aelyra_espejo": ('El agua cubre el mármol', 'Water spreads over marble'),

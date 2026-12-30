@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " o ",
+    " c ",
+    "ppp"
+  ],
+  "key": {
+    "o": {
+      "item": "moonlight_cielo:lingote_divino"
+    },
+    "c": {
+      "item": "moonlight_cielo:marmol_cincelado"
+    },
+    "p": {
+      "item": "moonlight_cielo:marmol_pulido"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:pedestal_luz_eterna",
+    "count": 1
+  }
+}

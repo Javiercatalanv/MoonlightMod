@@ -20,6 +20,9 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
     private final int[] halos = new int[FASES.length];
     private int cuerpo;
     private float luna, brillo;
+    /** Con cuánto brillo quedó en la acción anterior: hacia la siguiente cambia de a poco, nunca de golpe. */
+    private float lunaDesde = -1, brilloDesde;
+    private static final int APAGA = 10;
     private boolean cae;
     private float visible = 1;
     /** Lo último que se dibujó, para partir de ahí. */
@@ -38,6 +41,10 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         }
     }
 
+    private static float curva(float t, float mitad, float fin, float a, float b, float c) {
+        return t < mitad ? Mth.lerp(t / mitad, a, b) : Mth.lerp(Math.min(1F, (t - mitad) / (fin - mitad)), b, c);
+    }
+
     /** De 0 a 2. */
     int cuerpo() {
         return cuerpo;
@@ -54,11 +61,14 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             deQuien = quien.getId();
             serie = estado.serie();
             desde = null;
+            lunaDesde = -1;
         } else if (serie != estado.serie()) {
             serie = estado.serie();
             // Si se la dejó de ver, o cambió de cuerpo, no hay desde dónde mezclar.
             desde = t < MEZCLA ? cuerpos[cuerpo].suma.clone() : null;
             desdeCuerpo = cuerpo;
+            lunaDesde = estado.fase() == 3 && t < APAGA ? luna : -1;
+            brilloDesde = brillo;
         }
         posar(quien, t);
         if (desde != null && desdeCuerpo == cuerpo && t < MEZCLA) {
@@ -73,7 +83,38 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         if (accion == Accion.APARICION) pulso = Math.max(0, 1 - Math.abs(t - 26F) / 12F);
         visible = accion == Accion.APARICION ? (float) EntradaLunar.revela(t) : 1;
         brillo = 0.56F + 0.44F * pulso;
-        // Vulnerable se nota también en que se apaga.
+        luces(estado, accion, t, u, pulso);
+        if (lunaDesde >= 0 && t < APAGA) {
+            float k = t / APAGA;
+            k = k * k * (3 - 2 * k);
+            luna = Mth.lerp(k, lunaDesde, luna);
+            brillo = Mth.lerp(k, brilloDesde, brillo);
+        } else lunaDesde = -1;
+    }
+
+    /** Vulnerable se nota también en que se apaga. En el cierre pierde la luz de a poco, y cae con la que le quedaba. */
+    private void luces(moonlight.cielo.celestial.EstadoCelestial estado, Accion accion, float t, float u, float pulso) {
+        String tramo = estado.clipCierre();
+        if (tramo != null && cuerpos[cuerpo].tiene(tramo)) {
+            brillo = switch (tramo) {
+                case "RESISTENCIA_I" -> curva(t, 24, 60, .48F, .55F, .33F);
+                case "RESPIRO" -> curva(t, 20, 40, .33F, .31F, .29F);
+                case "RESISTENCIA_II" -> curva(t, 24, 60, .29F, .39F, .12F);
+                default -> curva(t % 100, 50, 100, .12F, .19F, .12F);
+            };
+            luna = brillo;
+            return;
+        }
+        if (estado.fase() == 3 && accion == Accion.RECONOCIMIENTO) {
+            brillo = Mth.lerp(Math.min(1, u), 0.56F, 0.48F);
+            luna = Mth.lerp(Math.min(1, u), 0.74F, 0.48F);
+            return;
+        }
+        if (cae && estado.fase() == 3) {
+            float fin = Mth.clamp((u - 0.36F) / 0.64F, 0, 1);
+            brillo = luna = 0.19F * (1 - fin * fin * (3 - 2 * fin));
+            return;
+        }
         if (cae) {
             float fin = Mth.clamp((u - 0.36F) / 0.64F, 0, 1);
             brillo *= 1 - fin * fin * (3 - 2 * fin);
@@ -90,6 +131,12 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
         int fase = Math.min(estado.fase(), FASES.length - 1);
         cuerpo = fase;
         String clip = accion.name();
+        String cierre = estado.clipCierre();
+        if (cierre != null && cuerpos[cuerpo].tiene(cierre)) {
+            cuerpos[cuerpo].quieto();
+            cuerpos[cuerpo].sumar(cierre, t);
+            return;
+        }
         if (accion == Accion.CAMBIO_FASE && estado.fase() > 0 && estado.fase() < FASES.length && t <= accion.dura()) {
             boolean sale = t < RELEVO;
             cuerpo = sale ? fase - 1 : fase;

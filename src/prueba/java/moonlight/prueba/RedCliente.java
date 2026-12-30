@@ -112,6 +112,20 @@ public final class RedCliente {
     // ------------------------------------------------------------- con dos personas
 
     private int seFue = -1, pego;
+    private final Map<String, String> lucen = new java.util.HashMap<>();
+    private net.minecraft.world.level.Level enCual;
+
+    /** Anota cada vez que ve a alguien con alas o halo, o que deja de verlo así. */
+    private void luce(LocalPlayer yo) {
+        if (enCual != juego.level) lucen.clear();
+        enCual = juego.level;
+        for (var quien : juego.level.players()) {
+            var lleva = moonlight.cielo.celestial.Cosmeticos.de(quien);
+            String ve = (lleva.alas().isEmpty() ? "" : "alas") + (lleva.halo().isEmpty() ? "" : "+halo"), nombre = quien.getGameProfile().getName();
+            if (!ve.equals(lucen.put(nombre, ve)) && !ve.isEmpty()) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": ve a " + nombre + " con " + ve);
+        }
+    }
+
     private boolean volvio;
 
     private void tickDos() {
@@ -127,6 +141,7 @@ public final class RedCliente {
             return;
         }
         if (juego.screen != null && !(juego.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) juego.setScreen(null);
+        luce(yo);
         boolean sol = yo.getGameProfile().getName().equals("Sol");
         Aelyra ella = null;
         CerrojoLunar cerrojo = null;
@@ -149,6 +164,7 @@ public final class RedCliente {
         int t = (int) ella.tiempo(0);
         if (ella.estado().serie() != serie) {
             serie = ella.estado().serie();
+            if (ella.estado().clipCierre() != null) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": gesto " + ella.estado().clipCierre() + " en el tick " + t);
             cruzo = -1;
             pego = 0;
             toques.clear();

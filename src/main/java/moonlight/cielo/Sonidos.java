@@ -136,6 +136,10 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_CORONA_ENCAJA = sonido("aelyra_corona_encaja");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_CORONA_PORTADOR = sonido("aelyra_corona_portador");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_GUARDIA_DISUELVE = sonido("aelyra_guardia_disuelve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ALIENTO = sonido("aelyra_aliento");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SUSPIRO = sonido("aelyra_suspiro");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_REPLIEGUE = sonido("aelyra_repliegue");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_DESVANECER = sonido("aelyra_desvanecer");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_RODILLAS_MARMOL = sonido("aelyra_rodillas_marmol");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_1 = sonido("aelyra_sello_fractura_1");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_2 = sonido("aelyra_sello_fractura_2");

@@ -29,6 +29,8 @@ final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
 
     private static final java.util.Set<String> ESPALDA = java.util.Set.of("body_ajuste_01", "body_ajuste_02", "body_ajuste_03");
 
+    private static final List<String> HOMBROS = java.util.stream.IntStream.concat(java.util.stream.IntStream.rangeClosed(8, 13), java.util.stream.IntStream.rangeClosed(21, 26)).mapToObj(n -> String.format(java.util.Locale.ROOT, "body_ajuste_%02d", n)).toList();
+
     private final String nombre;
     /** Cuánto pesa cada ajuste y en qué momento va su ciclo de 32 ticks. */
     private float marcha, agachado, vuelo, golpe, paso, tajo;
@@ -76,6 +78,8 @@ final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
         if (agachado > 0) modelo.suelta(hueso -> hueso.startsWith("body_ajuste") && !ESPALDA.contains(hueso));
         modelo.sumar("AJUSTE_VUELO", 0, vuelo);
         modelo.sumar("AJUSTE_COMBATE", tajo, golpe);
+        // Las placas de los hombros empezaban más abajo que la segunda capa de la piel: desde arriba se veía la manga.
+        if (nombre.equals("pechera_luz_eterna")) for (var placa : HOMBROS) modelo.estira(placa, 0.11F);
         modelo.posar();
         return modelo;
     }

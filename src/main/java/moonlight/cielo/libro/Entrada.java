@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import moonlight.cielo.Registro;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.Reliquias;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.world.entity.EntityType;
@@ -45,7 +46,10 @@ public enum Entrada {
     RITUAL_REY(Seccion.PODERES, true, () -> Castillos.PEDESTAL),
     HISTORIA_5(Seccion.HISTORIA, true, () -> Registro.HILO_ROJO),
     HISTORIA_6(Seccion.HISTORIA, true, () -> Libro.HOJA),
-    GEMAS_LUNARES(Seccion.LUGARES, Abre.SANTUARIO, () -> Mar.SELENITA);
+    GEMAS_LUNARES(Seccion.LUGARES, Abre.SANTUARIO, () -> Mar.SELENITA),
+    ARMAS_AELYRA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.LUNARIS),
+    LUZ_ETERNA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.PECHERA),
+    ADORNOS_AELYRA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.HALO);
 
     /** Qué hay que hacer para poder leer un capítulo. */
     public enum Abre { SIEMPRE, HOJA, SANTUARIO }

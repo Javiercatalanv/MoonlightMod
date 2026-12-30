@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "moonlight_cielo:marmol_celestial"
+    }
+  },
+  "result": {
+    "id": "moonlight_cielo:marmol_pulido",
+    "count": 4
+  }
+}
