@@ -462,6 +462,10 @@ public final class Vistas {
                 desenlace();
                 return;
             }
+            case "cierre" -> {
+                cierre();
+                return;
+            }
             case "desenlacefotos" -> {
                 desenlaceFotos();
                 return;
@@ -1853,6 +1857,72 @@ public final class Vistas {
         camaraEn(arena(-5.2, 2.5, -2.2), arena(0, 2, -4.8));
         fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 90, "equilibrio");
         reliquias(false);
+    }
+
+    /** La interfaz, el cierre, la armadura y la corona: una foto de cada cosa. */
+    private void cierre() {
+        entraConDos();
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().clearContent();
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.setInvulnerable(true);
+            como(jugador, "moonlight santuario invocar");
+        }, 100);
+        cliente(() -> juego.options.hideGui = false, 0);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque serafines"), 90);
+        servidor((mundo, jugador) -> alrededorEnServidor().getFirst().kill(), 10);
+        camaraEn(arena(-3, 3, 12), arena(0, 4, -2));
+        foto("panel_serafines");
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 30), () -> {}, 0));
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque sellos"), 30);
+        foto("panel_sellos");
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque supernova"), 0);
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.SUPERNOVA, 60, "panel_supernova");
+        camaraEn(arena(5.4, 2.4, -3), arena(0, 2.6, -9.7));
+        servidor((mundo, jugador) -> {
+            for (var quien : List.of(luna, sol)) quien.setInvulnerable(true);
+            var a = arena(0.5, 0, -4.5);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            orden("moonlight aelyra ataque cierre");
+        }, 0);
+        // El primer tajo empieza a los 72.
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.AGOTADA, 73 + 22, "cierre_tajo");
+        cliente(() -> juego.options.hideGui = true, 0);
+        servidor((mundo, jugador) -> {
+            orden("moonlight aelyra fin");
+            var n = 0;
+            var estrella = amiga(jugador.getServer(), "Estrella");
+            estrella.setGameMode(GameType.CREATIVE);
+            this.estrella = estrella;
+            for (var quien : List.of(luna, sol, estrella)) {
+                quien.setGameMode(GameType.CREATIVE);
+                quien.getInventory().clearContent();
+                var a = arena(n++ * 2.2 - 2.2, 0, 4);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, n == 1 ? 25 : 0, 0);
+                quien.setYHeadRot(quien.getYRot());
+                quien.hasChangedDimension();
+                for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.CASCO, moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
+                    quien.setItemSlot(pieza.get().getEquipmentSlot(), new net.minecraft.world.item.ItemStack(pieza.get()));
+            }
+            estrella.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.CORONA.get()));
+            sol.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            sol.setShiftKeyDown(true);
+            var lejos = arena(0, 0, 24);
+            jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
+        }, 30);
+        servidor((mundo, jugador) -> {
+            for (var quien : List.of(luna, sol, estrella)) muestra(quien, jugador);
+        }, 0);
+        camaraEn(arena(0.3, 1.7, 7.6), arena(0, 1.1, 4));
+        espera(60);
+        foto("armadura");
+    }
+
+    private List<moonlight.cielo.celestial.SerafinLunar> alrededorEnServidor() {
+        return moonlight.cielo.celestial.Santuario.mundo(juego.getSingleplayerServer()).getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class,
+            new net.minecraft.world.phys.AABB(moonlight.cielo.celestial.Santuario.CENTRO).inflate(60));
     }
 
     /** La detiene en ese tick, para que dé igual lo lento que vaya el dibujo. */
