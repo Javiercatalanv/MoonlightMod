@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p build/vistas
           git fetch -q --depth 1 origin feat/aelyra-22
-          for vuelta in 1 2; do for cual in antes ahora; do
+          for vuelta in 1 2; do for cual in ahora antes; do
             rm -rf src/main src/prueba build/vistas/saves
             git checkout -q $([ $cual = antes ] && echo FETCH_HEAD || echo HEAD) -- src/main
             git checkout -q HEAD -- src/prueba

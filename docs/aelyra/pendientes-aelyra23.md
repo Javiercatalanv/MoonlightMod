@@ -1,4 +1,4 @@
-# Pendientes reales de la aelyra.22
+# Pendientes reales de la aelyra.23
 
 ## Para Javier: decisiones
 
@@ -28,17 +28,19 @@ Se miró con MakeUp, BSL, Complementary y Photon, sin tarjeta de video. Falta:
 | Qué | Detalle |
 | --- | --- |
 | Láminas de «La novena noche» y «Ocho noches» | El paquete no las trae. Hoy la primera muestra la Corona del Equilibrio y la segunda, las gemas |
-| Libro en la mano, visto desde afuera | De lejos el dibujo de 1024 × 1024 se ve granulado. Ayudaría una textura más chica para `grimorio_ligero` |
-| Íconos `soberana`, `serafin` y `equilibrio` | Nadie definió qué logro son |
+| Íconos `soberana`, `serafin` y `equilibrio` | Narrativa está definiendo qué logro son. Sus versiones chicas están en `arte/reserva` |
+| `orilla_en_paz` | Lámina terminada, sin lugar asignado. Está en `arte/reserva` |
 
 El ícono del oro divino ya es el definitivo.
 
 ## Para texto
 
 - Los textos en inglés de las gemas los traduje yo y son provisionales.
-- «El farol apagado» y «Las cuentas del rey» son borradores en español. Los logros existen; los capítulos no.
+- «El farol apagado» y «Las cuentas del rey» esperan su texto definitivo. Los logros existen; los capítulos no. Sus láminas están en `arte/reserva`.
+- La auditoría narrativa, las traducciones y las descripciones de logros: no se tocó nada.
 
 ## Reservado
 
 - **Los dos Juicios de la fase IV,** apagados, igual que las voces sin aprobar.
+- **Máscara de brillo de la Medusa:** en reserva. La Medusa ya brilla entera y sumarla la dejaría blanca.
 - **Relieves de exposición y máscaras de luz** de Arte 19 y 20: opcionales, no instalados.

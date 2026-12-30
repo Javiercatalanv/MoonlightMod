@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.22**, que está en la rama `feat/aelyra-22` y no en `main`. Sale de la aelyra.21. Eternal Eclipse está en la sección 25 y el último juramento, en la 26.
+Al día con **aelyra.23**, que está en la rama `feat/aelyra-23` y no en `main`. Sale de la aelyra.22, la base estable que Javier aprobó el 30 de diciembre de 2026. Eternal Eclipse está en la sección 25, el último juramento en la 26 y los dominios de los soberanos en la 27.
 
 ## 0. Cómo va
 
@@ -442,6 +442,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Aprobado por Javier** (30 de diciembre de 2026) |
 | 57 | Eternal Eclipse | **Integrado** en la aelyra.21. Balance aprobado por Javier (30 de diciembre de 2026). Sección 25 |
 | 62 | Diálogo conjunto de Vaelkor y Aelyra, aura del equilibrio, desintegración de las alas, página «El último juramento» y firma en dos tintas | **Aprobado e integrado** en la aelyra.22. Sección 26 |
+| 63 | Grimorio ligero de 256, criaturas renovadas y los dominios de los soberanos | **Aprobado e integrado** en la aelyra.23. Sección 27 |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
 | 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
 | 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
@@ -896,3 +897,50 @@ Con la corona en su ranura. Las teclas se pueden cambiar en Controles.
 - `leer` lleva un dato más: si esa persona tiene el último pliego. El servidor lo manda solo si ya venció.
 - En `eternal_eclipse` se agrega una marca `v` por persona, que se guarda en el momento. Los mundos anteriores se leen igual.
 - `/moonlight santuario juramento` también borra esa marca, para volver a probar el estreno.
+
+## 27. Lo que agrega la aelyra.23: los dominios de los soberanos
+
+Todo es dibujo. **No hay bloques, objetos ni entidades nuevas,** y no cambian el mundo, su generación, las colisiones ni el combate.
+
+### Los acabados
+
+| Dominio | Bloques | Caras | Dónde |
+| --- | --- | --- | --- |
+| Catedral de Vaelkor | 22 | 58 | Seis pendones con su corona de hierro, la taracea del coro y las agujas detrás del trono |
+| Ruinas lunares | 34 | 96 | El arco del norte: fustes, dintel y oro con pátina |
+| Santuario de Aelyra | 392 | 392 | La cara interior de los ocho remates, entre las alturas 19 y 27 |
+
+- **Solo dentro de su estructura.** Una lana azul, una cadena o una linterna marina en cualquier otro lugar se ven como siempre, también en el inventario.
+- **Si alguien cambia un bloque, se ve lo que puso.** Si vuelve a poner el mismo bloque en el mismo lugar, vuelve el acabado. Las agujas del trono van las dos mitades o ninguna.
+- Nunca se agrega una cara: solo se cambia la que ya se dibujaba. Por eso no hay nada duplicado.
+
+### Cómo se sabe dónde están
+
+- **Lo dice el servidor.** Cuando manda a alguien el trozo del centro de una catedral o de unas ruinas, agrega un aviso con su origen y hacia dónde mira. Sale del registro de estructuras que Minecraft guarda en cada mundo: por eso **sirve en los mundos que ya existen**.
+- Una copia de la catedral hecha a mano, o con una estructura guardada, no tiene ese registro y se ve sin acabados.
+- El santuario no necesita aviso: está siempre en el mismo lugar de su dimensión.
+- El juego de cada persona lo olvida al salir o cambiar de dimensión, y lo recibe otra vez al volver. No se guarda nada.
+
+### Cómo se dibuja
+
+- `Acabados` arma un índice por posición, que se reemplaza entero. `ModeloAdornado` envuelve solo los modelos de los doce bloques que pueden llevar acabado, y consulta el índice **al armar la malla de cada sección**. No se recorre nada por cuadro.
+- Al llegar un aviso se rehacen solo las secciones de esa estructura.
+- Las piezas se preparan al cargar los recursos, en sus cuatro orientaciones. **Si algo falla ahí, queda un aviso en el registro y todo se ve como en la aelyra.22.**
+- El mapa es `assets/moonlight_cielo/dominios.txt`. Lo escribe `herramientas/dominios.py` desde `arte/dominios/ubicaciones.json`.
+- **Si cambia un plano,** `PruebaDominios` falla en la compilación hasta que el mapa vuelva a calzar.
+
+### Las criaturas
+
+- **Sombra:** textura nueva, la cabeza se mece apenas cuando está quieta, y brillan sus ojos y la grieta del pecho. Ese brillo no alumbra nada. No va con gráficos rápidos ni cuando es invisible.
+- **Medusa Estelar:** textura nueva y tentáculos en dos tramos: la punta sigue al resto con un atraso. Invisible ya no se dibuja.
+- **Zorro Lunar:** textura nueva y cola en dos tramos. Sentarse y pararse dura 12 ticks y se puede interrumpir.
+- No cambian tamaños de golpe, comportamiento, vida, aparición ni lo que sueltan.
+
+### El grimorio
+
+- El libro en la mano usa texturas de 256 × 256. El de pantalla sigue en 1024.
+- El último pliego lleva el friso de la corona en vez del objeto.
+
+### Red
+
+**La versión pasó a 11.** Servidor y jugadores necesitan la misma aelyra.23. Mensaje nuevo: `dominio` (servidor a cliente), con la zona, el origen y los cuartos de vuelta.
