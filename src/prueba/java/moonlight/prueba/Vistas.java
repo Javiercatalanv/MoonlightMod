@@ -2487,6 +2487,13 @@ public final class Vistas {
         servidor((mundo, jugador) -> moonlight.cielo.Tronos.poner(jugador.serverLevel(), castillo.lugar(0, 3, 63), moonlight.cielo.Tronos.Estado.DESPIERTA), 60);
         foto("tronos_v_encendido");
         servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            var trono = castillo.lugar(0, 3, 63);
+            moonlight.cielo.Tronos.poner(mar, trono, moonlight.cielo.Tronos.Estado.CALMA);
+            mar.setBlockAndUpdate(trono, mar.getBlockState(trono).setValue(moonlight.cielo.castillo.TronoBloque.VENCIDO, true));
+        }, 100);
+        foto("tronos_v_llama");
+        servidor((mundo, jugador) -> {
             orden("moonlight santuario construir");
             como(jugador, "moonlight santuario abrir");
         }, 20);
@@ -2494,10 +2501,9 @@ public final class Vistas {
         servidor((mundo, jugador) -> {
             var a = arena(3, 4.4, -30);
             mira(jugador, a, arena(0, 7.5, -45));
-            moonlight.cielo.Tronos.poner(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), moonlight.cielo.celestial.Santuario.TRONO, moonlight.cielo.Tronos.Estado.LLAMA);
         }, 400);
         aLaVista("en el santuario", 1);
-        foto("tronos_a_llama");
+        foto("tronos_a_reposo");
     }
 
     /** Los tronos aprobados: reposo, despertar y llama, con lo que pueda haber construido la gente. */
