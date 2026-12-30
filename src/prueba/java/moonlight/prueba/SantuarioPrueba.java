@@ -1876,6 +1876,7 @@ public final class SantuarioPrueba {
             que(mineral.size() == 1 && Integer.valueOf(suyo).equals(mineral.getFirst().get(moonlight.cielo.Registro.COMETA.get())), "el bloque sale con su número: " + mineral);
             // Otro cometa cae ahí mismo: el mineral que se pone sigue siendo del suyo.
             memoria.caidos(9_000_000);
+            memoria.caidos(9_000_001);
             memoria.abrio(crater);
             int otro = memoria.cometaDe(crater);
             que(otro != suyo, "es otro cometa");
