@@ -759,7 +759,9 @@ public final class SantuarioPrueba {
 
     private void abrirCon(ServerPlayer quien) {
         if (quien.level() != mar) alMar(quien);
-        enMano(quien, Celestial.CORONA.get());
+        // En la última casilla: en la primera puede estar el alma que acaba de ganar.
+        quien.getInventory().selected = 8;
+        quien.getInventory().setItem(8, new ItemStack(Celestial.CORONA.get()));
         tocar(quien, altar);
         que(es(Estado.ABRIENDO), "se abre");
     }
