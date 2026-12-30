@@ -471,6 +471,10 @@ public final class Vistas {
                 corona();
                 return;
             }
+            case "dominiosfotos" -> {
+                dominiosFotos();
+                return;
+            }
             case "dominios" -> {
                 dominios();
                 return;
@@ -2392,6 +2396,39 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.lugar(x, y, z), por), 12);
     }
 
+    /** Una foto de cada dominio y de las criaturas, para mirarlas con Sodium, Iris y cada paquete de shaders. */
+    private void dominiosFotos() {
+        cliente(() -> juego.options.hideGui = true, 2);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
+        }, 20);
+        enCastillo(-1, 3, 27, 6, 4, 22, 700, "p5_coro");
+        cuenta("catedral", 58);
+        var altar = new BlockPos[1];
+        servidor((mundo, jugador) -> altar[0] = moonlight.cielo.celestial.Ruinas.altarCercano(jugador.getServer().getLevel(Mar.LLAVE), BlockPos.ZERO), 5);
+        enRuinas(altar, 2, 2, 4, 160, -12);
+        espera(300);
+        foto("p5_ruinas");
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> {
+            var a = arena(24, 22.5, -20);
+            jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 211, 0);
+        }, 400);
+        foto("p5_santuario");
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(base);
+            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y, a.z, 0, 0);
+        }, 200);
+        reparto();
+        mirar(0, 0, 0, 0, 8);
+        foto("p5_criaturas");
+    }
+
     private void dominios() {
         cliente(() -> juego.options.hideGui = true, 2);
         cuenta("en el mundo de siempre", 0);
@@ -2474,8 +2511,9 @@ public final class Vistas {
         return zorro;
     }
 
-    private void criaturas() {
-        var sienta = new ZorroLunar[1];
+    private final ZorroLunar[] sienta = new ZorroLunar[1];
+
+    private void reparto() {
         servidor((mundo, jugador) -> {
             jugador.setGameMode(GameType.CREATIVE);
             jugador.getInventory().clearContent();
@@ -2484,13 +2522,17 @@ public final class Vistas {
             orden("time set 14000");
             for (int x = -7; x <= 7; x++) for (int z = -2; z <= 9; z++) mundo.setBlockAndUpdate(base.offset(x, -1, z), Mar.LADRILLO.get().defaultBlockState());
             for (int n = -4; n <= 4; n += 2) mundo.setBlockAndUpdate(base.offset(n, -1, 1), Blocks.SEA_LANTERN.defaultBlockState());
-            for (var otra : new double[][] {{-2.5, 1.2, 4, 160}, {-3.9, 2.2, 5.4, 200}}) poner(mundo, Criaturas.MEDUSA.get(), otra[0], otra[1], otra[2], (float) otra[3]).setNoAi(true);
+            for (var otra : new double[][] {{-2.2, 0.9, 4, 160}, {-4.6, 1.5, 6, 200}}) poner(mundo, Criaturas.MEDUSA.get(), otra[0], otra[1], otra[2], (float) otra[3]).setNoAi(true);
             deZorro(mundo, -0.4, 3.2, 130, false);
             deZorro(mundo, 1.1, 3.4, 205, true);
             deZorro(mundo, 0.3, 2.3, 150, false).setBaby(true);
             sienta[0] = deZorro(mundo, 4.4, 4.2, 230, false);
             poner(mundo, Criaturas.SOMBRA.get(), 2.6, 0, 3.8, 168).setNoAi(true);
         }, 60);
+    }
+
+    private void criaturas() {
+        reparto();
         mirar(0, 0, 0, 0, 8);
         foto("p5_criaturas");
         // Sentándose, a la mitad, y arrepintiéndose.
