@@ -1752,7 +1752,7 @@ public final class Vistas {
     }
 
     private static void viste(ServerPlayer quien, moonlight.cielo.celestial.Reliquias.Adorno... adornos) {
-        for (var cual : adornos) quien.setItemSlot(cual.getEquipmentSlot(), new ItemStack(cual));
+        for (var cual : adornos) quien.setItemSlot(cual.getEquipmentSlot(), new net.minecraft.world.item.ItemStack(cual));
     }
 
     /** Todas puestas o sobre su pedestal. Con video, las alas y el halo se encienden en cámara. */
@@ -1769,18 +1769,18 @@ public final class Vistas {
                 quien.setYBodyRot(quien.getYRot());
                 quien.hasChangedDimension();
             }
-            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(moonlight.cielo.celestial.Reliquias.CASCO.get()));
-            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(moonlight.cielo.celestial.Reliquias.PECHERA.get()));
-            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(moonlight.cielo.celestial.Reliquias.PANTALONES.get()));
-            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(moonlight.cielo.celestial.Reliquias.BOTAS.get()));
-            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(moonlight.cielo.celestial.Reliquias.LUNARIS.get()));
-            estrella.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(moonlight.cielo.celestial.Reliquias.ARCO.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.CASCO.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.PECHERA.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.PANTALONES.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.BOTAS.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.LUNARIS.get()));
+            estrella.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.ARCO.get()));
             viste(estrella, moonlight.cielo.celestial.Reliquias.CORONA.get());
             int n = 0;
             for (var pedestal : List.of(moonlight.cielo.celestial.Reliquias.PEDESTAL_LUZ, moonlight.cielo.celestial.Reliquias.PEDESTAL_SOMBRAS)) {
                 var donde = moonlight.cielo.celestial.Santuario.CENTRO.offset(n == 0 ? -5 : 5, 0, 4);
                 jugador.serverLevel().setBlockAndUpdate(donde, pedestal.get().defaultBlockState());
-                sol.getInventory().setItem(3, new ItemStack(n++ == 0 ? moonlight.cielo.celestial.Reliquias.ALMA.get() : moonlight.cielo.celestial.Reliquias.CORONA.get()));
+                sol.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(n++ == 0 ? moonlight.cielo.celestial.Reliquias.ALMA.get() : moonlight.cielo.celestial.Reliquias.CORONA.get()));
                 int tenia = sol.getInventory().selected;
                 sol.getInventory().selected = 3;
                 tocarAltar(sol, donde);
