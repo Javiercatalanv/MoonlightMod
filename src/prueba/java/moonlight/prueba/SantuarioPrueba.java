@@ -1187,6 +1187,8 @@ public final class SantuarioPrueba {
             }
         }
         var pelea = Encuentro.actual();
+        // A veces como corresponde: agotada, y entonces hay desenlace.
+        if (pelea != null && pelea.jefa().fase() == 3 && azar.nextInt(60) == 0) orden("moonlight aelyra ataque agotada");
         if (pelea != null && azar.nextInt(120) == 0) pelea.jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
         if (azar.nextInt(700) == 0) orden("moonlight santuario cerrar");
     }

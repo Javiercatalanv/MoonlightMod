@@ -72,7 +72,7 @@ public final class Vistas {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> {
             if (actor != null && juego.player != null && juego.level != null) actor.accept(juego.player);
         });
-        if (AUDIO || "video".equals(System.getenv("MOONLIGHT_SOLO")) || "eterna".equals(System.getenv("MOONLIGHT_SOLO"))) NeoForge.EVENT_BUS.addListener(this::anota);
+        if (AUDIO || "video".equals(System.getenv("MOONLIGHT_SOLO")) || "eterna".equals(System.getenv("MOONLIGHT_SOLO")) || "desenlace".equals(System.getenv("MOONLIGHT_SOLO"))) NeoForge.EVENT_BUS.addListener(this::anota);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
             if (quieto) return;
@@ -456,6 +456,14 @@ public final class Vistas {
         switch (String.valueOf(System.getenv("MOONLIGHT_SOLO"))) {
             case "hitofotos" -> {
                 hitoFotos();
+                return;
+            }
+            case "desenlace" -> {
+                desenlace();
+                return;
+            }
+            case "desenlacefotos" -> {
+                desenlaceFotos();
                 return;
             }
             case "medir" -> {
@@ -1418,6 +1426,13 @@ public final class Vistas {
 
     /** En el servidor, para que sea el tick exacto aunque el dibujo vaya lento. */
     private void detener(net.minecraft.server.MinecraftServer servidor) {
+        if (frenar != null) for (var rey : moonlight.cielo.celestial.Santuario.mundo(servidor).getEntitiesOfClass(moonlight.cielo.celestial.ReyEspectral.class, new net.minecraft.world.phys.AABB(moonlight.cielo.celestial.Santuario.CENTRO).inflate(60))) {
+            if (!frenar.test(rey)) continue;
+            servidor.tickRateManager().setFrozen(true);
+            frenar = null;
+            detenido = true;
+            break;
+        }
         var pelea = moonlight.cielo.celestial.Encuentro.actual();
         if (detenerEn < 0 || pelea == null || pelea.jefa().accion() != detenerDe || pelea.jefa().tiempo(0) < detenerEn) return;
         servidor.tickRateManager().setFrozen(true);
@@ -1610,6 +1625,217 @@ public final class Vistas {
         };
     }
 
+    // ------------------------------------------------------------- la fase IV y el desenlace
+
+    private moonlight.cielo.celestial.ReyEspectral vaelkor() {
+        var hay = alrededor(moonlight.cielo.celestial.ReyEspectral.class);
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    private BooleanSupplier vaPor(moonlight.cielo.celestial.UltimaEscena.Acto acto, int tick) {
+        return () -> vaelkor() != null && vaelkor().escena().acto() == acto && vaelkor().tiempo(0) >= tick;
+    }
+
+    /** Una cámara quieta, en lugares de la arena. */
+    private void camaraEn(Vec3 ojo, Vec3 hacia) {
+        servidor((mundo, jugador) -> {
+            orden("kill @e[type=armor_stand,tag=camara]");
+            var d = hacia.subtract(ojo);
+            float giro = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), mira = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+            var parante = new net.minecraft.world.entity.decoration.ArmorStand(jugador.serverLevel(), ojo.x, ojo.y, ojo.z);
+            parante.setNoGravity(true);
+            parante.setInvisible(true);
+            parante.addTag("camara");
+            parante.moveTo(ojo.x, ojo.y - parante.getEyeHeight(), ojo.z, giro, mira);
+            parante.setYHeadRot(giro);
+            parante.setYBodyRot(giro);
+            jugador.serverLevel().addFreshEntity(parante);
+        }, 3);
+        cliente(() -> {
+            var parantes = alrededor(net.minecraft.world.entity.decoration.ArmorStand.class);
+            if (!parantes.isEmpty()) juego.setCameraEntity(parantes.getLast());
+        }, 1);
+    }
+
+    private void rompe(ServerPlayer quien, int cual, int cara) {
+        var p = moonlight.cielo.logica.celestial.PlanoSantuario.sellos(cual).get(cara);
+        var o = moonlight.cielo.logica.celestial.PlanoSantuario.obelisco(cual);
+        var a = arena(o[0] + (p[0] - o[0]) * 2.6, 0, o[1] + (p[2] - o[1]) * 2.6);
+        quien.teleportTo(quien.serverLevel(), a.x, a.y, a.z, (float) Math.toDegrees(Math.atan2(p[0] - o[0], -(p[2] - o[1]))), 0);
+        tocarAltar(quien, moonlight.cielo.celestial.Santuario.CENTRO.offset(p[0], p[1], p[2]));
+    }
+
+    /** La fase IV y el desenlace, seguidos, y las reliquias al final. */
+    private void desenlace() {
+        entraConDos();
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.setInvulnerable(true);
+            como(jugador, "moonlight santuario invocar");
+        }, 100);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
+        servidor((mundo, jugador) -> {
+            luna.teleportTo(jugador.serverLevel(), arena(-4, 0, 14).x, arena(0, 0, 0).y, arena(0, 0, 14).z, 180, 0);
+            sol.teleportTo(jugador.serverLevel(), arena(8, 0, 16).x, arena(0, 0, 0).y, arena(0, 0, 16).z, 180, 0);
+        }, 0);
+        cliente(() -> juego.options.hideGui = false, 0);
+        camaraEn(arena(2, 1.7, 15), arena(0, 13, -20));
+        servidor((mundo, jugador) -> orden("tick rate 4"), 0);
+        // El cielo se apaga.
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 60), () -> {}, 0));
+        toma(false, 80);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 455), () -> {}, 0));
+        servidor((mundo, jugador) -> orden("tick rate 4"), 0);
+        toma(false, 90);
+        // El rey y su guardia.
+        camaraEn(arena(-6.5, 2.7, 10.5), arena(0, 2.6, -2.5));
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 566), () -> {}, 0));
+        toma(false, 150);
+        // Los sellos: uno lo rompe quien juega, caminando.
+        cliente(() -> juego.setCameraEntity(juego.player), 0);
+        enArena(13, 17);
+        actua(yo -> {
+            var s = moonlight.cielo.celestial.Santuario.centro();
+            anda(yo, s.x + 22.6, s.z + 24.8, 0.4);
+            if (!juego.options.keyUp.isDown()) gira(yo, s.x + 25, s.z + 25, 10);
+            yo.setXRot(-8);
+        });
+        toma(false, 70);
+        servidor((mundo, jugador) -> rompe(jugador, 1, 1), 0);
+        toma(false, 26);
+        actua(null);
+        servidor((mundo, jugador) -> {
+            rompe(luna, 2, 0);
+            rompe(sol, 0, 1);
+            var a = arena(0.6, 0, 2.6);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+        }, 0);
+        // La barrera se teje y la luz llega.
+        camaraEn(arena(12, 5.5, 13.5), arena(0, 2.6, -2));
+        toma(false, 14);
+        servidor((mundo, jugador) -> {
+            rompe(luna, 3, 0);
+            for (var quien : List.of(luna, sol)) {
+                var a = arena(quien == luna ? -2.2 : 2.4, 0, 1.8);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            }
+        }, 0);
+        toma(false, 80);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.VUELVE, 244), () -> {}, 0));
+        servidor((mundo, jugador) -> orden("tick rate 4"), 0);
+        toma(false, 150);
+        camaraEn(arena(3.2, 1.9, -3.5), arena(0, 2.3, -9.7));
+        toma(false, 40);
+        // La última luz se apaga.
+        servidor((mundo, jugador) -> {
+            for (var quien : List.of(luna, sol)) {
+                var a = arena(quien == luna ? 9 : 7, 0, quien == luna ? 6 : 9);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            }
+            var a = arena(5.5, 0, -8.5);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 90, 0);
+        }, 0);
+        cliente(() -> juego.options.hideGui = true, 0);
+        camaraEn(arena(-6.2, 2.5, -1.8), arena(0, 1.8, -5.2));
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.CAIDA, 0), () -> {}, 0));
+        toma(false, 200);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.DESPEDIDA, 0), () -> {}, 0));
+        toma(false, 230);
+        camaraEn(arena(9.5, 3.1, -12.5), arena(0.8, 1.9, -3));
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 200), () -> {}, 0));
+        toma(false, 290);
+        reliquias(true);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 5);
+    }
+
+    private static void viste(ServerPlayer quien, moonlight.cielo.celestial.Reliquias.Adorno... adornos) {
+        for (var cual : adornos) quien.setItemSlot(cual.getEquipmentSlot(), new ItemStack(cual));
+    }
+
+    /** Todas puestas o sobre su pedestal. Con video, las alas y el halo se encienden en cámara. */
+    private void reliquias(boolean video) {
+        servidor((mundo, jugador) -> {
+            var estrella = amiga(jugador.getServer(), "Estrella");
+            var todas = List.of(luna, sol, estrella);
+            for (var quien : todas) {
+                quien.getInventory().clearContent();
+                var a = arena(todas.indexOf(quien) * 2.6 - 2.6, 0, 4);
+                quien.setInvulnerable(true);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, todas.indexOf(quien) == 0 ? 205 : 0, 0);
+                quien.setYHeadRot(quien.getYRot());
+                quien.setYBodyRot(quien.getYRot());
+                quien.hasChangedDimension();
+            }
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(moonlight.cielo.celestial.Reliquias.CASCO.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(moonlight.cielo.celestial.Reliquias.PECHERA.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(moonlight.cielo.celestial.Reliquias.PANTALONES.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(moonlight.cielo.celestial.Reliquias.BOTAS.get()));
+            sol.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(moonlight.cielo.celestial.Reliquias.LUNARIS.get()));
+            estrella.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(moonlight.cielo.celestial.Reliquias.ARCO.get()));
+            viste(estrella, moonlight.cielo.celestial.Reliquias.CORONA.get());
+            int n = 0;
+            for (var pedestal : List.of(moonlight.cielo.celestial.Reliquias.PEDESTAL_LUZ, moonlight.cielo.celestial.Reliquias.PEDESTAL_SOMBRAS)) {
+                var donde = moonlight.cielo.celestial.Santuario.CENTRO.offset(n == 0 ? -5 : 5, 0, 4);
+                jugador.serverLevel().setBlockAndUpdate(donde, pedestal.get().defaultBlockState());
+                sol.getInventory().setItem(3, new ItemStack(n++ == 0 ? moonlight.cielo.celestial.Reliquias.ALMA.get() : moonlight.cielo.celestial.Reliquias.CORONA.get()));
+                int tenia = sol.getInventory().selected;
+                sol.getInventory().selected = 3;
+                tocarAltar(sol, donde);
+                sol.getInventory().selected = tenia;
+            }
+            var lejos = arena(0, 0, 20);
+            jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
+        }, 0);
+        camaraEn(arena(0.4, 2.1, 10), arena(0, 1.25, 4));
+        espera(45);
+        if (!video) {
+            servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 120);
+            foto("reliquias");
+            return;
+        }
+        cliente(() -> {}, 0);
+        servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 4);
+        toma(false, 110);
+    }
+
+    /** Cinco fotos de lo nuevo, para mirarlo con cada paquete de shaders. */
+    private void desenlaceFotos() {
+        entraConDos();
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            como(luna, "moonlight santuario invocar");
+        }, 100);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
+        camaraEn(arena(-6.5, 2.7, 10.5), arena(0, 4.5, -6));
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 0), () -> {}, 0));
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 662, "regreso");
+        camaraEn(arena(13, 5, 12), arena(0, 3, -1));
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque supernova"), 0);
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.SUPERNOVA, 84, "supernova");
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque sellos"), 0);
+        camaraEn(arena(14, 2.4, 15), arena(25, 4, 25));
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.SELLOS, 30, "sellos");
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque agotada"), 6);
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE), 0);
+        camaraEn(arena(-5.2, 2.5, -2.2), arena(0, 2, -4.8));
+        fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 90, "equilibrio");
+        reliquias(false);
+    }
+
+    /** La detiene en ese tick, para que dé igual lo lento que vaya el dibujo. */
+    private void fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto acto, int tick, String nombre) {
+        cliente(() -> detenido = false, 0);
+        servidor((mundo, jugador) -> frenar = ahora -> ahora.escena().acto() == acto && ahora.tiempo(0) >= tick - 1, 0);
+        pasos.add(new Paso(() -> detenido, () -> {}, 12));
+        foto(nombre);
+        servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(false), 3);
+    }
+
+    private volatile java.util.function.Predicate<moonlight.cielo.celestial.ReyEspectral> frenar;
+
     // ------------------------------------------------------------- los cuadros
 
     private static final List<Double> CUADROS = new java.util.ArrayList<>();
@@ -1641,6 +1867,31 @@ public final class Vistas {
         medirCuadros("orbitas_suelo", ASTROS, 100, suelo);
         medirCuadros("juicio_alta", LUZ, 120, alta);
         medirCuadros("prision_suelo", JAULA, 70, suelo);
+        // Lo nuevo no existe en la versión anterior: se compara con la arena quieta de esta.
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
+        medirActo("eclipse_suelo", moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 300, null, suelo);
+        medirActo("regreso_suelo", moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 655, null, suelo);
+        medirActo("sellos_alta", moonlight.cielo.celestial.UltimaEscena.Acto.SELLOS, 30, "ataque sellos", alta);
+        medirActo("supernova_suelo", moonlight.cielo.celestial.UltimaEscena.Acto.SUPERNOVA, 84, "ataque supernova", suelo);
+        medirActo("supernova_alta", moonlight.cielo.celestial.UltimaEscena.Acto.SUPERNOVA, 84, "ataque supernova", alta);
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque agotada"), 6);
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE), 0);
+        medirActo("promesa_suelo", moonlight.cielo.celestial.UltimaEscena.Acto.PROMESA, 140, null, ella -> new Vec3[] {arena(-6.2, 2.5, -1.8), arena(0, 1.8, -5.2)});
+        medirActo("equilibrio_suelo", moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 95, null, ella -> new Vec3[] {arena(-6.2, 2.5, -1.8), arena(0, 1.8, -5.2)});
+    }
+
+    private void medirActo(String nombre, moonlight.cielo.celestial.UltimaEscena.Acto acto, int tick, String orden, Camara camara) {
+        cliente(() -> detenido = false, 0);
+        servidor((mundo, jugador) -> {
+            if (orden != null) orden("moonlight aelyra " + orden);
+            frenar = rey -> rey.escena().acto() == acto && rey.tiempo(0) >= tick;
+        }, 0);
+        pasos.add(new Paso(() -> detenido, () -> {}, 0));
+        servidor((mundo, jugador) -> {
+            var c = camara.desde(null);
+            mira(jugador, c[0], c[1]);
+        }, 60);
+        cronometro(nombre);
     }
 
     private void medirCuadros(String nombre, moonlight.cielo.logica.celestial.Accion accion, int tick, Camara camara) {
@@ -1666,6 +1917,10 @@ public final class Vistas {
             var c = camara.desde(moonlight.cielo.celestial.Encuentro.actual().jefa());
             mira(jugador, c[0], c[1]);
         }, 60);
+        cronometro(nombre);
+    }
+
+    private void cronometro(String nombre) {
         cliente(() -> {
             CUADROS.clear();
             ultimoCuadro = 0;
