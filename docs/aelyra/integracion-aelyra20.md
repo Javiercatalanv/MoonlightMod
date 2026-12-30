@@ -54,10 +54,10 @@ Ningún archivo había cambiado entre la aelyra.18 y la .19, así que nada se pi
 - Una persona a 0 y 300 ms, y dos a 100 ms. Todo bien.
 - La progresión completa se comprueba en cada compilación.
 
-**Mirado en capturas:** el libro en cada momento, en las dos manos y desde afuera; los bloques de cada ritual en sus estados; el farol del Eclipse prendido y apagado; Juicio, Órbitas y sellos; alas al nadar; hombreras de pie y agachado.
+**Mirado en capturas:** el libro en cada momento, en las dos manos y desde afuera; los bloques de cada ritual en sus estados; el farol del Eclipse prendido y apagado; Juicio, Órbitas y sellos; alas al nadar; hombreras de pie y agachado; el castillo por dentro y por fuera con sus vitrales, y la arena del Eclipse. El libro también con MakeUp, BSL, Complementary y Photon.
 
 ## 5. Falta comprobar
 
 - Personas de verdad, Windows y tarjeta de video.
 - Cómo se siente pasar las hojas con el mouse.
-- Los vitrales a contraluz y el castillo recorrido a pie.
+- El cierre del libro con shaders lentos: esas capturas salieron antes de que terminara de abrirse. Corregí el reloj que lo causaba, y no las repetí.
