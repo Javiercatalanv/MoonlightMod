@@ -1170,8 +1170,9 @@ public final class SantuarioPrueba {
             if (Encuentro.actual() != null && dado >= 60) {
                 // En la fase IV, cualquiera toca cualquier cosa o salta a cualquier momento.
                 if (dado < 90) romper(quien, azar.nextInt(4), azar.nextInt(4));
-                else if (dado < 94 && Encuentro.actual().jefa().accion() != Accion.APARICION) orden("moonlight aelyra fase 4");
-                else if (dado < 97 && Encuentro.actual().jefa().fase() == 3) orden("moonlight aelyra ataque " + List.of("sellos", "supernova", "agotada").get(azar.nextInt(3)));
+                else if (Encuentro.actual().jefa().accion() == Accion.APARICION) return;
+                else if (Encuentro.actual().jefa().fase() < 3) orden("moonlight aelyra fase 4");
+                else if (dado < 96) orden("moonlight aelyra ataque " + List.of("sellos", "supernova", "agotada").get(azar.nextInt(3)));
             }
             else if (dado < 14) matar(quien);
             else if (dado < 18) alMar(quien);

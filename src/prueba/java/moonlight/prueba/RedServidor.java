@@ -111,6 +111,17 @@ public final class RedServidor {
         paso(() -> Encuentro.actual().jefa().tiempo(0) >= cual.dura() - 2, () -> System.out.println("RED resultado " + nombre + "|" + golpes + "|" + presa));
     }
 
+    private static moonlight.cielo.celestial.ReyEspectral rey() {
+        var hay = Santuario.mundo(servidor).getEntitiesOfClass(moonlight.cielo.celestial.ReyEspectral.class, new AABB(Santuario.CENTRO).inflate(60));
+        return hay.isEmpty() ? null : hay.getFirst();
+    }
+
+    /** En el obelisco 1, el del sureste, frente a su cara oeste (0) o norte (1). */
+    private static void frenteAlSello(ServerPlayer quien, int lado) {
+        var a = Santuario.centro().add(lado == 0 ? 22.4 : 25, 0, lado == 0 ? 25 : 22.4);
+        quien.teleportTo(Santuario.mundo(servidor), a.x, a.y, a.z, 180, 0);
+    }
+
     private static ServerPlayer de(String nombre) {
         return servidor.getPlayerList().getPlayerByName(nombre);
     }
@@ -256,6 +267,34 @@ public final class RedServidor {
         });
         paso(() -> Encuentro.actual().jefa().tiempo(0) >= 262, () -> resultado("vuelve_orbitas", ""));
         espera(40);
+        // La fase IV: Sol se va en pleno eclipse y vuelve; después las dos tocan el mismo sello, y Sol se va otra vez en el desenlace.
+        paso(() -> true, () -> orden("moonlight aelyra fase 4"));
+        paso(() -> rey() != null && rey().eclipse(0) >= 100, () -> toca(5));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        espera(80);
+        paso(() -> true, () -> {
+            frenteAlSello(de("Sol"), 0);
+            frenteAlSello(de("Luna"), 1);
+        });
+        espera(40);
+        paso(() -> true, () -> orden("moonlight aelyra ataque sellos"));
+        espera(100);
+        paso(() -> true, () -> {
+            System.out.println("RED dos_sello|" + rey().escena().rotos());
+            orden("moonlight aelyra ataque agotada");
+        });
+        espera(20);
+        paso(() -> true, () -> Encuentro.actual().jefa().hurt(Santuario.mundo(servidor).damageSources().genericKill(), Float.MAX_VALUE));
+        paso(() -> rey() != null && rey().escena().acto() == moonlight.cielo.celestial.UltimaEscena.Acto.PROMESA && rey().tiempo(0) > 20, () -> toca(5));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        paso(() -> rey() == null, () -> {});
+        espera(60);
+        paso(() -> true, () -> {
+            for (var quien : List.of("Sol", "Luna")) System.out.println("RED premio " + quien + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.ALMA.get())
+                + "|" + de(quien).getInventory().countItem(moonlight.cielo.celestial.Reliquias.CORONA.get()) + "|" + Acceso.victorias(servidor, de(quien).getUUID()));
+        });
         paso(() -> true, () -> {
             System.out.println("RED completo");
             servidor.halt(false);
@@ -293,6 +332,18 @@ public final class RedServidor {
         ataque(Accion.PRISION, "prision_se_queda", 3, 14);
         ataque(Accion.ORBITAS, "orbitas_quieta", 0, 17.5);
         ataque(Accion.ORBITAS, "orbitas_quieta_2", 9, 24);
+        // La fase IV: tocar un sello con la mano, y entrar a la barrera justo a tiempo, justo tarde y nunca.
+        paso(() -> true, () -> orden("moonlight aelyra fase 4"));
+        paso(() -> rey() != null, () -> {
+            frenteAlSello(ella(), 0);
+            orden("moonlight aelyra ataque sellos");
+        });
+        espera(80);
+        paso(() -> true, () -> System.out.println("RED sello|" + rey().escena().rotos()));
+        ataque(Accion.SUPERNOVA, "supernova_a_tiempo", 0, 8);
+        ataque(Accion.SUPERNOVA, "supernova_tarde", 0, 8);
+        ataque(Accion.SUPERNOVA, "supernova_adentro", 0, 3);
+        ataque(Accion.SUPERNOVA, "supernova_lejos", 14, 26);
         espera(20);
         paso(() -> true, () -> {
             System.out.println("RED completo");

@@ -49,5 +49,10 @@ if bien:
     van = [x for x in eval(r['vuelve_orbitas'][1]) if x < 228 and x > 90]
     bien &= que(vuelve and vuelve[-1][0] == 'ORBITAS', 'al volver ve las órbitas en el tick en que van')
     if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}')
+    regresa = re.findall(r'RED Sol regresó: ve (\w+) en el tick (\d+), quieta: (\w+)', sol)
+    bien &= que([x[0] for x in regresa] == ['ECLIPSE', 'PROMESA'] or [x[0] for x in regresa] == ['ECLIPSE', 'DESPEDIDA'], f'se fue y volvió en el eclipse y en el desenlace: {regresa}')
+    bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
+    premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+)', s))
+    bien &= que(premios == {'Sol': '1|1|1', 'Luna': '1|1|1'}, f'una alma y una corona cada una: {premios}')
 raise SystemExit(0 if bien else 1)
 P

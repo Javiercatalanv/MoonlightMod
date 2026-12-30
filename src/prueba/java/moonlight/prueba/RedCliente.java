@@ -12,6 +12,7 @@ import moonlight.cielo.logica.celestial.Astros;
 import moonlight.cielo.logica.celestial.Juicio;
 import moonlight.cielo.logica.celestial.Prision;
 import moonlight.cielo.logica.celestial.Tajo;
+import moonlight.cielo.logica.celestial.UltimaOrden;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -72,8 +73,40 @@ public final class RedCliente {
                 if (Astros.golpea(t, yo.getX() - centro.x, 0, yo.getZ() - centro.z, Astros.fase(ella.estado().semilla())) && (toques.isEmpty() || t >= toques.getLast() + Astros.RESPIRO)) toques.add(t);
                 if (t == Astros.FIN + 1) System.out.println("RED cliente: en su pantalla la tocaron en " + toques);
             }
+            case SELLOS -> {
+                juego.options.keyUp.setDown(false);
+                toca(yo, 0);
+            }
+            case SUPERNOVA -> {
+                // La primera vez entra antes de que llegue la luz, y la segunda, recién cuando ya pasó.
+                int vez = van.get(accion);
+                double x = yo.getX() - 0.5, z = yo.getZ() - 0.5;
+                if (vez > 2 || t < (vez == 1 ? 68 : 82)) juego.options.keyUp.setDown(false);
+                else anda(yo, 0.5, 2.5, 0.3);
+                if (cruzo < 0 && vez < 3 && t > 20 && UltimaOrden.protege(x, 0, z)) {
+                    cruzo = t;
+                    System.out.println("RED cliente: entró a la barrera en el tick " + t);
+                }
+                if (toques.isEmpty() && !UltimaOrden.protege(x, 0, z) && UltimaOrden.alcanza(t, x, z)) toques.add(t);
+                if (t == 110) System.out.println("RED cliente: en su pantalla la luz la alcanzó en " + toques);
+            }
             default -> juego.options.keyUp.setDown(false);
         }
+    }
+
+    /** Tres veces la mano sobre el sello: cuenta una. */
+    private void toca(LocalPlayer yo, int lado) {
+        if (toques.size() >= 3 || yo.tickCount % 3 != 0) return;
+        toques.add(0);
+        var p = moonlight.cielo.logica.celestial.PlanoSantuario.sellos(1).get(lado == 0 ? 1 : 3);
+        var donde = moonlight.cielo.celestial.Santuario.CENTRO.offset(p[0], p[1], p[2]);
+        juego.gameMode.useItemOn(yo, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+            net.minecraft.world.phys.Vec3.atCenterOf(donde), lado == 0 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.NORTH, donde, false));
+    }
+
+    private static moonlight.cielo.celestial.ReyEspectral rey(Minecraft juego) {
+        for (var cual : juego.level.entitiesForRendering()) if (cual instanceof moonlight.cielo.celestial.ReyEspectral uno) return uno;
+        return null;
     }
 
     // ------------------------------------------------------------- con dos personas
@@ -101,6 +134,17 @@ public final class RedCliente {
             if (cual instanceof Aelyra una) ella = una;
             if (cual instanceof CerrojoLunar una) cerrojo = una;
         }
+        var rey = rey(juego);
+        if (rey != null) {
+            if (volvio && yo.tickCount > 10) {
+                volvio = false;
+                System.out.println("RED Sol regresó: ve " + rey.escena().acto() + " en el tick " + (int) rey.tiempo(0) + ", quieta: " + (yo.getDeltaMovement().horizontalDistance() < 0.05));
+            }
+            if (sol && yo.experienceLevel == 5 && yo.tickCount > 20) {
+                irse();
+                return;
+            }
+        }
         if (ella == null) return;
         int t = (int) ella.tiempo(0);
         if (ella.estado().serie() != serie) {
@@ -109,7 +153,8 @@ public final class RedCliente {
             pego = 0;
             toques.clear();
         }
-        if (volvio) {
+        if (ella.accion() == Accion.SELLOS) toca(yo, sol ? 0 : 1);
+        if (volvio && rey == null && ella.accion() != Accion.ARISE) {
             volvio = false;
             System.out.println("RED Sol volvió: ve " + ella.accion() + " en el tick " + t + ", presa: " + Encierro.preso() + ", a " + (int) yo.position().distanceTo(ella.position()) + " bloques de ella");
         }

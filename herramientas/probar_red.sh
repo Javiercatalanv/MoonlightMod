@@ -32,7 +32,7 @@ barras = [float(x.replace(',', '.')) for x in re.findall(r'detuvieron a ([\d.,]+
 def que(si, texto):
     print(('bien: ' if si else 'RED failed at: ') + texto)
     return si
-bien = que(len(r) == 7 and len(sombra) == 2 and len(tocan) == 2 and len(barras) >= 2, 'se jugó todo')
+bien = que(len(r) == 11 and len(sombra) == 2 and len(tocan) == 2 and len(barras) >= 2, 'se jugó todo')
 if bien:
     bien &= que(sombra[0] < 110 and r['juicio_a_tiempo'][0] == [], f'llegó a la sombra en su tick {sombra[0]} y la luz no la tocó')
     bien &= que(sombra[1] > 110 and len(r['juicio_tarde'][0]) == 1, f"llegó tarde, en su tick {sombra[1]}, y la luz la tocó en el {r['juicio_tarde'][0]}")
@@ -44,5 +44,12 @@ if bien:
         # El último instante puede no alcanzar a dibujarse: el reloj de cada juego se corrige cada segundo.
         van, ve = [x for x in r[n][0] if x < 228], [x for x in ve if x < 228]
         bien &= que(len(van) == len(ve) and all(abs(a - b) <= 2 for a, b in zip(van, ve)), f'{n}: en su pantalla la tocaron en {ve} y le pegaron en {van}')
+    entra = [int(x) for x in re.findall(r'entró a la barrera en el tick (\d+)', c)]
+    luz = [ast.literal_eval(x) for x in re.findall(r'la luz la alcanzó en (\[[^]]*\])', c)]
+    bien &= que('RED sello|2' in s, 'tocó tres veces el mismo sello y se rompió uno')
+    bien &= que(entra and entra[0] < 88 and r['supernova_a_tiempo'][0] == [], f'entró a la barrera en su tick {entra[:1]} y la luz no la hirió')
+    bien &= que(len(entra) > 1 and entra[1] > 90 and len(r['supernova_tarde'][0]) == 1, f"entró tarde, en su tick {entra[1:2]}, y la hirió una vez, en el {r['supernova_tarde'][0]}")
+    bien &= que(r['supernova_adentro'][0] == [], 'adentro no la hirió')
+    bien &= que(len(luz) == 4 and len(luz[3]) == 1 and len(r['supernova_lejos'][0]) == 1 and abs(luz[3][0] - r['supernova_lejos'][0][0]) <= 2, f"lejos: en su pantalla la alcanzó en {luz[3:]} y la hirió en {r['supernova_lejos'][0]}")
 raise SystemExit(0 if bien else 1)
 P
