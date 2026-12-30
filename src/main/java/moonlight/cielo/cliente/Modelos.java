@@ -406,7 +406,7 @@ final class Modelos {
 
         @Override
         protected RenderType getRenderType(MedusaEstelar quien, boolean visible, boolean casi, boolean contorno) {
-            return RenderType.entityTranslucentEmissive(TEXTURA);
+            return visible ? RenderType.entityTranslucentEmissive(TEXTURA) : super.getRenderType(quien, visible, casi, contorno);
         }
 
         @Override
@@ -484,7 +484,8 @@ final class Modelos {
         @Override
         public void render(PoseStack pose, MultiBufferSource pinceles, int luz, Sombra quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
             if (quien.isInvisible() || Minecraft.getInstance().options.graphicsMode().get() == GraphicsStatus.FAST) return;
-            super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
+            // Se suma a la textura, que ya trae esos colores: entera, los ojos y la grieta quedaban blancos.
+            getParentModel().renderToBuffer(pose, pinceles.getBuffer(TIPO), LightTexture.FULL_SKY, OverlayTexture.NO_OVERLAY, 0xFF8C8C8C);
         }
     }
 }
