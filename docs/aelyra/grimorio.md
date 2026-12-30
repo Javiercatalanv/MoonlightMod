@@ -139,6 +139,10 @@ Las victorias están en el archivo del santuario: `Acceso.victorias`.
 
 Para que otras personas vean a alguien abrir el libro haría falta un mensaje nuevo. Hoy lo ven cerrado en su mano.
 
+## El último pliego, desde la aelyra.22
+
+Dos páginas después del final de «La novena noche», para quien venció y oyó el juramento. Las dibuja `juramentoFinal` en `LibroPantalla`. El total de pliegos sube solo para esa persona; a las demás no se les nombra. Reglas en `contrato.md`, sección 26.
+
 ## Lo que no debe cambiar
 
 - Los nombres de los datos guardados y del objeto `libro_moonlight`.
@@ -156,4 +160,4 @@ Para que otras personas vean a alguien abrir el libro haría falta un mensaje nu
 
 ## Sin resolver
 
-Está en `pendientes-aelyra20.md`.
+Está en `pendientes-aelyra22.md`.

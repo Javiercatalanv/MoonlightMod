@@ -2262,6 +2262,15 @@ public final class Vistas {
     }
 
     /** Eternal Eclipse de verdad: el reflejo del estanque, las seis alas, la deuda, la flecha y la tregua, con las teclas del juego. */
+    /** La cámara delante de quien juega, dondequiera que haya quedado después de los golpes. */
+    private void frenteAQuienJuega(double lejos) {
+        servidor((mundo, jugador) -> {
+            var a = arena(0, 0, 4);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
+        }, 3);
+        camaraEn(arena(-0.9, 1.75, 4 + lejos), arena(0.1, 1.35, 4));
+    }
+
     /** El último pliego del libro: se llega pasando hojas, no se adelanta a nadie que no lo tenga, y con menos movimiento aparece de una vez. */
     private void ultimoPliego() {
         for (boolean suyo : new boolean[] {false, true}) {
@@ -2342,7 +2351,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("tick rate 20"), 40);
         foto("ee_seis_alas");
         servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() + 14), 0);
-        camaraEn(arena(-1.3, 1.7, 7.4), arena(0.1, 1.45, 4));
+        frenteAQuienJuega(3.1);
         espera(12);
         foto("ee_seis_alas_frente");
         servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() - 14), 0);
@@ -2353,7 +2362,11 @@ public final class Vistas {
         }, 10);
         foto("ee_indicador");
         cliente(() -> juego.options.hideGui = true, 0);
-        camaraEn(arena(2.6, 2.1, 6.6), arena(0, 1.4, 5));
+        servidor((mundo, jugador) -> {
+            var a = arena(0, 0, 4);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
+        }, 0);
+        camaraEn(arena(1.9, 1.9, 6.4), arena(0, 1.3, 4.3));
         espera(12);
         servidor((mundo, jugador) -> orden("tick rate 2"), 2);
         servidor((mundo, jugador) -> {

@@ -106,7 +106,11 @@ public final class AelyraPrueba {
             defiende.accept(3);
             ayuda.assertTrue(Math.abs(quien.getHealth() - 20) < 0.01, "la unión evita los ocho: quedó con " + quien.getHealth());
             ayuda.assertTrue(!moonlight.cielo.celestial.Juramento.ultimoPliego(quien), "se montó sobre el desafío de Aelyra");
-        }).thenIdle(40).thenExecute(() -> {
+        }).thenExecuteFor(40, () -> {
+            // A quien es de prueba el tiempo no le pasa solo.
+            quien.setHealth(20);
+            quien.doTick();
+        }).thenExecute(() -> {
             ayuda.assertTrue(moonlight.cielo.celestial.Juramento.ultimoPliego(quien), "nunca llegó su turno");
             pelea[0].terminar();
             saco.discard();

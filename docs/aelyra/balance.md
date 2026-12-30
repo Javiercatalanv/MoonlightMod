@@ -67,7 +67,7 @@ Con la misma espada, la Luz Eterna pega 14,4 y la del rey 15,6: **un 8 % menos**
 
 Creciente celestial, Marca lunar y Última esperanza quedan **descartadas**. La única ampliación importante de las mecánicas del equipo es Eternal Eclipse, en la sección 6.
 
-## 6. Eternal Eclipse, desde la aelyra.21 (provisional)
+## 6. Eternal Eclipse, desde la aelyra.21 (aprobado)
 
 Números del paquete, sin cambios. Lo que resulta al juntarlos con el equipo:
 

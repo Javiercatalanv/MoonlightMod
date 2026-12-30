@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.21**, que está en la rama `feat/aelyra-21` y no en `main`. Sale de la aelyra.20, la base estable del desarrollo privado que Javier aprobó el 30 de diciembre de 2026. Lo nuevo, Eternal Eclipse, está en la sección 25.
+Al día con **aelyra.22**, que está en la rama `feat/aelyra-22` y no en `main`. Sale de la aelyra.21. Eternal Eclipse está en la sección 25 y el último juramento, en la 26.
 
 ## 0. Cómo va
 
@@ -440,7 +440,8 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 54 | Arco del Plenilunio: +15 % sobre un arco común | **Aprobado y hecho** en la aelyra.19. `balance.md` |
 | 55 | Corona del Equilibrio en su propia ranura, sin defensa | **Aprobado y hecho** en la aelyra.19. Sección 23 |
 | 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Aprobado por Javier** (30 de diciembre de 2026) |
-| 57 | Eternal Eclipse | **Integrado** en la aelyra.21, con balance provisional. Sección 25 |
+| 57 | Eternal Eclipse | **Integrado** en la aelyra.21. Balance aprobado por Javier (30 de diciembre de 2026). Sección 25 |
+| 62 | Diálogo conjunto de Vaelkor y Aelyra, aura del equilibrio, desintegración de las alas, página «El último juramento» y firma en dos tintas | **Aprobado e integrado** en la aelyra.22. Sección 26 |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
 | 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
 | 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
@@ -865,3 +866,33 @@ Con la corona en su ranura. Las teclas se pueden cambiar en Controles.
 ### Para probar
 
 `/moonlight santuario juramento`, con permiso de operador: da el secreto y borra las esperas de quien lo escribe.
+
+## 26. Lo que agrega la aelyra.22: el último juramento
+
+### El diálogo
+
+- «My shadow… And my light… Are yours.» Se oye **una sola vez por persona y por mundo**, la primera vez que abre las seis alas desde esta versión. También a quienes ya conocían el secreto o ya las habían abierto en la aelyra.21.
+- Lo oye solo esa persona, por el control de **Voces**. Con ese volumen en cero cuenta igual como oído.
+- **No detiene el combate.** Si Aelyra está hablando, espera a que termine, hasta 5 segundos. Las alas se abren de inmediato.
+- Mientras suena, la música y el ambiente bajan, y la Unión y el Amparo de esa apertura van a la mitad. Si llega un aviso de ataque o una frase de Aelyra, el que baja es el juramento, a un 40 %.
+- **Se calla** al morir, salir, cambiar de dimensión o quitarse la corona. No se repite después.
+
+### El aura y las alas
+
+- Dos espirales, una dorada y una violeta, giran alrededor del cuerpo mientras las alas están abiertas.
+- Al cerrarse, las alas se deshacen de la punta al hombro. Con la deuda se cierra además un sello en el pecho; con la tregua no.
+- De lejos o con menos partículas se dibuja menos, y con partículas al mínimo no hay espirales. A más de 40 bloques no se dibuja nada de esto.
+- Es solo dibujo: no cambia tiempos ni daños.
+
+### El último pliego
+
+- «La novena noche» gana dos páginas al final, «El último juramento». Hace falta **haber vencido y haber oído el juramento.** Es de la persona, no del ejemplar del libro.
+- La firma es el nombre de quien lee, mitad en cada tinta. Se achica si no cabe. La tinta corre en 24 ticks cuando la hoja se asienta; con menos movimiento aparece de una vez.
+- No cuenta como hoja, ni da logros ni premios.
+
+### Red y guardado
+
+- **La versión pasó a 10.** Servidor y jugadores necesitan la misma aelyra.22.
+- `leer` lleva un dato más: si esa persona tiene el último pliego. El servidor lo manda solo si ya venció.
+- En `eternal_eclipse` se agrega una marca `v` por persona, que se guarda en el momento. Los mundos anteriores se leen igual.
+- `/moonlight santuario juramento` también borra esa marca, para volver a probar el estreno.
