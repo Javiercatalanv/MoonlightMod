@@ -33,8 +33,8 @@ function donde(m, clip, t, hueso) {
 }
 const mundo = (q, x, z, giro, s) => {const m = por(por(por(mueve(x, 0, z), ry(giro * g)), crece(-s, -s, s)), por(mueve(0, -1.5, 0), q)); return [m[3], m[7], m[11]];};
 const escala = +rey.match(/REY = ([\d.]+)F/)[1];
-// Donde el estudio de ChatGPT dice que se encuentran: la mano izquierda del rey y la derecha de Aelyra.
-const PUNTO = [0.58125, 2.13125, -4.45625];
+// Donde el estudio de ChatGPT dice que se encuentran la mano izquierda del rey y la derecha de Aelyra (en su archivo, X e Y van al revés).
+const PUNTO = [-0.58125, 2.13125, -4.45625];
 /** A qué distancia de ese punto queda la esquina más cercana de ese modelo. */
 function cerca(m, t, x, z, giro, s) {
   let mejor = 9;
