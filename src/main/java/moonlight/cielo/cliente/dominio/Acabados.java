@@ -165,7 +165,7 @@ public final class Acabados {
         synchronized (conocidos) {
             var nuevo = new Long2ObjectOpenHashMap<Adorno>();
             try {
-                for (var aviso : conocidos) for (var sitio : sitios) if (sitio.zona() == aviso.zona()) poner(nuevo, aviso, sitio);
+                if (!apagados) for (var aviso : conocidos) for (var sitio : sitios) if (sitio.zona() == aviso.zona()) poner(nuevo, aviso, sitio);
             } catch (IOException nunca) {
                 nuevo.clear();
             }
@@ -195,6 +195,15 @@ public final class Acabados {
     }
 
     // ------------------------------------------------------------- para las pruebas
+
+    private static volatile boolean apagados;
+
+    /** Los quita o los devuelve en esta partida, para medir cuánto cuestan. */
+    public static void apagar(boolean si) {
+        apagados = si;
+        rehacer();
+        Minecraft.getInstance().levelRenderer.allChanged();
+    }
 
     /** Cuántos bloques adornados se conocen en este mundo. */
     public static int cuantos() {

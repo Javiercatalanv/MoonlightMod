@@ -471,6 +471,10 @@ public final class Vistas {
                 corona();
                 return;
             }
+            case "acabados" -> {
+                acabadosAlternados();
+                return;
+            }
             case "dominiosfotos" -> {
                 dominiosFotos();
                 return;
@@ -2394,6 +2398,40 @@ public final class Vistas {
 
     private void cambiaEnCastillo(int x, int y, int z, net.minecraft.world.level.block.state.BlockState por) {
         servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.lugar(x, y, z), por), 12);
+    }
+
+    /** Con y sin acabados en la misma partida, alternando: así la diferencia entre una corrida y otra no cuenta. */
+    private void acabadosAlternados() {
+        cliente(() -> {
+            juego.options.hideGui = true;
+            juego.options.framerateLimit().set(260);
+        }, 2);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
+            orden("gamerule doMobSpawning false");
+        }, 20);
+        enCastillo(0, 3, 12, 0, 6, 64, 900, "acabados_nave");
+        alterna("catedral");
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> {
+            var a = arena(0, 14, 26);
+            jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 180, -4);
+        }, 500);
+        alterna("santuario");
+    }
+
+    private void alterna(String nombre) {
+        for (int n = 0; n < 12; n++) {
+            boolean sin = n % 4 == 1 || n % 4 == 2;
+            cliente(() -> moonlight.cielo.cliente.dominio.Acabados.apagar(sin), 20);
+            pasos.add(new Paso(() -> juego.levelRenderer.countRenderedSections() > 40 && juego.levelRenderer.hasRenderedAllSections(), () -> {}, 40));
+            congelaYmide(nombre + (sin ? "_sin" : "_con"));
+        }
     }
 
     /** Una foto de cada dominio y de las criaturas, para mirarlas con Sodium, Iris y cada paquete de shaders. */
