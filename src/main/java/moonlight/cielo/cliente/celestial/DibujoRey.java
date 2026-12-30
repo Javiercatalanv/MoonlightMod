@@ -42,8 +42,14 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
     }
 
     DibujoRey(EntityRendererProvider.Context contexto) {
-        super(contexto);
+        super(limpio(contexto));
         shadowRadius = 0;
+    }
+
+    /** Al recargar los recursos se construye de nuevo, y los modelos se leen de nuevo. */
+    private static EntityRendererProvider.Context limpio(EntityRendererProvider.Context contexto) {
+        Esqueleto.olvidar();
+        return contexto;
     }
 
     @Override

@@ -31,10 +31,11 @@ jobs:
           java -cp /tmp/logica PruebaLogica
           java -cp /tmp/logica PruebaAtaques
           java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaFaseTres rapido
+          java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaUltimaOrden
           java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
       - name: Anillos del cielo
         run: |
-          javac -d /tmp/orbitas src/main/java/moonlight/cielo/cliente/celestial/Orbitas.java arte/cielo/*.java
+          javac -d /tmp/orbitas -sourcepath src/main/java arte/cielo/*.java
           java -cp /tmp/orbitas PruebaOrbitas
       - name: Arte del santuario
         run: |
@@ -51,6 +52,9 @@ jobs:
           java -cp /tmp/fx moonlight.cielo.cliente.celestial.Vista06
           java -cp /tmp/fx moonlight.cielo.cliente.celestial.PruebaSenales
           python3 arte/aelyra/prueba_aviso.py build/aviso
+          node arte/aelyra/final/comprobar.cjs
+          javac -d /tmp/final -sourcepath src/main/java arte/aelyra/final/*.java
+          for c in PruebaRegreso PruebaGuardia PruebaLuz PruebaDesenlace; do java -cp /tmp/final $c; done
       - name: Compilar
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft
