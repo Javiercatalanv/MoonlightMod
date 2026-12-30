@@ -89,7 +89,8 @@ public final class FaseTresPrueba {
     }
 
     private static GameTestSequence empieza(GameTestHelper ayuda, Vec3 centro, Encuentro[] pelea, List<ServerPlayer> todos) {
-        return ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan")).thenExecute(() -> {
+        return ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(todos.stream().allMatch(p -> p.tickCount > 70), "todavía no llegan: "
+            + todos.stream().filter(p -> p.tickCount <= 70).map(p -> p.tickCount + " ticks en " + p.position().subtract(centro) + ", vida " + p.getHealth() + ", " + p.getRemovalReason()).toList())).thenExecute(() -> {
             pelea[0] = Encuentro.empezar(ayuda.getLevel(), centro);
             ayuda.assertTrue(pelea[0] != null, "no apareció");
         }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza"));
