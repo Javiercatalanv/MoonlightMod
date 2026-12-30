@@ -2363,7 +2363,10 @@ public final class Vistas {
             int suyas = 0;
             for (var tipo : modelo.getRenderTypes(estado, azar, datos)) for (int n = 0; n <= 6; n++) {
                 var lado = n == 6 ? null : Direction.from3DDataValue(n);
+                // Algunas piedras eligen su dibujo al azar: con la misma semilla las dos veces.
+                azar.setSeed(42);
                 var antes = modelo.getQuads(estado, lado, azar, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, tipo);
+                azar.setSeed(42);
                 var ahora = modelo.getQuads(estado, lado, azar, datos, tipo);
                 if (antes.isEmpty() != ahora.isEmpty()) throw new AssertionError("se agregó o se quitó una cara en " + donde + " " + lado);
                 if (antes.isEmpty() || antes.getFirst() == ahora.getFirst()) continue;
