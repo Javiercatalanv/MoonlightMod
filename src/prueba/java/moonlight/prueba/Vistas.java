@@ -1838,6 +1838,9 @@ public final class Vistas {
         camaraEn(arena(13, 5, 12), arena(0, 3, -1));
         servidor((mundo, jugador) -> orden("moonlight aelyra ataque supernova"), 0);
         fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.SUPERNOVA, 84, "supernova");
+        // Se recargan los recursos a media pelea: los modelos se leen otra vez y todo tiene que seguir igual.
+        cliente(() -> juego.reloadResourcePacks().thenRun(() -> System.out.println("VISTA recursos recargados")), 60);
+        pasos.add(new Paso(() -> juego.getOverlay() == null, () -> {}, 40));
         servidor((mundo, jugador) -> orden("moonlight aelyra ataque sellos"), 0);
         camaraEn(arena(14, 2.4, 15), arena(25, 4, 25));
         fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.SELLOS, 30, "sellos");
