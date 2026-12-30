@@ -1,6 +1,6 @@
 # Aelyra.23: Los dominios de los soberanos
 
-Versión privada **1.0.0-beta.15-aelyra.23**, rama `feat/aelyra-23`, que sale de la aelyra.22 (`1b89865`). **No se publicó nada y `main` no se tocó.** Las reglas están en `contrato.md`, sección 27, y la comparación con la .22 en `rendimiento.md`.
+Versión privada **1.0.0-beta.15-aelyra.23**, rama `feat/aelyra-23`, que sale de la aelyra.22 (`1b89865`). **No se publicó nada y `main` no se tocó.** Las reglas están en `contrato.md`, sección 27, y la comparación con la .22 en `rendimiento-aelyra23.md`.
 
 ## 1. Qué se integró
 
