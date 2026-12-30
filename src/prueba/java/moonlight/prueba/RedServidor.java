@@ -360,7 +360,7 @@ public final class RedServidor {
         paso(() -> true, () -> {
             var mar = servidor.getLevel(moonlight.cielo.mar.Mar.LLAVE);
             var castillo = moonlight.cielo.castillo.Castillos.cercano(mar, net.minecraft.core.BlockPos.ZERO);
-            var aqui = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 24));
+            var aqui = net.minecraft.world.phys.Vec3.atBottomCenterOf(castillo.lugar(0, 0, 24));
             System.out.println("RED catedral " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas());
             for (var quien : List.of("Sol", "Luna")) {
                 de(quien).setGameMode(net.minecraft.world.level.GameType.SPECTATOR);

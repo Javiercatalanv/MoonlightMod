@@ -72,7 +72,7 @@ if bien:
     bien &= que(luna.count('oye el juramento por VOICE') == 1 and 'oye el juramento' not in sol, 'el juramento lo oye Luna, una sola vez, y Sol no')
     bien &= que('RED pliego Luna|true' in s and 'RED pliego Sol|false' in s and 'Luna: abre el libro, último pliego: true' in luna and 'Sol: abre el libro, último pliego: false' in sol, 'el último pliego está en el libro de Luna y no en el de Sol')
     vistos = {n: re.findall(rf'cliente {n}: acabados (\d+) en (\w+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
-    mar = {n: [int(c) for c, d in v if d == 'mar_de_la_luna' and int(c)] for n, v in vistos.items()}
+    mar = {n: [int(c) for c, d in v if d == 'mar_lunar' and int(c)] for n, v in vistos.items()}
     bien &= que(all(('392', 'santuario_lunar') in v for v in vistos.values()) and len(mar['Sol']) >= 2 and mar['Luna'] and all(c >= 22 for v in mar.values() for c in v), f'las dos ven los acabados del santuario y de la catedral, y Sol también al volver a entrar: {vistos}')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
     premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
