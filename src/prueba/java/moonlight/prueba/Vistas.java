@@ -2251,14 +2251,14 @@ public final class Vistas {
             espera(68);
         }
         defiende(86, false, 12);
-        servidor((mundo, jugador) -> abierto = jugador.level().getGameTime(), 0);
+        servidor((mundo, jugador) -> alasDesde = jugador.level().getGameTime(), 0);
     }
 
-    private volatile long abierto;
+    private volatile long alasDesde;
 
     /** Hasta ese tick desde que se abrieron las alas. */
     private void vaPorAlas(int tick) {
-        pasos.add(new Paso(() -> juego.level.getGameTime() - abierto >= tick, () -> {}, 0));
+        pasos.add(new Paso(() -> juego.level.getGameTime() - alasDesde >= tick, () -> {}, 0));
     }
 
     /** Eternal Eclipse de verdad: el reflejo del estanque, las seis alas, la deuda, la flecha y la tregua, con las teclas del juego. */
