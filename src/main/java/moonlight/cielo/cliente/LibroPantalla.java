@@ -447,7 +447,7 @@ public final class LibroPantalla extends Screen {
             var firma = Component.literal(nombre.substring(0,mitad)).withStyle(e -> e.withColor(0x51316e))
                 .append(Component.literal(nombre.substring(mitad)).withStyle(e -> e.withColor(0x975015)));
             titulo(g,firma,b+58,y+123);
-            titulo(g,Component.translatable(k+"fin"),b+58,y+140);
+            titulo(g,Component.translatable(k+"fin"),b+58,y+140,HOJA-12);
         }
     }
 
@@ -551,7 +551,11 @@ public final class LibroPantalla extends Screen {
 
     /** Si no cabe en la página, se achica. */
     private void titulo(GuiGraphics pintor, Component texto, int x, int y) {
-        float escala = Math.min(1, HOJA / (float) font.width(texto));
+        titulo(pintor, texto, x, y, HOJA);
+    }
+
+    private void titulo(GuiGraphics pintor, Component texto, int x, int y, int cabe) {
+        float escala = Math.min(1, cabe / (float) font.width(texto));
         var pose = pintor.pose();
         pose.pushPose();
         pose.translate(x, y + 4, 0);

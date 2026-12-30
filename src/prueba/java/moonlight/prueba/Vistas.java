@@ -2361,7 +2361,7 @@ public final class Vistas {
             jugador.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, saco.getEyePosition());
             jugador.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
             jugador.attack(saco);
-        }, 6);
+        }, 4);
         foto("ee_deuda");
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         // Lo mismo sin ellas, con las cosméticas de siempre.

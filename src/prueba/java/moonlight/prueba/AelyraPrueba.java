@@ -241,7 +241,8 @@ public final class AelyraPrueba {
     public static void laArenaDeAelyraNoDejaRastro(GameTestHelper ayuda) {
         var mundo = ayuda.getLevel();
         var casa = piso(ayuda, true);
-        var centro = casa.above(60);
+        // Por encima de los pisos que otras pruebas dejan puestos: no importa en qué orden corran.
+        var centro = casa.above(110);
         var una = persona(ayuda, Vec3.atBottomCenterOf(casa));
         var otra = persona(ayuda, Vec3.atBottomCenterOf(casa).add(3, 0, 0));
         var pelea = new Encuentro[1];
@@ -258,7 +259,7 @@ public final class AelyraPrueba {
                 var donde = centro.offset(x, 0, z);
                 ayuda.assertTrue(mundo.isEmptyBlock(donde) && mundo.getBlockState(donde.below()).isFaceSturdy(mundo, donde.below(), net.minecraft.core.Direction.UP), "el piso no está parejo en " + x + ", " + z);
             }
-        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
+        }).thenWaitUntil(() -> ayuda.assertTrue(pelea[0] != null && pelea[0].jefa().tickCount > 3, "no avanza")).thenExecute(() -> {
             una.teleportTo(mundo, centro.getX() + 36, centro.getY(), centro.getZ(), 0, 0);
             otra.teleportTo(mundo, centro.getX() + 5, centro.getY() - 12, centro.getZ() + 5, 0, 0);
         }).thenIdle(3).thenExecute(() -> {

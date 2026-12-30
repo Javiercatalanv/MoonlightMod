@@ -238,13 +238,6 @@ public final class EclipseVisual {
         boolean baja = reducido(), tregua = v.modo() == Juramento.TREGUA;
         pose.pushPose();
         modelo.body.translateAndRotate(pose);
-        double d2 = juego.gameRenderer.getMainCamera().getPosition().distanceToSqr(quien.position());
-        if (d2 < 1600 && t > 11 && v.modo() != Juramento.CANCELA) {
-            var buf = pinceles.getBuffer(Trazos.AVISO);
-            Velo.dibuja((x,y,z,rgb,f) -> Trazos.punto(buf,pose,x/16,y/16,z/16,.5F,.5F,Trazos.color(rgb,f)),
-                t, dura > 0 ? Math.max(0,u/dura) : 0, !tregua, baja || d2 > 576,
-                juego.options.particles().get() == ParticleStatus.MINIMAL);
-        }
         var a = Amparo.ver(t, fin, false, baja || quien.isSwimming() || quien.isFallFlying(), v.modo() != Juramento.CANCELA);
         if (a.cuerpos()) for (var cual : new String[] {"espiritu_vaelkor", "espiritu_aelyra"}) pintar(cual, Esqueleto.de("ee_" + cual).pose("AMPARO", (float) a.pose()), pose, pinceles, luz, (float) a.opacidad());
         if (tregua && u >= 0) {
@@ -263,8 +256,21 @@ public final class EclipseVisual {
         }
         float edad = Math.min(t, fin) - ABRE;
         if (edad > 0) alas(v, pose, pinceles, luz, edad, u, dura, tregua, baja, movimiento);
+        aura(quien, pose, pinceles, t, dura > 0 ? Math.max(0, u / dura) : 0, tregua, v.modo() == Juramento.CANCELA, baja);
         pose.popPose();
         if (v.modo() == Juramento.ABRE) hoja(quien, modelo, pose, pinceles, luz, t);
+    }
+
+    /** Las dos espirales del equilibrio, y el sello que se cierra al cobrar la deuda. Van después de las alas y sin tapar lo que queda detrás. */
+    private static void aura(AbstractClientPlayer quien, PoseStack pose, MultiBufferSource pinceles, float t, float salida, boolean tregua, boolean corta, boolean baja) {
+        var juego = Minecraft.getInstance();
+        double lejos = juego.gameRenderer.getMainCamera().getPosition().distanceToSqr(quien.position());
+        if (corta || t <= ABRE || lejos > 40 * 40) return;
+        var pincel = pinceles.getBuffer(Trazos.VIDRIO);
+        // En un cuerpo, arriba es -Y: con la cara hacia ese lado recibe toda la luz y conserva sus colores.
+        Velo.dibuja((x, y, z, rgb, f) -> pincel.addVertex(pose.last(), (float) x / 16, (float) y / 16, (float) z / 16).setColor(Trazos.color(rgb, f)).setUv(0.5F, 0.5F)
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, -1, 0),
+            t, salida, !tregua, baja || lejos > 24 * 24, juego.options.particles().get() == ParticleStatus.MINIMAL);
     }
 
     private static void alas(Vista v, PoseStack pose, MultiBufferSource pinceles, int luz, float edad, float u, int dura, boolean tregua, boolean baja, float movimiento) {
