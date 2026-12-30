@@ -143,6 +143,7 @@ public final class SantuarioPrueba {
             case "7" -> septima();
             case "8" -> octava();
             case "9" -> novena();
+            case "10" -> decima();
             default -> primera();
         }
     }
@@ -169,6 +170,7 @@ public final class SantuarioPrueba {
 
     private void avanzar() {
         medir();
+        medirTramo();
         if (azar != null) {
             unTickAlAzar();
             return;
@@ -1460,6 +1462,212 @@ public final class SantuarioPrueba {
             que(!Visita.de(ana), "terminó");
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 9 completa");
+            servidor.halt(false);
+        });
+    }
+
+    // ------------------------------------------------------------- carga, red, memoria y muchas peleas seguidas
+
+    private String tramo;
+    private int tramoTicks;
+    private final List<Long> tramoTiempos = new java.util.ArrayList<>();
+    private long tramoTick;
+
+    /** Se llama en cada tick. Con el tiempo acelerado el servidor no espera entre un tick y el otro: es lo que cuesta de verdad. */
+    private void medirTramo() {
+        long ahora = System.nanoTime();
+        if (tramo != null && tramoTick != 0) tramoTiempos.add(ahora - tramoTick);
+        tramoTick = ahora;
+    }
+
+    private void empiezaTramo(String cual) {
+        contarRed();
+        tramo = cual;
+        tramoTick = 0;
+        tramoTiempos.clear();
+        tramoTicks = servidor.getTickCount();
+    }
+
+    /** Lo que se le mandó a esa gente desde la última vez: bytes sin comprimir por tipo de mensaje. */
+    private java.util.Map<String, long[]> contarRed() {
+        var suma = new java.util.TreeMap<String, long[]>();
+        var protocolo = net.minecraft.network.protocol.game.GameProtocols.CLIENTBOUND_TEMPLATE.bind(net.minecraft.network.RegistryFriendlyByteBuf.decorator(servidor.registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE)).codec();
+        for (var quien : grupo) {
+            var cola = canales.get(quien.getUUID()).outboundMessages();
+            for (Object enviado; (enviado = cola.poll()) != null; ) {
+                var sueltos = new java.util.ArrayList<net.minecraft.network.protocol.Packet<? super net.minecraft.network.protocol.game.ClientGamePacketListener>>();
+                if (enviado instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket junto) junto.subPackets().forEach(sueltos::add);
+                else if (enviado instanceof net.minecraft.network.protocol.Packet<?> uno) sueltos.add((net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>) uno);
+                for (var uno : sueltos) {
+                    var papel = io.netty.buffer.Unpooled.buffer();
+                    String tipo = uno.type().id().getPath();
+                    if (uno instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket propio) tipo = propio.payload().type().id().toString();
+                    try {
+                        protocolo.encode(papel, uno);
+                    } catch (RuntimeException noSePuede) {
+                        tipo += " (sin medir)";
+                    }
+                    var van = suma.computeIfAbsent(tipo, k -> new long[2]);
+                    van[0]++;
+                    van[1] += papel.readableBytes();
+                    papel.release();
+                }
+            }
+        }
+        return suma;
+    }
+
+    private void terminaTramo() {
+        int ticks = Math.max(1, servidor.getTickCount() - tramoTicks);
+        var red = contarRed();
+        long bytes = red.values().stream().mapToLong(v -> v[1]).sum(), mensajes = red.values().stream().mapToLong(v -> v[0]).sum();
+        var orden = tramoTiempos.stream().sorted().toList();
+        double suma = orden.stream().mapToLong(Long::longValue).sum() / 1e6;
+        int n = Math.max(1, orden.size());
+        long cosas = java.util.stream.StreamSupport.stream(santuario.getAllEntities().spliterator(), false).filter(e -> !(e instanceof ServerPlayer)).count();
+        System.out.println(String.format(java.util.Locale.ROOT, "CARGA|%s|%d personas|%d ticks|promedio %.2f ms|p99 %.2f ms|peor %.1f ms|%.1f KB por segundo y persona|%.0f mensajes|%d entidades", tramo, grupo.size(), ticks,
+            suma / n, orden.isEmpty() ? 0 : orden.get((int) (n * 0.99)) / 1e6, orden.isEmpty() ? 0 : orden.getLast() / 1e6, bytes / 1024.0 / grupo.size() / (ticks / 20.0), mensajes / (double) grupo.size() / (ticks / 20.0), cosas));
+        red.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[1], a.getValue()[1])).limit(5).forEach(e ->
+            System.out.println(String.format(java.util.Locale.ROOT, "CARGA|   %s: %d mensajes, %.1f KB", e.getKey(), e.getValue()[0], e.getValue()[1] / 1024.0)));
+        tramo = null;
+    }
+
+    private static double memoria() {
+        for (int n = 0; n < 3; n++) System.gc();
+        var usa = Runtime.getRuntime();
+        return (usa.totalMemory() - usa.freeMemory()) / 1048576.0;
+    }
+
+    private double memoriaAntes;
+
+    private void tramoDe(String nombre, String orden, int ticks) {
+        paso("carga: " + nombre, () -> jefa().accion() == Accion.REPOSO || jefa().fase() == 3, () -> {
+            if (orden != null) orden(orden);
+        });
+        despues("empieza " + nombre, 45, () -> empiezaTramo(nombre));
+        despues("mide " + nombre, ticks, this::terminaTramo);
+    }
+
+    private void decima() {
+        paso("prepara la carga", () -> true, () -> {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        });
+        for (int cuantos : new int[] {1, 8}) {
+            var nombres = java.util.stream.IntStream.range(0, cuantos).mapToObj(n -> "Carga" + n).toList();
+            paso("se juntan " + cuantos, () -> es(Estado.DORMIDO), () -> {
+                grupo.clear();
+                for (var nombre : nombres) {
+                    var ya = servidor.getPlayerList().getPlayerByName(nombre);
+                    grupo.add(ya == null ? persona(nombre) : ya);
+                    alMar(grupo.getLast());
+                }
+            });
+            despues("abren", 10, () -> abrirCon(persona(0)));
+            paso("entran", () -> es(Estado.ABIERTO), () -> {
+                entran(grupo.toArray(ServerPlayer[]::new));
+                empiezaTramo("en calma");
+            });
+            despues("en calma", 200, () -> {
+                terminaTramo();
+                for (int n = 0; n < grupo.size(); n++) {
+                    fuerte(persona(n));
+                    persona(n).setInvulnerable(true);
+                    double a = n * 2 * Math.PI / grupo.size();
+                    al(persona(n), Math.cos(a) * 9, Math.sin(a) * 9);
+                }
+                tocar(persona(0), Santuario.altar());
+            });
+            paso("aparece", () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> {});
+            tramoDe("fase I", null, 1200);
+            tramoDe("fase II", "moonlight aelyra fase 2", 1200);
+            tramoDe("fase III", "moonlight aelyra fase 3", 1200);
+            tramoDe("fase IV, eclipse", "moonlight aelyra fase 4", 600);
+            paso("a los sellos", () -> true, () -> orden("moonlight aelyra ataque sellos"));
+            tramoDe("fase IV, sellos", null, 300);
+            paso("a la supernova", () -> true, () -> {
+                orden("moonlight aelyra ataque supernova");
+                empiezaTramo("supernova");
+            });
+            despues("supernova", 118, this::terminaTramo);
+            paso("al cierre", () -> true, () -> orden("moonlight aelyra ataque cierre"));
+            tramoDe("cierre", null, 300);
+            paso("cae", () -> true, () -> {
+                jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+                empiezaTramo("desenlace");
+            });
+            paso("termina el desenlace", () -> es(Estado.VICTORIA) && rey() == null, () -> {
+                terminaTramo();
+                orden("moonlight santuario cerrar");
+                nadaQueda("tras medir");
+                que(java.util.stream.StreamSupport.stream(santuario.getAllEntities().spliterator(), false).allMatch(e -> e instanceof ServerPlayer), "quedó algo en el santuario");
+            });
+        }
+
+        // Muchas peleas seguidas: ni criaturas, ni memoria que crezca.
+        for (int van = 1; van <= 16; van++) {
+            int esta = van;
+            hasta(van % 4 == 0 ? Acto.SELLOS : Acto.AGOTADA, List.of("Carga0", "Carga1", "Carga2", "Carga3"));
+            paso("cae la número " + van, () -> true, () -> jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
+            paso("se cierra la número " + van, () -> es(Estado.VICTORIA), () -> {
+                orden("moonlight santuario cerrar");
+                nadaQueda("tras la número " + esta);
+                que(java.util.stream.StreamSupport.stream(santuario.getAllEntities().spliterator(), false).allMatch(e -> e instanceof ServerPlayer), "quedó algo en el santuario");
+                for (var cola : canales.values()) cola.outboundMessages().clear();
+                for (var quien : grupo) quien.getInventory().clearContent();
+                if (esta == 4) memoriaAntes = memoria();
+                if (esta == 16) {
+                    double ahora = memoria();
+                    System.out.println(String.format(java.util.Locale.ROOT, "CARGA|memoria|tras 4 peleas %.1f MB, tras 16 %.1f MB", memoriaAntes, ahora));
+                    que(ahora - memoriaAntes < 40, "la memoria crece: " + memoriaAntes + " a " + ahora);
+                }
+            });
+        }
+
+        // Todos a la vez.
+        hasta(Acto.AGOTADA, List.of("Carga0", "Carga1", "Carga2", "Carga3"));
+        paso("mueren los cuatro en el mismo tick", () -> true, () -> {
+            tickMarca = Acceso.victorias(servidor, persona(0).getUUID());
+            for (var quien : grupo) matar(quien);
+        });
+        paso("se pierde", () -> es(Estado.DORMIDO), () -> {
+            nadaQueda("tras morir todos");
+            for (var quien : grupo) que(Acceso.victorias(servidor, quien.getUUID()) >= tickMarca && Acceso.victorias(servidor, persona(0).getUUID()) == tickMarca, "nadie gana al morir todos");
+        });
+        // El último golpe y la muerte de todos, en el mismo tick y en los dos órdenes.
+        for (boolean primeroElla : new boolean[] {true, false}) {
+            hasta(Acto.AGOTADA, List.of("Carga0", "Carga1"));
+            paso("cae ella " + (primeroElla ? "primero" : "después") + ", y todos con ella", () -> true, () -> {
+                tickMarca = Acceso.victorias(servidor, persona(0).getUUID());
+                if (primeroElla) jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+                for (var quien : grupo) matar(quien);
+                if (!primeroElla && Encuentro.actual() != null) jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+            });
+            paso("queda claro qué pasó", () -> es(Estado.DORMIDO) || es(Estado.VICTORIA), () -> {});
+            paso("y se cierra", () -> es(Estado.DORMIDO), () -> {
+                long gano = Acceso.victorias(servidor, persona(0).getUUID()) - tickMarca;
+                System.out.println("SANTUARIO empate, ella " + (primeroElla ? "primero" : "después") + ": victorias " + gano);
+                que(gano == 1, "si ella cayó, vale para quienes cayeron con ella: " + gano);
+                nadaQueda("tras el empate");
+            });
+        }
+        // Con keepInventory, en el santuario tampoco se duplica nada.
+        hasta(Acto.ECLIPSE, List.of("Carga0", "Carga1"));
+        paso("muere guardando sus cosas", () -> true, () -> {
+            orden("gamerule keepInventory true");
+            limpiarAltar();
+            persona(1).getInventory().setItem(12, new ItemStack(Items.DIAMOND, 7));
+            Cosmeticos.vestir(persona(1), new ItemStack(Reliquias.CORONA.get()));
+            matar(persona(1));
+            grupo.set(1, renacer(persona(1)));
+        });
+        despues("las conserva", 60, () -> {
+            que(tiene(persona(1), () -> Items.DIAMOND) == 7 && Cosmeticos.de(persona(1)).corona().is(Reliquias.CORONA.get()), "se quedan con la persona");
+            que(enAltar(Items.DIAMOND, persona(1)) == 0 && enAltar(Reliquias.CORONA.get(), persona(1)) == 0, "y no también en el altar");
+            orden("gamerule keepInventory false");
+            orden("moonlight santuario cerrar");
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 10 completa");
             servidor.halt(false);
         });
     }
