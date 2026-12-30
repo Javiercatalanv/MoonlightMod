@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-fase2` y no en `main`.
+Al día con el **hito 5**, que está en la rama `feat/aelyra-hito5` y no en `main`.
 
 ## 0. Cómo va
 
@@ -11,7 +11,7 @@ Al día con las **fases I y II del hito 3**, que están en la rama `feat/aelyra-
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
 | 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
 | 4 · Fase III | **Los tres ataques, con su arte definitivo:** animaciones, cerrojo, cuerpos celestes, efectos, entrada y sonidos. Reglas en `hito4.md`, resultado en `integracion-hito4.md`. Falta que Javier los juegue y resolver los derechos de audio |
-| 5 en adelante | Sin empezar |
+| 5 · Fase IV y desenlace | **Programado,** con su arte: eclipse, regreso de Vaelkor, sellos, barrera, supernova, desenlace, premios y reliquias. Reglas en la sección 20, resultado en `integracion-hito5.md`. Falta que Javier lo juegue, que apruebe los números provisionales y resolver los derechos de audio |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
 
@@ -231,6 +231,7 @@ Las duraciones no viajan: están en `logica/celestial/Accion`, que tienen los do
 7. Se golpea según el **centro de los pies** de la persona. El borde dibujado es el borde real.
 8. En la fase III el servidor juzga a cada persona con el tick que ella estaba viendo: el de aquí menos su ida y vuelta, hasta 10 ticks (`Atraso`).
 9. Las barras de la Prisión las pone el juego de cada persona (`Encierro`). Quién quedó adentro, quién salió y a quién le pega lo decide el servidor.
+10. En la fase IV viaja un segundo dato, `UltimaEscena`, en la entidad `rey_espectral`: acto, tick en que empezó, tick del eclipse, sellos rotos y cuándo, plazo, barrera y portador. Cambia nueve veces en toda la fase, más una por sello. Todo lo dibujado sale de ahí y del reloj del mundo.
 
 ### Acciones reservadas
 
@@ -250,9 +251,13 @@ El número no cambia nunca, y las nuevas van al final.
 | 11 | `JUICIO`: 110, 30 y 50 ticks | III | 4, hecho |
 | 12 | `PRISION`: 30, 106 y 24 ticks | III | 4, hecho |
 | 13 | `ORBITAS`: 60, 170 y 40 ticks | III | 4, hecho |
-| 14 a 16 | `ARISE`, `SELLOS`, `SUPERNOVA` | IV | 5 |
+| 14 | `ARISE`: el eclipse y el regreso de Vaelkor, 720 ticks | IV | 5, hecho |
+| 15 | `SELLOS`: hasta que venza el plazo | IV | 5, hecho |
+| 16 | `SUPERNOVA`: 78, 32 y 10 ticks | IV | 5, hecho |
 | 17 | `REFLEJO_LUNAR` | II | 3, hecho |
 | 18 | `ATURDIDA`, los 3 segundos vulnerable | II | 3, hecho |
+| 19 | `RECONOCIMIENTO`: 72 ticks, ya se la puede herir | IV | 5, hecho |
+| 20 | `AGOTADA`: sostiene esa pose hasta que alguien termina el duelo | IV | 5, hecho |
 
 ### El modelo
 
@@ -321,13 +326,16 @@ Bajo `moonlight_cielo`. Ninguno choca con los actuales. **Una vez publicados no 
 | Criatura | `cerrojo_lunar`, una por jaula. Lleva los datos de la jaula en `JaulaCelestial` | 4, hecho |
 | Daño | `resplandor`: el Juicio y el estallido de la jaula. Ignora los escudos | 4, hecho |
 | Sonidos | Los 15 de la fase III: `aelyra_juicio_*`, `aelyra_prision_*` y `aelyra_orbitas_*` | 4, hechos |
-| Criatura | `rey_espectral`, `caballero_espectral` | 5 |
-| Bloque | `sello_lunar` | 5 |
+| Criatura | `rey_espectral`: una por pelea, no se guarda en el mundo. Dibuja también a los cinco caballeros, los sellos, la barrera y el desenlace: `caballero_espectral` y `sello_lunar` no hicieron falta | 5, hecho |
+| Criatura | `flecha_celestial` | 5, hecho |
+| Objeto | `alma_aelyra`, `corona_equilibrio`, `lunaris`, `arco_plenilunio`, `flecha_celestial`, `casco_`, `pechera_`, `pantalones_` y `botas_luz_eterna`, `alas_aelyra`, `halo_luz_eterna` | 5, hechos |
+| Bloque | `pedestal_luz_eterna`, `pedestal_sombras`. Dibujo: `vitrina_reliquia` | 5, hechos |
+| Sonidos | Los 20 de `docs/aelyra/entregas/5.json` | 5, hechos |
 | Sonidos | `altar_despertar`, `altar_carga`, `altar_apertura`, `altar_entrada`, `altar_cierre` | 2 |
 | Sonidos | `aelyra_aparicion`, `aelyra_aviso`, `aelyra_tajo`, `aelyra_fase`, `aelyra_caida` | 3, hechos |
 | Sonidos | Los 28 de `Voces.java`: `aelyra_*`, `serafin_*`, `serafines_vuelven`, `reflejo_*` | 3, hechos |
 | Voces | `aelyra_voz_alma`, `_desafio`, `_serafines`, `_reflejo`, `_juicio` | 3, hechas |
-| Voces, reservadas | `aelyra_voz_regreso`, `_vaelkor`, `_promesa`, `_esperanza`. Registradas, sin usar | 5 |
+| Voces, reservadas | `aelyra_voz_regreso`, `_vaelkor`, `_promesa`, `_esperanza`. Suenan una vez, cada una en su momento | 5, hechas |
 | Bloque | `marmol_pulido_escalera`, `marmol_pulido_losa` | 3, hechos |
 | Bloques | `marmol_celestial`, `marmol_pulido`, `ladrillos_celestiales`, `marmol_cincelado`, `columna_celestial`, `oro_divino`, `piedra_firmamento`, `incrustacion_astral`, `luminaria_celestial`, `roca_celestial_antigua`, `cara_obelisco`, `glifo_lunar` | 2 |
 | Dibujo del altar | `vela_altar` | 2 |
@@ -413,14 +421,25 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 34 | Las animaciones del Arte 07 se estiran por tramos hasta que lleguen las definitivas | **Terminado.** Llegaron con 190, 160 y 270 ticks; `Coreografia` se borró |
 | 35 | La entrada: la luz baja del altar y Aelyra aparece de a poco, dentro de los mismos 60 ticks | **Hecho,** diseño de ChatGPT principal. `EntradaLunar` |
 | 36 | Mientras quema el Juicio, el piso sin sombra se enciende | **Hecho** por Claude: solo con los haces, desde el suelo no se notaba cuándo caía la luz |
+| 37 | La fase IV como secuencia: eclipse, sellos, barrera, supernova, agotada, duelo | **Hecho** según el encargo del hito 5. Sección 20 |
+| 38 | Plazo de los sellos: 1.120, 980, 800 o 540 ticks según cuántos le tocan a cada persona | **Provisional.** Sale de la peor ruta a pie (`SimulaUltimaOrden`) con un cuarto de margen o más |
+| 39 | 260 ticks para volver a la barrera, de radio 5,5 | **Provisional.** Desde el obelisco más lejano se tarda 167 caminando |
+| 40 | Supernova: 30 de daño, una vez, solo a quien está afuera. Ningún escudo la para; la armadura sí ayuda | **Provisional** |
+| 41 | Si la barrera falla, los sellos rotos siguen rotos y se intenta de nuevo, sin límite de intentos | **Provisional** |
+| 42 | Agotada, espera sin atacar hasta que alguien la venza | **Provisional** |
+| 43 | Premios: un alma de Aelyra por persona y victoria; la Corona del Equilibrio, una sola vez por persona | **Provisional** |
+| 44 | Quién recibe la corona en la escena: quien abrió el santuario; si no está, otra persona de la pelea | **Provisional.** Es solo lo que se ve: el objeto lo recibe cada participante |
+| 45 | Lunaris con los números de la espada del Eclipse, la armadura con los del rey y el arco como uno común | **Provisional.** Se sacan con un comando: falta decidir cómo se consiguen |
+| 46 | Alas en el lugar de la pechera, halo y corona en el del casco, sin ningún poder | **Provisional.** No dejan volar |
+| 47 | «Heaven's Collapse» y «Divine Execution» | **Sin programar.** Propuestas aparte, sección 20 |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
 ## 13. Siguiente paso
 
-1. Javier juega la fase III en su computador, ojalá con otra persona, y dice qué se siente injusto, lento o confuso, y qué sonido molesta o falta.
+1. Javier juega la pelea completa en su computador, ojalá con otra persona, y dice qué se siente injusto, lento o confuso, y qué sonido molesta o falta.
 2. Medir los FPS en un computador normal, sobre todo en las órbitas: son lo único que pesa más que antes.
 3. Resolver los derechos de voces y sonidos. Sin eso no se publica.
-4. La fase IV no empieza todavía.
+4. Aprobar o cambiar las decisiones provisionales 38 a 46.
 
 ## 14. El santuario (hito 2)
 
@@ -496,6 +515,13 @@ Solo operadores.
 
 Los de `/moonlight aelyra ataque`, `fase` y `vida` también sirven adentro. `fin` cuenta como derrota.
 
+| Del hito 5, `/moonlight aelyra …` | Qué hace |
+| --- | --- |
+| `fase 4` | En el santuario empieza el eclipse. En la arena de pruebas no hay obeliscos, y la fase IV sigue como antes |
+| `ataque sellos`, `ataque supernova`, `ataque agotada` | Salta a ese momento de la fase IV |
+| `desenlace` | Muestra solo la escena final, sin pelea ni premios |
+| `reliquias` | Entrega una de cada una |
+
 ## 16. Arte del santuario
 
 Integrado por completo. La lógica no mira nada de esto, así que se puede seguir cambiando sin tocar las reglas.
@@ -554,12 +580,11 @@ El servidor de pruebas propio de Minecraft no carga dimensiones de mods; por eso
 - **Versiones:** el servidor y todos los jugadores necesitan la misma versión del mod. Sodium 0.8.15 pide NeoForge 21.1.262 o posterior; el mod funciona con la 21.1.233 y con la 21.1.269.
 - **Mods de tumbas:** quien muere adentro no deja tumba; sus cosas van al altar. Uno que vacíe el inventario antes de que el juego suelte los objetos podría dejar la tumba adentro.
 - **En un jugador o en una partida abierta a la red local,** si se va quien la abrió se cierra todo, y la pelea se pierde.
-- **Los premios** no existen todavía. Las victorias se cuentan desde ya, así que quien gane ahora queda anotado.
-- **Desde el 50 % de vida Aelyra tiene solo dos ataques,** el tajo y la lluvia, hasta el hito 4.
+- **Los premios** existen desde el hito 5. Las victorias anteriores siguen contadas, pero no dan nada hacia atrás.
 
-## 19. Propuesta para el hito 5: las gemas se apagan
+## 19. Las gemas se apagan (propuesta, hecha en el hito 5)
 
-**No está programado.** Es la idea de ChatGPT, anotada para cuando llegue ese hito.
+**Hecho** en `EclipseRegreso`, casi igual a esta propuesta de ChatGPT, que queda como referencia.
 
 Durante el eclipse las gemas se apagan una por una. Quedan quince apagadas y una sola encendida: la fucsia, **Regreso**, la promesa de Vaelkor. En ese momento grita «ARISE» y vuelve.
 
@@ -599,3 +624,34 @@ No conviene girarle la cámara a nadie en plena pelea.
 - Apagar gemas no puede ser el único aviso de un ataque: quien pelea mira a Aelyra y no el cielo.
 - Hay colores parecidos entre sí, como índigo y ciruela. Si alguna vez hay que distinguirlos para jugar, hace falta algo más que el color.
 - Si cambia la arquitectura, volver a correr el estudio.
+
+## 20. La fase IV y el desenlace (hito 5)
+
+Todos los tiempos y medidas están en `logica/celestial/UltimaOrden`. Los decide el servidor (`UltimaFase`); el juego de cada persona solo los dibuja (`DibujoRey`, `CieloSantuario`).
+
+| Momento | Ticks | Qué pasa | Sale cuando |
+| --- | --- | --- | --- |
+| Eclipse (`ARISE`) | 0 a 720 | Al bajar del 20 %, Aelyra se aparta al norte. Se apagan quince gemas, una cada 33 ticks; queda Regreso. En el 600 Vaelkor grita, clava a Eclipse y salen cinco caballeros. La gema baja frente al trono | Se cumple el tiempo |
+| Sellos | Según el plazo | Se encienden los cuatro obeliscos. Tocar o golpear cualquiera de sus caras rompe ese sello, en cualquier orden y entre todos | Se rompen los cuatro, o vence el plazo |
+| Vuelta | 260 | Se teje la barrera alrededor de Vaelkor, en 65 ticks | Se cumple el tiempo |
+| Supernova | 120 | Junta la luz desde el 26, la suelta en el 78 y el frente llega a la barrera en el 82 | Termina. Sin barrera, vuelve a los sellos |
+| Agotada | Sin límite | Nada la protege y no ataca | Alguien la vence |
+| Caída | 50 | La de siempre, caminando hacia Vaelkor | Se quita la criatura: **aquí es la victoria** |
+| Desenlace | 151, 104 y 480 | Se dan la mano, se despiden, se forma la corona y la guardia recibe la última orden: «Descansen» | Termina, o sale todo el mundo |
+
+- **Nada la hiere** desde que empieza el eclipse hasta que resisten la supernova. La barra se ve dorada y cada golpe muestra un aro.
+- **Sin mirar el cielo ni oír** se entiende igual: letrero, mensaje, segunda barra con lo que falta, señales en el piso y columnas de luz sobre los obeliscos.
+- **Un toque vale** si quien toca es participante de la pelea, está vivo, no es espectador, está en el santuario, alcanza el bloque y el momento es el de los sellos. Cada obelisco cuenta una vez.
+- **La luz juzga a cada persona** con el tick que estaba viendo, como en la fase III, y una sola vez por supernova.
+- **El video no gana la pelea.** La victoria ocurre cuando ella cae; la escena viene después y no decide nada. Se puede salir en cualquier momento.
+- **Desconectarse y volver** muestra el momento en que va la pelea, sin repetir voces.
+- **Si se pierde, se cierra o se corta el servidor,** se van el rey, la barrera y la segunda barra, y los obeliscos se apagan.
+- **`/kill` a Aelyra** antes de la supernova la termina sin desenlace. Cuenta como victoria, igual que antes.
+
+### Premios
+
+Se anotan al ganar, en el archivo del santuario, y se entregan cuando la persona está y le cabe. Quien mira la escena los recibe al final; quien sale antes, al salir. Con el inventario lleno se le avisa una vez y se le guardan, también si se reinicia el servidor. La Corona del Eclipse Eterno no se gasta.
+
+### Propuestas aparte
+
+**Heaven's Collapse** y **Divine Execution** aparecieron en conversaciones, sin reglas. No están programadas. Para cada una hace falta: qué se ve antes, cuánto dura el aviso, dónde pega, cómo se esquiva, cuánto quita y en qué momento de la fase IV entra.

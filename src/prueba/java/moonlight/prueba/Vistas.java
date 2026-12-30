@@ -1636,6 +1636,8 @@ public final class Vistas {
         return () -> vaelkor() != null && vaelkor().escena().acto() == acto && vaelkor().tiempo(0) >= tick;
     }
 
+    private volatile int camaraNueva = -1;
+
     /** Una cámara quieta, en lugares de la arena. */
     private void camaraEn(Vec3 ojo, Vec3 hacia) {
         servidor((mundo, jugador) -> {
@@ -1650,11 +1652,9 @@ public final class Vistas {
             parante.setYHeadRot(giro);
             parante.setYBodyRot(giro);
             jugador.serverLevel().addFreshEntity(parante);
-        }, 3);
-        cliente(() -> {
-            var parantes = alrededor(net.minecraft.world.entity.decoration.ArmorStand.class);
-            if (!parantes.isEmpty()) juego.setCameraEntity(parantes.getLast());
-        }, 1);
+            camaraNueva = parante.getId();
+        }, 0);
+        pasos.add(new Paso(() -> juego.level.getEntity(camaraNueva) != null, () -> juego.setCameraEntity(juego.level.getEntity(camaraNueva)), 1));
     }
 
     private void rompe(ServerPlayer quien, int cual, int cara) {

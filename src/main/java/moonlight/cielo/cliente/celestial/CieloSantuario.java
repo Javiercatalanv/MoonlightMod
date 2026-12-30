@@ -141,6 +141,11 @@ public final class CieloSantuario extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, BLANCO);
         var malla = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        sombra(malla, matriz, cuanto);
+        BufferUploader.drawWithShader(malla.buildOrThrow());
+    }
+
+    private static void sombra(com.mojang.blaze3d.vertex.VertexConsumer malla, Matrix4f matriz, double cuanto) {
         double corre = DISCO * (.05 + 2 * (1 - cuanto));
         int filas = 48;
         for (int n = 0; n < filas; n++) for (int k = 0; k < 4; k++) {
@@ -149,7 +154,6 @@ public final class CieloSantuario extends DimensionSpecialEffects {
             malla.addVertex(matriz, (float) x, (float) (100 * Orbitas.SEN + y * Orbitas.COS), (float) (-100 * Orbitas.COS + y * Orbitas.SEN))
                 .setUv(.5F, .5F).setColor(10, 7, 26, 250);
         }
-        BufferUploader.drawWithShader(malla.buildOrThrow());
     }
 
     private static void anillos(Matrix4f matriz, double tiempo, Vista vista, boolean frente) {
@@ -202,6 +206,8 @@ public final class CieloSantuario extends DimensionSpecialEffects {
                     .setUv(.5F,.5F).setColor(color>>16&255,color>>8&255,color&255,nivel==1?(int)(255*k):0);
             }
         }
+        // Lo mismo con la sombra del eclipse: en el cielo de BSL la Luna se suma a lo que haya, y no se tapaba.
+        if (vista.sombra() > 0) sombra(malla, new Matrix4f(), vista.sombra());
         var cuadro = new double[8];
         for (boolean frente : new boolean[] {false, true}) {
             var va = new int[1];
