@@ -39,7 +39,7 @@ Cuatro corridas de cada una, alternando cuál va primero. Milisegundos por cuadr
 | Promesa | 26,4 | 27,0 | +2,1 % |
 | Equilibrio | 27,9 | 28,8 | +3,5 % |
 
-**Cómo leerlo:** entre dos corridas de la misma versión ya hay diferencias de hasta un 15 %, así que ninguna de éstas es concluyente. Las peleas de Aelyra salieron entre un 3 y un 6 % más lentas en promedio. **No son los acabados,** que se midieron aparte, y el dibujo de Aelyra no cambió. No encontré otra causa y lo más probable es que sea la máquina, pero vale la pena mirarlo con una tarjeta de video.
+**Cómo leerlo:** entre dos corridas de la misma versión ya hay diferencias de hasta un 20 %, así que ninguna de éstas es concluyente. Varias escenas de Aelyra (Órbitas, Juicio, Prisión, Eclipse) salieron entre un 3 y un 6 % más lentas en promedio, y otras no. **No son los acabados,** que se midieron aparte, y el dibujo de Aelyra no cambió. No encontré otra causa y lo más probable es que sea la máquina, pero vale la pena mirarlo con una tarjeta de video.
 
 ## 4. Servidor, trozos y memoria
 

@@ -22,7 +22,7 @@ Se miró con MakeUp, BSL, Complementary y Photon, sin tarjeta de video. Falta:
 - **Las seis alas, los espíritus, el aura y sus cierres:** solo se miraron sin shaders.
 - La corona en su ranura, la natación y los bloques nuevos: también.
 - **Los dominios y las criaturas** se miraron con MakeUp, BSL y Complementary. Con Photon falta mirarlos con una tarjeta de video.
-- FPS con cada uno, en un computador de verdad. Las peleas de Aelyra midieron entre 3 y 6 % más lentas que en la .22, sin causa conocida: conviene confirmarlo ahí.
+- FPS con cada uno, en un computador de verdad. Varias escenas de Aelyra midieron entre 3 y 6 % más lentas que en la .22, sin causa conocida: conviene confirmarlo ahí.
 
 ## Para arte, cuando se abra otra revisión
 
