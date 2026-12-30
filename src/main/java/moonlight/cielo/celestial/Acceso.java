@@ -383,6 +383,12 @@ public final class Acceso {
         return MemoriaCelestial.de(servidor).premios.getOrDefault(quien, List.of()).stream().filter(cosa -> cosa.is(que)).mapToInt(ItemStack::getCount).sum();
     }
 
+    /** Si entra entero: en un lugar libre, o encima de otros iguales. */
+    private static boolean cabe(net.minecraft.world.entity.player.Inventory donde, ItemStack que) {
+        int junto = donde.getSlotWithRemainingSpace(que);
+        return donde.getFreeSlot() >= 0 || junto >= 0 && donde.getItem(junto).getCount() + que.getCount() <= que.getMaxStackSize();
+    }
+
     /** Quienes ya saben que no les cabe. */
     private static final Set<UUID> llenos = new HashSet<>();
 
@@ -393,7 +399,7 @@ public final class Acceso {
             var quien = servidor.getPlayerList().getPlayer(id);
             if (quien == null || !quien.isAlive() || quien.isSpectator() || mirando && quien.level() == mundo) continue;
             var suyo = memoria.premios.get(id);
-            while (!suyo.isEmpty() && quien.getInventory().getFreeSlot() >= 0) {
+            while (!suyo.isEmpty() && cabe(quien.getInventory(), suyo.getFirst())) {
                 var cosa = suyo.removeFirst();
                 quien.displayClientMessage(dice("premio", cosa.getCount() == 1 ? cosa.getHoverName() : Component.literal(cosa.getCount() + " × ").append(cosa.getHoverName())), false);
                 quien.getInventory().add(cosa);
