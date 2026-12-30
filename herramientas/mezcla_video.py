@@ -27,7 +27,7 @@ def reglas():
     voces = (JAVA / "celestial/Voces.java").read_text("utf8")
     frases = (JAVA / "celestial/Frase.java").read_text("utf8")
     mezcla = (JAVA / "cliente/celestial/Mezcla.java").read_text("utf8")
-    avisa = {m[1]: m[2] == "true" for m in re.finditer(r'^    [A-Z_]+\("(\w+)".*, (true|false)\)[,;]', voces, re.M)}
+    avisa = {m[1]: m[2] == "true" for m in re.finditer(r'^    [A-Z_0-9]+\("(\w+)".*, (true|false)\)[,;]', voces, re.M)}
     habla = {"aelyra_voz_" + m[1].lower(): int(m[2]) for m in re.finditer(r"^    [A-Z]+\(Sonidos\.AELYRA_VOZ_(\w+), (\d+), \w+\)[,;]", frases, re.M)}
     n = {k: float(v) for k, v in re.findall(r"(FONDO|MUNDO|PELEA) = ([\d.]+)F", mezcla)}
     desde, hasta = (int(re.search(rf"{k} = (\d+)", mezcla)[1]) for k in ("DESCEND_DESDE", "DESCEND_HASTA"))
