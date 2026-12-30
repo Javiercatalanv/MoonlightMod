@@ -424,7 +424,7 @@ for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
 etiqueta(f"{ID}/tags/item/armadura_rey.json", [m(n) for n in REY])
 etiqueta("minecraft/tags/block/needs_diamond_tool.json", [m("mineral_selenita")])
-etiqueta(f"{ID}/tags/item/armadura_selenita.json", [m(n) for n in SELENITA + REY])
+etiqueta(f"{ID}/tags/item/armadura_selenita.json", [m(n) for n in SELENITA + REY + ETERNA])
 etiqueta("minecraft/tags/block/mineable/shovel.json", [m("polvo_lunar")])
 etiqueta("minecraft/tags/block/dirt.json", [m("polvo_lunar")])
 etiqueta(f"{ID}/tags/item/siempre_luna_llena.json", [m("espada_eclipse"), m("lunaris")])

@@ -239,6 +239,7 @@ public final class RecompensasPrueba {
         quien.invulnerableTime = 0;
         quien.hurt(otro.damageSources().mobAttack(otro), cuanto);
         double quita = quien.getMaxHealth() - quien.getHealth();
+        if (quien.isDeadOrDying()) throw new AssertionError("un golpe de " + cuanto + " la mató: no sirve para medir");
         quien.setHealth(quien.getMaxHealth());
         return quita;
     }
@@ -262,7 +263,7 @@ public final class RecompensasPrueba {
             }
             for (int n = 0; n < 3; n++) System.out.println(String.format(Locale.ROOT, "BALANCE arma|%s|%.2f|%.2f", armas[n], pega[n][0], pega[n][1]));
             double limpia = pega[2][0] / pega[1][0], filosa = pega[2][1] / pega[1][1];
-            float[] golpes = {4, 6, 10, 15, 20, 30, 45};
+            float[] golpes = {4, 6, 10, 15, 20, 30, 40};
             double[] vida = new double[3], dano = new double[3];
             double[][] quita = new double[3][golpes.length];
             for (int n = 0; n < 3; n++) {
@@ -285,7 +286,7 @@ public final class RecompensasPrueba {
                 suma += k * dano[2] / dano[1] / golpes.length;
                 aguanta.append(String.format(Locale.ROOT, "|%.0f: %.3f", golpes[g], k));
                 ayuda.assertTrue(k > 1.15 && k < 1.35, "aguanta " + k + " veces lo del rey con golpes de " + golpes[g]);
-                ayuda.assertTrue(quita[2][g] > golpes[g] * 0.19, "casi no recibe daño");
+                ayuda.assertTrue(quita[2][g] > golpes[g] * 0.17, "casi no recibe daño");
             }
             System.out.println(aguanta + String.format(Locale.ROOT, "|las dos cosas %.3f|Lunaris contra Eclipse %.3f y con Filo V %.3f", suma, limpia, filosa));
             ayuda.assertTrue(limpia > 1.1 && limpia < 1.16 && filosa > 1.08 && filosa < 1.16, "Lunaris: " + limpia + " y " + filosa);

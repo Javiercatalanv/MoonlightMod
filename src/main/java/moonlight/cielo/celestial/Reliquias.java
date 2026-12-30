@@ -79,7 +79,7 @@ public final class Reliquias {
 
     /**
      * La defensa es la del rey: Minecraft no deja parar más del 80 % y ya se llega. Lo que sube es la dureza, que cuenta en los golpes grandes, y
-     * lo que cada pieza suma en `Armadura`. `balance.md`.
+     * lo que cada pieza suma en `Armadura`. Se hace sobre la selenita y, como la del rey, conserva lo que esa da completa. `balance.md`.
      */
     private static final Holder<ArmorMaterial> LUZ = MATERIALES.register("luz_eterna", () -> new ArmorMaterial(
         new EnumMap<>(Map.of(ArmorItem.Type.BOOTS, 4, ArmorItem.Type.LEGGINGS, 7, ArmorItem.Type.CHESTPLATE, 9, ArmorItem.Type.HELMET, 4, ArmorItem.Type.BODY, 14)),

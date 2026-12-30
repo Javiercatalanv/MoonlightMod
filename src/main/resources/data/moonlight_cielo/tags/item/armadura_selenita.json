@@ -7,6 +7,10 @@
     "moonlight_cielo:casco_rey",
     "moonlight_cielo:pechera_rey",
     "moonlight_cielo:pantalones_rey",
-    "moonlight_cielo:botas_rey"
+    "moonlight_cielo:botas_rey",
+    "moonlight_cielo:casco_luz_eterna",
+    "moonlight_cielo:pechera_luz_eterna",
+    "moonlight_cielo:pantalones_luz_eterna",
+    "moonlight_cielo:botas_luz_eterna"
   ]
 }

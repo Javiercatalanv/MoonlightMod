@@ -72,7 +72,7 @@ public final class Vistas {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> {
             if (actor != null && juego.player != null && juego.level != null) actor.accept(juego.player);
         });
-        if (AUDIO || "video".equals(System.getenv("MOONLIGHT_SOLO")) || "eterna".equals(System.getenv("MOONLIGHT_SOLO")) || "desenlace".equals(System.getenv("MOONLIGHT_SOLO"))) NeoForge.EVENT_BUS.addListener(this::anota);
+        if (AUDIO || "video".equals(System.getenv("MOONLIGHT_SOLO")) || "eterna".equals(System.getenv("MOONLIGHT_SOLO")) || "desenlace".equals(System.getenv("MOONLIGHT_SOLO")) || "mejoras".equals(System.getenv("MOONLIGHT_SOLO"))) NeoForge.EVENT_BUS.addListener(this::anota);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre evento) -> {
             if (!grabando) return;
             if (quieto) return;
@@ -460,6 +460,10 @@ public final class Vistas {
             }
             case "desenlace" -> {
                 desenlace();
+                return;
+            }
+            case "mejoras" -> {
+                mejoras();
                 return;
             }
             case "visita" -> {
@@ -1951,6 +1955,105 @@ public final class Vistas {
         camaraEn(arena(-4.5, 1.6, 16.5), arena(0.6, 0.2, 20));
         haceTicks(36);
         foto("visita_guijarro");
+    }
+
+    /** La aelyra.18: los adornos en cada postura, sus ranuras, y el cierre en video. */
+    private void mejoras() {
+        entraConDos("Estrella", "Nube");
+        var gente = new ServerPlayer[4];
+        servidor((mundo, jugador) -> {
+            var nombres = List.of("Luna", "Sol", "Estrella", "Nube");
+            for (int n = 0; n < 4; n++) {
+                var quien = gente[n] = jugador.getServer().getPlayerList().getPlayerByName(nombres.get(n));
+                quien.setGameMode(GameType.CREATIVE);
+                quien.getInventory().clearContent();
+                var a = arena(n * 3.4 - 5.1, n == 2 ? 1.3 : 0, 4);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, n == 2 ? 60 : n == 3 ? 40 : 0, n == 2 ? 12 : 0);
+                quien.setYHeadRot(quien.getYRot());
+                quien.hasChangedDimension();
+                if (n < 2) for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.CASCO, moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
+                    quien.setItemSlot(pieza.get().getEquipmentSlot(), new net.minecraft.world.item.ItemStack(pieza.get()));
+                viste(quien, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get());
+            }
+            viste(gente[3], moonlight.cielo.celestial.Reliquias.CORONA.get());
+            gente[1].setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            gente[1].setShiftKeyDown(true);
+            // Con élitros de verdad: solo se tienen que ver las alas.
+            gente[2].setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ELYTRA));
+            gente[2].startFallFlying();
+            gente[2].setPose(net.minecraft.world.entity.Pose.FALL_FLYING);
+            gente[3].setSwimming(true);
+            gente[3].setPose(net.minecraft.world.entity.Pose.SWIMMING);
+            var lejos = arena(0, 0, -8);
+            jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
+        }, 30);
+        servidor((mundo, jugador) -> {
+            for (var quien : gente) muestra(quien, jugador);
+        }, 0);
+        camaraEn(arena(0.4, 2.4, 11.5), arena(0, 1.2, 4));
+        espera(130);
+        foto("adornos_frente");
+        camaraEn(arena(0.4, 3, -3), arena(0, 1.2, 4));
+        espera(20);
+        foto("adornos_atras");
+        // Los hombros de cerca y desde arriba.
+        camaraEn(arena(-3.4, 3.1, 6.2), arena(-3.4, 1.2, 4));
+        espera(20);
+        foto("hombros");
+        servidor((mundo, jugador) -> {
+            for (var que : List.of(moonlight.cielo.celestial.Reliquias.LUNARIS, moonlight.cielo.celestial.Reliquias.ARCO, moonlight.cielo.celestial.Reliquias.ORO)) jugador.getInventory().add(new net.minecraft.world.item.ItemStack(que.get()));
+            viste(jugador, moonlight.cielo.celestial.Reliquias.ALAS.get());
+            moonlight.cielo.celestial.Cosmeticos.abrir(jugador);
+        }, 40);
+        foto("ranuras");
+        servidor((mundo, jugador) -> {
+            jugador.closeContainer();
+            jugador.setGameMode(GameType.SURVIVAL);
+        }, 10);
+        cliente(() -> juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player)), 20);
+        foto("inventario");
+        cliente(() -> juego.player.closeContainer(), 5);
+        servidor((mundo, jugador) -> {
+            como(jugador, "moonlight santuario visita");
+            for (var lugar : moonlight.cielo.logica.celestial.Recuerdos.values()) tocaRecuerdo(jugador, lugar);
+        }, 0);
+        camaraEn(arena(-4.5, 2.2, 14.5), arena(0.6, 0.2, 20));
+        haceTicks(60);
+        foto("estanque");
+        servidor((mundo, jugador) -> {
+            for (int n = 2; n < 4; n++) jugador.getServer().getPlayerList().remove(gente[n]);
+            for (int n = 0; n < 2; n++) {
+                gente[n].setPose(net.minecraft.world.entity.Pose.STANDING);
+                gente[n].setShiftKeyDown(false);
+                gente[n].setGameMode(GameType.SURVIVAL);
+                gente[n].setInvulnerable(true);
+                var a = arena(n * 6 - 3, 0, 2);
+                gente[n].teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            }
+            jugador.setInvulnerable(true);
+            var a = arena(0.5, 0, -1);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
+            como(jugador, "moonlight santuario invocar");
+        }, 100);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque cierre"), 0);
+        camaraEn(arena(4.6, 2.3, -3.4), arena(0, 3, -9.7));
+        gesto("RESISTENCIA_I", 6);
+        servidor((mundo, jugador) -> orden("tick rate 4"), 0);
+        toma(false, 54 + 40 + 60 + 90);
+        camaraEn(arena(7.4, 2.8, -1.6), arena(-0.4, 2, -5.6));
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(mundo.damageSources().genericKill(), Float.MAX_VALUE), 0);
+        toma(false, 100);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+    }
+
+    /** Hasta que Aelyra vaya en ese gesto del cierre. */
+    private void gesto(String cual, int tick) {
+        pasos.add(new Paso(() -> {
+            for (var algo : juego.level.entitiesForRendering())
+                if (algo instanceof moonlight.cielo.celestial.Aelyra ella && cual.equals(ella.estado().clipCierre()) && ella.tiempo(0) >= tick) return true;
+            return false;
+        }, () -> {}, 0));
     }
 
     private long tocado;
