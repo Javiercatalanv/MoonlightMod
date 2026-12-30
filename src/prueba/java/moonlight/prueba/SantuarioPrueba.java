@@ -1210,8 +1210,8 @@ public final class SantuarioPrueba {
             que(persona(1).getHealth() == 200, "a quien está lejos no");
             que("RESPIRO".equals(jefa().estado().clipCierre()), "toma aire");
             que(golpe() > 0, "en la pausa también se la hiere");
-            grupo.set(1, volver(persona(1)));
         });
+        despues("alguien se va y vuelve", 6, () -> grupo.set(1, volver(persona(1))));
         paso("el segundo", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
             que(santuario.getGameTime() - tickMarca >= UltimaOrden.PAUSA, "descansa " + (santuario.getGameTime() - tickMarca) + " ticks");
             que(adentro(persona(1)), "quien se desconectó volvió a la pausa");
