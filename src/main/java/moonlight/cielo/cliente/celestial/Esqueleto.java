@@ -184,6 +184,13 @@ final class Esqueleto {
         }
     }
 
+    /** Esos huesos vuelven a su lugar, aunque un clip los haya movido. */
+    void suelta(java.util.function.Predicate<String> cuales) {
+        nombres.forEach((nombre, hueso) -> {
+            if (cuales.test(nombre)) java.util.Arrays.fill(suma, hueso * 9, hueso * 9 + 9, 0);
+        });
+    }
+
     /** Parte desde otra pose y llega a la de ahora. Los giros van por el lado corto: una vuelta entera no se deshace. */
     void mezclar(float[] otra, float cuanto) {
         for (int i = 0; i < suma.length; i++) {

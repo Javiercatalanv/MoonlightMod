@@ -1935,7 +1935,7 @@ public final class Vistas {
         camaraEn(arena(-12.5, 2, 12), arena(-16, 0.6, 9));
         espera(20);
         foto("visita_farol");
-        camaraEn(arena(0, 2.6, -15), arena(0, 0.8, -19));
+        camaraEn(arena(0, 1.8, -16.9), arena(0, 0.4, -19));
         espera(20);
         foto("visita_cuentas");
         camaraEn(arena(0, 3.4, 11.5), arena(0, 0.8, 21));
@@ -1944,7 +1944,8 @@ public final class Vistas {
         foto("visita_orilla");
         haceTicks(150);
         servidor((mundo, jugador) -> tocaRecuerdo(jugador, moonlight.cielo.logica.celestial.Recuerdos.ESTANQUE), 0);
-        haceTicks(70);
+        camaraEn(arena(-4.5, 1.6, 16.5), arena(0.6, 0.2, 20));
+        haceTicks(36);
         foto("visita_guijarro");
     }
 

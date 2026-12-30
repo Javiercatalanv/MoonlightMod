@@ -27,6 +27,8 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
     private static final Map<EquipmentSlot, ArmaduraLuz> PIEZAS = new EnumMap<>(EquipmentSlot.class);
 
+    private static final java.util.Set<String> ESPALDA = java.util.Set.of("body_ajuste_01", "body_ajuste_02", "body_ajuste_03");
+
     private final String nombre;
     /** Cuánto pesa cada ajuste y en qué momento va su ciclo de 32 ticks. */
     private float marcha, agachado, vuelo, golpe, paso, tajo;
@@ -70,6 +72,8 @@ final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
         modelo.quieto();
         modelo.sumar("AJUSTE_MARCHA", paso, marcha);
         modelo.sumar("AJUSTE_AGACHADO", 16, agachado);
+        // Agachado, el casco baja sobre la espalda y solo ahí se encoge. Adelante y en los hombros quedaría la piel a la vista.
+        if (agachado > 0) modelo.suelta(hueso -> hueso.startsWith("body_ajuste") && !ESPALDA.contains(hueso));
         modelo.sumar("AJUSTE_VUELO", 0, vuelo);
         modelo.sumar("AJUSTE_COMBATE", tajo, golpe);
         modelo.posar();
