@@ -50,6 +50,7 @@ final class DibujoReliquias {
             for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) dibujo.addLayer(new Puestas(dibujo));
         });
         bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> Esqueleto.olvidar()));
+        bus.addListener(ArmaduraLuz::registrar);
         bus.addListener((RegisterClientExtensionsEvent evento) -> evento.registerItem(new IClientItemExtensions() {
             private BlockEntityWithoutLevelRenderer uno;
 
@@ -189,6 +190,8 @@ final class DibujoReliquias {
     private static final class Puestas extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
         /** Cuánto brilla cada pieza en el encendido: pares de tick e intensidad, de ChatGPT (`conjunto_luz.json`). */
         private static final float[] LUZ_ALAS = {0, 0, 45, 0, 54, 1, 62, 0.41F, 79, 0.82F, 90, 0}, LUZ_HALO = {0, 0, 57, 0, 66, 1, 74, 0.41F, 79, 0.82F, 90, 0};
+        /** De `corona_equilibrio_luz.json`: primero se junta y después respira. */
+        private static final float[] CONVERGE = {0, 0, 12, 0.25F, 22, 0.54F, 28, 1, 34, 0.6F, 41, 0.74F, 52, 0.16F}, RESPIRA = {0, 0.16F, 32, 0.52F, 55, 0.23F, 80, 0.16F};
         private static final int ENCIENDE = 90;
 
         /** Desde cuándo lleva puesta esa pieza cada quien, para mostrar el encendido una vez. */
@@ -201,15 +204,21 @@ final class DibujoReliquias {
         @Override
         public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
             boolean alas = lleva(quien, EquipmentSlot.CHEST, Reliquias.ALAS), halo = lleva(quien, EquipmentSlot.HEAD, Reliquias.HALO), corona = lleva(quien, EquipmentSlot.HEAD, Reliquias.CORONA);
-            var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1});
+            var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1, -1});
             // Quien ya las traía puestas al aparecer no vuelve a encenderse.
             float recien = quien.tickCount < 40 ? -1000 : edad;
             cuando[0] = !alas ? -1 : cuando[0] == -1 ? recien : cuando[0];
             cuando[1] = !halo ? -1 : cuando[1] == -1 ? recien : cuando[1];
+            cuando[2] = !corona ? -1 : cuando[2] == -1 ? recien : cuando[2];
             if (quien.isInvisible()) return;
             if (alas) {
                 pose.pushPose();
                 getParentModel().body.translateAndRotate(pose);
+                if (quien.getItemBySlot(EquipmentSlot.HEAD).is(Reliquias.CASCO.get())) {
+                    // Con el casco de la Luz Eterna las alas bajan y se corren hacia atrás, para no cruzarlo. Medidas de ChatGPT.
+                    float vuela = quien.isFallFlying() ? 1 : quien.getSwimAmount(parcial), agacha = quien.isCrouching() ? 1 - vuela : 0;
+                    pose.translate(0, (0.4F + 2.5F * vuela + 1.15F * agacha) / 16, (0.9F + 1.5F * vuela + 0.7F * agacha) / 16);
+                }
                 float t = edad - cuando[0];
                 pieza("alas_aelyra", t, edad, LUZ_ALAS, pose, pinceles, luz);
                 pose.popPose();
@@ -224,9 +233,14 @@ final class DibujoReliquias {
             if (corona) {
                 pose.pushPose();
                 getParentModel().head.translateAndRotate(pose);
-                pose.translate(0, -1.5 - 7.2 / 16, 0);
-                dosPasadas("corona_equilibrio", quieto("corona_equilibrio"), pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
+                // A 30,15 de los pies, con la cabeza en 24: ahí no cruza ni la cabeza ni su segunda capa.
+                pose.translate(0, -1.5 - 6.15 / 16, 0);
+                corona(edad - cuando[2], pose, pinceles, luz);
                 pose.popPose();
+            }
+            for (var parte : EquipmentSlot.values()) {
+                if (parte.isArmor() && parte != EquipmentSlot.LEGS && ArmaduraLuz.es(quien.getItemBySlot(parte)))
+                    ArmaduraLuz.brillar(quien, parte, getParentModel(), pose, pinceles.getBuffer(RenderType.eyes(DibujoAelyra.entidad(quien.getItemBySlot(parte).getItemHolder().unwrapKey().orElseThrow().location().getPath() + "_brillo"))));
             }
         }
 
@@ -247,6 +261,16 @@ final class DibujoReliquias {
             float f = enciende ? curva(curva, t) : 0;
             // La máscara del pulso va sobre la malla entera, con profundidad y sin sumar blanco.
             if (f > 0.01F) modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucentEmissive(DibujoAelyra.entidad(cual + "_pulso"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Trazos.color(0xFFFFFF, f));
+        }
+
+        /** La Corona del Equilibrio: al ponerla sus dos mitades se juntan, y después respira. */
+        static void corona(float t, PoseStack pose, MultiBufferSource pinceles, int luz) {
+            boolean junta = t >= 0 && t < 52;
+            float va = junta ? t : Mth.positiveModulo(t - 52, 80);
+            var modelo = Esqueleto.de("corona_equilibrio").pose(junta ? "CONVERGENCIA" : "RESPLANDOR", va);
+            dosPasadas("corona_equilibrio", modelo, pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
+            float f = curva(junta ? CONVERGE : RESPIRA, va);
+            if (f > 0.01F) modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucentEmissive(DibujoAelyra.entidad("corona_equilibrio_pulso"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Trazos.color(0xFFFFFF, f));
         }
 
         private static float curva(float[] puntos, float t) {

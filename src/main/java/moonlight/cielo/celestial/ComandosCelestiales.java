@@ -53,7 +53,7 @@ public final class ComandosCelestiales {
             "meteoritos", Accion.METEORITOS, "serafines", Accion.SERAFINES, "reflejo", Accion.REFLEJO_LUNAR));
         todos.putAll(Map.of("juicio", Accion.JUICIO, "prision", Accion.PRISION, "orbitas", Accion.ORBITAS));
         // Los momentos de la fase IV: solo en el santuario, y con ella ya en esa fase.
-        for (var momento : Map.of("sellos", Accion.SELLOS, "supernova", Accion.SUPERNOVA, "agotada", Accion.AGOTADA).entrySet())
+        for (var momento : Map.of("sellos", Accion.SELLOS, "supernova", Accion.SUPERNOVA, "cierre", Accion.RECONOCIMIENTO, "agotada", Accion.AGOTADA).entrySet())
             rama.then(Commands.literal(momento.getKey()).executes(contexto -> {
                 var pelea = Encuentro.actual();
                 if (pelea == null || pelea.jefa().ultima == null) return falla(contexto, "aelyra_no_fase4");

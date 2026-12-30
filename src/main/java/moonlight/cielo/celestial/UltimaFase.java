@@ -1,10 +1,9 @@
 package moonlight.cielo.celestial;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import com.mojang.logging.LogUtils;
 import moonlight.cielo.celestial.UltimaEscena.Acto;
 import moonlight.cielo.logica.celestial.Accion;
+import moonlight.cielo.logica.celestial.JuicioDeLuz;
 import moonlight.cielo.logica.celestial.UltimaOrden;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -32,9 +31,12 @@ final class UltimaFase {
     private final ServerLevel mundo;
     private ReyEspectral rey;
     private final ServerBossEvent objetivo;
-    /** A quién ya alcanzó la luz de esta supernova, dentro o fuera. */
-    private final Set<UUID> alcanzados = new HashSet<>();
+    /** Lo que esta supernova decidió para cada persona. */
+    private JuicioDeLuz juicio = new JuicioDeLuz();
+    /** Cuántos tajos lleva en el cierre. Negativo si todavía no empieza. */
+    private int tajos = -1;
     private Vec3 sale;
+    private float miraba;
     private boolean termino;
     private int intentos;
 
@@ -99,12 +101,13 @@ final class UltimaFase {
             case SELLOS -> sellos();
             case SUPERNOVA -> supernova(t);
             case RECONOCIMIENTO -> {
-                if (t >= Accion.RECONOCIMIENTO.dura()) ella.pasa(Accion.AGOTADA);
+                if (t >= Accion.RECONOCIMIENTO.dura()) levantarse();
             }
             case AGOTADA -> {}
-            // Un ataque pedido con un comando: al terminar se retoma donde iba.
             default -> {
-                if (t > accion.dura()) retomar();
+                if (tajos >= 0) cierre(accion, t);
+                // Un ataque pedido con un comando: al terminar se retoma donde iba.
+                else if (t > accion.dura()) retomar();
             }
         }
         mostrar();
@@ -116,6 +119,35 @@ final class UltimaFase {
             case ECLIPSE, SELLOS, VUELVE, SUPERNOVA -> abrirSellos();
             default -> ella.pasa(Accion.AGOTADA);
         }
+    }
+
+    // ------------------------------------------------------------- el cierre
+
+    private boolean seRinde() {
+        return tajos >= UltimaOrden.TAJOS || ella.getHealth() <= ella.getMaxHealth() * UltimaOrden.SE_RINDE;
+    }
+
+    /** Intenta un tajo más, o baja los brazos. No cambia su vida ni impide que alguien la venza en cualquier momento. */
+    private void levantarse() {
+        tajos = Math.max(0, tajos);
+        if (seRinde()) rendirse();
+        else if (ella.tajoDebil()) tajos++;
+    }
+
+    private void cierre(Accion accion, int t) {
+        if (ella.getHealth() <= ella.getMaxHealth() * UltimaOrden.SE_RINDE) rendirse();
+        else if (accion == Accion.TAJO_CRECIENTE) {
+            if (t <= accion.dura()) return;
+            if (seRinde()) rendirse();
+            else ella.pausa();
+        } else if (t >= UltimaOrden.PAUSA) levantarse();
+    }
+
+    private void rendirse() {
+        Escena.interrumpe(ella, ella.estado().accion());
+        tajos = -1;
+        ella.pasa(Accion.AGOTADA);
+        encuentro.avisar("aelyra_agotada");
     }
 
     // ------------------------------------------------------------- el eclipse
@@ -151,10 +183,11 @@ final class UltimaFase {
         if (escena.acto() == Acto.VUELVE && queda == 60) encuentro.avisar("aelyra_barrera_cierra");
         if (queda > 0) return;
         if (!escena.barrera()) {
+            LogUtils.getLogger().info("MoonLight, fase IV: intento {} sin barrera, {} sellos rotos, {} presentes", intentos, UltimaOrden.rotos(escena.rotos()), encuentro.presentes().size());
             for (var quien : encuentro.presentes()) Escena.letrero(quien, "sin_barrera", ChatFormatting.RED);
             encuentro.avisar("aelyra_sin_barrera");
         }
-        alcanzados.clear();
+        juicio = new JuicioDeLuz();
         pasa(Acto.SUPERNOVA, 0, escena.teje());
         ella.pasa(Accion.SUPERNOVA);
     }
@@ -175,7 +208,11 @@ final class UltimaFase {
         int van = UltimaOrden.rotos(rey.escena().rotos());
         Escena.selloRoto(mundo, cual, van);
         encuentro.avisar("aelyra_sello_roto", van, UltimaOrden.SELLOS);
-        if (van == UltimaOrden.SELLOS) volver();
+        if (van == UltimaOrden.SELLOS) {
+            LogUtils.getLogger().info("MoonLight, fase IV: sellos rotos en el intento {}, sobraron {} de {} ticks, {} presentes",
+                intentos, escena.limite() - ahora(), escena.limite() - escena.inicio(), encuentro.presentes().size());
+            volver();
+        }
         return true;
     }
 
@@ -210,19 +247,21 @@ final class UltimaFase {
         var c = encuentro.centro;
         for (var persona : encuentro.presentes()) {
             // Se la juzga una vez, con el tick que estaba viendo cuando la alcanzó la luz.
-            int u = t - Aelyra.atraso(persona);
-            double x = persona.getX() - c.x, y = persona.getY() - c.y, z = persona.getZ() - c.z;
-            if (alcanzados.contains(persona.getUUID()) || !UltimaOrden.alcanza(u, x, z)) continue;
-            if (barrera && UltimaOrden.protege(x, y, z) || persona.hurt(ella.resplandor(), UltimaOrden.DANO) || persona.isInvulnerable()) alcanzados.add(persona.getUUID());
+            if (!juicio.mira(persona.getUUID(), t - Aelyra.atraso(persona), persona.getX() - c.x, persona.getY() - c.y, persona.getZ() - c.z, barrera)) continue;
+            float antes = persona.getHealth() + persona.getAbsorptionAmount();
+            // Si justo venía de otro golpe Minecraft lo ignora: lo recibe apenas pueda, esté donde esté.
+            if (persona.hurt(ella.resplandor(), UltimaOrden.DANO)) juicio.hirio(persona.getUUID(), antes - persona.getHealth() - persona.getAbsorptionAmount());
         }
         if (t < Accion.SUPERNOVA.dura()) return;
+        LogUtils.getLogger().info("MoonLight, fase IV: supernova del intento {} {} barrera, {}", intentos, barrera ? "con" : "sin", juicio.resumen());
         if (!barrera) {
             abrirSellos();
             return;
         }
         pasa(Acto.AGOTADA, 0, rey.escena().teje());
+        tajos = 0;
         ella.pasa(Accion.RECONOCIMIENTO);
-        encuentro.avisar("aelyra_agotada");
+        encuentro.avisar("aelyra_resistieron");
         for (var quien : encuentro.presentes()) Escena.letrero(quien, "agotada", ChatFormatting.GOLD);
     }
 
@@ -260,7 +299,8 @@ final class UltimaFase {
         boolean nada = a == Accion.SELLOS;
         rey.escena(new UltimaEscena(Acto.SELLOS, ahora(), eclipse, nada ? 0 : UltimaOrden.TODOS, UltimaEscena.NUEVA.cuando(), 0, nada ? 0 : ahora() - UltimaOrden.TEJE, escena.portador()));
         apagar();
-        alcanzados.clear();
+        juicio = new JuicioDeLuz();
+        tajos = -1;
         switch (a) {
             case SELLOS -> {
                 intentos = 0;
@@ -269,6 +309,11 @@ final class UltimaFase {
             case SUPERNOVA -> {
                 pasa(Acto.SUPERNOVA, 0, rey.escena().teje());
                 ella.pasa(Accion.SUPERNOVA);
+            }
+            case RECONOCIMIENTO -> {
+                pasa(Acto.AGOTADA, 0, rey.escena().teje());
+                tajos = 0;
+                ella.pasa(Accion.RECONOCIMIENTO);
             }
             default -> {
                 pasa(Acto.AGOTADA, 0, rey.escena().teje());
@@ -283,6 +328,7 @@ final class UltimaFase {
     void cae() {
         objetivo.removeAllPlayers();
         sale = ella.position();
+        miraba = Mth.wrapDegrees(ella.getYRot());
         if (resistieron()) pasa(Acto.CAIDA, 0, rey.escena().teje());
     }
 
@@ -291,6 +337,8 @@ final class UltimaFase {
         if (!resistieron()) return;
         double k = Mth.clamp((t - 4) / (Accion.CAIDA.dura() - 8.0), 0, 1);
         ella.setPos(sale.lerp(ReyEspectral.junto(encuentro.centro), k * k * (3 - 2 * k)));
+        // El último tajo pudo dejarla mirando a otro lado: termina de frente a él.
+        ella.gira(Mth.rotLerp((float) (k * k * (3 - 2 * k)), miraba, 0));
         if (t == UltimaOrden.RODILLAS) Escena.rodillas(ella);
     }
 

@@ -162,6 +162,12 @@ final class Esqueleto {
 
     /** Suma ese clip a la pose, en ese tick. Los que siguen dan la vuelta; los demás se quedan en su último cuadro. */
     void sumar(String nombre, float t) {
+        sumar(nombre, t, 1);
+    }
+
+    /** Lo mismo, pero solo una parte de lo que ese clip mueve. */
+    void sumar(String nombre, float t, float peso) {
+        if (peso <= 0) return;
         var clip = clips.get(nombre);
         if (clip == null) return;
         t = clip.sigue ? Mth.positiveModulo(t, clip.ticks) : Mth.clamp(t, 0, clip.ticks);
@@ -174,7 +180,7 @@ final class Esqueleto {
             }
             int sigue = Math.min(a + 1, pista.ticks.length - 1), i = pista.hueso * 9 + pista.desde;
             float k = sigue == a ? 0 : Mth.clamp((t - pista.ticks[a]) / (pista.ticks[sigue] - pista.ticks[a]), 0, 1);
-            for (int e = 0; e < 3; e++) suma[i + e] += Mth.lerp(k, pista.valores[a * 3 + e], pista.valores[sigue * 3 + e]);
+            for (int e = 0; e < 3; e++) suma[i + e] += peso * Mth.lerp(k, pista.valores[a * 3 + e], pista.valores[sigue * 3 + e]);
         }
     }
 
@@ -203,6 +209,12 @@ final class Esqueleto {
             seVe[n] = visible[n] && Math.abs(ex * ey * ez) > 1e-6 && (padre[n] < 0 || seVe[padre[n]] || !visible[padre[n]]);
             if (seVe[n]) m.normal(normal[n]);
         }
+    }
+
+    /** Si ese hueso es `raiz` o cuelga de él. */
+    boolean cuelga(int hueso, int raiz) {
+        while (hueso >= 0 && hueso != raiz) hueso = padre[hueso];
+        return hueso == raiz;
     }
 
     /** El origen de ese hueso, en los ejes del modelo. */

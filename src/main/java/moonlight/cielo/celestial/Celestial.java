@@ -42,6 +42,8 @@ public final class Celestial {
         DATOS.register("jaula_celestial", () -> EntityDataSerializer.forValueType(JaulaCelestial.CODEC));
     static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<UltimaEscena>> ESCENA =
         DATOS.register("ultima_escena", () -> EntityDataSerializer.forValueType(UltimaEscena.CODEC));
+    static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<PanelCelestial>> PANEL =
+        DATOS.register("panel_celestial", () -> EntityDataSerializer.forValueType(PanelCelestial.CODEC));
 
     /** No se guarda en el mundo: si el servidor se cae, no puede quedar una suelta. Solo la trae un `Encuentro`. */
     public static final DeferredHolder<EntityType<?>, EntityType<Aelyra>> AELYRA = TIPOS.register("aelyra",

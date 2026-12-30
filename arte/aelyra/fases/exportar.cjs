@@ -55,7 +55,7 @@ function clips(m, solo) {
   for (const a of m.animations) {
     if (solo && !solo.includes(a.name)) continue;
     // Las manos de la escena conjunta necesitan la precisión del exportador de Arte 10.
-    const decimales = ['SUPERNOVA','RECONOCIMIENTO','RECONCILIACION','DESPEDIDA'].includes(a.name) ? 6 : 3;
+    const decimales = ['SUPERNOVA','RECONOCIMIENTO','RECONCILIACION','DESPEDIDA','CONVERGENCIA','RESPLANDOR'].includes(a.name) ? 6 : 3;
     const canales = [];
     for (const b of Object.values(a.animators)) for (const [canal, letra] of [['position', 'p'], ['rotation', 'r'], ['scale', 's']]) {
       const claves = b.keyframes.filter(k => k.channel === canal).map(k => {

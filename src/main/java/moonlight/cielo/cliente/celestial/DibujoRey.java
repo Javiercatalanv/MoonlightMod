@@ -353,13 +353,15 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
             var camara = Minecraft.getInstance().gameRenderer.getMainCamera();
             if (lleva == camara.getEntity() && !camara.isDetached() && e > 0.8) return;
             x = Mth.lerp(e, x, va.x);
-            y = Mth.lerp(e, y, va.y + lleva.getEyeHeight() + 0.19);
+            y = Mth.lerp(e, y, va.y + lleva.getEyeHeight() + 0.147);
             z = Mth.lerp(e, z, va.z);
-            escala = Mth.lerp(e, escala, 1);
+            escala = Mth.lerp(e, escala, 0.9375);
             gira += e * (180 - Mth.rotLerp(parcial, lleva.yHeadRotO, lleva.yHeadRot));
         }
-        corona.modelo.quieto();
-        corona.modelo.posar();
+        // Llega a su cabeza justo cuando las dos mitades se juntan.
+        float junta = t - (UltimaOrden.EQUIPA - 28);
+        if (junta >= 0 && junta < 52) corona.modelo.pose("RESPLANDOR", 0, "CONVERGENCIA", junta, junta / 6);
+        else corona.modelo.pose("RESPLANDOR", junta < 0 ? 0 : junta - 52);
         pintar(corona, pose, pinceles, LightTexture.FULL_BRIGHT, x, y, z, gira, escala, 1 - estado.formar());
     }
 }

@@ -54,7 +54,7 @@ jobs:
           python3 arte/aelyra/prueba_aviso.py build/aviso
           node arte/aelyra/final/comprobar.cjs
           javac -d /tmp/final -sourcepath src/main/java arte/aelyra/final/*.java
-          for c in PruebaRegreso PruebaGuardia PruebaLuz PruebaDesenlace; do java -cp /tmp/final $c; done
+          for c in PruebaRegreso PruebaGuardia PruebaLuz PruebaDesenlace PruebaPanel PruebaJuicioDeLuz; do java -cp /tmp/final $c; done
       - name: Compilar
         run: ./gradlew --console=plain build
       - name: Pruebas dentro de Minecraft

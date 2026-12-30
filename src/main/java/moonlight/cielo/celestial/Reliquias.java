@@ -95,7 +95,7 @@ public final class Reliquias {
     }
 
     private static DeferredItem<ArmorItem> armadura(String nombre, ArmorItem.Type parte) {
-        return Registro.OBJETOS.registerItem(nombre, p -> new ArmorItem(LUZ, parte, p.durability(parte.getDurability(48))), epico());
+        return Registro.OBJETOS.registerItem(nombre, p -> new Armadura(parte, p.durability(parte.getDurability(48))), epico());
     }
 
     private static DeferredBlock<PedestalReliquia> pedestal(String nombre, MapColor color) {
@@ -115,6 +115,18 @@ public final class Reliquias {
         for (var cual : todas) quien.getInventory().placeItemBackInInventory(new ItemStack(cual.get()));
         quien.getInventory().placeItemBackInInventory(new ItemStack(FLECHA.get(), 64));
         return todas.size() + 1;
+    }
+
+    /** Sus piezas tienen volumen y cada una trae su propia textura: la plana de siempre no les sirve. */
+    private static final class Armadura extends ArmorItem {
+        Armadura(Type parte, Properties p) {
+            super(LUZ, parte, p);
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack objeto, net.minecraft.world.entity.Entity quien, EquipmentSlot parte, ArmorMaterial.Layer capa, boolean adentro) {
+            return MoonLightCielo.id("textures/entity/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath() + ".png");
+        }
     }
 
     /** Un objeto con una línea que lo explica. */

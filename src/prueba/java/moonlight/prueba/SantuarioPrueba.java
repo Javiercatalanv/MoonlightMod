@@ -138,6 +138,7 @@ public final class SantuarioPrueba {
             case "5" -> alAzar();
             case "6" -> sexta();
             case "7" -> septima();
+            case "8" -> octava();
             default -> primera();
         }
     }
@@ -1129,6 +1130,196 @@ public final class SantuarioPrueba {
         });
     }
 
+    // ------------------------------------------------------------- el cierre y el juicio de la supernova
+
+    private long marca;
+    private float queda;
+
+    /** Le baja la vida hasta esa parte, sin matarla. */
+    private void bajarla(float hasta) {
+        for (int n = 0; n < 4000 && jefa().getHealth() / jefa().getMaxHealth() > hasta; n++) golpe();
+    }
+
+    private void conCierre(String nombre, List<String> nombres) {
+        hasta(Acto.AGOTADA, nombres);
+        paso("cierre: " + nombre, () -> true, () -> {
+            ana = persona(0);
+            for (var quien : grupo) fuerte(quien);
+            // Al frente de ella, dentro del arco del medio.
+            al(ana, 0, -4.5);
+            if (grupo.size() > 1) al(persona(1), 0, 16);
+            que(orden("moonlight aelyra ataque cierre") == 1, "empieza el cierre");
+            que(jefa().accion() == Accion.RECONOCIMIENTO, "primero se reconoce vencida");
+            marca = santuario.getGameTime();
+        });
+    }
+
+    private void primerTajo() {
+        paso("levanta las armas", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
+            que(santuario.getGameTime() - marca >= Accion.RECONOCIMIENTO.dura(), "respeta los 72 ticks: " + (santuario.getGameTime() - marca));
+            que(golpe() > 0, "se la puede herir mientras ataca");
+            queda = ana.getHealth();
+        });
+    }
+
+    private void terminar(String nombre) {
+        paso("la vencen: " + nombre, () -> true, () -> {
+            jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+            que(acto(Acto.CAIDA), "cae, con desenlace");
+        });
+        paso("desenlace: " + nombre, () -> acto(Acto.PROMESA), () -> {
+            que(es(Estado.VICTORIA), "es victoria");
+            que(orden("moonlight santuario cerrar") == 1, "se cierra");
+            nadaQueda("tras " + nombre);
+        });
+    }
+
+    private void octava() {
+        paso("prepara el cierre", () -> true, () -> {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            orden("gamerule naturalRegeneration false");
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        });
+
+        // Entero: dos tajos, la mitad de fuertes, con su pausa, y después nada más.
+        conCierre("entero", List.of("Uno", "Dos"));
+        primerTajo();
+        paso("la pausa", () -> jefa().accion() == Accion.REPOSO, () -> {
+            marca = santuario.getGameTime();
+            que(ana.getHealth() == queda - 6, "la mitad de doce, una vez: " + (queda - ana.getHealth()));
+            que(persona(1).getHealth() == 200, "a quien está lejos no");
+            que(golpe() > 0, "en la pausa también se la hiere");
+            grupo.set(1, volver(persona(1)));
+        });
+        paso("el segundo", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
+            que(santuario.getGameTime() - marca >= UltimaOrden.PAUSA, "descansa " + (santuario.getGameTime() - marca) + " ticks");
+            que(adentro(persona(1)), "quien se desconectó volvió a la pausa");
+            queda = ana.getHealth();
+        });
+        // Fija la dirección al avisar: a mitad del aviso se cruza al otro lado.
+        despues("esquiva el segundo", 12, () -> al(ana, 0, -15));
+        paso("baja los brazos", () -> jefa().accion() == Accion.AGOTADA, () -> {
+            que(ana.getHealth() == queda, "se podía esquivar");
+            que(vio(ana, "aelyra_agotada") == 1, "se avisó una vez: " + vio(ana, "aelyra_agotada"));
+            queda = jefa().getHealth();
+        });
+        despues("no vuelve a atacar", 400, () -> {
+            que(jefa().accion() == Accion.AGOTADA && acto(Acto.AGOTADA) && es(Estado.PELEA), "sigue agotada");
+            que(jefa().getHealth() == queda, "no se cura");
+            que(jefa().zonas().isEmpty(), "sin nada en el piso");
+        });
+        terminar("los dos tajos");
+
+        // Al 5 % suelta lo que estaba haciendo.
+        conCierre("al cinco por ciento", List.of("Uno", "Dos"));
+        primerTajo();
+        despues("le queda el cuatro", 10, () -> {
+            bajarla(0.045F);
+            que(jefa().isAlive() && jefa().getHealth() > 0, "sigue viva");
+            queda = jefa().getHealth();
+        });
+        despues("se rinde en medio del aviso", 2, () -> {
+            que(jefa().accion() == Accion.AGOTADA, "suelta el tajo");
+            que(jefa().getHealth() == queda, "sin curarse");
+        });
+        despues("ese tajo no llega", 80, () -> {
+            que(ana.getHealth() == 200, "no hirió a nadie");
+            que(jefa().accion() == Accion.AGOTADA, "sin más tajos");
+        });
+        terminar("rendirse");
+
+        // Cae en la pausa, antes del segundo.
+        conCierre("caer antes del segundo", List.of("Uno"));
+        primerTajo();
+        paso("cae en la pausa", () -> jefa().accion() == Accion.REPOSO, () -> {});
+        terminar("caer en la pausa");
+        // Y en pleno tajo: termina mirando de frente a Vaelkor.
+        conCierre("caer en el tajo", List.of("Uno"));
+        paso("lo lanza de lado", () -> jefa().accion() == Accion.RECONOCIMIENTO, () -> al(ana, 9, -9.7));
+        paso("cae en el tajo", () -> jefa().accion() == Accion.TAJO_CRECIENTE && jefa().tiempo(0) > 26, () -> {
+            que(Math.abs(jefa().getYRot()) > 45, "miraba de lado: " + jefa().getYRot());
+            bajarla(0.01F);
+            for (int n = 0; n < 400 && jefa().isAlive(); n++) golpe();
+            que(jefa().isDeadOrDying() && acto(Acto.CAIDA), "el golpe letal vale aunque esté atacando");
+        });
+        paso("casi termina de caer", () -> rey().tiempo(0) >= Accion.CAIDA.dura() - 3, () -> que(Math.abs(net.minecraft.util.Mth.wrapDegrees(jefa().getYRot())) < 4, "termina de frente: " + jefa().getYRot()));
+        paso("desenlace desde el tajo", () -> acto(Acto.PROMESA), () -> orden("moonlight santuario cerrar"));
+
+        // Quien muere en el cierre pierde solo si no queda nadie.
+        conCierre("morir en el cierre", List.of("Uno"));
+        primerTajo();
+        paso("muere", () -> true, () -> matar(ana));
+        paso("se pierde en el cierre", () -> es(Estado.DORMIDO), () -> nadaQueda("tras morir en el cierre"));
+
+        // Grupos: el daño no cambia con la cantidad, y cada persona lo recibe una vez.
+        for (int cuantos : new int[] {3, 4, 8}) {
+            conCierre("grupo de " + cuantos, java.util.stream.IntStream.range(0, cuantos).mapToObj(n -> n == 0 ? "Uno" : "Grupo" + n).toList());
+            paso("todos al frente", () -> true, () -> {
+                for (int n = 0; n < cuantos; n++) al(persona(n), n * 0.2 - 0.7, -5.5 + n * 0.3);
+            });
+            primerTajo();
+            paso("a los " + cuantos, () -> jefa().accion() == Accion.REPOSO, () -> {
+                for (int n = 0; n < cuantos; n++) que(persona(n).getHealth() == 194, "la persona " + n + " quedó con " + persona(n).getHealth());
+            });
+            terminar("el cierre con " + cuantos);
+        }
+
+        // La supernova: un juicio por persona y por onda.
+        hasta(Acto.SUPERNOVA, List.of("Uno", "Dos", "Grupo1", "Grupo2"));
+        paso("cuatro casos", () -> jefa().tiempo(0) >= 60, () -> {
+            al(persona(0), 2, 2);
+            al(persona(1), 0, 9);
+            al(persona(2), 0, 9.5);
+            al(persona(3), UltimaOrden.REFUGIO - 0.05, 0);
+        });
+        paso("otro golpe justo antes", () -> jefa().tiempo(0) >= 88, () -> {
+            que(persona(1).getHealth() == 200, "todavía no llega");
+            persona(1).hurt(santuario.damageSources().generic(), 50);
+            que(persona(1).getHealth() == 150, "ese sí entró");
+            // Adentro ya la juzgó: salir después no cambia nada.
+            al(persona(0), 9, 0);
+        });
+        paso("corre a la barrera ya alcanzada", () -> jefa().tiempo(0) >= 94, () -> {
+            que(persona(2).getHealth() == 170, "la de al lado recibió lo suyo: " + persona(2).getHealth());
+            que(persona(1).getHealth() == 150, "la inmunidad del otro golpe todavía dura");
+            al(persona(1), 0, 1);
+            // Alcanzada, se desconecta y vuelve adentro: no la hiere dos veces.
+            grupo.set(2, volver(persona(2)));
+            al(persona(2), -9, 0);
+        });
+        paso("un juicio por onda", () -> acto(Acto.AGOTADA), () -> {
+            que(persona(0).getHealth() == 200, "protegida y después afuera: " + persona(0).getHealth());
+            que(persona(1).getHealth() == 120, "alcanzada, aunque terminó adentro: " + persona(1).getHealth());
+            que(persona(2).getHealth() == 170, "una sola vez: " + persona(2).getHealth());
+            que(persona(3).getHealth() == 200, "en el borde, por dentro: " + persona(3).getHealth());
+        });
+        terminar("la supernova");
+
+        // La cuenta de serafines que muestra la barra.
+        hasta(Acto.ECLIPSE, List.of("Uno", "Dos"));
+        paso("a la fase II", () -> true, () -> {
+            for (var quien : grupo) quien.setInvulnerable(true);
+            que(jefa().panel().total() == 0 && jefa().panel().barra().getMostSignificantBits() != 0, "sin serafines, y con su barra");
+            orden("moonlight aelyra fase 2");
+        });
+        paso("los llama", () -> jefa().accion() == Accion.REPOSO && jefa().fase() == 1, () -> orden("moonlight aelyra ataque serafines"));
+        paso("llegan", () -> jefa().panel().total() > 0, () -> {
+            int hay = santuario.getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, new AABB(Santuario.CENTRO).inflate(80)).size();
+            que(jefa().panel().total() == hay && jefa().panel().vivos() == hay, "la cuenta calza: " + jefa().panel() + " y hay " + hay);
+            santuario.getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, new AABB(Santuario.CENTRO).inflate(80)).getFirst().kill();
+            queda = hay;
+        });
+        despues("cae uno", 5, () -> que(jefa().panel().total() == queda && jefa().panel().vivos() == queda - 1, "queda uno menos: " + jefa().panel()));
+        paso("cambia de fase", () -> true, () -> orden("moonlight aelyra fase 3"));
+        despues("la cuenta se borra", 5, () -> {
+            que(jefa().panel().total() == 0 && jefa().panel().vivos() == 0, "ya no cuenta: " + jefa().panel());
+            orden("moonlight santuario cerrar");
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 8 completa");
+            servidor.halt(false);
+        });
+    }
+
     // ------------------------------------------------------------- al azar
 
     private static final int CUANTOS = 8, TICKS = 15_000;
@@ -1193,7 +1384,7 @@ public final class SantuarioPrueba {
                 if (dado < 90) romper(quien, azar.nextInt(4), azar.nextInt(4));
                 else if (Encuentro.actual().jefa().accion() == Accion.APARICION) return;
                 else if (Encuentro.actual().jefa().fase() < 3) orden("moonlight aelyra fase 4");
-                else if (dado < 96) orden("moonlight aelyra ataque " + List.of("sellos", "supernova", "agotada").get(azar.nextInt(3)));
+                else if (dado < 96) orden("moonlight aelyra ataque " + List.of("sellos", "supernova", "cierre", "agotada").get(azar.nextInt(4)));
             }
             else if (dado < 14) matar(quien);
             else if (dado < 18) alMar(quien);

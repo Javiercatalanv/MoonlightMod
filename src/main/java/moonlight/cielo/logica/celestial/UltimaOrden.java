@@ -73,6 +73,14 @@ public final class UltimaOrden {
         return t >= DESCARGA && Math.hypot(x, z - ELLA) <= frente(t);
     }
 
+    // ------------------------------------------------------------- el cierre
+
+    /** Después de resistir la supernova levanta las armas dos veces más, con la mitad de la fuerza y una pausa al medio. */
+    public static final int TAJOS = 2, PAUSA = 40;
+    public static final float DEBIL = 0.5F;
+    /** Con esta parte de su vida o menos baja los brazos, aunque estuviera atacando. */
+    public static final float SE_RINDE = 0.05F;
+
     // ------------------------------------------------------------- el desenlace
 
     /** Lo que dura cada parte. La promesa sostiene su último cuadro un tick, para que las dos frases no se pisen. */

@@ -27,8 +27,9 @@ git worktree remove --force /tmp/moonlight_viejo
 
 # 1 y 2: el ciclo completo y un cierre a media pelea. 3 y 4: un corte de golpe. 5: ocho personas haciendo cualquier cosa.
 # 6 y 7: la fase IV entera, sus fallas, los premios, grupos de 1, 2, 3, 4 y 8, y un corte a media fase IV.
+# 8: el cierre debilitado, un solo juicio por supernova y la cuenta de serafines.
 servidor() { for p in $(pgrep java); do [ "$(readlink /proc/$p/cwd)" = "$juego" ] && echo $p; done; true; }
-for vuelta in ${VUELTAS:-1 2 3 4 5 6 7}; do
+for vuelta in ${VUELTAS:-1 2 3 4 5 6 7 8}; do
     echo "== vuelta $vuelta"
     MOONLIGHT_VUELTA=$vuelta timeout 600 ./gradlew --console=plain runSantuario > /tmp/santuario.txt 2>&1 &
     corre=$!

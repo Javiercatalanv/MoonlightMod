@@ -23,6 +23,7 @@ import moonlight.cielo.logica.celestial.Prision;
 import moonlight.cielo.logica.celestial.Reparto;
 import moonlight.cielo.logica.celestial.Serafines;
 import moonlight.cielo.logica.celestial.Tajo;
+import moonlight.cielo.logica.celestial.UltimaOrden;
 import moonlight.cielo.logica.celestial.Zona;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -52,6 +53,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Aelyra extends Monster {
     private static final EntityDataAccessor<EstadoCelestial> ESTADO = SynchedEntityData.defineId(Aelyra.class, Celestial.ESTADO.get());
     private static final EntityDataAccessor<ZonasCelestiales> ZONAS = SynchedEntityData.defineId(Aelyra.class, Celestial.ZONAS.get());
+    private static final EntityDataAccessor<PanelCelestial> PANEL = SynchedEntityData.defineId(Aelyra.class, Celestial.PANEL.get());
     /** Minecraft no deja pasar de 1024. Siempre tiene esta, y lo que recibe se ajusta a la vida que se quiere. */
     static final float VIDA_INTERNA = 1000;
     /** Con qué parte de la vida termina cada fase. */
@@ -85,6 +87,9 @@ public final class Aelyra extends Monster {
     /** De dónde sale para ir al centro. */
     private Vec3 sale = Vec3.ZERO;
 
+    /** Si el tajo de ahora es de los del cierre. */
+    private boolean debil;
+
     private record Tocada(int zona, UUID quien) {}
 
     public Aelyra(EntityType<? extends Aelyra> tipo, Level mundo) {
@@ -104,6 +109,7 @@ public final class Aelyra extends Monster {
         super.defineSynchedData(datos);
         datos.define(ESTADO, EstadoCelestial.NUEVO);
         datos.define(ZONAS, ZonasCelestiales.NINGUNA);
+        datos.define(PANEL, PanelCelestial.NADA);
     }
 
     /** Todo lo decide `customServerAiStep`. */
@@ -119,6 +125,14 @@ public final class Aelyra extends Monster {
     /** Las zonas de peligro que hay en el piso. El tajo no usa: su forma sale entera del estado. */
     public List<Zona> zonas() {
         return entityData.get(ZONAS).todas();
+    }
+
+    public PanelCelestial panel() {
+        return entityData.get(PANEL);
+    }
+
+    void panel(PanelCelestial cual) {
+        entityData.set(PANEL, cual);
     }
 
     /** Lo que hace ahora. Si ya pasó su tiempo es reposo, aunque no haya llegado otra acción. */
@@ -137,6 +151,25 @@ public final class Aelyra extends Monster {
     }
 
     // ------------------------------------------------------------- la pelea
+
+    /** Uno de los dos últimos: con lo que le queda de fuerza, hacia quien tenga más cerca. Falso si no hay nadie. */
+    boolean tajoDebil() {
+        presa = encuentro.masCerca(position());
+        if (presa == null) return false;
+        atacar(Accion.TAJO_CRECIENTE);
+        debil = true;
+        return true;
+    }
+
+    /** Se queda como está, tomando aire. */
+    void pausa() {
+        empezar(Accion.REPOSO, fase());
+    }
+
+    void gira(float hacia) {
+        setYRot(hacia);
+        yBodyRot = yHeadRot = hacia;
+    }
 
     private void empezar(Accion accion, int fase) {
         empezar(accion, fase, position(), random.nextInt());
@@ -160,7 +193,7 @@ public final class Aelyra extends Monster {
     /** Lanza ese ataque ya, hacia quien le toque. */
     void atacar(Accion accion) {
         // Los momentos de la fase IV necesitan también a Vaelkor y a los obeliscos: los prepara ella.
-        if (accion == Accion.SELLOS || accion == Accion.SUPERNOVA || accion == Accion.AGOTADA) {
+        if (accion == Accion.SELLOS || accion == Accion.SUPERNOVA || accion == Accion.RECONOCIMIENTO || accion == Accion.AGOTADA) {
             if (ultima != null) ultima.saltar(accion);
             return;
         }
@@ -176,6 +209,7 @@ public final class Aelyra extends Monster {
         borrarZonas();
         descanso = DESCANSO;
         anterior = accion;
+        debil = false;
         switch (accion) {
             // Los dos cubren toda la arena: su punto es el centro, no ella.
             case JUICIO -> empezar(accion, fase(), encuentro.centro, luz());
@@ -599,7 +633,7 @@ public final class Aelyra extends Monster {
             var d = persona.position().subtract(estado.origen());
             if (golpeados.contains(persona.getUUID()) || !Tajo.golpea(t, d.x, d.y, d.z, estado.rumbo())) continue;
             golpeados.add(persona.getUUID());
-            persona.hurt(damageSources().mobAttack(this), DANO_TAJO);
+            persona.hurt(damageSources().mobAttack(this), debil ? DANO_TAJO * UltimaOrden.DEBIL : DANO_TAJO);
         }
     }
 

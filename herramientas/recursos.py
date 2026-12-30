@@ -368,6 +368,10 @@ DE_CERCA = {"thirdperson_righthand": ([75, 45, 0], [0, 2.5, 0], 0.375), "firstpe
 def dibujada(n, escala=1): pon(A / f"models/item/{n}.json", {"parent": mc("builtin/entity"), "gui_light": "front" if escala != 1 else "side", "textures": {"particle": m("block/marmol_celestial")},
     "display": {k: {"rotation": r, "translation": t, "scale": [round(e * escala, 4)] * 3} for k, (r, t, e) in DE_CERCA.items()}})
 dibujada("corona_equilibrio", 1.5)
+# En el inventario va el ícono de ChatGPT, y en todo lo demás su modelo
+corona = json.loads((A / "models/item/corona_equilibrio.json").read_text(encoding="utf-8"))
+pon(A / "models/item/corona_equilibrio.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "base": corona,
+    "perspectives": {"gui": {"parent": mc("item/generated"), "textures": {"layer0": m("item/corona_equilibrio")}}}})
 for n in ("pedestal_luz_eterna", "pedestal_sombras"):
     dibujada(n)
     pon(A / f"models/block/{n}.json", {"textures": {"particle": m("block/marmol_celestial")}})
@@ -545,6 +549,23 @@ T = {
     "mensaje.moonlight_cielo.aelyra_fase1": ("Aelyra despliega más luz", "Aelyra unfolds more light"),
     "mensaje.moonlight_cielo.aelyra_fase2": ("Aelyra se alza en todo su esplendor", "Aelyra rises in full splendor"),
     "mensaje.moonlight_cielo.aelyra_fase3": ("La luz de Aelyra empieza a quebrarse", "Aelyra's light begins to break"),
+    # La barra de Aelyra
+    "panel.moonlight_cielo.titulo": ("Aelyra · %s   %s,%s %%", "Aelyra · %s   %s.%s%%"),
+    "panel.moonlight_cielo.normal": ("Lunar Goddess", "Lunar Goddess"),
+    "panel.moonlight_cielo.invulnerable": ("%s · Invulnerable", "%s · Invulnerable"),
+    "panel.moonlight_cielo.invocacion": ("Llama a sus serafines", "Calling her seraphim"),
+    "panel.moonlight_cielo.amparo": ("Amparo", "Aegis"),
+    "panel.moonlight_cielo.serafines": ("%s/%s serafines · Daño −%s %%", "%s/%s seraphim · Damage −%s%%"),
+    "panel.moonlight_cielo.cambio": ("Cambia de fase", "Changing phase"),
+    "panel.moonlight_cielo.juicio": ("Juicio Celestial", "Celestial Judgment"),
+    "panel.moonlight_cielo.prision": ("Prisión Lunar", "Lunar Prison"),
+    "panel.moonlight_cielo.orbitas": ("Órbita de Destrucción", "Orbit of Destruction"),
+    "panel.moonlight_cielo.eclipse": ("Eclipse", "Eclipse"),
+    "panel.moonlight_cielo.sellos": ("Sellos", "Seals"),
+    "panel.moonlight_cielo.cargando": ("Supernova · %s,%s s", "Supernova · %s.%s s"),
+    "panel.moonlight_cielo.descarga": ("Supernova · La luz avanza", "Supernova · The light spreads"),
+    "panel.moonlight_cielo.indefensa": ("Sin defensas", "Defenseless"),
+    "panel.moonlight_cielo.agotada": ("Agotada", "Exhausted"),
     # Fase IV
     "titulo.moonlight_cielo.arise": ("Regreso", "Return"),
     "titulo.moonlight_cielo.sellos": ("Rompe los cuatro sellos", "Break the Four Seals"),
@@ -560,7 +581,8 @@ T = {
     "mensaje.moonlight_cielo.aelyra_barrera": ("Vuelve al círculo de Vaelkor, en el medio de la arena. Afuera, la supernova hiere", "Get back to Vaelkor’s circle, at the center of the arena. Outside it, the supernova burns"),
     "mensaje.moonlight_cielo.aelyra_barrera_cierra": ("La supernova empieza en tres segundos", "The supernova begins in three seconds"),
     "mensaje.moonlight_cielo.aelyra_sin_barrera": ("Quedaron sellos en pie: la luz alcanzará a todos", "Seals still stand: the light will reach everyone"),
-    "mensaje.moonlight_cielo.aelyra_agotada": ("La barrera resistió. Aelyra está agotada", "The barrier held. Aelyra is exhausted"),
+    "mensaje.moonlight_cielo.aelyra_resistieron": ("La barrera resistió. Aelyra apenas se sostiene", "The barrier held. Aelyra can barely stand"),
+    "mensaje.moonlight_cielo.aelyra_agotada": ("Aelyra baja los brazos", "Aelyra lowers her arms"),
     "mensaje.moonlight_cielo.objetivo_sellos": ("Sellos rotos: %s de %s · %s s", "Seals broken: %s of %s · %s s"),
     "mensaje.moonlight_cielo.objetivo_barrera": ("Vuelve a la barrera · %s s", "Return to the barrier · %s s"),
     "mensaje.moonlight_cielo.ultima_orden": ("%s: «Descansen»", "%s: “Rest”"),

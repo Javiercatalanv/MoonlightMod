@@ -497,6 +497,426 @@
         512,
         256
       ]
+    },
+    "entity/corona_equilibrio_pulso": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "entity/trofeo_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/trofeo_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "item/corona_equilibrio": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/dieciseis": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/equilibrio": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_00_verdad": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_01_justicia": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_02_guia": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_03_valor": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_04_vida": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_05_amor": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_06_memoria": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_07_esperanza": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_08_secreto": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_09_perdon": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_10_libertad": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_11_refugio": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_12_descanso": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_13_duelo": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_14_olvido": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/gema_15_regreso": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/serafin": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/soberana": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/ultima_orden": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/trofeo_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "entity/cuentas_trono": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/espiritu_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/espiritu_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/espiritu_vaelkor": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/espiritu_vaelkor_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/estanque_equilibrio": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/estanque_equilibrio_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/estanque_plano": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/estanque_plano_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        512,
+        512
+      ]
+    },
+    "entity/farol_aelyra": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/farol_aelyra_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/farol_vaelkor": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/farol_vaelkor_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/gota": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/gota_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/guijarro_dos_vetas": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/onda": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "entity/onda_brillo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        256
+      ]
+    },
+    "item/logros/cuentas_del_rey": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/farol_apagado": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "item/logros/novena_noche": {
+      "tipo": "definitiva",
+      "tamano": [
+        64,
+        64
+      ]
+    },
+    "gui/aelyra/fase_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        32
+      ]
+    },
+    "gui/aelyra/vida_fase_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        200,
+        8
+      ]
+    },
+    "gui/aelyra/fase_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        32
+      ]
+    },
+    "gui/aelyra/vida_fase_2": {
+      "tipo": "definitiva",
+      "tamano": [
+        200,
+        8
+      ]
+    },
+    "gui/aelyra/fase_3": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        32
+      ]
+    },
+    "gui/aelyra/vida_fase_3": {
+      "tipo": "definitiva",
+      "tamano": [
+        200,
+        8
+      ]
+    },
+    "gui/aelyra/fase_4": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        32
+      ]
+    },
+    "gui/aelyra/vida_fase_4": {
+      "tipo": "definitiva",
+      "tamano": [
+        200,
+        8
+      ]
+    },
+    "gui/aelyra/amparo": {
+      "tipo": "definitiva",
+      "tamano": [
+        256,
+        32
+      ]
+    },
+    "gui/aelyra/vida_amparo": {
+      "tipo": "definitiva",
+      "tamano": [
+        200,
+        8
+      ]
+    },
+    "gui/aelyra/nova": {
+      "tipo": "definitiva",
+      "tamano": [
+        156,
+        5
+      ]
+    },
+    "gui/aelyra/ala_0": {
+      "tipo": "definitiva",
+      "tamano": [
+        13,
+        11
+      ]
+    },
+    "gui/aelyra/ala_1": {
+      "tipo": "definitiva",
+      "tamano": [
+        13,
+        11
+      ]
     }
   },
   "sonidos": {
@@ -579,6 +999,122 @@
     "aelyra_supernova_pulso": {
       "es": "Estalla la supernova",
       "en": "Supernova erupts"
+    },
+    "aelyra_voz_vaelkor_noches": {
+      "es": "Vaelkor · Te escuché. Cada noche.",
+      "en": "Vaelkor · I heard you. Every night."
+    },
+    "aelyra_patio_sereno": {
+      "es": "Brisa sobre el agua",
+      "en": "Breeze over water"
+    },
+    "aelyra_union_gemas": {
+      "es": "Resuenan las dos gemas",
+      "en": "Two gems resonate"
+    },
+    "aelyra_corona_encaja": {
+      "es": "La corona encaja",
+      "en": "Crown settles into place"
+    },
+    "aelyra_guardia_disuelve": {
+      "es": "Los caballeros se desvanecen",
+      "en": "The knights fade away"
+    },
+    "aelyra_corona_portador": {
+      "es": "La corona reconoce al portador",
+      "en": "The crown recognizes its bearer"
+    },
+    "aelyra_nueve_rebotes": {
+      "es": "Una piedra rebota nueve veces",
+      "en": "A stone skips nine times"
+    },
+    "aelyra_voz_vaelkor_nueve": {
+      "es": "Vaelkor · Nueve. Nos ganaste a los dos.",
+      "en": "Vaelkor · Nine. You beat us both."
+    },
+    "aelyra_gema_verdad": {
+      "es": "Resuena Verdad",
+      "en": "Truth resonates"
+    },
+    "aelyra_gema_justicia": {
+      "es": "Resuena Justicia",
+      "en": "Justice resonates"
+    },
+    "aelyra_gema_guia": {
+      "es": "Resuena Guía",
+      "en": "Guidance resonates"
+    },
+    "aelyra_gema_valor": {
+      "es": "Resuena Valor",
+      "en": "Courage resonates"
+    },
+    "aelyra_gema_vida": {
+      "es": "Resuena Vida",
+      "en": "Life resonates"
+    },
+    "aelyra_gema_amor": {
+      "es": "Resuena Amor",
+      "en": "Love resonates"
+    },
+    "aelyra_gema_memoria": {
+      "es": "Resuena Memoria",
+      "en": "Memory resonates"
+    },
+    "aelyra_gema_esperanza": {
+      "es": "Resuena Esperanza",
+      "en": "Hope resonates"
+    },
+    "aelyra_gema_secreto": {
+      "es": "Resuena Secreto",
+      "en": "Secret resonates"
+    },
+    "aelyra_gema_perdon": {
+      "es": "Resuena Perdón",
+      "en": "Forgiveness resonates"
+    },
+    "aelyra_gema_libertad": {
+      "es": "Resuena Libertad",
+      "en": "Freedom resonates"
+    },
+    "aelyra_gema_refugio": {
+      "es": "Resuena Refugio",
+      "en": "Shelter resonates"
+    },
+    "aelyra_gema_descanso": {
+      "es": "Resuena Descanso",
+      "en": "Rest resonates"
+    },
+    "aelyra_gema_duelo": {
+      "es": "Resuena Duelo",
+      "en": "Grief resonates"
+    },
+    "aelyra_gema_olvido": {
+      "es": "Resuena Olvido",
+      "en": "Oblivion resonates"
+    },
+    "aelyra_gema_regreso": {
+      "es": "Resuena Regreso",
+      "en": "Return resonates"
+    },
+    "aelyra_inscripcion": {
+      "es": "Se ilumina el grabado",
+      "en": "The engraving lights up"
+    },
+    "aelyra_espejo": {
+      "es": "El agua cubre el mármol",
+      "en": "Water spreads over marble"
+    },
+    "aelyra_dos_soberanos": {
+      "es": "Dos resonancias se encuentran",
+      "en": "Two echoes meet"
+    },
+    "aelyra_eco_esperanza": {
+      "es": "Aelyra · Nunca perdí la esperanza.",
+      "en": "Aelyra · I never lost hope."
+    },
+    "aelyra_eco_noche": {
+      "es": "Vaelkor · Cada noche.",
+      "en": "Vaelkor · Every night."
     }
   },
   "textos": {}

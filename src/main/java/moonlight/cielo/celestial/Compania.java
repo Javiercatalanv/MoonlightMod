@@ -24,6 +24,8 @@ final class Compania {
     private final List<SerafinLunar> vuelven = new ArrayList<>();
     private final List<CerrojoLunar> jaulas = new ArrayList<>();
     private boolean llegaron, vencidos;
+    /** Cuántos serafines aparecieron de verdad en esta fase. */
+    private int trajo;
     /** Desde qué tick puede volver a llamar a los reflejos. */
     private long libre;
 
@@ -39,6 +41,14 @@ final class Compania {
 
     boolean serafinesLlegaron() {
         return llegaron;
+    }
+
+    int vivos() {
+        return serafines.size();
+    }
+
+    int trajo() {
+        return trajo;
     }
 
     boolean haySerafines() {
@@ -64,6 +74,7 @@ final class Compania {
     void anunciarSerafines() {
         // Con el comando de prueba se los puede llamar más de una vez.
         llegaron = false;
+        trajo = 0;
         List.copyOf(reflejos).forEach(ReflejoLunar::deshacer);
     }
 
@@ -80,6 +91,7 @@ final class Compania {
             nuevo.preparar(this, n, cuantos);
             if (jefa.level().addFreshEntity(nuevo)) serafines.add(nuevo);
         }
+        trajo = serafines.size();
     }
 
     /** Uno menos. Al caer el último, ella queda sin defensa. */
@@ -225,6 +237,7 @@ final class Compania {
     /** Para probar: como si la fase recién empezara. */
     void reiniciar() {
         llegaron = vencidos = false;
+        trajo = 0;
         libre = 0;
     }
 
@@ -237,6 +250,7 @@ final class Compania {
         serafines.forEach(SerafinLunar::volver);
         vuelven.addAll(serafines);
         serafines.clear();
+        trajo = 0;
         vencidos = false;
     }
 
