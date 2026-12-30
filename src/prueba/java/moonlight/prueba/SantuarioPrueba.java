@@ -916,12 +916,19 @@ public final class SantuarioPrueba {
             que(e.limite() - e.inicio() == UltimaOrden.VUELVE, "tiempo para volver");
             romper(caro, 3, 1);
             que(rotos() == 4 && golpe() == 0, "nada más que romper");
+            beto = volver(beto);
+            que(adentro(beto) && acto(Acto.VUELVE), "se puede volver mientras se teje");
             al(beto, 3, -3);
             al(caro, UltimaOrden.REFUGIO + 0.3, 0);
             vidaBeto = beto.getHealth();
             vidaCaro = caro.getHealth();
         });
-        paso("llega la supernova", () -> acto(Acto.SUPERNOVA), () -> que(golpe() == 0 && rey().escena().barrera(), "con barrera"));
+        paso("llega la supernova", () -> acto(Acto.SUPERNOVA), () -> {
+            que(golpe() == 0 && rey().escena().barrera(), "con barrera");
+            beto = volver(beto);
+            que(adentro(beto) && acto(Acto.SUPERNOVA), "y en plena supernova");
+            vidaBeto = beto.getHealth();
+        });
         paso("la resisten", () -> acto(Acto.AGOTADA), () -> {
             que(beto.getHealth() == vidaBeto, "adentro no hiere");
             que(caro.getHealth() == vidaCaro - UltimaOrden.DANO, "afuera, una sola vez: " + (vidaCaro - caro.getHealth()));

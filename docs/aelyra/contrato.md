@@ -422,7 +422,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 35 | La entrada: la luz baja del altar y Aelyra aparece de a poco, dentro de los mismos 60 ticks | **Hecho,** diseño de ChatGPT principal. `EntradaLunar` |
 | 36 | Mientras quema el Juicio, el piso sin sombra se enciende | **Hecho** por Claude: solo con los haces, desde el suelo no se notaba cuándo caía la luz |
 | 37 | La fase IV como secuencia: eclipse, sellos, barrera, supernova, agotada, duelo | **Hecho** según el encargo del hito 5. Sección 20 |
-| 38 | Plazo de los sellos: 1.120, 980, 800 o 540 ticks según cuántos le tocan a cada persona | **Provisional.** Sale de la peor ruta a pie (`SimulaUltimaOrden`) con un cuarto de margen o más |
+| 38 | Plazo de los sellos: 1.120, 980, 800 o 540 ticks según cuántos le tocan a cada persona | **Provisional.** Sale de la peor ruta a pie (`SimulaUltimaOrden`) con 30 % de margen o más |
 | 39 | 260 ticks para volver a la barrera, de radio 5,5 | **Provisional.** Desde el obelisco más lejano se tarda 167 caminando |
 | 40 | Supernova: 30 de daño, una vez, solo a quien está afuera. Ningún escudo la para; la armadura sí ayuda | **Provisional** |
 | 41 | Si la barrera falla, los sellos rotos siguen rotos y se intenta de nuevo, sin límite de intentos | **Provisional** |
