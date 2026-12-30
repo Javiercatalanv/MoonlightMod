@@ -2891,7 +2891,8 @@ public final class Vistas {
             jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y, a.z, 0, 8);
             orden("time set 14000");
             for (int n = 0; n < 24; n++) {
-                var quien = poner(jugador.getServer().overworld(), n % 3 == 0 ? Criaturas.MEDUSA.get() : n % 3 == 1 ? Criaturas.ZORRO.get() : Criaturas.SOMBRA.get(), n % 6 * 1.7 - 4.2, n % 3 == 0 ? 1 : 0, 5 + n / 6 * 1.8, 170);
+                EntityType<? extends Mob> cual = n % 3 == 0 ? Criaturas.MEDUSA.get() : n % 3 == 1 ? Criaturas.ZORRO.get() : Criaturas.SOMBRA.get();
+                var quien = poner(jugador.getServer().overworld(), cual, n % 6 * 1.7 - 4.2, n % 3 == 0 ? 1 : 0, 5 + n / 6 * 1.8, 170);
                 quien.setNoAi(true);
                 quien.setPersistenceRequired();
             }
