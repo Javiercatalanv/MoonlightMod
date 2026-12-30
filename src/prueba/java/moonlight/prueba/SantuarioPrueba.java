@@ -2144,7 +2144,8 @@ public final class SantuarioPrueba {
         tresMarcas();
         paso("muere con las alas abiertas", () -> true, () -> {
             moonlight.cielo.celestial.Juramento.intentar(ana, 3);
-            recibe(ana, delSaco(), 12);
+            float primero = recibe(ana, delSaco(), 12), segundo = recibe(ana, delSaco(), 10);
+            que(casi(primero, 4) && casi(segundo, 8), "estaban abiertas: " + primero + " y " + segundo);
             ana.getInventory().clearContent();
             matar(ana);
             ana = renacer(ana);
@@ -2156,8 +2157,8 @@ public final class SantuarioPrueba {
         tresMarcas();
         paso("tampoco se salta la recarga", () -> true, () -> {
             moonlight.cielo.celestial.Juramento.intentar(ana, 3);
-            recibe(ana, delSaco(), 12);
-            que(casi(recibe(ana, delSaco(), 10), 10), "morir no la reinicia");
+            float primero = recibe(ana, delSaco(), 12), segundo = recibe(ana, delSaco(), 10);
+            que(casi(primero, 4) && casi(segundo, 10), "morir no la reinicia: " + primero + " y " + segundo + ", con " + ana.getHealth() + " de vida");
             // Órdenes sin sentido, y muchas juntas.
             for (int n = -5; n < 300; n++) moonlight.cielo.celestial.Juramento.intentar(ana, n);
             saco.discard();

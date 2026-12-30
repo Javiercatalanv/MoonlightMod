@@ -2278,7 +2278,9 @@ public final class Vistas {
         }, 150);
         servidor((mundo, jugador) -> tocaRecuerdo(jugador, moonlight.cielo.logica.celestial.Recuerdos.ESTANQUE), 0);
         camaraEn(arena(-3.2, 2.6, 16.4), arena(1, 0, 20.3));
-        haceTicks(136);
+        haceTicks(116);
+        // Quien prueba no ha vencido: el secreto se lo da el comando, justo en el noveno rebote.
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario juramento"), 20);
         foto("ee_reflejo");
         servidor((mundo, jugador) -> {
             var a = arena(0, 0, 4);
@@ -2296,16 +2298,17 @@ public final class Vistas {
             saco.moveTo(b.x, b.y, b.z, 180, 0);
             jugador.serverLevel().addFreshEntity(saco);
         }, 20);
-        abreSeisAlas(moonlight.cielo.celestial.Reliquias.LUNARIS.get());
         camaraEn(arena(1.1, 2.3, -0.4), arena(0, 1.5, 4));
+        espera(20);
+        abreSeisAlas(moonlight.cielo.celestial.Reliquias.LUNARIS.get());
         servidor((mundo, jugador) -> orden("tick rate 2"), 0);
         vaPorAlas(14);
         foto("ee_amparo");
         espera(12);
         servidor((mundo, jugador) -> orden("tick rate 20"), 40);
         foto("ee_seis_alas");
-        camaraEn(arena(-2.2, 1.9, 7.2), arena(0, 1.5, 4));
-        espera(5);
+        camaraEn(arena(-2, 1.9, 7), arena(0, 1.5, 4));
+        espera(12);
         foto("ee_seis_alas_frente");
         cliente(() -> {
             juego.setCameraEntity(juego.player);
@@ -2315,6 +2318,7 @@ public final class Vistas {
         foto("ee_indicador");
         cliente(() -> juego.options.hideGui = true, 0);
         camaraEn(arena(3.4, 2.1, 4.4), arena(0, 1.3, 5));
+        espera(12);
         servidor((mundo, jugador) -> orden("tick rate 2"), 2);
         servidor((mundo, jugador) -> {
             saco.invulnerableTime = 0;
@@ -2327,6 +2331,7 @@ public final class Vistas {
         abreSeisAlas(moonlight.cielo.celestial.Reliquias.ARCO.get());
         espera(40);
         camaraEn(arena(5.5, 2.4, 5), arena(0, 1.6, 7));
+        espera(12);
         servidor((mundo, jugador) -> orden("tick rate 2"), 2);
         servidor((mundo, jugador) -> {
             saco.moveTo(saco.getX(), saco.getY(), saco.getZ() + 14);
