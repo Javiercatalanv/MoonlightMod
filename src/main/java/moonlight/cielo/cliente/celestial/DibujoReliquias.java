@@ -66,7 +66,7 @@ final class DibujoReliquias {
                 if (uno == null) uno = new EnMano();
                 return uno;
             }
-        }, Reliquias.CORONA.get(), Reliquias.PEDESTAL_LUZ_OBJETO.get(), Reliquias.PEDESTAL_SOMBRAS_OBJETO.get(), Reliquias.ARCO.get()));
+        }, moonlight.cielo.libro.Libro.LIBRO.get(), Reliquias.CORONA.get(), Reliquias.PEDESTAL_LUZ_OBJETO.get(), Reliquias.PEDESTAL_SOMBRAS_OBJETO.get(), Reliquias.ARCO.get()));
         // Un arco que no es el del juego tiene que decir él mismo cuánto está tensado.
         bus.addListener((FMLClientSetupEvent evento) -> evento.enqueueWork(() -> {
             ItemProperties.register(Reliquias.ARCO.get(), ResourceLocation.withDefaultNamespace("pull"), (objeto, mundo, quien, semilla) -> {
@@ -157,6 +157,10 @@ final class DibujoReliquias {
         public void renderByItem(ItemStack objeto, ItemDisplayContext donde, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
             if (objeto.is(Reliquias.ARCO.get())) {
                 arco(objeto, pose, pinceles, luz, golpe);
+                return;
+            }
+            if (objeto.is(moonlight.cielo.libro.Libro.LIBRO.get())) {
+                DibujoLibro.enMano(pose, pinceles, luz, golpe);
                 return;
             }
             boolean corona = objeto.is(Reliquias.CORONA.get());

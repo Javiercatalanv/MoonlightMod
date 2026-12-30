@@ -168,7 +168,18 @@ pon(A / "models/item/mandoble_rey.json", {"parent": mc("item/handheld"), "textur
 pon(A / "models/item/huevo_moon_knight.json", {"parent": mc("item/template_spawn_egg")})
 
 # El libro, sus hojas y el atril
-for n in ("libro_moonlight", "hoja_lunar"): pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
+# El libro es un dibujo plano en el inventario, en el suelo y en un marco, y el grimorio en volumen en las manos. Medidas de Arte 17-20
+plano = {"parent": mc("item/generated"), "textures": {"layer0": m("item/libro_moonlight")}}
+def mano(giro, corre, porte): return {"rotation": giro, "translation": corre, "scale": [porte] * 3}
+pon(A / "models/item/libro_moonlight.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": mc("builtin/entity"), "gui_light": "front",
+    "textures": {"particle": m("item/libro_moonlight")}, "display": {
+        "firstperson_righthand": mano([12, 149, -12], [1.4, 1, -2], .53), "firstperson_lefthand": mano([12, 211, 12], [1.4, 1, -2], .53),
+        "thirdperson_righthand": mano([12, 178, 0], [0, 3, 0], .49), "thirdperson_lefthand": mano([12, 182, 0], [0, 3, 0], .49)}},
+    "perspectives": {n: plano for n in ("gui", "ground", "fixed", "head")}})
+# Las láminas del grimorio son más grandes que donde se ven: sin esto se achican a saltos
+for p in sorted((A / "textures/gui/grimorio").glob("*.png")):
+    if p.stem != "receta": pon(p.with_name(p.name + ".mcmeta"), {"texture": {"blur": True}})
+for n in ("hoja_lunar",): pon(A / f"models/item/{n}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/{n}")}})
 tabla_atril = bulto([0, 11, 1], [16, 13, 15], "#b", "#p"); tabla_atril["rotation"] = {"origin": [8, 12, 8], "axis": "x", "angle": -22.5}
 tabla_atril["faces"]["up"]["rotation"] = 180; tabla_atril["faces"]["down"]["texture"] = "#b"
 pon(A / "models/block/atril_lunar.json", {"parent": mc("block/block"), "textures": {"b": m("block/pedestal_lunar_lado"), "p": m("block/atril_lunar_paginas"), "particle": m("block/pedestal_lunar_lado")},

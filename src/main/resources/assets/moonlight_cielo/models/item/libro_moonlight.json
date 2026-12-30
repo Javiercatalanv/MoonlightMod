@@ -1,6 +1,108 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "moonlight_cielo:item/libro_moonlight"
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "minecraft:builtin/entity",
+    "gui_light": "front",
+    "textures": {
+      "particle": "moonlight_cielo:item/libro_moonlight"
+    },
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          12,
+          149,
+          -12
+        ],
+        "translation": [
+          1.4,
+          1,
+          -2
+        ],
+        "scale": [
+          0.53,
+          0.53,
+          0.53
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          12,
+          211,
+          12
+        ],
+        "translation": [
+          1.4,
+          1,
+          -2
+        ],
+        "scale": [
+          0.53,
+          0.53,
+          0.53
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          12,
+          178,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          0
+        ],
+        "scale": [
+          0.49,
+          0.49,
+          0.49
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          12,
+          182,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          0
+        ],
+        "scale": [
+          0.49,
+          0.49,
+          0.49
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/libro_moonlight"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/libro_moonlight"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/libro_moonlight"
+      }
+    },
+    "head": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "moonlight_cielo:item/libro_moonlight"
+      }
+    }
   }
 }

@@ -470,6 +470,11 @@ public final class Vistas {
                 corona();
                 return;
             }
+            case "grimorio" -> {
+                grimorio(false);
+                grimorio(true);
+                return;
+            }
             case "visita" -> {
                 visita();
                 return;
@@ -860,7 +865,7 @@ public final class Vistas {
     private void libro(Entrada.Seccion seccion, Entrada entrada, String nombre) {
         cliente(() -> {
             if (juego.screen instanceof moonlight.cielo.cliente.LibroPantalla libro) libro.ir(seccion, entrada);
-        }, 5);
+        }, 45);
         foto(nombre);
     }
 
@@ -2128,6 +2133,153 @@ public final class Vistas {
         camaraEn(arena(0, 4, 22), arena(16, 4, 4));
         espera(10);
         foto("rey_borde");
+    }
+
+    private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
+        return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas);
+    }
+
+    private void clicEnLibro(double x, double y) {
+        juego.screen.mouseClicked((juego.screen.width - 296) / 2.0 + x, (juego.screen.height - 192) / 2.0 + y, 0);
+    }
+
+    /** El grimorio de la aelyra.20: en las manos, abriéndose, pasando hojas, cerrándose, y qué pasa cuando se lo apura. */
+    private void grimorio(boolean video) {
+        entraConDos();
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.setInvulnerable(true);
+            jugador.getInventory().clearContent();
+            jugador.getInventory().selected = 0;
+            jugador.getInventory().setItem(0, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            jugador.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            var a = arena(0, 0, 14);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 4);
+        }, 60);
+        cliente(() -> juego.options.hideGui = false, 5);
+        foto("grimorio_manos");
+        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT), 20);
+        foto("grimorio_tercera");
+        cliente(() -> juego.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON), 5);
+        cliente(() -> juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player)), 20);
+        foto("inventario_iconos");
+        cliente(() -> juego.setScreen(null), 5);
+        if (video) {
+            servidor((mundo, jugador) -> orden("tick rate 4"), 20);
+            cliente(() -> {
+                // En cámara lenta: el libro va con el tiempo del juego, igual que el video.
+                var antes = new double[] {ahora(juego.getTimer())};
+                moonlight.cielo.cliente.celestial.DibujoLibro.reloj = () -> {
+                    double va = ahora(juego.getTimer()), paso = va - antes[0];
+                    antes[0] = va;
+                    return (float) paso;
+                };
+                quieto = grabando = true;
+            }, 14);
+            cliente(() -> juego.setScreen(libroAbierto(16, true, true, 0b0000_0011_0000_0111)), 34);
+            cliente(() -> clicEnLibro(200, 18 + 23 * 3 + 15 + 10), 34);
+            cliente(() -> clicEnLibro(200, 18 + 21 * 5 + 10), 44);
+            cliente(() -> juego.screen.keyPressed(262, 0, 0), 44);
+            cliente(() -> juego.screen.keyPressed(259, 0, 0), 20);
+            cliente(() -> juego.screen.keyPressed(259, 0, 0), 26);
+            cliente(() -> clicEnLibro(200, 18 + 23 * 4 + 15 + 10), 28);
+            cliente(() -> clicEnLibro(200, 18 + 23 * 3 + 10), 30);
+            cliente(() -> clicEnLibro(20 + 4 + 27 + 13, 18 + 16 + 13), 44);
+            cliente(() -> juego.screen.onClose(), 26);
+            cliente(() -> grabando = quieto = false, 5);
+            servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+            return;
+        }
+        // Cada momento de la apertura, con el libro detenido ahí.
+        for (float t : new float[] {0, 6, 10, 14}) {
+            cliente(() -> {
+                detenerLibro(t);
+                juego.setScreen(libroAbierto(16, true, true, 0b0000_0011_0000_0111));
+            }, 6);
+            foto("grimorio_abre_" + (int) t);
+        }
+        cliente(() -> {
+            juego.setScreen(null);
+            soltarLibro();
+        }, 5);
+        cliente(() -> juego.setScreen(libroAbierto(16, true, true, 0b0000_0011_0000_0111)), 45);
+        foto("grimorio_indice");
+        libro(Entrada.Seccion.EQUIPO, null, "grimorio_equipo");
+        libro(Entrada.Seccion.HISTORIA, null, "grimorio_historia_lista");
+        libro(Entrada.Seccion.INICIO, Entrada.COMO_LEER, "grimorio_como_leer");
+        libro(Entrada.Seccion.CRIATURAS, Entrada.MOON_KING, "grimorio_moon_king");
+        libro(Entrada.Seccion.EQUIPO, Entrada.LUZ_ETERNA, "grimorio_luz_eterna");
+        for (float t : new float[] {4, 8, 11, 15}) {
+            cliente(() -> {
+                detenerLibro(t);
+                juego.screen.keyPressed(262, 0, 0);
+            }, 6);
+            foto("grimorio_hoja_" + (int) t);
+            cliente(() -> {
+                soltarLibro();
+                juego.screen.keyPressed(263, 0, 0);
+            }, 45);
+        }
+        libro(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE, "grimorio_novena");
+        libro(Entrada.Seccion.LUGARES, Entrada.OCHO_NOCHES, "grimorio_gemas");
+        // Sin haber vencido, los dos capítulos no se nombran ni se pueden abrir.
+        cliente(() -> juego.setScreen(libroAbierto(16, true, false, 0)), 45);
+        cliente(() -> ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.LUGARES, null), 45);
+        cliente(() -> ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.LUGARES, Entrada.OCHO_NOCHES), 45);
+        foto("grimorio_sin_vencer");
+        // Los apuros: muchas órdenes juntas, cambiar el tamaño con la hoja en el aire, cerrarlo a la mitad y volver a abrirlo.
+        cliente(() -> {
+            var azar = new java.util.Random(7);
+            juego.setScreen(libroAbierto(16, true, true, 0));
+            for (int n = 0; n < 300; n++) {
+                int tecla = new int[] {262, 263, 259, 262}[azar.nextInt(4)];
+                juego.screen.keyPressed(tecla, 0, 0);
+                juego.screen.mouseClicked(azar.nextInt(juego.screen.width), azar.nextInt(juego.screen.height), 0);
+                juego.screen.mouseScrolled(0, 0, 0, azar.nextBoolean() ? 1 : -1);
+            }
+        }, 4);
+        for (int escala : new int[] {1, 3, 2, 4, 2}) cliente(() -> {
+            juego.screen.keyPressed(262, 0, 0);
+            juego.options.guiScale().set(escala);
+            juego.resizeDisplay();
+            for (var seccion : Entrada.Seccion.values()) ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(seccion, null);
+        }, 7);
+        cliente(() -> juego.screen.onClose(), 3);
+        cliente(() -> {
+            if (juego.screen != null || !juego.mouseHandler.isMouseGrabbed() && juego.isWindowActive()) throw new AssertionError("al cerrar, el juego no volvió enseguida");
+            if (!moonlight.cielo.cliente.celestial.DibujoLibro.cerrando()) throw new AssertionError("no se ve cerrándose");
+        }, 0);
+        foto("grimorio_cierra");
+        cliente(() -> juego.setScreen(libroAbierto(3, false, false, 0)), 5);
+        cliente(() -> juego.screen.onClose(), 30);
+        cliente(() -> {
+            if (moonlight.cielo.cliente.celestial.DibujoLibro.cerrando()) throw new AssertionError("quedó cerrándose para siempre");
+            System.out.println("GRIMORIO los apuros, bien");
+        }, 0);
+        // Las tres ranuras con su panel, las alas al nadar y los hombros.
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().clearContent();
+            viste(jugador, moonlight.cielo.celestial.Reliquias.HALO.get());
+            moonlight.cielo.celestial.Cosmeticos.abrir(jugador);
+        }, 40);
+        foto("panel_ranuras");
+        servidor((mundo, jugador) -> jugador.closeContainer(), 5);
+    }
+
+    private static final java.util.function.Supplier<Float> RELOJ_LIBRO = moonlight.cielo.cliente.celestial.DibujoLibro.reloj;
+
+    /** El libro avanza tantos ticks de una vez y se queda ahí. */
+    private static void detenerLibro(float t) {
+        var queda = new float[] {t};
+        moonlight.cielo.cliente.celestial.DibujoLibro.reloj = () -> {
+            float va = queda[0];
+            queda[0] = 0;
+            return va;
+        };
+    }
+
+    private static void soltarLibro() {
+        moonlight.cielo.cliente.celestial.DibujoLibro.reloj = RELOJ_LIBRO;
     }
 
     /** Hasta que Aelyra vaya en ese gesto del cierre. */

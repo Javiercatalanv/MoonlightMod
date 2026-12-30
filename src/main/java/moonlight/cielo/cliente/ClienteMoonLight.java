@@ -42,6 +42,7 @@ public final class ClienteMoonLight {
         NeoForge.EVENT_BUS.register(moonlight.cielo.cliente.celestial.DibujoVisita.class);
         NeoForge.EVENT_BUS.register(moonlight.cielo.cliente.celestial.PlumasDelCierre.class);
         NeoForge.EVENT_BUS.register(moonlight.cielo.cliente.celestial.PantallaCosmeticos.Eventos.class);
+        NeoForge.EVENT_BUS.register(moonlight.cielo.cliente.celestial.DibujoLibro.class);
     }
 
     @SubscribeEvent

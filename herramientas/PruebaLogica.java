@@ -3,6 +3,7 @@ import moonlight.cielo.logica.Catedral;
 import moonlight.cielo.logica.Catedral.Que;
 import moonlight.cielo.logica.Ciclo;
 import moonlight.cielo.logica.Constelacion;
+import moonlight.cielo.logica.GiroLibro;
 import moonlight.cielo.logica.Estela;
 import moonlight.cielo.logica.Luna;
 import moonlight.cielo.logica.Meteorito;
@@ -196,6 +197,54 @@ final class PruebaLogica {
         que(!Tajo.golpea(28, 0, Tajo.ALTO + 0.1, 8, 0) && Tajo.golpea(28, 0, 1.2, 8, 0), "saltar no lo esquiva, y no llega a otro piso");
         for (var accion : Accion.values()) que(Accion.de(accion.numero) == accion, "cada acción vuelve de su número");
         que(Accion.de(99) == Accion.REPOSO, "un número desconocido es reposo");
+        libro();
         System.out.println(hechas + " comprobaciones pasaron");
+    }
+
+    /** Pasar páginas: a los apuros, para atrás a la mitad, cortándolo y al azar. */
+    private static void libro() {
+        java.util.function.IntFunction<java.util.function.UnaryOperator<Integer>> mas = n -> aca -> Math.clamp(aca + n, 0, 5);
+        var giro = new GiroLibro<>(0, (a, b) -> Integer.compare(b, a));
+        que(!giro.pedir(mas.apply(-1)) && !giro.anda(), "antes de la primera no hay nada");
+        que(giro.pedir(mas.apply(1)) && giro.lado() == 1 && giro.aqui() == 0 && giro.va() == 1, "avanza, y no se confirma todavía");
+        que(!giro.avanza(GiroLibro.DURA - 0.1F) && giro.aqui() == 0, "falta un poco");
+        que(giro.avanza(0.2F) && giro.aqui() == 1 && !giro.anda(), "llegó, una sola vez");
+        // Se arrepiente a la mitad: la misma hoja vuelve, y nada se confirma.
+        giro.pedir(mas.apply(1));
+        giro.avanza(9);
+        que(giro.pedir(mas.apply(-1)) && giro.lado() == 1, "es la misma hoja");
+        que(!giro.avanza(8) && giro.anda() && !giro.avanza(2) && !giro.anda() && giro.aqui() == 1, "volvió a donde estaba");
+        // Y se arrepiente dos veces.
+        giro.pedir(mas.apply(1));
+        giro.avanza(5);
+        giro.pedir(mas.apply(-1));
+        giro.pedir(mas.apply(1));
+        que(giro.avanza(14) && giro.aqui() == 2, "al final sí");
+        // Muchas órdenes juntas: queda una sola esperando.
+        for (int n = 0; n < 20; n++) giro.pedir(mas.apply(1));
+        int llegadas = 0;
+        for (int n = 0; n < 200; n++) if (giro.avanza(1)) llegadas++;
+        que(llegadas == 2 && giro.aqui() == 4, "una andando y una esperando: " + giro.aqui());
+        giro.pedir(mas.apply(1));
+        giro.pedir(mas.apply(1));
+        for (int n = 0; n < 200; n++) giro.avanza(1);
+        que(giro.aqui() == 5 && !giro.pedir(mas.apply(1)), "nunca pasa de la última");
+        giro.pedir(mas.apply(-1));
+        giro.pedir(mas.apply(-1));
+        giro.avanza(3);
+        giro.corta();
+        que(!giro.anda() && giro.aqui() == 5 && !giro.avanza(100), "si se corta queda en lo último confirmado");
+        var azar = new java.util.Random(20);
+        for (int n = 0; n < 200_000; n++) {
+            int antes = giro.aqui();
+            switch (azar.nextInt(5)) {
+                case 0 -> giro.pedir(mas.apply(1));
+                case 1 -> giro.pedir(mas.apply(-1));
+                case 2 -> { if (azar.nextInt(40) == 0) giro.corta(); }
+                default -> giro.avanza(azar.nextFloat() * 6);
+            }
+            if (Math.abs(giro.aqui() - antes) > 1 || giro.aqui() < 0 || giro.aqui() > 5 || giro.anda() && (giro.t() < 0 || giro.t() > GiroLibro.DURA)) throw new AssertionError("el libro quedó en " + giro.aqui() + " con la hoja en " + giro.t());
+        }
+        hechas++;
     }
 }
