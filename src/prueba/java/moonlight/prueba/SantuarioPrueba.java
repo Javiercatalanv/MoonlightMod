@@ -1477,12 +1477,26 @@ public final class SantuarioPrueba {
     private String tramo;
     private int tramoTicks;
     private final List<Long> tramoTiempos = new java.util.ArrayList<>();
-    private long tramoTick;
+    private long tramoTick, tramoLimpieza;
+    private static boolean guardo;
+
+    @SubscribeEvent
+    static void guarda(net.neoforged.neoforge.event.level.LevelEvent.Save evento) {
+        guardo = true;
+    }
 
     /** Se llama en cada tick. Con el tiempo acelerado el servidor no espera entre un tick y el otro: es lo que cuesta de verdad. */
     private void medirTramo() {
         long ahora = System.nanoTime();
-        if (tramo != null && tramoTick != 0) tramoTiempos.add(ahora - tramoTick);
+        long limpieza = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(java.lang.management.GarbageCollectorMXBean::getCollectionTime).sum();
+        if (tramo != null && tramoTick != 0) {
+            tramoTiempos.add(ahora - tramoTick);
+            // De un tick muy largo importa saber si es del mod o de Minecraft.
+            if (ahora - tramoTick > 20_000_000) System.out.println(String.format(java.util.Locale.ROOT, "CARGA|   lento: %.0f ms en %s, tick %d; guardó el mundo: %s; limpieza de memoria: %d ms", (ahora - tramoTick) / 1e6, tramo,
+                servidor.getTickCount() - tramoTicks, guardo ? "sí" : "no", limpieza - tramoLimpieza));
+        }
+        tramoLimpieza = limpieza;
+        guardo = false;
         tramoTick = ahora;
     }
 

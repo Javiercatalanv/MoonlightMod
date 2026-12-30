@@ -54,6 +54,15 @@ Con la misma espada, la Luz Eterna pega 14,4 y la del rey 15,6: **un 8 % menos**
 - **Combinación más fuerte:** la Fuerza del rey no se suma a una poción de Fuerza, y el +2 de la Luz Eterna sí. Con Fuerza II la Luz Eterna pega 12,5 % más que la del rey.
 - **Lo anterior sigue sirviendo:** la del Moon King mata más rápido y corre más. La selenita es la base de las dos. La espada del Eclipse no necesita vencer a Aelyra.
 
-## 4. Lo que no cambié
+## 4. El Arco del Plenilunio, desde la aelyra.19
 
-**El Arco del Plenilunio** sigue igual a un arco común, con el doble de aguante. Cuesta lo mismo que Lunaris, un alma, y hoy vale mucho menos. Propongo +15 % de daño por flecha; no lo hice porque el encargo solo aprobaba Lunaris y la armadura.
+| | Arco común | **Plenilunio** |
+| --- | --- | --- |
+| Golpe de una flecha | 10 | **11,5** |
+| Aguante | 384 | **768** |
+
+**+15 %, siempre.** Se aplica al daño con que llega la flecha, después de los encantamientos, así que con Poder o a media tensión la diferencia es la misma. Vale para cualquier flecha disparada con él. Probado en `elPlenilunioHiereMas`.
+
+## 5. Lo que ya no se hará
+
+Creciente celestial, Marca lunar y Última esperanza quedan **descartadas**. La única ampliación importante de las mecánicas del equipo será Eternal Eclipse, que se diseña aparte y no está programada.

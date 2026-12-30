@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.18**, que está en la rama `feat/aelyra-18` y no en `main`.
+Al día con **aelyra.19**, que está en la rama `feat/aelyra-19` y no en `main`.
 
 ## 0. Cómo va
 
@@ -429,14 +429,20 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 42 | El final: dos tajos a media fuerza y después baja los brazos. Con 5 % de vida los baja de inmediato | **Aprobado y hecho** en la aelyra.17, en vez de esperar sin atacar |
 | 43 | Premios: un alma de Aelyra por persona y victoria; la Corona del Equilibrio, una sola vez por persona | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026) |
 | 44 | Quién recibe la corona en la escena: quien abrió el santuario; si no está, otra persona de la pelea | **Provisional.** Es solo lo que se ve: el objeto lo recibe cada participante |
-| 45 | Lunaris +15 % sobre la espada del Eclipse, y la Luz Eterna 13 % sobre la del Moon King contando daño y aguante | **Aprobado y hecho** en la aelyra.18. `balance.md`. El arco sigue como uno común |
-| 46 | Alas y halo en ranuras propias, junto con la armadura completa, sin ningún poder | **Aprobado y hecho** en la aelyra.18. La Corona del Equilibrio sigue en el casco |
+| 45 | Lunaris +15 % sobre la espada del Eclipse, y la Luz Eterna 13 % sobre la del Moon King contando daño y aguante | **Aprobado y hecho** en la aelyra.18. `balance.md` |
+| 46 | Alas y halo en ranuras propias, junto con la armadura completa, sin ningún poder | **Aprobado y hecho** en la aelyra.18 |
 | 48 | «Descansen» en texto hasta que haya voz definitiva | **Aprobado** |
 | 49 | Visitas al santuario después de vencer: grabados, estanque y la novena noche | **Hecho,** diseño de ChatGPT. Sección 21 |
 | 50 | Recetas de Lunaris, arco, armadura, alas, halo y pedestales. Un alma, una sola arma | **Aprobado y hecho:** `recetas.md` |
 | 52 | Oro divino: dos por persona y victoria, sin receta y sin otra fuente | **Aprobado y hecho.** El bloque de las ruinas que se llamaba igual ahora es «Greca dorada» |
 | 53 | Curios | **No se integra por ahora.** Sección 22 |
-| 51 | Habilidades de las reliquias | **Experimentales de ChatGPT.** No están en el JAR |
+| 51 | Creciente celestial, Marca lunar y Última esperanza | **Descartadas por Javier** (30 de diciembre de 2026) |
+| 54 | Arco del Plenilunio: +15 % sobre un arco común | **Aprobado y hecho** en la aelyra.19. `balance.md` |
+| 55 | Corona del Equilibrio en su propia ranura, sin defensa | **Aprobado y hecho** en la aelyra.19. Sección 23 |
+| 56 | Trofeo de Aelyra: uno por persona, con su primera victoria. Quien ya venció lo recibe en la próxima | **Lo decidí yo.** Falta que Javier lo confirme |
+| 57 | Eternal Eclipse | **Reservada.** Única ampliación futura de las mecánicas del equipo. Sin programar |
+| 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
+| 59 | Mapa a las ruinas, aviso al dormir en la Noche del Cometa y otros seis puntos | **Esperan a Javier.** `progresion.md`, sección 3 |
 | 47 | «Heaven's Collapse» y «Divine Execution» | **Sin programar.** Propuestas aparte, sección 20 |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
@@ -747,3 +753,42 @@ Quien ya venció y vuelve a abrir el santuario encuentra cosas que nadie más ve
 ### Red
 
 La versión pasó a 7. **Cliente y servidor deben tener la misma aelyra.18.**
+
+## 23. Lo que agrega la aelyra.19
+
+### La ranura de la corona
+
+- `Cosmeticos` tiene ahora **tres lugares:** alas 0, halo 1 y corona 2. Reglas iguales a las de la sección 22.
+- **La corona ya no va en el casco.** Quien la tenía puesta ahí la encuentra en su ranura. No da defensa.
+- **Se dibuja sobre el casco:** sube 1 con cualquiera y 3,9 con el de la Luz Eterna, que es más alto. Con la corona puesta, el halo sube también.
+- Lo guardado en la aelyra.18 se lee igual.
+
+### El trofeo
+
+- Un bloque que se pone mirando a quien lo coloca. Se mueve apenas, en un ciclo de 100 ticks. No da nada, y al romperlo se recoge.
+- Usa el registro de premios: uno por persona, y espera si no cabe.
+
+### Logros
+
+Seis, todos ocultos hasta conseguirlos.
+
+| Logro | Cuándo |
+| --- | --- |
+| Una luz sigue encendida | Estar en el eclipse cuando ya solo queda Regreso |
+| La última orden | Vencer a Aelyra. Quien ya venció lo recibe al entrar |
+| La novena noche | Volver al santuario después de vencer |
+| El farol apagado | Encontrar los tres grabados |
+| Las cuentas del rey | Lanzar la piedra en el estanque |
+| Un cielo compartido | Leer las dieciséis gemas |
+
+### El libro
+
+Dos capítulos que **no se nombran hasta vencer:** «La novena noche» y «Ocho noches», donde se leen y escuchan las dieciséis gemas. El detalle está en `grimorio.md`.
+
+### Lo que sigue apagado
+
+Los dos Juicios de la fase IV, las voces nuevas de Vaelkor y las noches, y Eternal Eclipse. No hay nada programado de la última.
+
+### Red
+
+La versión pasó a 8. **Cliente y servidor deben tener la misma aelyra.19.**

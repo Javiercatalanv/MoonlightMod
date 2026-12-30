@@ -9,8 +9,9 @@ Todas están programadas y probadas dentro de Minecraft. El libro las explica en
 | Alma de Aelyra | 1 por persona | Cada victoria |
 | **Oro divino** | **2 por persona** | Cada victoria |
 | Corona del Equilibrio | 1 por persona | Solo la primera |
+| Trofeo de Aelyra | 1 por persona | Solo la primera |
 
-Los tres usan el mismo registro: esperan si el inventario está lleno, si la persona se desconectó o si el servidor se reinicia, y se entregan una sola vez.
+Los cuatro usan el mismo registro: esperan si el inventario está lleno, si la persona se desconectó o si el servidor se reinicia, y se entregan una sola vez.
 
 **El oro divino es un objeto nuevo.** Encontré que el bloque que se llamaba así también está en las ruinas del Mar de la Luna, donde cualquiera lo puede picar. Ese bloque ahora se llama «Greca dorada» y no sirve en ninguna de estas recetas.
 
