@@ -501,6 +501,7 @@ public final class Vistas {
                 return;
             }
             case "medir" -> {
+                medirDominios();
                 medirCuadros();
                 return;
             }
@@ -2862,6 +2863,70 @@ public final class Vistas {
     }
 
     /** Lo mismo en las dos versiones: el mismo lugar, el mismo tick y los cuerpos en las mismas posiciones. */
+    /** Lo que cambió en la aelyra.23, en los mismos lugares que la anterior: estructuras, mallas, criaturas, el libro y la memoria. */
+    private void medirDominios() {
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            orden("gamerule doMobSpawning false");
+            castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
+        }, 20);
+        cliente(() -> juego.options.hideGui = true, 0);
+        enCastillo(0, 3, 12, 0, 6, 64, 900, "medir_nave");
+        congelaYmide("catedral_nave");
+        medirMalla("catedral");
+        enCastillo(-1, 3, 27, 6, 4, 22, 60, "medir_coro");
+        congelaYmide("catedral_coro");
+        cliente(() -> {
+            for (int n = 0; n < 4; n++) System.gc();
+            var m = Runtime.getRuntime();
+            System.out.printf("MEMORIA|catedral|%d%n", (m.totalMemory() - m.freeMemory()) >> 20);
+        }, 20);
+        var altar = new BlockPos[1];
+        servidor((mundo, jugador) -> altar[0] = moonlight.cielo.celestial.Ruinas.altarCercano(jugador.getServer().getLevel(Mar.LLAVE), BlockPos.ZERO), 5);
+        enRuinas(altar, 2, 2, 4, 160, -12);
+        espera(500);
+        congelaYmide("ruinas");
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(base);
+            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y, a.z, 0, 8);
+            orden("time set 14000");
+            for (int n = 0; n < 24; n++) {
+                var quien = poner(jugador.getServer().overworld(), n % 3 == 0 ? Criaturas.MEDUSA.get() : n % 3 == 1 ? Criaturas.ZORRO.get() : Criaturas.SOMBRA.get(), n % 6 * 1.7 - 4.2, n % 3 == 0 ? 1 : 0, 5 + n / 6 * 1.8, 170);
+                quien.setNoAi(true);
+                quien.setPersistenceRequired();
+            }
+        }, 200);
+        congelaYmide("veinticuatro_criaturas");
+        servidor((mundo, jugador) -> {
+            for (var quien : jugador.getServer().overworld().getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(30))) quien.discard();
+            jugador.setGameMode(GameType.CREATIVE);
+            jugador.getInventory().selected = 0;
+            jugador.getInventory().setItem(0, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            jugador.setItemInHand(InteractionHand.OFF_HAND, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+        }, 60);
+        cliente(() -> juego.options.hideGui = false, 5);
+        congelaYmide("grimorio_en_las_manos");
+        servidor((mundo, jugador) -> jugador.getInventory().clearContent(), 20);
+    }
+
+    private void congelaYmide(String nombre) {
+        servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 40);
+        cronometro(nombre);
+    }
+
+    /** Cuánto tarda en rehacerse todo lo que se ve, tres veces. */
+    private void medirMalla(String nombre) {
+        var desde = new long[1];
+        for (int n = 0; n < 3; n++) {
+            cliente(() -> {
+                juego.levelRenderer.allChanged();
+                desde[0] = System.nanoTime();
+            }, 5);
+            pasos.add(new Paso(() -> juego.levelRenderer.countRenderedSections() > 60 && juego.levelRenderer.hasRenderedAllSections(),
+                () -> System.out.printf("MALLA|%s|%d|%d%n", nombre, (System.nanoTime() - desde[0]) / 1_000_000, juego.levelRenderer.countRenderedSections()), 20));
+        }
+    }
+
     private void medirCuadros() {
         entraConDos();
         servidor((mundo, jugador) -> aparece(jugador), 90);
@@ -3336,7 +3401,7 @@ public final class Vistas {
         // De cada clase que haya, una: el costo de las demás es el mismo.
         var vistas = new java.util.HashSet<Class<?>>();
         for (var cual : mc.level.entitiesForRendering()) {
-            if (!cual.getClass().getPackageName().equals("moonlight.cielo.celestial") || !vistas.add(cual.getClass())) continue;
+            if (!cual.getClass().getPackageName().matches("moonlight\\.cielo\\.(celestial|criatura)") || !vistas.add(cual.getClass())) continue;
             medirUno(cual);
         }
     }
