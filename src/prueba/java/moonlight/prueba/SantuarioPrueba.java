@@ -1132,7 +1132,7 @@ public final class SantuarioPrueba {
 
     // ------------------------------------------------------------- el cierre y el juicio de la supernova
 
-    private long marca;
+    private long tickMarca;
     private float queda;
 
     /** Le baja la vida hasta esa parte, sin matarla. */
@@ -1150,13 +1150,13 @@ public final class SantuarioPrueba {
             if (grupo.size() > 1) al(persona(1), 0, 16);
             que(orden("moonlight aelyra ataque cierre") == 1, "empieza el cierre");
             que(jefa().accion() == Accion.RECONOCIMIENTO, "primero se reconoce vencida");
-            marca = santuario.getGameTime();
+            tickMarca = santuario.getGameTime();
         });
     }
 
     private void primerTajo() {
         paso("levanta las armas", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
-            que(santuario.getGameTime() - marca >= Accion.RECONOCIMIENTO.dura(), "respeta los 72 ticks: " + (santuario.getGameTime() - marca));
+            que(santuario.getGameTime() - tickMarca >= Accion.RECONOCIMIENTO.dura(), "respeta los 72 ticks: " + (santuario.getGameTime() - tickMarca));
             que(golpe() > 0, "se la puede herir mientras ataca");
             queda = ana.getHealth();
         });
@@ -1185,14 +1185,14 @@ public final class SantuarioPrueba {
         conCierre("entero", List.of("Uno", "Dos"));
         primerTajo();
         paso("la pausa", () -> jefa().accion() == Accion.REPOSO, () -> {
-            marca = santuario.getGameTime();
+            tickMarca = santuario.getGameTime();
             que(ana.getHealth() == queda - 6, "la mitad de doce, una vez: " + (queda - ana.getHealth()));
             que(persona(1).getHealth() == 200, "a quien está lejos no");
             que(golpe() > 0, "en la pausa también se la hiere");
             grupo.set(1, volver(persona(1)));
         });
         paso("el segundo", () -> jefa().accion() == Accion.TAJO_CRECIENTE, () -> {
-            que(santuario.getGameTime() - marca >= UltimaOrden.PAUSA, "descansa " + (santuario.getGameTime() - marca) + " ticks");
+            que(santuario.getGameTime() - tickMarca >= UltimaOrden.PAUSA, "descansa " + (santuario.getGameTime() - tickMarca) + " ticks");
             que(adentro(persona(1)), "quien se desconectó volvió a la pausa");
             queda = ana.getHealth();
         });
