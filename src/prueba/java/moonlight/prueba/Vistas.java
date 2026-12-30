@@ -462,8 +462,8 @@ public final class Vistas {
                 desenlace();
                 return;
             }
-            case "mejoras" -> {
-                mejoras();
+            case "mejoras", "mejorasfotos" -> {
+                mejoras("mejoras".equals(System.getenv("MOONLIGHT_SOLO")));
                 return;
             }
             case "visita" -> {
@@ -1958,7 +1958,7 @@ public final class Vistas {
     }
 
     /** La aelyra.18: los adornos en cada postura, sus ranuras, y el cierre en video. */
-    private void mejoras() {
+    private void mejoras(boolean video) {
         entraConDos("Estrella", "Nube");
         var gente = new ServerPlayer[4];
         servidor((mundo, jugador) -> {
@@ -2040,6 +2040,13 @@ public final class Vistas {
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 30), () -> {}, 0));
         servidor((mundo, jugador) -> orden("moonlight aelyra ataque cierre"), 0);
         camaraEn(arena(4.6, 2.3, -3.4), arena(0, 3, -9.7));
+        if (!video) {
+            gesto("RESISTENCIA_II", 34);
+            servidor((mundo, jugador) -> orden("tick rate 1"), 25);
+            foto("cierre");
+            servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+            return;
+        }
         gesto("RESISTENCIA_I", 6);
         servidor((mundo, jugador) -> orden("tick rate 4"), 0);
         toma(false, 54 + 40 + 60 + 90);

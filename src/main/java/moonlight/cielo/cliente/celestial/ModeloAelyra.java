@@ -71,10 +71,12 @@ final class ModeloAelyra extends EntityModel<Aelyra> {
             brilloDesde = brillo;
         }
         posar(quien, t);
-        if (desde != null && desdeCuerpo == cuerpo && t < MEZCLA) {
-            float k = t / MEZCLA;
+        // Agotada cae desde donde estaba, sin enderezarse de golpe.
+        float mezcla = estado.accion() == Accion.CAIDA && estado.fase() == 3 ? 14 : MEZCLA;
+        if (desde != null && desdeCuerpo == cuerpo && t < mezcla) {
+            float k = t / mezcla;
             cuerpos[cuerpo].mezclar(desde, k * k * (3 - 2 * k));
-        } else if (t >= MEZCLA) desde = null;
+        } else if (t >= mezcla) desde = null;
         cuerpos[cuerpo].posar();
         var accion = estado.accion();
         cae = accion == Accion.CAIDA;
