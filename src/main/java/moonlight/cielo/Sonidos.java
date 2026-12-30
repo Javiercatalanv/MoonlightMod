@@ -13,6 +13,7 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_VELO = sonido("ee_velo");
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_GUARDIA = sonido("ee_guardia");
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_UNION = sonido("ee_union");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EE_JURAMENTO = sonido("ee_juramento");
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_AMPARO = sonido("ee_amparo");
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_DEUDA = sonido("ee_deuda");
     public static final DeferredHolder<SoundEvent, SoundEvent> EE_TREGUA = sonido("ee_tregua");

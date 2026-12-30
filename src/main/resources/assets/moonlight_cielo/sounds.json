@@ -867,6 +867,12 @@
       "moonlight_cielo:aelyra_guardia_disuelve"
     ]
   },
+  "ee_juramento": {
+    "subtitle": "subtitulo.moonlight_cielo.ee_juramento",
+    "sounds": [
+      "moonlight_cielo:ee_juramento"
+    ]
+  },
   "ee_reflejo": {
     "subtitle": "subtitulo.moonlight_cielo.ee_reflejo",
     "sounds": [

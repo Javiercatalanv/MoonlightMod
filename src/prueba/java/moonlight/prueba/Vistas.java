@@ -2114,7 +2114,7 @@ public final class Vistas {
         }, 40);
         foto("ranuras");
         servidor((mundo, jugador) -> jugador.closeContainer(), 10);
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0b0000_0011_0000_0111)), 20);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0b0000_0011_0000_0111, false)), 20);
         libro(Entrada.Seccion.LUGARES, Entrada.OCHO_NOCHES, "libro_tapa_abre");
         cliente(() -> {
             // La tapa se salta con un clic, y después se toca la segunda gema.
@@ -2262,6 +2262,33 @@ public final class Vistas {
     }
 
     /** Eternal Eclipse de verdad: el reflejo del estanque, las seis alas, la deuda, la flecha y la tregua, con las teclas del juego. */
+    /** El último pliego del libro: se llega pasando hojas, no se adelanta a nadie que no lo tenga, y con menos movimiento aparece de una vez. */
+    private void ultimoPliego() {
+        for (boolean suyo : new boolean[] {false, true}) {
+            cliente(() -> {
+                juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, suyo));
+                ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
+            }, 45);
+            for (int n = 0; n < 6; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 24);
+            cliente(() -> {
+                if (((moonlight.cielo.cliente.LibroPantalla) juego.screen).conUltimoPliego() != suyo) throw new AssertionError("el último pliego no corresponde");
+            }, 30);
+            foto(suyo ? "libro_juramento" : "libro_sin_juramento");
+        }
+        cliente(() -> juego.setScreen(null), 5);
+        cliente(() -> juego.options.screenEffectScale().set(0.0), 2);
+        cliente(() -> {
+            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, true));
+            ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
+        }, 45);
+        for (int n = 0; n < 6; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 3);
+        foto("libro_juramento_quieto");
+        cliente(() -> {
+            juego.setScreen(null);
+            juego.options.screenEffectScale().set(1.0);
+        }, 5);
+    }
+
     private void mideAlas(String cuales) {
         cliente(() -> juego.options.framerateLimit().set(260), 0);
         servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 20);
@@ -2334,7 +2361,7 @@ public final class Vistas {
             jugador.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, saco.getEyePosition());
             jugador.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
             jugador.attack(saco);
-        }, 3);
+        }, 6);
         foto("ee_deuda");
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
         // Lo mismo sin ellas, con las cosméticas de siempre.
@@ -2364,10 +2391,11 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("tick rate 1"), 1);
         foto("ee_tregua");
         servidor((mundo, jugador) -> orden("tick rate 20"), 20);
+        ultimoPliego();
     }
 
     private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
-        return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas);
+        return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas, false);
     }
 
     private void clicEnLibro(double x, double y) {

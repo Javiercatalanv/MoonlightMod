@@ -34,6 +34,10 @@ public final class RedCliente {
 
     public RedCliente() {
         if (!"cliente".equals(System.getProperty("moonlight.red"))) return;
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition evento) -> {
+            if (evento.getLevel().isClientSide && evento.getSound() != null && evento.getSound().value().getLocation().getPath().equals("ee_juramento"))
+                System.out.println("RED cliente " + juego.player.getGameProfile().getName() + ": oye el juramento por " + evento.getSource());
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre evento) -> {
             if (Boolean.getBoolean("moonlight.red.dos")) tickDos();
             else tick();
@@ -144,6 +148,7 @@ public final class RedCliente {
             }
             return;
         }
+        if (juego.screen instanceof moonlight.cielo.cliente.LibroPantalla libro) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": abre el libro, último pliego: " + libro.conUltimoPliego());
         if (juego.screen != null && !(juego.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) juego.setScreen(null);
         luce(yo);
         for (var quien : juego.level.players()) {

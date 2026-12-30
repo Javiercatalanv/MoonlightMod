@@ -655,7 +655,7 @@ T = {
     "block.moonlight_cielo.pedestal_luz_eterna": ("Pedestal de la Luz Eterna", "Eternal Light Pedestal"),
     "block.moonlight_cielo.pedestal_sombras": ("Pedestal de las Sombras", "Pedestal of Shadows"),
     "detalle.moonlight_cielo.alma_aelyra": ("Recuerdo de la última orden", "A memento of the last order"),
-    "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. Solo se luce", "Aelyra’s light and Vaelkor’s shadow. Cosmetic only"),
+    "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. El agua guarda un secreto", "Aelyra’s light and Vaelkor’s shadow. The water holds a secret"),
     "block.moonlight_cielo.trofeo_aelyra": ("Trofeo de Aelyra", "Aelyra Trophy"),
     "detalle.moonlight_cielo.plenilunio": ("Sus flechas hieren un %s%% más", "Its arrows deal %s%% more damage"),
     "menu.moonlight_cielo.ranura_corona": ("Corona", "Crown"),
@@ -916,6 +916,8 @@ SONIDOS.update({
     "aelyra_corona_portador": ('La corona reconoce al portador', 'The crown recognizes its bearer'),
     "aelyra_guardia_disuelve": ('Los caballeros se desvanecen', 'The knights fade away'),
 })
+T.update({'libro.moonlight_cielo.juramento.titulo': ('El último juramento', 'The Last Oath'), 'libro.moonlight_cielo.juramento.izq': ('Vaelkor contó siete.\nAelyra contó ocho.\n\nAl noveno rebote,\nlos dos perdieron\nla cuenta.\n\nSe estaban riendo.', 'Vaelkor counted 7.\nAelyra counted 8.\n\nOn the ninth skip,\nthey both lost count.\n\nThey were laughing.'), 'libro.moonlight_cielo.juramento.sombra': ('«Mi sombra…»', '“My shadow…”'), 'libro.moonlight_cielo.juramento.luz': ('«Y mi luz…»', '“And my light…”'), 'libro.moonlight_cielo.juramento.ambos': ('«Son tuyas».', '“Are yours.”'), 'libro.moonlight_cielo.juramento.der': ('Te dejé un espacio\nen el margen.\n\nAl abrir el libro,\nvi que ya habían\nescrito tu nombre.', 'I left you room\nin the margin.\n\nWhen I opened the\nbook, they had\nalready written\nyour name.'), 'libro.moonlight_cielo.juramento.fin': ('Reconocí ambas letras.', 'In two different hands.')})
+SONIDOS["ee_juramento"] = ("Vaelkor y Aelyra · Mi sombra y mi luz son tuyas", "Vaelkor and Aelyra · My shadow and my light are yours")
 SONIDOS.update({'ee_reflejo': ('El agua revela el juramento', 'Water reveals the oath'), 'ee_velo': ('El velo detiene una flecha', 'The veil deflects a projectile'), 'ee_guardia': ('La guardia responde', 'The guard strikes back'), 'ee_union': ('Se unen los soberanos', 'The sovereigns unite'), 'ee_amparo': ('Se despliegan seis alas', 'Six wings unfurl'), 'ee_deuda': ('La sombra devuelve el golpe', 'Shadow strikes back'), 'ee_tregua': ('La luz cierra la herida', 'Light heals the wound')})
 T.update({'key.moonlight_cielo.ee_luz': ('Velo del alba', 'Dawn Veil'), 'key.moonlight_cielo.ee_sombra': ('Guardia del ocaso', 'Dusk Guard'), 'key.moonlight_cielo.ee_union': ('Unión', 'Union'), 'ee.moonlight_cielo.secreto': ('La corona despierta. Alterna el Velo del alba [%s], contra lo que vuela, y la Guardia del ocaso [%s], contra lo que golpea. Con tres marcas, detén un golpe con la Unión [%s] y Lunaris o el Arco del Plenilunio en la mano.', 'The crown awakens. Alternate the Dawn Veil [%s], against what flies, and the Dusk Guard [%s], against what strikes. At three marks, stop a blow with Union [%s] while holding Lunaris or the Full Moon Bow.'),
     'ee.moonlight_cielo.elige': ('Golpea y la sombra cobra la deuda. Espera y la luz cierra la herida', 'Strike and shadow collects the debt. Wait and light closes the wound')})

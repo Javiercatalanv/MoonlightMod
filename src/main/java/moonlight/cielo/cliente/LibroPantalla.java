@@ -87,7 +87,9 @@ public final class LibroPantalla extends Screen {
 
     private final int hojas;
     private final boolean santuario;
-    private final boolean vencio;
+    private final boolean vencio, ultimoPliego;
+    /** Cuánto lleva escribiéndose la firma del último pliego. Una sola vez por cada vez que se abre el libro. */
+    private float tintaFinal;
     /** Las gemas leídas, un bit por cada una. */
     private int gemas;
     private SimpleSoundInstance suena;
@@ -104,14 +106,15 @@ public final class LibroPantalla extends Screen {
     private int y0;
 
     public LibroPantalla(int hojas, boolean santuario) {
-        this(hojas, santuario, false, 0);
+        this(hojas, santuario, false, 0, false);
     }
 
-    public LibroPantalla(int hojas, boolean santuario, boolean vencio, int gemas) {
+    public LibroPantalla(int hojas, boolean santuario, boolean vencio, int gemas, boolean ultimoPliego) {
         super(Component.translatable("item.moonlight_cielo.libro_moonlight"));
         this.hojas = hojas;
         this.santuario = santuario;
         this.vencio = vencio;
+        this.ultimoPliego = vencio && ultimoPliego;
         this.gemas = gemas;
         var entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas, santuario, vencio) ? ultimaEntrada : null;
         giro = new GiroLibro<>(new Lugar(ultimaSeccion, entrada, 0, -1), (de, a) -> Integer.compare(a.orden(), de.orden()));
@@ -175,7 +178,9 @@ public final class LibroPantalla extends Screen {
     }
 
     private int pliegos(Entrada entrada) {
-        return entrada == null || entrada == Entrada.OCHO_NOCHES ? 1 : Math.max(1, (paginas(entrada).size() + 1) / 2);
+        if (entrada == null || entrada == Entrada.OCHO_NOCHES) return 1;
+        return Math.max(1, (paginas(entrada).size() + 1) / 2)
+            + (ultimoPliego && entrada == Entrada.NOVENA_NOCHE ? 1 : 0);
     }
 
     private void pasar(int cuantos) {
@@ -409,11 +414,53 @@ public final class LibroPantalla extends Screen {
         }
     }
 
+    /** Para las pruebas: si este libro trae el último pliego. */
+    public boolean conUltimoPliego() {
+        return ultimoPliego && pliegos(Entrada.NOVENA_NOCHE) > 1;
+    }
+
+    /** El último pliego de «La novena noche»: solo para quien venció y ya abrió las seis alas. La firma es de quien lee. */
+    private void juramentoFinal(GuiGraphics g) {
+        String k = "libro.moonlight_cielo.juramento.";
+        int a = x0 + IZQUIERDA, b = x0 + DERECHA, y = y0 + ARRIBA;
+        titulo(g, Component.translatable(k+"titulo"), a + 58, y);
+        dibujo(g, moonlight.cielo.celestial.Reliquias.CORONA.get(), a+58, y+29, 1.8F);
+        parrafo(g, Component.translatable(k+"izq"), a, y+52, TINTA);
+        for (int i=0; i<9; i++) {
+            int px=a+10+i*12, py=y+138-(int)(4*Math.sin(i*.79));
+            g.fill(px-3,py,px+4,py+1,i==8?0xffaf6c27:0xff7a6486);
+            g.fill(px-1,py-2,px+2,py,i==8?0xffca7838:0xff675282);
+        }
+        centrado(g,Component.translatable(k+"sombra"),b+58,y+2,0xff51316e);
+        centrado(g,Component.translatable(k+"luz"),b+58,y+15,0xff975015);
+        titulo(g,Component.translatable(k+"ambos"),b+58,y+30);
+        parrafo(g,Component.translatable(k+"der"),b,y+48,TINTA);
+        // La tinta corre cuando la hoja ya se asentó: durante el giro la taparía.
+        if (anota && !giro.anda()) tintaFinal = conMovimiento() ? Math.min(24, tintaFinal + DibujoLibro.reloj.get()) : 24;
+        float u = anota ? tintaFinal / 24F : 0F;
+        int l = (int)(52*u*u*(3-2*u));
+        g.fill(b+6,y+135,b+6+l,y+136,0xff64417e);
+        g.fill(b+110-l,y+135,b+110,y+136,0xffba7735);
+        if (u>=1 && minecraft.player != null) {
+            String nombre = minecraft.player.getGameProfile().getName();
+            int mitad = (nombre.length()+1)/2;
+            var firma = Component.literal(nombre.substring(0,mitad)).withStyle(e -> e.withColor(0x51316e))
+                .append(Component.literal(nombre.substring(mitad)).withStyle(e -> e.withColor(0x975015)));
+            titulo(g,firma,b+58,y+123);
+            titulo(g,Component.translatable(k+"fin"),b+58,y+140);
+        }
+    }
+
     private void capitulo(GuiGraphics pintor, Lugar cual, int ratonX, int ratonY) {
         int x = x0 + IZQUIERDA, pliego = cual.pliego();
         var entrada = cual.entrada();
         if (entrada == Entrada.OCHO_NOCHES) {
             nochesYGemas(pintor, entrada, cual.gema(), ratonX, ratonY, x);
+            return;
+        }
+        if (ultimoPliego && entrada == Entrada.NOVENA_NOCHE && pliego == pliegos(entrada) - 1) {
+            juramentoFinal(pintor);
+            boton(pintor, ratonX, ratonY, x0 + IZQUIERDA + HOJA - 16, y0 + ALTO - 24, 16, Component.literal("<"), () -> pasar(-1));
             return;
         }
         if (pliego == 0) {

@@ -238,6 +238,13 @@ public final class EclipseVisual {
         boolean baja = reducido(), tregua = v.modo() == Juramento.TREGUA;
         pose.pushPose();
         modelo.body.translateAndRotate(pose);
+        double d2 = juego.gameRenderer.getMainCamera().getPosition().distanceToSqr(quien.position());
+        if (d2 < 1600 && t > 11 && v.modo() != Juramento.CANCELA) {
+            var buf = pinceles.getBuffer(Trazos.AVISO);
+            Velo.dibuja((x,y,z,rgb,f) -> Trazos.punto(buf,pose,x/16,y/16,z/16,.5F,.5F,Trazos.color(rgb,f)),
+                t, dura > 0 ? Math.max(0,u/dura) : 0, !tregua, baja || d2 > 576,
+                juego.options.particles().get() == ParticleStatus.MINIMAL);
+        }
         var a = Amparo.ver(t, fin, false, baja || quien.isSwimming() || quien.isFallFlying(), v.modo() != Juramento.CANCELA);
         if (a.cuerpos()) for (var cual : new String[] {"espiritu_vaelkor", "espiritu_aelyra"}) pintar(cual, Esqueleto.de("ee_" + cual).pose("AMPARO", (float) a.pose()), pose, pinceles, luz, (float) a.opacidad());
         if (tregua && u >= 0) {
@@ -280,6 +287,7 @@ public final class EclipseVisual {
         modelo.posar();
         float escala = (0.16F + 0.84F * apertura) * (0.74F + 0.26F * queda) * (dura > 0 && edad < DESPLIEGA ? 1 - 0.42F * suave(u / dura) : 1);
         // Las tres de Vaelkor nacen claras y se oscurecen pluma por pluma, desde el hombro. En la tregua vuelven a aclararse.
+        float fase = dura > 0 && v.modo() != Juramento.CANCELA ? Math.max(0,u/dura) : 0;
         float radio = 49 / 16F * (tregua && u >= 0 ? 1 - suave(u / 16) : suave(edad / 18));
         var oscura = new float[modelo.cuantos];
         boolean clarea = false;
@@ -298,11 +306,11 @@ public final class EclipseVisual {
         pose.translate(0, RAIZ_Y, RAIZ_Z);
         pose.scale(escala, escala, escala);
         pose.translate(0, -RAIZ_Y, -RAIZ_Z);
-        modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucent(DibujoAelyra.entidad(id))), luz, OverlayTexture.NO_OVERLAY, Trazos.color(0xFFFFFF, alfa));
+        modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucent(DibujoAelyra.entidad(id))), luz, OverlayTexture.NO_OVERLAY, hueso -> Trazos.color(0xFFFFFF, alfa * Velo.resto(hueso, fase)));
         int gris = Math.round(90 * alfa);
-        modelo.brillar(pose, pinceles.getBuffer(brillo(id)), hueso -> 0xFF000000 | Math.round(gris * (oscura[hueso] < 0 ? oscura[hueso] + 2 : 1)) * 0x010101);
+        modelo.brillar(pose, pinceles.getBuffer(brillo(id)), hueso -> 0xFF000000 | Math.round(gris * Velo.resto(hueso, fase) * (oscura[hueso] < 0 ? oscura[hueso] + 2 : 1)) * 0x010101);
         if (clarea) modelo.dibujar(pose, pinceles.getBuffer(RenderType.entityTranslucent(DibujoAelyra.entidad(id + "_perla"))), luz, OverlayTexture.NO_OVERLAY,
-            hueso -> oscura[hueso] < 0 && oscura[hueso] < -1.005F ? Trazos.color(0xFFFFFF, alfa * (-1 - oscura[hueso])) : 0);
+            hueso -> oscura[hueso] < 0 && oscura[hueso] < -1.005F ? Trazos.color(0xFFFFFF, alfa * Velo.resto(hueso, fase) * (-1 - oscura[hueso])) : 0);
         pose.popPose();
     }
 

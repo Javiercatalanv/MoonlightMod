@@ -94,10 +94,10 @@ public final class Red {
     }
 
     /** Abre el libro MoonLight, con tantas hojas agregadas y según si ya conoce el santuario. */
-    public record Leer(int hojas, boolean santuario, boolean vencio, int gemas) implements CustomPacketPayload {
+    public record Leer(int hojas, boolean santuario, boolean vencio, int gemas, boolean ultimoPliego) implements CustomPacketPayload {
         public static final Type<Leer> TIPO = new Type<>(MoonLightCielo.id("leer"));
         static final StreamCodec<RegistryFriendlyByteBuf, Leer> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, Leer::hojas, ByteBufCodecs.BOOL, Leer::santuario, ByteBufCodecs.BOOL, Leer::vencio, ByteBufCodecs.VAR_INT, Leer::gemas, Leer::new);
+            ByteBufCodecs.VAR_INT, Leer::hojas, ByteBufCodecs.BOOL, Leer::santuario, ByteBufCodecs.BOOL, Leer::vencio, ByteBufCodecs.VAR_INT, Leer::gemas, ByteBufCodecs.BOOL, Leer::ultimoPliego, Leer::new);
 
         @Override
         public Type<Leer> type() {
@@ -131,7 +131,7 @@ public final class Red {
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("9");
+        var red = evento.registrar("10");
         red.playToServer(Juramento.Orden.ID, Juramento.Orden.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer quien) Juramento.intentar(quien, dato.poder());
         });

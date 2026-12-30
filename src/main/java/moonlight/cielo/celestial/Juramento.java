@@ -89,6 +89,14 @@ public final class Juramento {
     /** A quién le pegó con la mano y cuándo: los demás a los que roza el barrido no son el blanco. */
     private record Blanco(int cual, long cuando) {}
 
+    /** Quien abrió las seis alas por primera vez, y cuándo. Queda mientras dura esa apertura o el juramento. */
+    private static final Map<UUID, Primera> PRIMERA = new HashMap<>();
+    /** `voz` es el tick en que empezó a oírse el juramento, o -1 si espera a que Aelyra termine su frase. */
+    private record Primera(long abrio, long voz) {}
+
+    /** Cuánto dura el juramento, y cuánto espera como mucho a que haya silencio. */
+    private static final int DURA_VOZ = 100, ESPERA_VOZ = 100;
+
     private static final Map<UUID, Eclipse> VIVOS = new HashMap<>();
     /** Las flechas del Plenilunio disparadas con las alas abiertas, y de cuál apertura son. */
     private static final Map<AbstractArrow, Long> DISPAROS = new WeakHashMap<>();
@@ -121,6 +129,11 @@ public final class Juramento {
             && quien.getInventory().contains(objeto -> objeto.is(Castillos.ALMA.get()));
     }
 
+    /** Ya abrió las seis alas y oyó el juramento, en este mundo. */
+    public static boolean ultimoPliego(ServerPlayer quien) {
+        return memoria(quien).vocesEclipse.contains(quien.getUUID());
+    }
+
     public static boolean conoce(ServerPlayer quien) {
         return memoria(quien).juramentos.contains(quien.getUUID());
     }
@@ -139,6 +152,7 @@ public final class Juramento {
     static void probar(ServerPlayer quien) {
         quitar(quien);
         memoria(quien).juramentos.remove(quien.getUUID());
+        memoria(quien).vocesEclipse.remove(quien.getUUID());
         memoria(quien).eclipseHasta.remove(quien.getUUID());
         memoria(quien).defensaHasta.remove(quien.getUUID());
         descubrir(quien);
@@ -147,8 +161,12 @@ public final class Juramento {
 
     // ------------------------------------------------------------- lo que se manda
 
+    /** El volumen de sus sonidos, y el de los dos que coinciden con el juramento. */
+    private static final float FUERZA = 0.57F, BAJO = FUERZA / 2;
+    public static final float VOZ = 0.9F;
+
     private static void suena(ServerPlayer quien, SoundEvent que) {
-        quien.playNotifySound(que, SoundSource.PLAYERS, 0.57F, 1);
+        quien.playNotifySound(que, SoundSource.PLAYERS, FUERZA, 1);
     }
 
     private static void mandar(ServerPlayer quien, Vista que, boolean aTodos) {
@@ -245,7 +263,11 @@ public final class Juramento {
             memoria(quien).eclipseHasta.put(quien.getUUID(), e.listo());
             memoria(quien).setDirty();
             enviar(quien, e, ABRE, ahora, null);
-            suena(quien, Sonidos.EE_UNION.get());
+            if (!memoria(quien).vocesEclipse.contains(quien.getUUID())) {
+                PRIMERA.put(quien.getUUID(), new Primera(ahora, -1));
+                quien.playNotifySound(Sonidos.EE_UNION.get(), SoundSource.PLAYERS, BAJO, 1);
+                jurar(quien, ahora);
+            } else suena(quien, Sonidos.EE_UNION.get());
             quien.displayClientMessage(Component.translatable("ee.moonlight_cielo.elige"), true);
         } else {
             enviar(quien, e, CUENTA, -1, null);
@@ -259,6 +281,30 @@ public final class Juramento {
                 reflejando = false;
             }
         }
+    }
+
+    /** «My shadow… And my light… Are yours.» Una sola vez por persona y por mundo. No detiene nada: si Aelyra está hablando, espera a que termine. */
+    private static void jurar(ServerPlayer quien, long ahora) {
+        var p = PRIMERA.get(quien.getUUID());
+        if (p == null) return;
+        if (p.voz >= 0) {
+            if (ahora > p.voz + DURA_VOZ && ahora > p.abrio + 11) PRIMERA.remove(quien.getUUID());
+            return;
+        }
+        var pelea = Encuentro.actual();
+        if (ahora < p.abrio + ESPERA_VOZ && pelea != null && pelea.dialogo.habla() && pelea.presentes().contains(quien)) return;
+        PRIMERA.put(quien.getUUID(), new Primera(p.abrio, ahora));
+        memoria(quien).vocesEclipse.add(quien.getUUID());
+        // Se guarda enseguida: ni un corte de luz hace que se repita.
+        memoria(quien).asegurar(quien.server);
+        quien.playNotifySound(Sonidos.EE_JURAMENTO.get(), SoundSource.VOICE, VOZ, 1);
+    }
+
+    /** Se calla si se corta a la mitad. Lo oído, oído está. */
+    private static void callar(ServerPlayer quien) {
+        var p = PRIMERA.remove(quien.getUUID());
+        if (p != null && p.voz >= 0 && ahora(quien) <= p.voz + DURA_VOZ)
+            quien.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(Sonidos.EE_JURAMENTO.getId(), SoundSource.VOICE));
     }
 
     private static void pega(LivingDamageEvent.Pre evento, ServerPlayer quien) {
@@ -300,7 +346,11 @@ public final class Juramento {
             return;
         }
         long ahora = ahora(quien), inicio = e.inicio();
-        if (e.abierto() && ahora == inicio + 11) suena(quien, Sonidos.EE_AMPARO.get());
+        if (e.abierto() && ahora == inicio + 11) {
+            var p = PRIMERA.get(quien.getUUID());
+            quien.playNotifySound(Sonidos.EE_AMPARO.get(), SoundSource.PLAYERS, p != null && p.abrio == inicio ? BAJO : FUERZA, 1);
+        }
+        jurar(quien, ahora);
         var r = e.paso(ahora, true);
         if (r.curacionSolicitada() <= 0) return;
         quien.heal((float) r.curacionSolicitada());
@@ -310,6 +360,7 @@ public final class Juramento {
 
     /** Se pierden marcas y alas. El secreto y las recargas quedan. */
     private static void quitar(ServerPlayer quien) {
+        callar(quien);
         BLANCOS.remove(quien.getUUID());
         var e = VIVOS.remove(quien.getUUID());
         if (e == null) return;
@@ -354,6 +405,7 @@ public final class Juramento {
 
     @SubscribeEvent
     static void cerro(ServerStoppedEvent evento) {
+        PRIMERA.clear();
         VIVOS.clear();
         DISPAROS.clear();
         BLANCOS.clear();

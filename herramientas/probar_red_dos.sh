@@ -69,6 +69,8 @@ if bien:
     alas = {n: re.findall(rf'cliente {n}: ve las seis alas de Luna en el tick (\d+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
     bien &= que(len(alas['Luna']) == 1 and int(alas['Luna'][0]) <= 16 and len(alas['Sol']) == 2 and int(alas['Sol'][0]) <= 16 and int(alas['Sol'][1]) > 60, f'las dos ven las seis alas, y Sol, que volvió a la mitad, en el momento en que van: {alas}')
     bien &= que('ya no ve las seis alas de Luna' in sol and 'ya no ve las seis alas de Luna' in luna, 'al cobrar la deuda se cierran para las dos')
+    bien &= que(luna.count('oye el juramento por VOICE') == 1 and 'oye el juramento' not in sol, 'el juramento lo oye Luna, una sola vez, y Sol no')
+    bien &= que('RED pliego Luna|true' in s and 'RED pliego Sol|false' in s and 'Luna: abre el libro, último pliego: true' in luna and 'Sol: abre el libro, último pliego: false' in sol, 'el último pliego está en el libro de Luna y no en el de Sol')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
     premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
     bien &= que(premios == {'Sol': '1|1|2|1', 'Luna': '1|1|2|1'}, f'un alma, una corona y dos de oro divino cada una: {premios}')

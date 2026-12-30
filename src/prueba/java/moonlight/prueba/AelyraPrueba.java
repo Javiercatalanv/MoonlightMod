@@ -40,7 +40,9 @@ public final class AelyraPrueba {
         // Si la prueba anterior falló a medias, su pelea no se lleva a las que siguen.
         if (cargado && Encuentro.actual() != null) Encuentro.actual().terminar();
         var centro = ayuda.absolutePos(BlockPos.ZERO).above(150);
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced((centro.getX() >> 4) + x, (centro.getZ() >> 4) + z, cargado);
+        // Hasta 48 bloques para cada lado. Con dos trozos eran 32 si el centro caía en un borde: a quien quedaba más lejos no le pasaba el tiempo,
+        // y la prueba de las Órbitas, que pone gente a 36, fallaba una de cada dieciséis veces.
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) mundo.setChunkForced((centro.getX() >> 4) + x, (centro.getZ() >> 4) + z, cargado);
         if (cargado) for (var donde : BlockPos.betweenClosed(centro.offset(-20, -1, -20), centro.offset(20, -1, 20))) {
             mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
         }
@@ -62,6 +64,55 @@ public final class AelyraPrueba {
     private static Vec3 a(EstadoCelestial estado, double grados, double lejos) {
         double r = Math.toRadians(estado.rumbo() + grados);
         return estado.origen().add(-Math.sin(r) * lejos, 0, Math.cos(r) * lejos);
+    }
+
+    /** El juramento de los dos no se monta sobre lo que dice Aelyra: espera a que termine, y las alas se abren igual. */
+    @GameTest(template = "vacio", batch = "aelyra_juramento", timeoutTicks = 30_000)
+    public static void elJuramentoEsperaSuTurno(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var centro = Vec3.atBottomCenterOf(piso(ayuda, true));
+        var quien = persona(ayuda, centro.add(0, 0, 12));
+        var pelea = new Encuentro[1];
+        var saco = net.minecraft.world.entity.EntityType.ZOMBIE.create(mundo);
+        saco.setNoAi(true);
+        saco.setInvulnerable(true);
+        saco.moveTo(centro.x, centro.y, centro.z + 14);
+        java.util.function.IntConsumer defiende = poder -> {
+            quien.setHealth(20);
+            quien.invulnerableTime = 0;
+            moonlight.cielo.celestial.Juramento.intentar(quien, poder);
+            quien.hurt(poder == 1 ? mundo.damageSources().arrow(new net.minecraft.world.entity.projectile.Arrow(mundo, saco, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null), saco)
+                : mundo.damageSources().mobAttack(saco), 8);
+        };
+        var pasos = ayuda.startSequence().thenWaitUntil(() -> ayuda.assertTrue(quien.tickCount > 70, "todavía no llega")).thenExecute(() -> {
+            mundo.addFreshEntity(saco);
+            quien.getInventory().selected = 0;
+            quien.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.LUNARIS.get()));
+            moonlight.cielo.celestial.Cosmeticos.vestir(quien, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.CORONA.get()));
+            mundo.getServer().getCommands().performPrefixedCommand(quien.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario juramento");
+        });
+        for (int n = 0; n < 3; n++) {
+            int poder = n % 2 == 0 ? 1 : 2;
+            pasos.thenExecute(() -> {
+                quien.teleportTo(centro.x, centro.y, centro.z + 12);
+                defiende.accept(poder);
+            }).thenIdle(72);
+        }
+        pasos.thenExecute(() -> {
+            quien.teleportTo(centro.x, centro.y, centro.z + 12);
+            pelea[0] = Encuentro.empezar(mundo, centro);
+            ayuda.assertTrue(pelea[0] != null, "no apareció");
+        }).thenIdle(20).thenExecute(() -> {
+            defiende.accept(3);
+            ayuda.assertTrue(Math.abs(quien.getHealth() - 20) < 0.01, "la unión evita los ocho: quedó con " + quien.getHealth());
+            ayuda.assertTrue(!moonlight.cielo.celestial.Juramento.ultimoPliego(quien), "se montó sobre el desafío de Aelyra");
+        }).thenIdle(40).thenExecute(() -> {
+            ayuda.assertTrue(moonlight.cielo.celestial.Juramento.ultimoPliego(quien), "nunca llegó su turno");
+            pelea[0].terminar();
+            saco.discard();
+            sacar(ayuda, quien);
+            piso(ayuda, false);
+        }).thenSucceed();
     }
 
     @GameTest(template = "vacio", batch = "aelyra_tajo", timeoutTicks = 30_000)

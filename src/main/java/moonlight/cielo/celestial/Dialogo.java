@@ -29,6 +29,11 @@ final class Dialogo {
         esperan.add(new Turno(frase, ahora + en, ahora + en + paciencia));
     }
 
+    /** Si está hablando ahora. */
+    boolean habla() {
+        return mundo.getGameTime() < hasta;
+    }
+
     /** Un sonido que ya trae voz adentro: mientras dure no dice otra cosa. */
     void ocupar(int ticks) {
         suena = null;

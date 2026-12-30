@@ -51,6 +51,8 @@ public final class MemoriaCelestial extends SavedData {
     final Set<UUID> mapas = new LinkedHashSet<>();
     /** Quienes descubrieron el secreto del estanque. */
     final Set<UUID> juramentos = new LinkedHashSet<>();
+    /** Quienes ya oyeron el juramento de los dos, al abrir por primera vez las seis alas. También les abre el último pliego del libro. */
+    final Set<UUID> vocesEclipse = new LinkedHashSet<>();
     /** Hasta cuándo esperan las seis alas y las defensas de la corona, en el reloj del mundo principal. */
     final Map<UUID, Long> eclipseHasta = new HashMap<>(), defensaHasta = new HashMap<>();
     /** Lo que encontró cada persona en sus visitas, un bit por lugar de `Recuerdos`. */
@@ -117,6 +119,7 @@ public final class MemoriaCelestial extends SavedData {
         eclipseHasta.forEach((quien, hasta) -> ee.putLong("e" + quien, hasta));
         defensaHasta.forEach((quien, hasta) -> ee.putLong("d" + quien, hasta));
         juramentos.forEach(quien -> ee.putBoolean("j" + quien, true));
+        vocesEclipse.forEach(quien -> ee.putBoolean("v" + quien, true));
         datos.put("eternal_eclipse", ee);
         var esperan = new ListTag();
         for (var lista : List.of(pendientes, entregados)) for (var p : lista) {
@@ -160,6 +163,7 @@ public final class MemoriaCelestial extends SavedData {
             var quien = UUID.fromString(clave.substring(1));
             switch (clave.charAt(0)) {
                 case 'j' -> { if (ee.getBoolean(clave)) memoria.juramentos.add(quien); }
+                case 'v' -> { if (ee.getBoolean(clave)) memoria.vocesEclipse.add(quien); }
                 case 'e' -> memoria.eclipseHasta.put(quien, Math.max(0, ee.getLong(clave)));
                 case 'd' -> memoria.defensaHasta.put(quien, Math.max(0, ee.getLong(clave)));
                 default -> { }

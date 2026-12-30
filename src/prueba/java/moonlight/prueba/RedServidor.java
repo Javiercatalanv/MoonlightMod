@@ -348,6 +348,14 @@ public final class RedServidor {
             System.out.println("RED deuda|" + (antes - saco[0].getHealth()));
         });
         espera(40);
+        // Las dos abren el libro, con el libro de verdad: a Luna se le abrió el último pliego y a Sol no.
+        paso(() -> true, () -> {
+            for (var quien : List.of("Sol", "Luna")) {
+                System.out.println("RED pliego " + quien + "|" + moonlight.cielo.celestial.Juramento.ultimoPliego(de(quien)));
+                moonlight.cielo.libro.Libro.LIBRO.get().use(de(quien).serverLevel(), de(quien), net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+        });
+        espera(60);
         paso(() -> true, () -> {
             System.out.println("RED completo");
             servidor.halt(false);

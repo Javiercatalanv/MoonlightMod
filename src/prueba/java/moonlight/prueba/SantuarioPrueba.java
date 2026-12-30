@@ -2087,6 +2087,8 @@ public final class SantuarioPrueba {
             moonlight.cielo.celestial.Juramento.intentar(ana, 3);
             que(casi(recibe(ana, delSaco(), 12), 4), "la unión evita ocho");
             que(casi(recibe(ana, delSaco(), 10), 8), "con las alas abiertas, un 20 % menos");
+            que(sono(ana, "ee_juramento") == 1 && sono(beto, "ee_juramento") == 0, "la primera vez se oye el juramento, y solo quien las abrió");
+            que(moonlight.cielo.celestial.Juramento.ultimoPliego(ana) && !moonlight.cielo.celestial.Juramento.ultimoPliego(beto), "y solo a esa persona se le abre el último pliego");
         });
         viven("la deuda", 25, () -> new ServerPlayer[] {ana}, () -> {
             float suelta = recibe(saco, mar.damageSources().arrow(dardo, ana), 10);
@@ -2129,6 +2131,7 @@ public final class SantuarioPrueba {
             dardo = flechaDe(ana);
             var otra = flechaDe(ana);
             float quita = recibe(saco, mar.damageSources().arrow(dardo, ana), 10), despues = recibe(saco, mar.damageSources().arrow(otra, ana), 10);
+            que(sono(ana, "ee_juramento") == 1, "la segunda vez ya no se oye");
             que(Math.abs(quita - (sinDeuda(10) * 1.15F + 4)) < 0.1 && casi(despues, sinDeuda(10)), "la primera flecha cobra y la segunda no: " + quita + " y " + despues);
         });
         // --- la tregua
@@ -2162,13 +2165,15 @@ public final class SantuarioPrueba {
             moonlight.cielo.celestial.Juramento.intentar(ana, 3);
             float primero = recibe(ana, delSaco(), 12), segundo = recibe(ana, delSaco(), 10);
             que(casi(primero, 4) && casi(segundo, 8), "estaban abiertas: " + primero + " y " + segundo);
+            que(callaron(ana) == 0, "todavía no se corta nada");
             ana.getInventory().clearContent();
             matar(ana);
             ana = renacer(ana);
             prepararCombate(ana, Reliquias.LUNARIS.get());
             sinGracia(ana);
             que(casi(recibe(ana, delSaco(), 10), 10), "murió: ya no la cubren");
-            que(moonlight.cielo.celestial.Juramento.conoce(ana), "pero el secreto queda");
+            que(moonlight.cielo.celestial.Juramento.conoce(ana) && moonlight.cielo.celestial.Juramento.ultimoPliego(ana), "pero el secreto y el pliego quedan");
+            que(callaron(ana) == 0, "no sonaba el juramento: no había nada que callar");
         });
         tresMarcas();
         paso("tampoco se salta la recarga", () -> true, () -> {
@@ -2177,6 +2182,19 @@ public final class SantuarioPrueba {
             que(casi(primero, 4) && casi(segundo, 10), "morir no la reinicia: " + primero + " y " + segundo + ", con " + ana.getHealth() + " de vida");
             // Órdenes sin sentido, y muchas juntas.
             for (int n = -5; n < 300; n++) moonlight.cielo.celestial.Juramento.intentar(ana, n);
+            // El comando de prueba lo deja como el primer día.
+            servidor.getCommands().performPrefixedCommand(ana.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "moonlight santuario juramento");
+            que(!moonlight.cielo.celestial.Juramento.ultimoPliego(ana), "con el comando se vuelve a estrenar");
+            antesOyo = sono(ana, "ee_juramento");
+        });
+        tresMarcas();
+        paso("cambia de mundo con el juramento a la mitad", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            que(casi(recibe(ana, delSaco(), 12), 4) && sono(ana, "ee_juramento") == antesOyo + 1, "se vuelve a oír");
+            llevar(ana, servidor.overworld(), Vec3.atBottomCenterOf(servidor.overworld().getSharedSpawnPos().above(80)));
+            que(callaron(ana) == 1, "al cambiar de mundo se calla: " + callaron(ana));
+            que(moonlight.cielo.celestial.Juramento.ultimoPliego(ana), "pero ya lo oyó");
+            llevar(ana, mar, Vec3.atBottomCenterOf(altar.south(4)));
             saco.discard();
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 12 completa");
@@ -2185,6 +2203,13 @@ public final class SantuarioPrueba {
     }
 
     private AbstractArrow dardo;
+    private long antesOyo;
+
+    /** Cuántas veces se le pidió a su juego que callara el juramento. */
+    private long callaron(ServerPlayer quien) {
+        return canales.get(quien.getUUID()).outboundMessages().stream().filter(enviado ->
+            enviado instanceof net.minecraft.network.protocol.game.ClientboundStopSoundPacket calla && calla.getName() != null && calla.getName().getPath().equals("ee_juramento")).count();
+    }
 
     /** Una flecha del Plenilunio que sale ahora. */
     private AbstractArrow flechaDe(ServerPlayer quien) {
@@ -2223,6 +2248,14 @@ public final class SantuarioPrueba {
             moonlight.cielo.celestial.Juramento.intentar(ana, 3);
             recibe(ana, delSaco(), 12);
             que(casi(recibe(ana, delSaco(), 10), 10), "reiniciar no adelanta las alas");
+            que(moonlight.cielo.celestial.Juramento.ultimoPliego(ana), "el último pliego sigue suyo");
+        });
+        viven("pasa lo que faltaba", 1850, () -> new ServerPlayer[] {ana}, () -> {});
+        tresMarcas();
+        paso("después de reiniciar no se repite", () -> true, () -> {
+            moonlight.cielo.celestial.Juramento.intentar(ana, 3);
+            que(casi(recibe(ana, delSaco(), 12), 4) && casi(recibe(ana, delSaco(), 10), 8), "se abren");
+            que(sono(ana, "ee_juramento") == 0, "el juramento ya lo había oído antes de reiniciar");
             saco.discard();
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 13 completa");

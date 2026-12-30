@@ -28,6 +28,10 @@ public final class Mezcla {
     /** «DESCEND!» viene dentro del aviso de los meteoritos: desde y hasta qué tick se oye. */
     private static final int DESCEND_DESDE = 4, DESCEND_HASTA = 26;
 
+    /** El juramento de Vaelkor y Aelyra: hasta qué tick se entiende, y cuánto queda de él mientras suena un aviso o una frase. */
+    private static final int JURAMENTO_HABLA = 92, AVISO_CORTO = 30;
+    private static final float CEDE = 0.4F;
+
     private static final java.lang.reflect.Field CANALES = canales();
 
     private static SoundEngine motor;
@@ -35,6 +39,11 @@ public final class Mezcla {
     private static int desde, hasta, ticks;
     /** De 0, todo normal, a 1, apartado del todo. Lo lee también el hilo del sonido. */
     private static volatile float cuanto;
+
+    private static SoundInstance juramento;
+    private static int jura, cedeHasta;
+    /** De 0 a 1, cuánto se aparta el juramento. También lo lee el hilo del sonido. */
+    private static volatile float cede;
 
     private Mezcla() {}
 
@@ -54,13 +63,31 @@ public final class Mezcla {
     static void suena(PlaySoundEvent evento) {
         var sonido = evento.getSound();
         if (sonido == null || !sonido.getLocation().getNamespace().equals(MoonLightCielo.ID)) return;
+        if (sonido.getLocation().equals(Sonidos.EE_JURAMENTO.getId())) {
+            // Va con quien lo oye: si corre, no lo deja atrás.
+            juramento = new net.minecraft.client.resources.sounds.SimpleSoundInstance(sonido.getLocation(), sonido.getSource(), moonlight.cielo.celestial.Juramento.VOZ, 1,
+                SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+            evento.setSound(juramento);
+            motor = evento.getEngine();
+            voz = juramento;
+            desde = ticks;
+            hasta = jura = ticks + JURAMENTO_HABLA;
+            return;
+        }
         var frase = Frase.de(sonido.getLocation());
+        if (juramento != null && avisa(sonido.getLocation().getPath(), frase)) cedeHasta = Math.max(cedeHasta, ticks + (frase == null ? AVISO_CORTO : frase.habla));
         boolean descend = sonido.getLocation().equals(Sonidos.AELYRA_DESCEND.getId());
         if (frase == null && !descend) return;
         motor = evento.getEngine();
         voz = sonido;
         desde = ticks + (descend ? DESCEND_DESDE : 0);
         hasta = ticks + (descend ? DESCEND_HASTA : frase.habla);
+    }
+
+    /** Lo que hay que oír sí o sí en una pelea. */
+    private static boolean avisa(String cual, Frase frase) {
+        var suya = Voces.de(cual);
+        return frase != null || suya != null && suya.avisa || cual.equals("aelyra_aviso") || cual.equals("aelyra_caida") || cual.equals("rey_arise");
     }
 
     /** Lo que empieza a sonar mientras habla ya empieza apartado. */
@@ -74,6 +101,12 @@ public final class Mezcla {
     static void tick(ClientTickEvent.Post evento) {
         var juego = Minecraft.getInstance();
         ticks++;
+        if (juramento != null && (ticks > jura || ticks > jura - JURAMENTO_HABLA + 1 && !juego.getSoundManager().isActive(juramento))) juramento = null;
+        cede = juramento != null && ticks < cedeHasta ? Math.min(1, cede + BAJA) : Math.max(0, cede - VUELVE);
+        if (voz == null && juramento != null) {
+            voz = juramento;
+            hasta = jura;
+        }
         if (voz == null && cuanto == 0) return;
         // Si se cortó, o si alguien tiene las voces en silencio, no hay por qué apartar nada.
         if (voz != null && (ticks > hasta || ticks > desde + 1 && !juego.getSoundManager().isActive(voz))) voz = null;
@@ -86,7 +119,7 @@ public final class Mezcla {
             var suenan = (Map<SoundInstance, ChannelAccess.ChannelHandle>) CANALES.get(motor);
             float k = cuanto;
             suenan.forEach((sonido, canal) -> {
-                if (queda(sonido) == 1) return;
+                if (queda(sonido) == 1 && sonido != juramento) return;
                 float fuerza = fuerza(sonido, k);
                 canal.execute(salida -> salida.setVolume(fuerza));
             });
@@ -99,7 +132,7 @@ public final class Mezcla {
     private static float fuerza(SoundInstance sonido, float k) {
         float opcion = Minecraft.getInstance().options.getSoundSourceVolume(sonido.getSource());
         if (sonido.getSource() == net.minecraft.sounds.SoundSource.MASTER) opcion = 1;
-        return Mth.clamp(sonido.getVolume() * opcion, 0, 1) * (1 - (1 - queda(sonido)) * k);
+        return Mth.clamp(sonido.getVolume() * opcion, 0, 1) * (sonido == juramento ? 1 - (1 - CEDE) * cede : 1 - (1 - queda(sonido)) * k);
     }
 
     /** Qué parte de ese sonido queda mientras ella habla. */
@@ -124,6 +157,11 @@ public final class Mezcla {
             case RECORDS, BLOCKS, NEUTRAL -> MUNDO;
             default -> 1;
         };
+    }
+
+    /** Para las pruebas: cuánto se está apartando el juramento, o -1 si no suena. */
+    public static float cedido() {
+        return juramento == null ? -1 : cede;
     }
 
     /** Para las pruebas. */
