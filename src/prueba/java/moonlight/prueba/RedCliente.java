@@ -249,6 +249,7 @@ public final class RedCliente {
         System.out.println("RED Sol se desconecta");
         seFue = 60;
         seisAlas.clear();
+        acabados = 0;
         serie = -1;
         juego.level.disconnect();
         juego.disconnect(new net.minecraft.client.gui.screens.TitleScreen());

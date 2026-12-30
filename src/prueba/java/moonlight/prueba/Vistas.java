@@ -2413,7 +2413,8 @@ public final class Vistas {
         cuenta("con lana azul fuera de lugar", 54);
         cambiaEnCastillo(5, 4, 24, Blocks.AIR.defaultBlockState());
         cambiaEnCastillo(2, 4, 65, Blocks.STONE.defaultBlockState());
-        cuenta("sin media aguja", 53);
+        // Cuatro del pendón, que sigue cambiado, y las dos mitades de esa aguja.
+        cuenta("sin media aguja", 52);
         cambiaEnCastillo(6, 4, 24, Blocks.BLUE_WOOL.defaultBlockState());
         cambiaEnCastillo(2, 4, 65, Castillos.OBSIDIANA_REAL.get().defaultBlockState());
         cuenta("como estaba", 58);
