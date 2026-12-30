@@ -313,7 +313,11 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
             }
         }
         double r = UltimaOrden.frente(t);
-        if (r > 0 && r < 62) LuzFinal.onda(PincelIII.aire(pose, pinceles)::punto, r, 6, 1 - suave((r - 40) / 22), detalle);
+        if (r > 0 && r < 50) {
+            // La pared nace fuerte en el piso y se deshace hacia arriba: pareja, contra el cielo negro se veía café.
+            var aire = PincelIII.aire(pose, pinceles);
+            LuzFinal.onda((x, y, z, color, f) -> aire.punto(x, y, z, color, y > 1 ? 0 : Math.min(1, f * 2.6)), r, 6, 1 - suave((r - 26) / 24), detalle);
+        }
         pose.popPose();
     }
 

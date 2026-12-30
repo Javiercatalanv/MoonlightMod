@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "moonlight_cielo:entity/lunaris"
+    }
+  ]
+}

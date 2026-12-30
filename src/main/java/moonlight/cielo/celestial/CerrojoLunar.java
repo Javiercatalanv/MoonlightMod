@@ -120,6 +120,7 @@ public final class CerrojoLunar extends Entity {
     private void abrir(int golpes) {
         presos.clear();
         entityData.set(JAULA, jaula().con(golpes, level().getGameTime(), List.of()));
+        Escena.prisionDejaDeGirar(this);
     }
 
     /** A cada quien en el tick en que lo ve, una sola vez. */

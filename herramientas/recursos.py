@@ -378,6 +378,9 @@ plana = {"parent": mc("item/handheld"), "textures": {"layer0": m("item/lunaris")
 pon(A / "models/item/lunaris.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "base": {"parent": m("item/lunaris_3d")},
     "perspectives": {k: plana for k in ("gui", "ground", "fixed")}})
 
+# Su modelo usa la misma textura que dibujaría una entidad: hay que sumarla a las que Minecraft junta para los bloques y objetos.
+pon(R / "assets/minecraft/atlases/blocks.json", {"sources": [{"type": "single", "resource": m("entity/lunaris")}]})
+
 # Etiquetas
 from materiales_santuario import nombres as MATERIALES_SANTUARIO, generar as generar_materiales
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})

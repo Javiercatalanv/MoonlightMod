@@ -326,6 +326,12 @@ final class Escena {
         voz(jaula, Voces.PRISION_ABRE, 1);
     }
 
+    /** Se abrió una. Si era la última cerrada, el giro no se queda sonando solo; si hay otra girando, la tapa y no se puede cortar una sin la otra. */
+    static void prisionDejaDeGirar(CerrojoLunar jaula) {
+        if (jaula.level() instanceof ServerLevel mundo && mundo.getEntitiesOfClass(CerrojoLunar.class, jaula.getBoundingBox().inflate(80),
+            otra -> otra != jaula && otra.cerrada()).isEmpty()) calla(mundo, Voces.PRISION_GIRA.que.get().getLocation(), SoundSource.HOSTILE);
+    }
+
     static void orbitasAvisa(Aelyra ella) {
         voz(ella, Voces.ORBITAS_AVISA, 1);
     }

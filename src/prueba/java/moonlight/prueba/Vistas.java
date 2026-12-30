@@ -1675,6 +1675,7 @@ public final class Vistas {
         }, 100);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
         servidor((mundo, jugador) -> {
+            jugador.getInventory().clearContent();
             luna.teleportTo(jugador.serverLevel(), arena(-4, 0, 14).x, arena(0, 0, 0).y, arena(0, 0, 14).z, 180, 0);
             sol.teleportTo(jugador.serverLevel(), arena(8, 0, 16).x, arena(0, 0, 0).y, arena(0, 0, 16).z, 180, 0);
         }, 0);
@@ -1689,9 +1690,11 @@ public final class Vistas {
         servidor((mundo, jugador) -> orden("tick rate 4"), 0);
         toma(false, 90);
         // El rey y su guardia.
-        camaraEn(arena(-6.5, 2.7, 10.5), arena(0, 2.6, -2.5));
-        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 566), () -> {}, 0));
-        toma(false, 150);
+        camaraEn(arena(-4.2, 2.6, 7.4), arena(0, 2.4, -2.5));
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 562), () -> {}, 0));
+        toma(false, 62);
+        camaraEn(arena(6.4, 2.2, -10.2), arena(0, 2.2, -1.5));
+        toma(false, 84);
         // Los sellos: uno lo rompe quien juega, caminando.
         cliente(() -> juego.setCameraEntity(juego.player), 0);
         enArena(13, 17);
@@ -1726,7 +1729,7 @@ public final class Vistas {
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.VUELVE, 244), () -> {}, 0));
         servidor((mundo, jugador) -> orden("tick rate 4"), 0);
         toma(false, 150);
-        camaraEn(arena(3.2, 1.9, -3.5), arena(0, 2.3, -9.7));
+        camaraEn(arena(5.4, 2.4, -5), arena(0, 2.6, -9.7));
         toma(false, 40);
         // La última luz se apaga.
         servidor((mundo, jugador) -> {
@@ -1744,21 +1747,35 @@ public final class Vistas {
         toma(false, 200);
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.DESPEDIDA, 0), () -> {}, 0));
         toma(false, 230);
-        camaraEn(arena(9.5, 3.1, -12.5), arena(0.8, 1.9, -3));
-        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 200), () -> {}, 0));
-        toma(false, 290);
+        // La corona llega a su portador, y la guardia lo saluda.
+        camaraEn(arena(2.6, 2.3, -7), arena(5.5, 1.75, -8.5));
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.EQUILIBRIO, 236), () -> {}, 0));
+        toma(false, 80);
+        camaraEn(arena(8.6, 2.7, -11.4), arena(1.2, 1.5, -2));
+        toma(false, 160);
         reliquias(true);
         servidor((mundo, jugador) -> orden("tick rate 20"), 5);
+    }
+
+    /** Una persona de mentira no avisa sola lo que lleva puesto. */
+    private static void muestra(ServerPlayer quien, ServerPlayer aQuien) {
+        var puesto = new java.util.ArrayList<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>>();
+        for (var donde : net.minecraft.world.entity.EquipmentSlot.values()) if (donde != net.minecraft.world.entity.EquipmentSlot.BODY) puesto.add(com.mojang.datafixers.util.Pair.of(donde, quien.getItemBySlot(donde).copy()));
+        aQuien.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(quien.getId(), puesto));
     }
 
     private static void viste(ServerPlayer quien, moonlight.cielo.celestial.Reliquias.Adorno... adornos) {
         for (var cual : adornos) quien.setItemSlot(cual.getEquipmentSlot(), new net.minecraft.world.item.ItemStack(cual));
     }
 
+    private ServerPlayer estrella;
+
     /** Todas puestas o sobre su pedestal. Con video, las alas y el halo se encienden en cámara. */
     private void reliquias(boolean video) {
         servidor((mundo, jugador) -> {
             var estrella = amiga(jugador.getServer(), "Estrella");
+            // Sin haber peleado, el santuario la devolvería afuera.
+            estrella.setGameMode(GameType.CREATIVE);
             var todas = List.of(luna, sol, estrella);
             for (var quien : todas) {
                 quien.getInventory().clearContent();
@@ -1788,16 +1805,22 @@ public final class Vistas {
             }
             var lejos = arena(0, 0, 20);
             jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
+            this.estrella = estrella;
         }, 0);
-        camaraEn(arena(0.4, 2.1, 10), arena(0, 1.25, 4));
+        camaraEn(arena(0.4, 1.9, 8.6), arena(0, 1.15, 4));
         espera(45);
+        servidor((mundo, jugador) -> {
+            for (var quien : List.of(luna, sol, estrella)) muestra(quien, jugador);
+        }, 4);
         if (!video) {
-            servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 120);
+            servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 0);
+            servidor((mundo, jugador) -> muestra(luna, jugador), 120);
             foto("reliquias");
             return;
         }
         cliente(() -> {}, 0);
-        servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 4);
+        servidor((mundo, jugador) -> viste(luna, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get()), 0);
+        servidor((mundo, jugador) -> muestra(luna, jugador), 2);
         toma(false, 110);
     }
 
