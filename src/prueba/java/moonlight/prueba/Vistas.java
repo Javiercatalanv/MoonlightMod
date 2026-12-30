@@ -2262,6 +2262,13 @@ public final class Vistas {
     }
 
     /** Eternal Eclipse de verdad: el reflejo del estanque, las seis alas, la deuda, la flecha y la tregua, con las teclas del juego. */
+    private void mideAlas(String cuales) {
+        cliente(() -> juego.options.framerateLimit().set(260), 0);
+        servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 20);
+        cronometro(cuales);
+        cliente(() -> juego.options.framerateLimit().set(30), 0);
+    }
+
     private void seisAlas() {
         entraConDos();
         servidor((mundo, jugador) -> {
@@ -2311,6 +2318,7 @@ public final class Vistas {
         camaraEn(arena(-1.3, 1.7, 7.4), arena(0.1, 1.45, 4));
         espera(12);
         foto("ee_seis_alas_frente");
+        mideAlas("seis_alas");
         servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() - 14), 0);
         cliente(() -> {
             juego.setCameraEntity(juego.player);
@@ -2330,6 +2338,12 @@ public final class Vistas {
         }, 3);
         foto("ee_deuda");
         servidor((mundo, jugador) -> orden("tick rate 20"), 60);
+        // Lo mismo sin ellas, con las cosméticas de siempre.
+        servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() + 14), 0);
+        camaraEn(arena(-1.3, 1.7, 7.4), arena(0.1, 1.45, 4));
+        espera(20);
+        mideAlas("alas_cosmeticas");
+        servidor((mundo, jugador) -> saco.moveTo(saco.getX(), saco.getY(), saco.getZ() - 14), 5);
         abreSeisAlas(moonlight.cielo.celestial.Reliquias.ARCO.get());
         espera(40);
         camaraEn(arena(5.5, 2.4, 5), arena(0, 1.6, 7));
