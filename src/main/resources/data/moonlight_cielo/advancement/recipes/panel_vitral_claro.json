@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ya_la_tiene": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "moonlight_cielo:panel_vitral_claro"
+      }
+    },
+    "tiene_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:vitral_claro"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ya_la_tiene",
+      "tiene_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "moonlight_cielo:panel_vitral_claro"
+    ]
+  }
+}

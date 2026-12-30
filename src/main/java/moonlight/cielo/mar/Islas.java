@@ -60,6 +60,28 @@ public final class Islas {
         arena(mar, ALTAR);
     }
 
+    /** Si ese lugar es del portal de vuelta: el marco o su centro. */
+    static boolean esVuelta(BlockPos donde) {
+        int x = donde.getX() - LLEGADA.getX(), z = donde.getZ() - LLEGADA.getZ();
+        return donde.getY() == LLEGADA.getY() && (Mar.esMarco(x, z) || Math.abs(x) <= 1 && Math.abs(z) <= 1);
+    }
+
+    /** Es la única salida del mar, y allá no se puede encender otra: si algo la rompió, vuelve a estar. */
+    static void cuidarVuelta(ServerLevel mar) {
+        if (!Memoria.de(mar.getServer()).hayIsla() || !mar.isLoaded(LLEGADA)) return;
+        boolean falta = false;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            var donde = LLEGADA.offset(x, 0, z);
+            if (Mar.esMarco(x, z)) {
+                if (!mar.getBlockState(donde).is(Mar.MARCO.get())) {
+                    pon(mar, donde, Mar.MARCO.get().defaultBlockState());
+                    falta = true;
+                }
+            } else if (Math.abs(x) <= 1 && Math.abs(z) <= 1) falta |= !mar.getBlockState(donde).is(Mar.PORTAL.get());
+        }
+        if (falta) Mar.llenar(mar, LLEGADA);
+    }
+
     private static void isla(ServerLevel mar, BlockPos centro, int radio, boolean arena, RandomSource azar) {
         for (int x = -radio - 3; x <= radio + 3; x++) {
             for (int z = -radio - 3; z <= radio + 3; z++) {

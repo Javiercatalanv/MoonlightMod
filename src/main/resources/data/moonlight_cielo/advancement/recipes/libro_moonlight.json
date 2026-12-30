@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ya_la_tiene": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "moonlight_cielo:libro_moonlight"
+      }
+    },
+    "tiene_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:esquirla_cristal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ya_la_tiene",
+      "tiene_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "moonlight_cielo:libro_moonlight"
+    ]
+  }
+}

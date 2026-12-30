@@ -41,6 +41,7 @@ public final class DibujoVisita {
 
     private static Visita.Aviso visita = Visita.Aviso.NADA;
     private static Brisa brisa;
+    private static net.minecraft.client.renderer.culling.Frustum vista;
 
     /** Uno de los que aparecen en una escena de ChatGPT, con sus claves: tick, corrimiento, tamaño y opacidad. */
     private record Actor(String cual, String clip, float sale, float dura, float[] lugar, float escala, float giro, float[][] claves) {}
@@ -72,6 +73,7 @@ public final class DibujoVisita {
     static void dibujar(RenderLevelStageEvent evento) {
         if (evento.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || !dentro()) return;
         var juego = Minecraft.getInstance();
+        vista = evento.getFrustum();
         double ahora = juego.level.getGameTime() + evento.getPartialTick().getGameTimeDeltaPartialTick(false);
         var c = Santuario.centro().subtract(evento.getCamera().getPosition());
         var pinceles = juego.renderBuffers().bufferSource();
@@ -101,6 +103,8 @@ public final class DibujoVisita {
         var clave = clave(a.claves, t);
         float opaco = clave[4], escala = a.escala * clave[3];
         if (opaco <= 0.01F || escala <= 0) return;
+        var medio = Santuario.centro().add(lugar.x, 0, lugar.z);
+        if (vista != null && !vista.isVisible(new net.minecraft.world.phys.AABB(medio.add(-9, -2, -9), medio.add(9, 10, 9)))) return;
         // La placa del trono se lee desde el centro, y sus gotas quedan del mismo lado.
         if (a.cual.equals("cuentas_trono")) giro += 180;
         var juego = Minecraft.getInstance();

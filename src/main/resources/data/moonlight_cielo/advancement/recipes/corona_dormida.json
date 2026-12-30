@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ya_la_tiene": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "moonlight_cielo:corona_dormida"
+      }
+    },
+    "tiene_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:bloque_lunar"
+          }
+        ]
+      }
+    },
+    "tiene_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:corazon_eclipse"
+          }
+        ]
+      }
+    },
+    "tiene_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:lingote_lunar"
+          }
+        ]
+      }
+    },
+    "tiene_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:selenita"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ya_la_tiene",
+      "tiene_0",
+      "tiene_1",
+      "tiene_2",
+      "tiene_3"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "moonlight_cielo:corona_dormida"
+    ]
+  }
+}

@@ -59,7 +59,19 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
 
     @Override
     public boolean shouldRender(ReyEspectral quien, Frustum vista, double x, double y, double z) {
+        DibujoRey.vista = vista;
         return true;
+    }
+
+    /** La cámara de esta pasada, y dónde está el rey: él siempre se dibuja, porque trae el cielo y el piso, pero los cuerpos que no se ven, no. */
+    private static Frustum vista;
+    private static Vec3 lugar = Vec3.ZERO;
+
+    private static boolean seVe(Atlas cual, double x, double y, double z) {
+        if (vista == null) return true;
+        // Con holgura: alas, capa y mandoble abiertos.
+        double ancho = 7;
+        return vista.isVisible(new net.minecraft.world.phys.AABB(lugar.x + x - ancho, lugar.y + y - 2, lugar.z + z - ancho, lugar.x + x + ancho, lugar.y + y + 10, lugar.z + z + ancho));
     }
 
     private static double suave(double u) {
@@ -72,7 +84,7 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
     }
 
     private static void pintar(Atlas cual, PoseStack pose, MultiBufferSource pinceles, int luz, double x, double y, double z, double giro, double escala, double deshecho, float brillo) {
-        if (deshecho >= 1 || escala <= 0) return;
+        if (deshecho >= 1 || escala <= 0 || !seVe(cual, x, y, z)) return;
         pose.pushPose();
         pose.translate(x, y, z);
         pose.mulPose(Axis.YP.rotationDegrees((float) giro));
@@ -90,7 +102,7 @@ final class DibujoRey extends EntityRenderer<ReyEspectral> {
         var escena = quien.escena();
         var acto = escena.acto();
         float t = quien.tiempo(parcial), ec = quien.eclipse(parcial);
-        var aqui = quien.getPosition(parcial);
+        var aqui = lugar = quien.getPosition(parcial);
         // De noche algunos shaders los dejan casi negros.
         int luz = LightTexture.pack(Math.max(9, LightTexture.block(luzAqui)), LightTexture.sky(luzAqui));
         boolean detalle = Minecraft.getInstance().options.particles().get() == net.minecraft.client.ParticleStatus.ALL;

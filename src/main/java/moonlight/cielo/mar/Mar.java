@@ -6,6 +6,7 @@ import moonlight.cielo.Registro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -108,6 +109,23 @@ public final class Mar {
     public static void registrar(IEventBus bus) {
         RASGOS.register(bus);
         NeoForge.EVENT_BUS.register(Mar.class);
+    }
+
+    /** El portal de vuelta no se rompe: sin él nadie más podría salir del mar. */
+    @SubscribeEvent
+    static void rompe(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent evento) {
+        if (evento.getLevel() instanceof ServerLevel mundo && mundo.dimension() == LLAVE && Islas.esVuelta(evento.getPos())) evento.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void explota(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate evento) {
+        if (evento.getLevel().dimension() == LLAVE) evento.getAffectedBlocks().removeIf(Islas::esVuelta);
+    }
+
+    /** Y si en un mundo de antes ya lo habían roto, se arregla cuando hay alguien en el mar. */
+    @SubscribeEvent
+    static void cuida(PlayerTickEvent.Post evento) {
+        if (evento.getEntity() instanceof ServerPlayer jugador && jugador.tickCount % 100 == 0 && jugador.level().dimension() == LLAVE) Islas.cuidarVuelta(jugador.serverLevel());
     }
 
     /** Caer al vacío no mata: el mar devuelve a la isla de llegada. */

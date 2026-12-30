@@ -72,6 +72,15 @@ public abstract class Ritual {
         }
     }
 
+    /** Si el servidor se cierra a mitad de camino, lo que todavía no sirvió para nada vuelve a su lugar. */
+    protected void devolver() {}
+
+    @SubscribeEvent
+    static void cierra(net.neoforged.neoforge.event.server.ServerStoppingEvent evento) {
+        EN_CURSO.forEach(Ritual::devolver);
+        EN_CURSO.clear();
+    }
+
     @SubscribeEvent
     static void cerro(ServerStoppedEvent evento) {
         EN_CURSO.clear();
@@ -122,8 +131,13 @@ public abstract class Ritual {
                 mundo.playSound(null, cual, Sonidos.RAYO.get(), SoundSource.HOSTILE, 3F, 0.7F + va * 0.12F);
             }
             if (tiempo < CADA * (cristales.size() + 1)) return false;
-            Eclipse.invocar(mundo, centro);
+            if (!Eclipse.invocar(mundo, centro)) devolver();
             return true;
+        }
+
+        @Override
+        protected void devolver() {
+            for (var cual : cristales) if (mundo.isEmptyBlock(cual)) mundo.setBlock(cual, moonlight.cielo.mar.Mar.CRISTAL_ECLIPSE.get().defaultBlockState(), Block.UPDATE_ALL);
         }
     }
 
@@ -170,6 +184,12 @@ public abstract class Ritual {
             if (guardia.size() != antes) decir("guardia_quedan", oleada, 2, guardia.size());
             if (guardia.isEmpty()) descanso = 50;
             return false;
+        }
+
+        /** Los pedestales siguen llenos: solo se va la guardia, que si no quedaría suelta para siempre. */
+        @Override
+        protected void devolver() {
+            guardia.forEach(MoonKnight::discard);
         }
 
         private void aparecer() {

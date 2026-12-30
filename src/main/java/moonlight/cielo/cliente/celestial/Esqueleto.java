@@ -66,6 +66,8 @@ final class Esqueleto {
     final int cuantos;
     private final int[] padre;
     private final float[][] base, caras, piel;
+    /** Dónde empieza cada cara con luz propia. Son pocas, y su pasada no tiene por qué recorrer las demás. */
+    private final int[][] brillan;
     private final boolean[] visible;
     private final Map<String, Integer> nombres = new HashMap<>();
     private final Map<String, Clip> clips = new HashMap<>();
@@ -87,6 +89,7 @@ final class Esqueleto {
         padre = new int[cuantos];
         base = new float[cuantos][];
         caras = new float[cuantos][];
+        brillan = new int[cuantos][];
         piel = new float[cuantos][];
         visible = new boolean[cuantos];
         suma = new float[cuantos * 9];
@@ -102,6 +105,7 @@ final class Esqueleto {
             // Un hueso escondido esconde también lo que cuelga de él.
             visible[n] = h.get("visible").getAsBoolean() && (padre[n] < 0 || visible[padre[n]]);
             caras[n] = juntas(h.getAsJsonArray("faces"));
+            brillan[n] = queBrillan(caras[n]);
             piel[n] = h.has("skin") ? juntas(h.getAsJsonArray("skin")) : new float[0];
             lugar[n] = new Matrix4f();
             normal[n] = new Matrix3f();
@@ -128,6 +132,10 @@ final class Esqueleto {
             }
             clips.put(entrada.getKey(), new Clip(clip.get("ticks").getAsInt(), clip.get("loop").getAsBoolean(), pistas));
         }
+    }
+
+    private static int[] queBrillan(float[] caras) {
+        return java.util.stream.IntStream.range(0, caras.length / DATOS).map(c -> c * DATOS).filter(i -> caras[i + 20] != 0).toArray();
     }
 
     private static float[] valores(JsonArray datos) {
@@ -310,13 +318,15 @@ final class Esqueleto {
         var fin = pose.last();
         for (int n = 0; n < cuantos; n++) {
             var f = mallas[n];
-            if (!seVe[n] || f.length == 0) continue;
+            if (!seVe[n] || f.length == 0 || brillo && brillan[n].length == 0) continue;
             int color = tono.de(n);
             if (color >>> 24 == 0) continue;
             fin.pose().mul(lugar[n], m);
             fin.normal().mul(normal[n], o);
-            for (int i = 0; i < f.length; i += DATOS) {
-                if (brillo && f[i + 20] == 0 || deshecho > 0 && turno(n, i / (DATOS * 6)) < deshecho) continue;
+            int[] suyas = brillo ? brillan[n] : null;
+            for (int c = 0, total = brillo ? suyas.length : f.length / DATOS; c < total; c++) {
+                int i = brillo ? suyas[c] : c * DATOS;
+                if (deshecho > 0 && turno(n, i / (DATOS * 6)) < deshecho) continue;
                 o.transform(u.set(f[i + 12], f[i + 13], f[i + 14])).normalize();
                 for (int j = 0; j < 4; j++) {
                     int k = f[i + 19] == 0 ? j : 3 - j, p = i + k * 3;

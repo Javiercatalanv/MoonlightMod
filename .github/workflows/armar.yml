@@ -25,6 +25,7 @@ jobs:
         run: |
           pip install pillow
           python3 arte/verificar.py
+          python3 herramientas/progresion.py
       - name: Lógica
         run: |
           javac -d /tmp/logica src/main/java/moonlight/cielo/logica/*.java src/main/java/moonlight/cielo/logica/celestial/*.java src/actualizador/java/moonlight/actualizador/{Version,Publicada,Carpeta}.java herramientas/*.java

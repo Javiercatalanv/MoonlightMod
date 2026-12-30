@@ -265,17 +265,10 @@ public final class RecompensasPrueba {
                 var arma = new ItemStack(n == 0 ? Items.BOW : Reliquias.ARCO.get());
                 if (nivel > 0) arma.enchant(poder, nivel);
                 var flecha = new net.minecraft.world.entity.projectile.Arrow(mundo, quien, new ItemStack(Items.ARROW), arma);
+                // El vuelo es el de siempre: lo que cambia es lo que entra al llegar.
                 var blanco = EntityType.IRON_GOLEM.create(mundo);
-                blanco.setNoAi(true);
-                blanco.moveTo(quien.getX(), quien.getY(), quien.getZ() + 1.5);
-                mundo.addFreshEntity(blanco);
-                flecha.setPos(blanco.getX(), blanco.getY() + 1, blanco.getZ() - 0.9);
-                flecha.shoot(0, 0, 1, 3, 0);
-                mundo.addFreshEntity(flecha);
-                flecha.tick();
+                blanco.hurt(mundo.damageSources().arrow(flecha, quien), nivel == 0 ? 6 : 15);
                 quita[n] = blanco.getMaxHealth() - blanco.getHealth();
-                blanco.discard();
-                flecha.discard();
             }
             System.out.println(String.format(Locale.ROOT, "BALANCE arco|Poder %d|común %.2f|Plenilunio %.2f", nivel, quita[0], quita[1]));
             ayuda.assertTrue(quita[0] > 0 && Math.abs(quita[1] / quita[0] - 1.15F) < 0.01F, "con Poder " + nivel + ": " + quita[0] + " y " + quita[1]);

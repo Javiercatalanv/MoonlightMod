@@ -1002,3 +1002,14 @@ T[f"block.{ID}.marmol_pulido_losa"] = ("Losa de mármol pulido", "Polished Marbl
 T[f"block.{ID}.marmol_pulido_escalera"] = ("Escaleras de mármol pulido", "Polished Marble Stairs")
 for idioma in ("es_es", "es_cl", "es_mx", "es_ar"): pon(A / f"lang/{idioma}.json", {k: v[0] for k, v in T.items()})
 pon(A / "lang/en_us.json", {k: v[1] for k, v in T.items()})
+
+# El libro de recetas de Minecraft muestra una cuando se consigue algo de lo que lleva. Antes ninguna de estas se anunciaba
+for f in sorted((D / "recipe").glob("*.json")):
+    dato = json.loads(f.read_text(encoding="utf-8"))
+    if not dato["type"].startswith("minecraft:crafting"): continue
+    pide = dato["key"].values() if "key" in dato else dato["ingredients"]
+    suyos = sorted({p["item"] for p in pide if p["item"].startswith(ID)}) or sorted({p["item"] for p in pide})
+    pon(D / f"advancement/recipes/{f.stem}.json", {"parent": mc("recipes/root"), "criteria": {
+        "ya_la_tiene": {"trigger": mc("recipe_unlocked"), "conditions": {"recipe": m(f.stem)}},
+        **{f"tiene_{n}": {"trigger": mc("inventory_changed"), "conditions": {"items": [{"items": q}]}} for n, q in enumerate(suyos)}},
+        "requirements": [["ya_la_tiene", *(f"tiene_{n}" for n in range(len(suyos)))]], "rewards": {"recipes": [m(f.stem)]}})

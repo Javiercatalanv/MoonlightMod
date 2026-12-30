@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ya_la_tiene": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "moonlight_cielo:pantalones_lunares"
+      }
+    },
+    "tiene_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "moonlight_cielo:lingote_lunar"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ya_la_tiene",
+      "tiene_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "moonlight_cielo:pantalones_lunares"
+    ]
+  }
+}
