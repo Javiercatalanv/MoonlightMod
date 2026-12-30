@@ -470,6 +470,10 @@ public final class Vistas {
                 corona();
                 return;
             }
+            case "seisalas" -> {
+                seisAlas();
+                return;
+            }
             case "arte20" -> {
                 arteVeinte();
                 return;
@@ -2220,6 +2224,124 @@ public final class Vistas {
         camaraEn(arena(0, 24, 30), arena(0, 0, 0));
         espera(5);
         foto("arte_combate_sellos_alto");
+    }
+
+    private net.minecraft.world.entity.monster.Zombie saco;
+
+    /** Aprieta de verdad esa tecla, y un momento después recibe el golpe que le toca. */
+    private void defiende(int tecla, boolean vuela, float cuanto) {
+        cliente(() -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(tecla, 0)), 8);
+        servidor((mundo, jugador) -> {
+            jugador.invulnerableTime = 0;
+            var nivel = jugador.serverLevel();
+            var flecha = new net.minecraft.world.entity.projectile.Arrow(nivel, saco, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            jugador.hurt(vuela ? nivel.damageSources().arrow(flecha, saco) : nivel.damageSources().mobAttack(saco), cuanto);
+        }, 0);
+    }
+
+    private void abreSeisAlas(net.minecraft.world.item.Item mano) {
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().selected = 0;
+            jugador.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(mano));
+            jugador.setHealth(100);
+            como(jugador, "moonlight santuario juramento");
+        }, 10);
+        for (int n = 0; n < 3; n++) {
+            defiende(n % 2 == 0 ? 90 : 88, n % 2 == 0, 8);
+            espera(68);
+        }
+        defiende(86, false, 12);
+        servidor((mundo, jugador) -> abierto = jugador.level().getGameTime(), 0);
+    }
+
+    private volatile long abierto;
+
+    /** Hasta ese tick desde que se abrieron las alas. */
+    private void vaPorAlas(int tick) {
+        pasos.add(new Paso(() -> juego.level.getGameTime() - abierto >= tick, () -> {}, 0));
+    }
+
+    /** Eternal Eclipse de verdad: el reflejo del estanque, las seis alas, la deuda, la flecha y la tregua, con las teclas del juego. */
+    private void seisAlas() {
+        entraConDos();
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().clearContent();
+            jugador.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(moonlight.cielo.castillo.Castillos.ALMA.get()));
+            jugador.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+            jugador.setHealth(200);
+            jugador.setGameMode(GameType.SURVIVAL);
+            viste(jugador, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get(), moonlight.cielo.celestial.Reliquias.CORONA.get());
+            for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
+                jugador.setItemSlot(pieza.get().getEquipmentSlot(), new net.minecraft.world.item.ItemStack(pieza.get()));
+            como(jugador, "moonlight santuario visita");
+            for (var lugar : moonlight.cielo.logica.celestial.Recuerdos.values()) tocaRecuerdo(jugador, lugar);
+        }, 150);
+        servidor((mundo, jugador) -> tocaRecuerdo(jugador, moonlight.cielo.logica.celestial.Recuerdos.ESTANQUE), 0);
+        camaraEn(arena(-3.2, 2.6, 16.4), arena(1, 0, 20.3));
+        haceTicks(136);
+        foto("ee_reflejo");
+        servidor((mundo, jugador) -> {
+            var a = arena(0, 0, 4);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
+            var luna = jugador.getServer().getPlayerList().getPlayerByName("Luna");
+            var lejos = arena(-16, 0, 0);
+            luna.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 0, 0);
+            saco = net.minecraft.world.entity.EntityType.ZOMBIE.create(jugador.serverLevel());
+            saco.setNoAi(true);
+            saco.setPersistenceRequired();
+            saco.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            saco.setHealth(1000);
+            saco.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_BUTTON));
+            var b = arena(0, 0, 6.2);
+            saco.moveTo(b.x, b.y, b.z, 180, 0);
+            jugador.serverLevel().addFreshEntity(saco);
+        }, 20);
+        abreSeisAlas(moonlight.cielo.celestial.Reliquias.LUNARIS.get());
+        camaraEn(arena(1.4, 2, 0.4), arena(0, 1.5, 4));
+        servidor((mundo, jugador) -> orden("tick rate 2"), 0);
+        espera(12);
+        foto("ee_amparo");
+        espera(12);
+        servidor((mundo, jugador) -> orden("tick rate 20"), 40);
+        foto("ee_seis_alas");
+        camaraEn(arena(-3, 1.9, 8.2), arena(0, 1.5, 4));
+        espera(5);
+        foto("ee_seis_alas_frente");
+        cliente(() -> {
+            juego.setCameraEntity(juego.player);
+            juego.options.hideGui = false;
+            juego.options.setCameraType(CameraType.FIRST_PERSON);
+        }, 10);
+        foto("ee_indicador");
+        cliente(() -> juego.options.hideGui = true, 0);
+        camaraEn(arena(3.4, 2.1, 4.4), arena(0, 1.3, 5));
+        servidor((mundo, jugador) -> orden("tick rate 2"), 2);
+        servidor((mundo, jugador) -> {
+            saco.invulnerableTime = 0;
+            jugador.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, saco.getEyePosition());
+            jugador.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            jugador.attack(saco);
+        }, 3);
+        foto("ee_deuda");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 60);
+        abreSeisAlas(moonlight.cielo.celestial.Reliquias.ARCO.get());
+        espera(40);
+        camaraEn(arena(5.5, 2.4, 5), arena(0, 1.6, 7));
+        servidor((mundo, jugador) -> orden("tick rate 2"), 2);
+        servidor((mundo, jugador) -> {
+            saco.moveTo(saco.getX(), saco.getY(), saco.getZ() + 14);
+            var flecha = new net.minecraft.world.entity.projectile.Arrow(jugador.serverLevel(), jugador, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), jugador.getMainHandItem());
+            flecha.shootFromRotation(jugador, 0, 0, 0, 1.4F, 0);
+            jugador.serverLevel().addFreshEntity(flecha);
+        }, 4);
+        foto("ee_flecha");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        camaraEn(arena(-2.2, 1.9, 7.4), arena(0, 1.4, 4));
+        // Falló: el resto de la ventana, y la luz.
+        vaPorAlas(184);
+        servidor((mundo, jugador) -> orden("tick rate 1"), 1);
+        foto("ee_tregua");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 20);
     }
 
     private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
