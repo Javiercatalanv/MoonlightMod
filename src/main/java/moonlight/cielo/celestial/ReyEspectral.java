@@ -24,6 +24,9 @@ public final class ReyEspectral extends Entity {
 
     /** Si la pelea que lo trajo todavía lo lleva. */
     UltimaFase fase;
+    /** Hasta qué tick del acto ya sonó y se mostró. */
+    private long desde = Long.MIN_VALUE;
+    private int hecho = -1;
     /** Lo que pasa cuando la escena termina entera. */
     Runnable alFinal;
 
@@ -110,7 +113,13 @@ public final class ReyEspectral extends Entity {
             case DESPEDIDA -> UltimaOrden.DESPEDIDA;
             default -> UltimaOrden.EQUILIBRIO;
         };
-        Escena.desenlace(mundo, this, acto, t);
+        // El acto empieza después del turno de esta criatura: sin esto se perdía lo que pasa en su primer tick.
+        if (escena().inicio() != desde) {
+            desde = escena().inicio();
+            hecho = -1;
+        }
+        for (int u = Math.max(hecho + 1, t - 4); u <= t; u++) Escena.desenlace(mundo, this, acto, u);
+        hecho = t;
         if (t < dura) return;
         if (acto != Acto.EQUILIBRIO) {
             elegirPortador();

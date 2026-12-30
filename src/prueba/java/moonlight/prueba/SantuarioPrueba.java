@@ -739,6 +739,16 @@ public final class SantuarioPrueba {
                 && texto.getKey().equals("mensaje.moonlight_cielo." + clave)).count();
     }
 
+    private long oyoEn(ServerPlayer quien, Frase frase) {
+        return sono(quien, "aelyra_voz_" + frase.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Cuántas veces se le mandó ese sonido puesto en un lugar. */
+    private long sono(ServerPlayer quien, String cual) {
+        return canales.get(quien.getUUID()).outboundMessages().stream().filter(enviado ->
+            enviado instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket suena && suena.getSound().value().getLocation().getPath().equals(cual)).count();
+    }
+
     private ServerPlayer volver(ServerPlayer quien) {
         servidor.getPlayerList().remove(quien);
         var nuevo = persona(quien.getScoreboardName());
@@ -821,6 +831,9 @@ public final class SantuarioPrueba {
         paso("se abren los sellos", () -> acto(Acto.SELLOS), () -> {
             for (var quien : List.of(ana, beto, caro)) que(quien.getHealth() == 200, quien.getScoreboardName() + " perdió vida en el eclipse");
             que(oyo(ana, Frase.VAELKOR) == 1 && oyo(ana, Frase.REGRESO) == 1, "dijo lo suyo una sola vez");
+            // Dos eclipses se cortaron recién empezados, y el tercero se vio entero.
+            que(sono(caro, "aelyra_eclipse_aspira") == 7, "el eclipse sonó " + sono(caro, "aelyra_eclipse_aspira") + " veces de 7");
+            que(sono(caro, "aelyra_gema_apaga_1") + sono(caro, "aelyra_gema_apaga_2") + sono(caro, "aelyra_gema_apaga_3") == 15, "una vez por gema");
             que(encendidos() == 4, "los cuatro obeliscos encendidos");
             que(jefa().position().distanceTo(Santuario.centro().add(0, 0, UltimaOrden.ELLA)) < 0.01, "ella está al norte");
             var e = rey().escena();
@@ -955,6 +968,7 @@ public final class SantuarioPrueba {
         despues("recibe lo suyo afuera", 30, () -> que(tiene(caro, Reliquias.ALMA) == 1 && tiene(caro, Reliquias.CORONA) == 1, "una de cada una"));
         paso("termina la escena", () -> rey() == null, () -> {
             que(es(Estado.VICTORIA) && adentro(beto), "la escena no echa a nadie");
+            que(oyoEn(beto, Frase.PROMESA) == 1 && oyoEn(beto, Frase.ESPERANZA) == 1, "dijo sus dos últimas frases: " + oyoEn(beto, Frase.PROMESA) + " y " + oyoEn(beto, Frase.ESPERANZA));
             nadaQueda("después del desenlace");
         });
         despues("con el inventario lleno no se pierde nada", 60, () -> {
