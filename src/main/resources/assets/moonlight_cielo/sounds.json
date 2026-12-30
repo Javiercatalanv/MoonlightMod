@@ -698,5 +698,53 @@
     "sounds": [
       "moonlight_cielo:aelyra_supernova_pulso"
     ]
+  },
+  "aelyra_patio_sereno": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_patio_sereno",
+    "sounds": [
+      "moonlight_cielo:aelyra_patio_sereno"
+    ]
+  },
+  "aelyra_inscripcion": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_inscripcion",
+    "sounds": [
+      "moonlight_cielo:aelyra_inscripcion"
+    ]
+  },
+  "aelyra_espejo": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_espejo",
+    "sounds": [
+      "moonlight_cielo:aelyra_espejo"
+    ]
+  },
+  "aelyra_nueve_rebotes": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_nueve_rebotes",
+    "sounds": [
+      "moonlight_cielo:aelyra_nueve_rebotes"
+    ]
+  },
+  "aelyra_union_gemas": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_union_gemas",
+    "sounds": [
+      "moonlight_cielo:aelyra_union_gemas"
+    ]
+  },
+  "aelyra_corona_encaja": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_corona_encaja",
+    "sounds": [
+      "moonlight_cielo:aelyra_corona_encaja"
+    ]
+  },
+  "aelyra_corona_portador": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_corona_portador",
+    "sounds": [
+      "moonlight_cielo:aelyra_corona_portador"
+    ]
+  },
+  "aelyra_guardia_disuelve": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_guardia_disuelve",
+    "sounds": [
+      "moonlight_cielo:aelyra_guardia_disuelve"
+    ]
   }
 }

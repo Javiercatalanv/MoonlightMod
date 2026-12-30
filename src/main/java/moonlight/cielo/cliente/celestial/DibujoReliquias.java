@@ -49,7 +49,10 @@ final class DibujoReliquias {
         bus.addListener((EntityRenderersEvent.AddLayers evento) -> {
             for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) dibujo.addLayer(new Puestas(dibujo));
         });
-        bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> Esqueleto.olvidar()));
+        bus.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener((ResourceManagerReloadListener) recursos -> {
+            Esqueleto.olvidar();
+            DibujoVisita.olvidar();
+        }));
         bus.addListener(ArmaduraLuz::registrar);
         bus.addListener((RegisterClientExtensionsEvent evento) -> evento.registerItem(new IClientItemExtensions() {
             private BlockEntityWithoutLevelRenderer uno;

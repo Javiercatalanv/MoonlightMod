@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.Visita;
+import moonlight.cielo.logica.celestial.Recuerdos;
 import moonlight.cielo.celestial.Acceso;
 import moonlight.cielo.celestial.Aelyra;
 import moonlight.cielo.celestial.AltarCelestialBloque;
@@ -139,6 +141,7 @@ public final class SantuarioPrueba {
             case "6" -> sexta();
             case "7" -> septima();
             case "8" -> octava();
+            case "9" -> novena();
             default -> primera();
         }
     }
@@ -1316,6 +1319,99 @@ public final class SantuarioPrueba {
             orden("moonlight santuario cerrar");
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 8 completa");
+            servidor.halt(false);
+        });
+    }
+
+    // ------------------------------------------------------------- la visita de quien ya venció
+
+    private int almas;
+
+    /** Toca el piso de ese lugar, parado a tantos bloques hacia el centro. */
+    private void toca(ServerPlayer quien, Recuerdos lugar, double lejos) {
+        double hasta = Math.hypot(lugar.x, lugar.z), k = (hasta - lejos) / hasta;
+        al(quien, lugar.x * k, lugar.z * k);
+        tocar(quien, Santuario.CENTRO.offset(lugar.x, -1, lugar.z));
+    }
+
+    private int guardados(ServerPlayer quien) {
+        try {
+            var donde = servidor.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/moonlight_cielo_celestial.dat");
+            return net.minecraft.nbt.NbtIo.readCompressed(donde, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data").getCompound("recuerdos").getInt(quien.getUUID().toString());
+        } catch (java.io.IOException problema) {
+            throw new AssertionError(problema);
+        }
+    }
+
+    private void novena() {
+        paso("prepara la visita", () -> true, () -> {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            ana = persona("Ana");
+            beto = persona("Recien");
+            for (var quien : List.of(ana, beto)) alMar(quien);
+            que(Acceso.victorias(servidor, ana.getUUID()) > 0 && Acceso.victorias(servidor, beto.getUUID()) == 0, "una ya venció y el otro no");
+        });
+        despues("se abre", 20, () -> abrirCon(ana));
+        paso("entran", () -> es(Estado.ABIERTO), () -> {
+            beto.getInventory().clearContent();
+            entran(ana, beto);
+            almas = Acceso.debe(servidor, ana.getUUID()) + tiene(ana, moonlight.cielo.celestial.Reliquias.ALMA);
+            que(Visita.de(ana) && !Visita.de(beto), "solo visita quien ya venció");
+        });
+        despues("sin saltarse nada", 5, () -> {
+            toca(beto, Recuerdos.OESTE, 2);
+            que(Visita.hallazgos(beto) == 0, "quien no ha vencido no encuentra nada");
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(Visita.hallazgos(ana) == 0, "sin los tres grabados no hay estanque");
+            toca(ana, Recuerdos.OESTE, 6);
+            que(Visita.hallazgos(ana) == 0, "de lejos no");
+        });
+        despues("los grabados", 5, () -> {
+            for (var cual : List.of(Recuerdos.OESTE, Recuerdos.ESTE)) toca(ana, cual, 2);
+            toca(ana, Recuerdos.OESTE, 2);
+            que(Visita.hallazgos(ana) == 3 && guardados(ana) == 3, "dos, y guardados: " + Visita.hallazgos(ana) + ", " + guardados(ana));
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(Visita.hallazgos(ana) == 3, "todavía no");
+            toca(ana, Recuerdos.NORTE, 2);
+            que(vio(ana, "estanque_aparece") == 1, "con el tercero aparece");
+        });
+        despues("la orilla", 5, () -> {
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(Visita.hallazgos(ana) == Recuerdos.TODOS && guardados(ana) == Recuerdos.TODOS, "los cuatro");
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(vio(ana, "estanque") == 1, "mientras están, no se repite");
+        });
+        despues("la piedra", Recuerdos.ORILLA, () -> {
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(vio(ana, "estanque") == 1, "las siluetas, una vez por visita");
+            ana = volver(ana);
+        });
+        despues("vuelve a la misma", 5, () -> {
+            que(adentro(ana) && Visita.de(ana), "quien se desconecta sigue de visita");
+            que(vio(ana, "visita") == 0, "no es una visita nueva");
+            que(Visita.hallazgos(beto) == 0 && vio(beto, "visita") == 0, "nadie más se entera");
+            que(tiene(ana, moonlight.cielo.celestial.Reliquias.ALMA) + Acceso.debe(servidor, ana.getUUID()) == almas, "no da nada");
+            que(orden("moonlight santuario construir") == 0, "no cambia ni un bloque");
+            que(orden("moonlight santuario invocar") == 1, "la invocan");
+        });
+        despues("la pelea la termina", 5, () -> {
+            que(!Visita.de(ana), "ya no está de visita");
+            toca(ana, Recuerdos.OESTE, 2);
+            que(vio(ana, "grabado_oeste") == 0, "en la pelea no se tocan");
+            orden("moonlight santuario cerrar");
+        });
+        despues("otra visita", 40, () -> abrirCon(ana));
+        paso("recuerda lo encontrado", () -> es(Estado.ABIERTO), () -> {
+            entran(ana);
+            que(Visita.de(ana) && Visita.hallazgos(ana) == Recuerdos.TODOS, "sigue sabiendo dónde está todo");
+            toca(ana, Recuerdos.ESTANQUE, 2);
+            que(vio(ana, "estanque") == 1, "en otra visita vuelven a aparecer");
+            orden("moonlight santuario cerrar");
+        });
+        despues("al salir se acaba", 5, () -> {
+            que(!Visita.de(ana), "terminó");
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            System.out.println("SANTUARIO vuelta 9 completa");
             servidor.halt(false);
         });
     }

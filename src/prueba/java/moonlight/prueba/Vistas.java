@@ -462,6 +462,10 @@ public final class Vistas {
                 desenlace();
                 return;
             }
+            case "visita" -> {
+                visita();
+                return;
+            }
             case "cierre" -> {
                 cierre();
                 return;
@@ -1889,18 +1893,20 @@ public final class Vistas {
         }, 0);
         // El primer tajo empieza a los 72.
         fotoEn(moonlight.cielo.celestial.UltimaEscena.Acto.AGOTADA, 73 + 22, "cierre_tajo");
-        cliente(() -> juego.options.hideGui = true, 0);
+    }
+
+    /** La armadura, la corona y lo que encuentra quien vuelve: con el santuario en calma. */
+    private void visita() {
+        entraConDos("Estrella");
         servidor((mundo, jugador) -> {
-            orden("moonlight aelyra fin");
-            var n = 0;
-            var estrella = amiga(jugador.getServer(), "Estrella");
-            estrella.setGameMode(GameType.CREATIVE);
-            this.estrella = estrella;
+            jugador.getInventory().clearContent();
+            estrella = jugador.getServer().getPlayerList().getPlayerByName("Estrella");
+            int n = 0;
             for (var quien : List.of(luna, sol, estrella)) {
                 quien.setGameMode(GameType.CREATIVE);
                 quien.getInventory().clearContent();
-                var a = arena(n++ * 2.2 - 2.2, 0, 4);
-                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, n == 1 ? 25 : 0, 0);
+                var a = arena(n * 2.2 - 2.2, 0, 4);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, n++ == 0 ? 25 : 0, 0);
                 quien.setYHeadRot(quien.getYRot());
                 quien.hasChangedDimension();
                 for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.CASCO, moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
@@ -1909,7 +1915,7 @@ public final class Vistas {
             estrella.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(moonlight.cielo.celestial.Reliquias.CORONA.get()));
             sol.setPose(net.minecraft.world.entity.Pose.CROUCHING);
             sol.setShiftKeyDown(true);
-            var lejos = arena(0, 0, 24);
+            var lejos = arena(0, 0, -6);
             jugador.teleportTo(jugador.serverLevel(), lejos.x, lejos.y, lejos.z, 180, 0);
         }, 30);
         servidor((mundo, jugador) -> {
@@ -1918,6 +1924,47 @@ public final class Vistas {
         camaraEn(arena(0.3, 1.7, 7.6), arena(0, 1.1, 4));
         espera(60);
         foto("armadura");
+        camaraEn(arena(0.3, 1.7, 0.4), arena(0, 1.1, 4));
+        espera(20);
+        foto("armadura_atras");
+        servidor((mundo, jugador) -> {
+            como(jugador, "moonlight santuario visita");
+            for (var lugar : List.of(moonlight.cielo.logica.celestial.Recuerdos.OESTE, moonlight.cielo.logica.celestial.Recuerdos.ESTE, moonlight.cielo.logica.celestial.Recuerdos.NORTE)) tocaRecuerdo(jugador, lugar);
+            if (moonlight.cielo.celestial.Visita.hallazgos(jugador) != 7) throw new AssertionError("los tres grabados: " + moonlight.cielo.celestial.Visita.hallazgos(jugador));
+        }, 40);
+        camaraEn(arena(-12.5, 2, 12), arena(-16, 0.6, 9));
+        espera(20);
+        foto("visita_farol");
+        camaraEn(arena(0, 2.6, -15), arena(0, 0.8, -19));
+        espera(20);
+        foto("visita_cuentas");
+        camaraEn(arena(0, 3.4, 11.5), arena(0, 0.8, 21));
+        servidor((mundo, jugador) -> tocaRecuerdo(jugador, moonlight.cielo.logica.celestial.Recuerdos.ESTANQUE), 0);
+        haceTicks(60);
+        foto("visita_orilla");
+        haceTicks(150);
+        servidor((mundo, jugador) -> tocaRecuerdo(jugador, moonlight.cielo.logica.celestial.Recuerdos.ESTANQUE), 0);
+        haceTicks(70);
+        foto("visita_guijarro");
+    }
+
+    private long tocado;
+
+    /** Hasta que pasen tantos ticks del juego desde el último toque, vaya como vaya el dibujo. */
+    private void haceTicks(int cuantos) {
+        pasos.add(new Paso(() -> tocado > 0 && juego.level.getGameTime() - tocado >= cuantos, () -> {}, 0));
+    }
+
+    private void tocaRecuerdo(ServerPlayer jugador, moonlight.cielo.logica.celestial.Recuerdos lugar) {
+        double hasta = Math.hypot(lugar.x, lugar.z), k = (hasta - 3) / hasta;
+        var a = arena(lugar.x * k, 0, lugar.z * k);
+        jugador.hasChangedDimension();
+        jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 0, 0);
+        jugador.hasChangedDimension();
+        var piso = moonlight.cielo.celestial.Santuario.CENTRO.offset(lugar.x, -1, lugar.z);
+        jugador.gameMode.useItemOn(jugador, jugador.level(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(piso).add(0, 0.5, 0), net.minecraft.core.Direction.UP, piso, false));
+        tocado = jugador.level().getGameTime();
     }
 
     private List<moonlight.cielo.celestial.SerafinLunar> alrededorEnServidor() {

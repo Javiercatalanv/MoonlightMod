@@ -549,6 +549,15 @@ T = {
     "mensaje.moonlight_cielo.aelyra_fase1": ("Aelyra despliega más luz", "Aelyra unfolds more light"),
     "mensaje.moonlight_cielo.aelyra_fase2": ("Aelyra se alza en todo su esplendor", "Aelyra rises in full splendor"),
     "mensaje.moonlight_cielo.aelyra_fase3": ("La luz de Aelyra empieza a quebrarse", "Aelyra's light begins to break"),
+    # La visita de quien ya venció. Los textos son de ChatGPT
+    "mensaje.moonlight_cielo.visita": ("El santuario te recuerda. Hay grabados que antes no estaban", "The sanctuary remembers you. There are engravings that were not here before"),
+    "mensaje.moonlight_cielo.visita_si": ("Visita de prueba, desde cero", "Test visit, from scratch"),
+    "mensaje.moonlight_cielo.visita_no": ("Hay que haber entrado al santuario, y que Aelyra no esté", "You must have entered the sanctuary, with Aelyra absent"),
+    "mensaje.moonlight_cielo.grabado_oeste": ("«Apagué mi lámpara para que las luciérnagas pudieran mostrarte el camino»", "“I put out my lamp so the fireflies could show you the way”"),
+    "mensaje.moonlight_cielo.grabado_este": ("«Dejé la mano detrás de la llama. Así podías ver, en el muro, que te estaba saludando»", "“I held my hand behind the flame. That way you could see, on the wall, that I was waving at you”"),
+    "mensaje.moonlight_cielo.grabado_norte": ("Dos hileras de muescas en el oro. Siete en el lado del rey. Ocho en el de Aelyra", "Two rows of notches in the gold. Seven on the king’s side. Eight on Aelyra’s"),
+    "mensaje.moonlight_cielo.estanque_aparece": ("Al sur, el mármol refleja el cielo", "To the south, the marble mirrors the sky"),
+    "mensaje.moonlight_cielo.estanque": ("Un guijarro del estanque, con una veta blanca y otra negra. Toca el agua otra vez para lanzarlo", "A pebble from the pool, with one white vein and one black. Touch the water again to skip it"),
     # La barra de Aelyra
     "panel.moonlight_cielo.titulo": ("Aelyra · %s   %s,%s %%", "Aelyra · %s   %s.%s%%"),
     "panel.moonlight_cielo.normal": ("Lunar Goddess", "Lunar Goddess"),
@@ -824,6 +833,14 @@ SONIDOS.update({
     "aelyra_sombra_marmol": ('La sombra recorre el mármol', 'Shadow crosses the marble'),
     "aelyra_supernova_concentra": ('Se concentra la supernova', 'Supernova charges'),
     "aelyra_supernova_pulso": ('Estalla la supernova', 'Supernova erupts'),
+    "aelyra_patio_sereno": ('Brisa sobre el agua', 'Breeze over water'),
+    "aelyra_inscripcion": ('Se ilumina el grabado', 'The engraving lights up'),
+    "aelyra_espejo": ('El agua cubre el mármol', 'Water spreads over marble'),
+    "aelyra_nueve_rebotes": ('Una piedra rebota nueve veces', 'A stone skips nine times'),
+    "aelyra_union_gemas": ('Resuenan las dos gemas', 'Two gems resonate'),
+    "aelyra_corona_encaja": ('La corona encaja', 'Crown settles into place'),
+    "aelyra_corona_portador": ('La corona reconoce al portador', 'The crown recognizes its bearer'),
+    "aelyra_guardia_disuelve": ('Los caballeros se desvanecen', 'The knights fade away'),
 })
 VARIANTES = {"paso": 3, "tajo": 2, "zorro": 2}
 pon(A / "sounds.json", {n: {"subtitle": f"subtitulo.{ID}.{n}",

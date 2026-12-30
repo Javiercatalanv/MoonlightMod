@@ -176,6 +176,7 @@ public final class Acceso {
         if (estado(servidor) != Estado.ABIERTO || !quien.isAlive() || quien.level().dimension() == Santuario.LLAVE) return false;
         llevar(quien);
         quien.displayClientMessage(dice("santuario_entra"), false);
+        Visita.empezar(quien);
         return true;
     }
 

@@ -352,10 +352,14 @@ final class Escena {
 
     /** Para todos los que están, desde ese lado y con la misma fuerza: lo que viene del cielo no se oye menos por estar lejos. */
     private static void rodea(ServerLevel mundo, Vec3 de, Voces cual, float fuerza, float tono) {
+        rodea(mundo, de, cual.que.get(), fuerza, tono);
+    }
+
+    private static void rodea(ServerLevel mundo, Vec3 de, SoundEvent cual, float fuerza, float tono) {
         for (var quien : mundo.players()) {
             var hacia = de.subtract(quien.getEyePosition());
             var aqui = quien.getEyePosition().add(hacia.lengthSqr() < 9 ? hacia : hacia.normalize().scale(3));
-            quien.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(cual.que.get()),
+            quien.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(cual),
                 SoundSource.HOSTILE, aqui.x, aqui.y, aqui.z, fuerza, tono, mundo.random.nextLong()));
         }
     }
@@ -440,7 +444,15 @@ final class Escena {
                 else if (t == UltimaOrden.CONTACTO_MANOS) chispas(mundo, ORO, rey.position().add(-0.58, 2.13, -4.46), 8, 0.1, 0.1, 0);
             }
             case EQUILIBRIO -> {
-                if (t == UltimaOrden.CORONA - 54) suena(mundo, rey.position().add(0, 3, 0), Sonidos.ALTAR_DESPERTAR.get(), 3, 0.9F);
+                // De ChatGPT, con sus volúmenes: se unen, encaja, llega a su portador y se va la guardia.
+                var cual = switch (t) {
+                    case UltimaOrden.CORONA - 54 -> Sonidos.AELYRA_UNION_GEMAS;
+                    case UltimaOrden.CORONA -> Sonidos.AELYRA_CORONA_ENCAJA;
+                    case UltimaOrden.EQUIPA -> Sonidos.AELYRA_CORONA_PORTADOR;
+                    case UltimaOrden.ORDEN + 7 -> Sonidos.AELYRA_GUARDIA_DISUELVE;
+                    default -> null;
+                };
+                if (cual != null) rodea(mundo, rey.position().add(0, 3, 0), cual.get(), t == UltimaOrden.CORONA - 54 ? 0.22F : t == UltimaOrden.EQUIPA ? 0.12F : 0.33F, 1);
                 if (t != UltimaOrden.ORDEN) return;
                 var id = rey.escena().portador();
                 var lleva = id == null ? null : mundo.getPlayerByUUID(id);

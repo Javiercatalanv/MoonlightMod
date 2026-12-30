@@ -128,6 +128,14 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_LUZ_CONTRA_ESCUDOS = sonido("aelyra_luz_contra_escudos");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ONDA_SOBERANO = sonido("aelyra_onda_soberano");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_REGRESO_DESCIENDE = sonido("aelyra_regreso_desciende");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_PATIO_SERENO = sonido("aelyra_patio_sereno");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_INSCRIPCION = sonido("aelyra_inscripcion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_ESPEJO = sonido("aelyra_espejo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_NUEVE_REBOTES = sonido("aelyra_nueve_rebotes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_UNION_GEMAS = sonido("aelyra_union_gemas");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_CORONA_ENCAJA = sonido("aelyra_corona_encaja");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_CORONA_PORTADOR = sonido("aelyra_corona_portador");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_GUARDIA_DISUELVE = sonido("aelyra_guardia_disuelve");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_RODILLAS_MARMOL = sonido("aelyra_rodillas_marmol");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_1 = sonido("aelyra_sello_fractura_1");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_2 = sonido("aelyra_sello_fractura_2");
