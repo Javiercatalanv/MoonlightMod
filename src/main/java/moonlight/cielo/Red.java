@@ -131,11 +131,12 @@ public final class Red {
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("10");
+        var red = evento.registrar("11");
         red.playToServer(Juramento.Orden.ID, Juramento.Orden.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer quien) Juramento.intentar(quien, dato.poder());
         });
         red.playToClient(Juramento.Vista.ID, Juramento.Vista.CODEC, (dato, contexto) -> moonlight.cielo.cliente.celestial.EclipseVisual.recibir(dato));
+        red.playToClient(Dominios.Aviso.TIPO, Dominios.Aviso.CODEC, (dato, contexto) -> moonlight.cielo.cliente.dominio.Acabados.recibir(dato));
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));

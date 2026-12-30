@@ -87,6 +87,11 @@ public final class CastilloPieza extends StructurePiece {
         return puerta.offset(new BlockPos(x, y, z).rotate(giro));
     }
 
+    /** Cuántos cuartos de vuelta a la derecha tiene. */
+    public int vueltas() {
+        return giro.ordinal();
+    }
+
     /** Un soldado a la vez, y nunca más de dos cerca. */
     private static void calmar(SpawnerBlockEntity generador, HolderLookup.Provider registros) {
         var datos = new CompoundTag();

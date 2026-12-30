@@ -39,6 +39,25 @@ public final class ZorroLunar extends TamableAnimal {
         super(tipo, mundo);
     }
 
+    /** Solo para dibujarlo: de 0, de pie, a 1, sentado, en doce ticks. */
+    private float sienta, sentaba;
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) return;
+        sentaba = sienta;
+        float va = isInSittingPose() ? 1 : 0;
+        // Al aparecer ya está como está.
+        sienta = tickCount < 3 ? va : net.minecraft.util.Mth.approach(sienta, va, 1 / 12F);
+        if (tickCount < 3) sentaba = sienta;
+    }
+
+    public float sentado(float parcial) {
+        float t = net.minecraft.util.Mth.lerp(net.minecraft.util.Mth.clamp(parcial, 0, 1), sentaba, sienta);
+        return 0.5F - 0.5F * net.minecraft.util.Mth.cos(t * net.minecraft.util.Mth.PI);
+    }
+
     static AttributeSupplier.Builder atributos() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 4);
     }

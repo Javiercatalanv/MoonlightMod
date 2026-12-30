@@ -64,6 +64,11 @@ public final class Ruinas extends Structure {
         return hay == null ? null : new ChunkPos(hay.getFirst()).getMiddleBlockPosition(ALTURA + PlanoRuinas.ALTAR_Y);
     }
 
+    /** El origen de su plano, o nulo si esa pieza es de otra estructura. */
+    public static BlockPos medio(StructurePiece pieza) {
+        return pieza instanceof Pieza suya ? suya.medio : null;
+    }
+
     static final class Pieza extends StructurePiece {
         private final BlockPos medio;
         private final int semilla;

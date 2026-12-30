@@ -1,0 +1,91 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "particle": "#piel",
+    "piel": "moonlight_cielo:block/p5/cadena"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        8
+      ],
+      "to": [
+        9.5,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "angle": -45,
+        "axis": "y"
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            16
+          ],
+          "texture": "#piel"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            0,
+            5.5,
+            16
+          ],
+          "texture": "#piel"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        8
+      ],
+      "to": [
+        9.5,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "angle": 45,
+        "axis": "y"
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            16
+          ],
+          "texture": "#piel"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            0,
+            5.5,
+            16
+          ],
+          "texture": "#piel"
+        }
+      }
+    }
+  ]
+}

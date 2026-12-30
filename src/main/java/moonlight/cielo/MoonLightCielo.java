@@ -19,6 +19,7 @@ public final class MoonLightCielo {
         bus.addListener(VigiaBloque::registrar);
         mod.registerConfig(ModConfig.Type.SERVER, Opciones.TODAS);
         NeoForge.EVENT_BUS.register(Cometa.class);
+        NeoForge.EVENT_BUS.register(Dominios.class);
         NeoForge.EVENT_BUS.register(EquipoLunar.class);
         NeoForge.EVENT_BUS.register(Observatorio.class);
         NeoForge.EVENT_BUS.register(Comandos.class);

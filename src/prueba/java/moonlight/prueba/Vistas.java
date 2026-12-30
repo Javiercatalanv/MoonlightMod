@@ -13,6 +13,7 @@ import moonlight.cielo.TelescopioBloque;
 import moonlight.cielo.castillo.CastilloPieza;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.criatura.Criaturas;
+import moonlight.cielo.criatura.ZorroLunar;
 import moonlight.cielo.libro.Entrada;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.Islas;
@@ -469,6 +470,10 @@ public final class Vistas {
             case "corona" -> {
                 corona();
                 return;
+            }
+            case "dominios" -> {
+                dominios();
+                pasos.add(new Paso(() -> true, juego::stop, 1000));
             }
             case "seisalas" -> {
                 seisAlas();
@@ -2329,6 +2334,197 @@ public final class Vistas {
         servidor((mundo, jugador) -> jugador.getServer().tickRateManager().setFrozen(true), 20);
         cronometro(cuales);
         cliente(() -> juego.options.framerateLimit().set(30), 0);
+    }
+
+    // ------------------------------------------------------------- los dominios de los soberanos y las criaturas, en la aelyra.23
+
+    /** De cada bloque adornado que esté cargado: qué caras cambian, y que ninguna se agregue ni se repita. */
+    private int adornadas(String cuando) {
+        var azar = net.minecraft.util.RandomSource.create(1);
+        int bloques = 0, caras = 0, cargados = 0;
+        for (long uno : moonlight.cielo.cliente.dominio.Acabados.donde()) {
+            var donde = BlockPos.of(uno);
+            if (!juego.level.hasChunkAt(donde)) continue;
+            cargados++;
+            var estado = juego.level.getBlockState(donde);
+            var modelo = juego.getBlockRenderer().getBlockModel(estado);
+            var datos = modelo.getModelData(juego.level, donde, estado, net.neoforged.neoforge.client.model.data.ModelData.EMPTY);
+            int suyas = 0;
+            for (var tipo : modelo.getRenderTypes(estado, azar, datos)) for (int n = 0; n <= 6; n++) {
+                var lado = n == 6 ? null : Direction.from3DDataValue(n);
+                var antes = modelo.getQuads(estado, lado, azar, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, tipo);
+                var ahora = modelo.getQuads(estado, lado, azar, datos, tipo);
+                if (antes.isEmpty() != ahora.isEmpty()) throw new AssertionError("se agregó o se quitó una cara en " + donde + " " + lado);
+                if (antes.isEmpty() || antes.getFirst() == ahora.getFirst()) continue;
+                suyas++;
+                if (!ahora.getFirst().getSprite().contents().name().getPath().startsWith("block/p5/")) throw new AssertionError("otra textura en " + donde);
+                if (lado != null && ahora.stream().noneMatch(q -> q.getDirection() == lado)) throw new AssertionError("mira a otro lado en " + donde + " " + lado);
+            }
+            if (suyas > 0) bloques++;
+            caras += suyas;
+        }
+        System.out.println("DOMINIOS " + cuando + ": conocidos " + moonlight.cielo.cliente.dominio.Acabados.cuantos() + ", cargados " + cargados + ", adornados " + bloques + ", caras " + caras);
+        return caras;
+    }
+
+    private void cuenta(String cuando, int caras) {
+        cliente(() -> {
+            int hay = adornadas(cuando);
+            if (hay != caras) throw new AssertionError(cuando + ": " + hay + " caras y debían ser " + caras);
+        }, 0);
+    }
+
+    private void cambiaEnCastillo(int x, int y, int z, net.minecraft.world.level.block.state.BlockState por) {
+        servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.lugar(x, y, z), por), 12);
+    }
+
+    private void dominios() {
+        cliente(() -> juego.options.hideGui = true, 2);
+        cuenta("en el mundo de siempre", 0);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
+            System.out.println("CASTILLO " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas() + " vueltas");
+        }, 20);
+        enCastillo(-1, 3, 27, 6, 4.0, 22, 500, "p5_coro");
+        cuenta("catedral", 58);
+        enCastillo(0, 4, 57, 0, 4, 66, 80, "p5_trono");
+        enCastillo(0, 3, 12, 0, 6, 64, 80, "p5_nave");
+        // Lo que haga la gente: sacar un pendón, cambiarlo por otra lana, poner uno igual al lado y quitar media aguja.
+        cambiaEnCastillo(6, 4, 24, Blocks.AIR.defaultBlockState());
+        cuenta("sin un pendón", 54);
+        cambiaEnCastillo(6, 4, 24, Blocks.RED_WOOL.defaultBlockState());
+        cuenta("con lana roja", 54);
+        cambiaEnCastillo(5, 4, 24, Blocks.BLUE_WOOL.defaultBlockState());
+        cuenta("con lana azul fuera de lugar", 54);
+        cambiaEnCastillo(5, 4, 24, Blocks.AIR.defaultBlockState());
+        cambiaEnCastillo(2, 4, 65, Blocks.STONE.defaultBlockState());
+        cuenta("sin media aguja", 53);
+        cambiaEnCastillo(6, 4, 24, Blocks.BLUE_WOOL.defaultBlockState());
+        cambiaEnCastillo(2, 4, 65, Castillos.OBSIDIANA_REAL.get().defaultBlockState());
+        cuenta("como estaba", 58);
+        // Recargar los recursos rehace los modelos y las mallas.
+        cliente(() -> juego.reloadResourcePacks(), 10);
+        pasos.add(new Paso(() -> juego.getOverlay() == null, () -> {}, 60));
+        cuenta("después de recargar", 58);
+        // Lejos, para que se descargue todo, y de vuelta.
+        servidor((mundo, jugador) -> jugador.teleportTo(jugador.serverLevel(), 9000, 120, 9000, 0, 0), 200);
+        cliente(() -> {
+            if (adornadas("lejos") != 0) throw new AssertionError("no hay nada que adornar aquí");
+        }, 0);
+        enCastillo(-1, 3, 27, 6, 4.0, 22, 300, "p5_coro_vuelta");
+        cuenta("de vuelta", 58);
+        // Las ruinas.
+        var altar = new BlockPos[1];
+        servidor((mundo, jugador) -> altar[0] = moonlight.cielo.celestial.Ruinas.altarCercano(jugador.getServer().getLevel(Mar.LLAVE), BlockPos.ZERO), 5);
+        enRuinas(altar, 2, 2, 4, 160, -12);
+        espera(300);
+        foto("p5_ruinas");
+        cliente(() -> {
+            int hay = adornadas("ruinas");
+            if (hay != 96 && hay != 154) throw new AssertionError("en las ruinas hay " + hay);
+        }, 0);
+        enRuinas(altar, -5, 6, -15, -30, 10);
+        foto("p5_ruinas_dorso");
+        // El santuario.
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> {
+            var a = arena(24, 22.5, -20);
+            jugador.teleportTo(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), a.x, a.y, a.z, 211, 0);
+        }, 300);
+        foto("p5_santuario");
+        cuenta("santuario", 392);
+        servidor((mundo, jugador) -> {
+            var a = arena(0, 14, 26);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, -4);
+        }, 60);
+        foto("p5_santuario_lejos");
+        // Y de vuelta en casa no queda nada.
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(base);
+            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y, a.z, 0, 0);
+        }, 200);
+        cuenta("de vuelta en el mundo de siempre", 0);
+        criaturas();
+        cliente(() -> System.out.println("DOMINIOS completo"), 0);
+    }
+
+    private ZorroLunar deZorro(ServerLevel mundo, double x, double z, float giro, boolean sentado) {
+        var zorro = poner(mundo, Criaturas.ZORRO.get(), x, 0, z, giro);
+        zorro.setNoAi(true);
+        if (sentado) zorro.setInSittingPose(true);
+        return zorro;
+    }
+
+    private void criaturas() {
+        var sienta = new ZorroLunar[1];
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.CREATIVE);
+            jugador.getInventory().clearContent();
+            orden("gamerule doMobSpawning false");
+            orden("gamerule doDaylightCycle false");
+            orden("time set 14000");
+            for (int x = -7; x <= 7; x++) for (int z = -2; z <= 9; z++) mundo.setBlockAndUpdate(base.offset(x, -1, z), Mar.LADRILLO.get().defaultBlockState());
+            for (int n = -4; n <= 4; n += 2) mundo.setBlockAndUpdate(base.offset(n, -1, 1), Blocks.SEA_LANTERN.defaultBlockState());
+            for (var otra : new double[][] {{-2.5, 1.2, 4, 160}, {-3.9, 2.2, 5.4, 200}}) poner(mundo, Criaturas.MEDUSA.get(), otra[0], otra[1], otra[2], (float) otra[3]).setNoAi(true);
+            deZorro(mundo, -0.4, 3.2, 130, false);
+            deZorro(mundo, 1.1, 3.4, 205, true);
+            deZorro(mundo, 0.3, 2.3, 150, false).setBaby(true);
+            sienta[0] = deZorro(mundo, 4.4, 4.2, 230, false);
+            poner(mundo, Criaturas.SOMBRA.get(), 2.6, 0, 3.8, 168).setNoAi(true);
+        }, 60);
+        mirar(0, 0, 0, 0, 8);
+        foto("p5_criaturas");
+        // Sentándose, a la mitad, y arrepintiéndose.
+        servidor((mundo, jugador) -> sienta[0].setInSittingPose(true), 7);
+        foto("p5_zorro_se_sienta");
+        servidor((mundo, jugador) -> sienta[0].setInSittingPose(false), 30);
+        // Golpe, muerte, e invisible.
+        servidor((mundo, jugador) -> {
+            for (var quien : mundo.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(12))) quien.hurt(mundo.damageSources().generic(), 1);
+        }, 3);
+        foto("p5_golpe");
+        servidor((mundo, jugador) -> {
+            for (var quien : mundo.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(12))) quien.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 100, 0, false, false));
+        }, 20);
+        foto("p5_invisibles");
+        servidor((mundo, jugador) -> {
+            for (var quien : mundo.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(12))) {
+                quien.removeAllEffects();
+                quien.kill();
+            }
+        }, 8);
+        foto("p5_muerte");
+        // El grimorio en las manos, de cerca y desde afuera.
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().selected = 0;
+            jugador.getInventory().setItem(0, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            jugador.setItemInHand(InteractionHand.OFF_HAND, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+        }, 30);
+        cliente(() -> juego.options.hideGui = false, 5);
+        foto("p5_libro_manos");
+        cliente(() -> juego.options.setCameraType(CameraType.THIRD_PERSON_FRONT), 15);
+        foto("p5_libro_tercera");
+        servidor((mundo, jugador) -> {
+            var otra = amiga(jugador.getServer(), "Lejos");
+            otra.setItemInHand(InteractionHand.MAIN_HAND, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+            otra.teleportTo(jugador.serverLevel(), base.getX() + 0.5, base.getY(), base.getZ() + 14, 180, 0);
+        }, 20);
+        cliente(() -> juego.options.setCameraType(CameraType.FIRST_PERSON), 15);
+        foto("p5_libro_lejos");
+        // El último pliego con su friso.
+        cliente(() -> {
+            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, true));
+            ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
+        }, 45);
+        for (int n = 0; n < 4; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 24);
+        espera(30);
+        foto("p5_pliego");
+        cliente(() -> juego.setScreen(null), 5);
     }
 
     private void seisAlas() {

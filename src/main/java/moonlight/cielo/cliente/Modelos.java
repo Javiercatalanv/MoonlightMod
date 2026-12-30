@@ -10,6 +10,10 @@ import moonlight.cielo.criatura.ZorroLunar;
 import moonlight.cielo.mar.AtaqueAstro;
 import moonlight.cielo.mar.Eclipse;
 import moonlight.cielo.mar.EsquirlaLuz;
+import java.util.EnumSet;
+import java.util.Set;
+import net.minecraft.client.GraphicsStatus;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -27,8 +31,11 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.bus.api.IEventBus;
@@ -83,8 +90,10 @@ final class Modelos {
             .texOffs(32, 18).addBox(-3, -5, -3, 6, 6, 6), PartPose.offset(0, 14, 0));
         for (int n = 0; n < TENTACULOS; n++) {
             double giro = n * Math.PI * 2 / TENTACULOS;
-            campana.addOrReplaceChild("tentaculo" + n, CubeListBuilder.create().texOffs(n * 8, 32).addBox(-1, 0, 0, 2, 10, 0),
-                PartPose.offsetAndRotation((float) Math.sin(giro) * 4.5F, 0, (float) Math.cos(giro) * 4.5F, 0, (float) giro, 0));
+            // En dos tramos: la punta se dobla un poco después.
+            campana.addOrReplaceChild("tentaculo" + n, CubeListBuilder.create().texOffs(n * 8, 32).addBox(-1, 0, 0, 2, 6, 0),
+                PartPose.offsetAndRotation((float) Math.sin(giro) * 4.5F, 0, (float) Math.cos(giro) * 4.5F, 0, (float) giro, 0))
+                .addOrReplaceChild("punta", CubeListBuilder.create().texOffs(n * 8, 38).addBox(-1, 0, 0, 2, 4, 0), PartPose.offset(0, 6, 0));
         }
         return LayerDefinition.create(malla, 64, 64);
     }
@@ -130,13 +139,21 @@ final class Modelos {
             .texOffs(42, 0).addBox(-4, -7, -3, 3, 4, 1)
             .texOffs(50, 0).addBox(1, -7, -3, 3, 4, 1), PartPose.offset(0, 14.5F, -5));
         raiz.addOrReplaceChild("cuerpo", CubeListBuilder.create().texOffs(0, 12).addBox(-3, -3, -6, 6, 6, 12), PartPose.offset(0, 16, 1));
-        raiz.addOrReplaceChild("cola", CubeListBuilder.create().texOffs(0, 30).addBox(-2.5F, -2.5F, 0, 5, 5, 10), PartPose.offset(0, 15, 6));
+        // La cola va en dos tramos que se reparten el dibujo del original: por eso cada cara toma el suyo.
+        tramo(raiz, "cola", 5, 35, EnumSet.of(Direction.NORTH, Direction.WEST, Direction.EAST), 10, 35, EnumSet.of(Direction.SOUTH), 5, 30, EnumSet.of(Direction.DOWN, Direction.UP), PartPose.offset(0, 15, 6));
+        tramo(raiz.getChild("cola"), "punta", 5, 35, EnumSet.of(Direction.NORTH, Direction.DOWN, Direction.UP), 0, 35, EnumSet.of(Direction.WEST), 10, 35, EnumSet.of(Direction.SOUTH, Direction.EAST), PartPose.offset(0, 0, 5));
         var pata = CubeListBuilder.create().texOffs(36, 12).addBox(-1, 0, -1, 2, 6, 2);
         raiz.addOrReplaceChild("pata0", pata, PartPose.offset(-1.9F, 18, -3.5F));
         raiz.addOrReplaceChild("pata1", pata, PartPose.offset(1.9F, 18, -3.5F));
         raiz.addOrReplaceChild("pata2", pata, PartPose.offset(-1.9F, 18, 5.5F));
         raiz.addOrReplaceChild("pata3", pata, PartPose.offset(1.9F, 18, 5.5F));
         return LayerDefinition.create(malla, 64, 64);
+    }
+
+    private static void tramo(net.minecraft.client.model.geom.builders.PartDefinition de, String cual, int u0, int v0, Set<Direction> c0, int u1, int v1, Set<Direction> c1,
+        int u2, int v2, Set<Direction> c2, PartPose donde) {
+        de.addOrReplaceChild(cual, CubeListBuilder.create().texOffs(u0, v0).addBox(-2.5F, -2.5F, 0, 5, 5, 5, c0).texOffs(u1, v1).addBox(-2.5F, -2.5F, 0, 5, 5, 5, c1)
+            .texOffs(u2, v2).addBox(-2.5F, -2.5F, 0, 5, 5, 5, c2), donde);
     }
 
     private static final class ModeloMedusa extends HierarchicalModel<MedusaEstelar> {
@@ -161,7 +178,9 @@ final class Modelos {
             campana.xScale = campana.zScale = 1 + latido * 0.06F;
             campana.yScale = 1 - latido * 0.08F;
             for (int n = 0; n < TENTACULOS; n++) {
-                campana.getChild("tentaculo" + n).xRot = 0.18F + 0.22F * Mth.sin(edad * 0.12F - 0.9F + n * 0.4F);
+                var tentaculo = campana.getChild("tentaculo" + n);
+                tentaculo.xRot = 0.18F + 0.22F * Mth.sin(edad * 0.12F - 0.9F + n * 0.4F);
+                tentaculo.getChild("punta").xRot = 7 * Mth.DEG_TO_RAD * Mth.sin(edad * 0.12F - 1.55F + n * 0.4F);
             }
         }
     }
@@ -181,32 +200,33 @@ final class Modelos {
         @Override
         public void setupAnim(ZorroLunar quien, float paso, float cuanto, float edad, float giro, float altura) {
             raiz.getAllParts().forEach(ModelPart::resetPose);
+            float a = quien.sentado(edad - quien.tickCount), respira = edad * 0.09F;
+            // De pie a sentado y de vuelta, con la misma cuenta: a la mitad de camino se puede arrepentir sin saltos.
             var cabeza = raiz.getChild("cabeza");
             cabeza.yRot = giro * Mth.DEG_TO_RAD;
-            cabeza.xRot = altura * Mth.DEG_TO_RAD;
+            cabeza.xRot = altura * Mth.DEG_TO_RAD - 2 * Mth.DEG_TO_RAD * Mth.sin(respira);
+            cabeza.y -= 3 * a;
+            cabeza.z += 2 * a;
+            var cuerpo = raiz.getChild("cuerpo");
+            cuerpo.xRot = -0.65F * a;
+            cuerpo.y += 1.5F * a;
             var cola = raiz.getChild("cola");
-            cola.yRot = 0.15F * Mth.sin(edad * 0.09F);
-            cola.xRot = -0.25F;
-            if (quien.isInSittingPose()) {
-                var cuerpo = raiz.getChild("cuerpo");
-                cuerpo.xRot = -0.65F;
-                cuerpo.y = 17.5F;
-                cabeza.y = 11.5F;
-                cabeza.z = -3;
-                cola.y = 21;
-                cola.z = 5;
-                cola.xRot = 0;
-                for (int n = 2; n < 4; n++) {
-                    var pata = raiz.getChild("pata" + n);
-                    pata.xRot = -Mth.HALF_PI;
-                    pata.y = 23;
-                    pata.z = 5;
-                }
-                return;
-            }
+            cola.yRot = 0.15F * Mth.sin(respira);
+            cola.xRot = -0.25F * (1 - a);
+            cola.y += 6 * a;
+            cola.z -= a;
+            var punta = cola.getChild("punta");
+            punta.xRot = -(1 - a) * (5 + 3 * Mth.sin(respira - 0.5F)) * Mth.DEG_TO_RAD;
+            punta.yRot = 4 * Mth.DEG_TO_RAD * Mth.sin(respira - 0.6F);
             for (int n = 0; n < 4; n++) {
                 float fase = n == 0 || n == 3 ? 0 : Mth.PI;
-                raiz.getChild("pata" + n).xRot = Mth.cos(paso * 0.6662F + fase) * 1.2F * cuanto;
+                var pata = raiz.getChild("pata" + n);
+                pata.xRot = Mth.cos(paso * 0.6662F + fase) * 1.2F * cuanto * (1 - a);
+                if (n < 2 || a == 0) continue;
+                // Las de atrás se doblan hacia adelante sin hundirse en el piso.
+                pata.xRot -= Mth.HALF_PI * a;
+                pata.y += Math.min(5 * a, 6 - 6 * Mth.cos(a * Mth.HALF_PI) - Mth.sin(a * Mth.HALF_PI)) + 0.14F * Mth.sin(a * Mth.PI);
+                pata.z -= 0.5F * a;
             }
         }
     }
@@ -420,16 +440,51 @@ final class Modelos {
         }
     }
 
+    /** El movimiento de siempre, y la cabeza que apenas se mece cuando está quieta. */
+    private static final class ModeloSombra extends HumanoidModel<Sombra> {
+        ModeloSombra(ModelPart raiz) {
+            super(raiz);
+        }
+
+        @Override
+        public void setupAnim(Sombra quien, float paso, float cuanto, float edad, float giro, float altura) {
+            super.setupAnim(quien, paso, cuanto, edad, giro, altura);
+            head.xRot -= 2 * Mth.DEG_TO_RAD * Mth.sin(edad * Mth.TWO_PI / 80) * Math.max(0, 1 - cuanto);
+            hat.copyFrom(head);
+        }
+    }
+
     private static final class DibujoSombra extends HumanoidMobRenderer<Sombra, HumanoidModel<Sombra>> {
         private static final ResourceLocation TEXTURA = textura("sombra");
 
         DibujoSombra(EntityRendererProvider.Context contexto) {
-            super(contexto, new HumanoidModel<>(contexto.bakeLayer(SOMBRA)), 0.5F);
+            super(contexto, new ModeloSombra(contexto.bakeLayer(SOMBRA)), 0.5F);
+            addLayer(new BrilloSombra(this));
         }
 
         @Override
         public ResourceLocation getTextureLocation(Sombra quien) {
             return TEXTURA;
+        }
+    }
+
+    /** Los ojos y la grieta del pecho. Solo se ven brillar: no alumbran nada. Con gráficos rápidos o si es invisible, no van. */
+    private static final class BrilloSombra extends EyesLayer<Sombra, HumanoidModel<Sombra>> {
+        private static final RenderType TIPO = RenderType.eyes(textura("sombra_brillo"));
+
+        BrilloSombra(RenderLayerParent<Sombra, HumanoidModel<Sombra>> dibujo) {
+            super(dibujo);
+        }
+
+        @Override
+        public RenderType renderType() {
+            return TIPO;
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource pinceles, int luz, Sombra quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
+            if (quien.isInvisible() || Minecraft.getInstance().options.graphicsMode().get() == GraphicsStatus.FAST) return;
+            super.render(pose, pinceles, luz, quien, paso, cuanto, parcial, edad, giro, altura);
         }
     }
 }

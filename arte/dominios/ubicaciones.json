@@ -1,0 +1,7320 @@
+{
+ "version": 1,
+ "local": true,
+ "entradas": [
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    16
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    16
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    16
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    16
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    1,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    24
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    24
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    24
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    24
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    24
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    24
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    24
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    24
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    1,
+    24
+   ],
+   "cara": "west",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    32
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    32
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    32
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    32
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    32
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    32
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    4,
+    32
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    6,
+    32
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -6,
+    1,
+    32
+   ],
+   "cara": "west",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -2,
+    3,
+    65
+   ],
+   "cara": "north",
+   "etiqueta": "NEGRO",
+   "bloque": "moonlight_cielo:obsidiana_real",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/trono_pie"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    -2,
+    4,
+    65
+   ],
+   "cara": "north",
+   "etiqueta": "NEGRO",
+   "bloque": "moonlight_cielo:obsidiana_real",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/trono_aguja"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    16
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    16
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    16
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    16
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    1,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    24
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    24
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    24
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    24
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    24
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    24
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    24
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_vigilia"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    24
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    1,
+    24
+   ],
+   "cara": "east",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    32
+   ],
+   "cara": "north",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    32
+   ],
+   "cara": "north",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    32
+   ],
+   "cara": "south",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    32
+   ],
+   "cara": "south",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    32
+   ],
+   "cara": "west",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    32
+   ],
+   "cara": "west",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    4,
+    32
+   ],
+   "cara": "east",
+   "etiqueta": "PENDON",
+   "bloque": "minecraft:blue_wool",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/pendon_real"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    6,
+    32
+   ],
+   "cara": "east",
+   "etiqueta": "HIERRO",
+   "bloque": "moonlight_cielo:hierro_lunar",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/corona_hierro"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    6,
+    1,
+    32
+   ],
+   "cara": "east",
+   "etiqueta": "RESPALDO",
+   "bloque": "minecraft:dark_oak_planks",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/coro_taracea"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    2,
+    3,
+    65
+   ],
+   "cara": "north",
+   "etiqueta": "NEGRO",
+   "bloque": "moonlight_cielo:obsidiana_real",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/trono_pie"
+  },
+  {
+   "zona": "V",
+   "xyz": [
+    2,
+    4,
+    65
+   ],
+   "cara": "north",
+   "etiqueta": "NEGRO",
+   "bloque": "moonlight_cielo:obsidiana_real",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/trono_aguja"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -4,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_2"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    0,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_0"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    2,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_2"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    4,
+    7,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    0,
+    8,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    8,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    8,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    9,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    2,
+    9,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    9,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    9,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    10,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    10,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    11,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    12,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -4,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_2"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    0,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_0"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    2,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_2"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    4,
+    7,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "LADRILLO",
+   "bloque": "moonlight_cielo:ladrillos_celestiales",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/dintel_1"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    0,
+    8,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    8,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    8,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    9,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    2,
+    9,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -1,
+    9,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    1,
+    9,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    10,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    10,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    11,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -2,
+    12,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_antiguo"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    0,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    1,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    2,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    3,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    4,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    5,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    6,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    0,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    1,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    2,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    3,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    4,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    5,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    6,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    0,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    1,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    2,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    3,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    4,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    5,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    6,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    0,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    1,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    2,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    3,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    4,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    5,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    -3,
+    6,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    0,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    1,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    2,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    3,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    4,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    5,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    6,
+    -8
+   ],
+   "cara": "north",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    0,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    1,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    2,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    3,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    4,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    5,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    6,
+    -8
+   ],
+   "cara": "south",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    0,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    1,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    2,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    3,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    4,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    5,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    6,
+    -8
+   ],
+   "cara": "west",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    0,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "CINCELADO",
+   "bloque": "moonlight_cielo:marmol_cincelado",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/marmol_erosionado"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    1,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": false
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_10"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    2,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    3,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    4,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_hendido"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    5,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": true,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_11"
+  },
+  {
+   "zona": "R",
+   "xyz": [
+    3,
+    6,
+    -8
+   ],
+   "cara": "east",
+   "etiqueta": "COLUMNA",
+   "bloque": "moonlight_cielo:columna_celestial",
+   "estado": {
+    "arriba": false,
+    "abajo": true
+   },
+   "modelo": "moonlight_cielo:block/p5/fuste_01"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    29,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    30,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    32,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    33,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    28,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    29,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    30,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    32,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    33,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    34,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    28,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    29,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    21,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    33,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    34,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    28,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    22,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    34,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    26,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    36,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    26,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    30,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    32,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    36,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    26,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    36,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    27,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    28,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    26,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    34,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    35,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    28,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    31,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    34,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    -18
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    -17
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    -15
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    -14
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -19
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -18
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -17
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -15
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -14
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    -13
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -18
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -14
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    -19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    -13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    -21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    -11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -17
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -15
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    -11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    -21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    -11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    -20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    -19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    -13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    -12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    -19
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    -16
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    -13
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    14
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    15
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    17
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    19,
+    18
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    13
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    14
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    15
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    17
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    18
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    20,
+    19
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    14
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    18
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    21,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    22,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    23,
+    21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    15
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    17
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    24,
+    21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    11
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    25,
+    21
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    12
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    13
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    19
+   ],
+   "cara": "west",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    26,
+    20
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    13
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    16
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    40,
+    27,
+    19
+   ],
+   "cara": "west",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    14,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    15,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    17,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    18,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    13,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    14,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    15,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    17,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    18,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    19,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    13,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    14,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    21,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    18,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    19,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    13,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    22,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    19,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    11,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    21,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    11,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    15,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    17,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    21,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    11,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    21,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    12,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    13,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    26,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    19,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    20,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    13,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    16,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    19,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -18,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -17,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -15,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -14,
+    19,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -19,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -18,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -17,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -15,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -14,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -13,
+    20,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -19,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -18,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    21,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -14,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -13,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    21,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -19,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    22,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -13,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    22,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -21,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -11,
+    23,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -21,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -17,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -15,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -11,
+    24,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -21,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -11,
+    25,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -20,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -19,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    26,
+    40
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -13,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -12,
+    26,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -19,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -16,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -13,
+    27,
+    40
+   ],
+   "cara": "north",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    14
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    15
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    17
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    18
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    13
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    14
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    15
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    17
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    18
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    19
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    14
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    18
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    15
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    17
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    13
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    16
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    19
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    -18
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    -17
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    -15
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    19,
+    -14
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -19
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -18
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -17
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -15
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -14
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    20,
+    -13
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -18
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -14
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    21,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    -19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    -13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    22,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    -21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    23,
+    -11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -17
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -15
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    24,
+    -11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    -21
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    25,
+    -11
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    -20
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    -19
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    -16
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    -13
+   ],
+   "cara": "east",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    26,
+    -12
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    -19
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    -16
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -40,
+    27,
+    -13
+   ],
+   "cara": "east",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -33,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -32,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -30,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -29,
+    19,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -34,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -33,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -32,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -30,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -29,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -28,
+    20,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -34,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -33,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    21,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -29,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -28,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    21,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -34,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    22,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -28,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    22,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -36,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -26,
+    23,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -36,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -32,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "LUZ",
+   "bloque": "moonlight_cielo:luminaria_celestial",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/luminaria"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -30,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -26,
+    24,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -36,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "TURQUESA",
+   "bloque": "minecraft:sea_lantern",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/cristal"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -26,
+    25,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -35,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -34,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    26,
+    -32
+   ],
+   "cara": "modelo",
+   "etiqueta": "CADENA",
+   "bloque": "minecraft:chain",
+   "estado": {
+    "axis": "y",
+    "waterlogged": false
+   },
+   "modelo": "moonlight_cielo:block/p5/cadena"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -28,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "MARMOL_LISO",
+   "bloque": "moonlight_cielo:marmol_pulido",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/perla_lisa"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -27,
+    26,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/oro_liso"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -34,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -31,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  },
+  {
+   "zona": "A",
+   "xyz": [
+    -28,
+    27,
+    -32
+   ],
+   "cara": "south",
+   "etiqueta": "ORO",
+   "bloque": "moonlight_cielo:oro_divino",
+   "estado": {},
+   "modelo": "moonlight_cielo:block/p5/nacar"
+  }
+ ]
+}

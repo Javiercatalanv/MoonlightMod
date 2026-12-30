@@ -151,6 +151,7 @@ public final class SantuarioPrueba {
             case "11" -> undecima();
             case "12" -> duodecima();
             case "13" -> decimotercera();
+            case "14" -> dominios();
             default -> primera();
         }
     }
@@ -2261,6 +2262,71 @@ public final class SantuarioPrueba {
             System.out.println("SANTUARIO vuelta 13 completa");
             servidor.halt(false);
         });
+    }
+
+    // ------------------------------------------------------------- los dominios de los soberanos, en la aelyra.23
+
+    /** El mapa de los acabados contra estructuras de verdad: catedrales hacia los cuatro lados, varias ruinas y el santuario. */
+    private void dominios() {
+        paso("los acabados calzan con el mundo", () -> true, () -> {
+            java.util.List<moonlight.cielo.logica.dominio.Sitio> sitios;
+            try (var texto = new java.io.BufferedReader(new java.io.InputStreamReader(moonlight.cielo.MoonLightCielo.class.getResourceAsStream("/assets/moonlight_cielo/dominios.txt"), java.nio.charset.StandardCharsets.UTF_8))) {
+                sitios = moonlight.cielo.logica.dominio.Sitio.leer(texto);
+            } catch (java.io.IOException problema) {
+                throw new AssertionError(problema);
+            }
+            var giros = new java.util.TreeMap<Integer, BlockPos>();
+            var vistos = new java.util.HashSet<BlockPos>();
+            for (int n = 0; n < 40 && giros.size() < 4; n++) {
+                double a = n * 2.4, r = 250 + n * 170;
+                var castillo = Castillos.cercano(mar, BlockPos.containing(Math.sin(a) * r, 80, Math.cos(a) * r));
+                if (castillo == null || !vistos.add(castillo.lugar(0, 0, 0)) || giros.containsKey(castillo.vueltas())) continue;
+                calza(sitios, castillo.lugar(0, 0, moonlight.cielo.logica.Catedral.TRONO_Z), moonlight.cielo.logica.dominio.Sitio.Zona.V, castillo.lugar(0, 0, 0), castillo.vueltas());
+                giros.put(castillo.vueltas(), castillo.lugar(0, 0, 0));
+            }
+            System.out.println("SANTUARIO catedrales por giro: " + giros + ", de " + vistos.size() + " distintas");
+            que(giros.size() == 4, "aparecieron los cuatro giros");
+            var ruinas = new java.util.HashSet<BlockPos>();
+            for (int n = 0; n < 12 && ruinas.size() < 3; n++) {
+                var cual = Ruinas.altarCercano(mar, new BlockPos(n * 900 - 3000, 80, n * 700));
+                if (cual != null && ruinas.add(cual)) calza(sitios, cual, moonlight.cielo.logica.dominio.Sitio.Zona.R, cual.below(moonlight.cielo.logica.celestial.PlanoRuinas.ALTAR_Y), 0);
+            }
+            que(ruinas.size() == 3, "tres ruinas distintas");
+            calza(sitios, null, moonlight.cielo.logica.dominio.Sitio.Zona.A, moonlight.cielo.celestial.Santuario.CENTRO, 0);
+            // Lo que cuesta mirarlo por cada trozo que se manda a alguien.
+            var comun = mar.getChunk(altar.getX() / 16 + 9, altar.getZ() / 16 + 9);
+            long antes = System.nanoTime();
+            for (int n = 0; n < 200_000; n++) if (!moonlight.cielo.Dominios.de(comun).isEmpty()) throw new AssertionError("ese trozo no tenía nada");
+            System.out.println("SANTUARIO medida: mirar un trozo sin estructuras, " + (System.nanoTime() - antes) / 200_000 + " ns");
+            System.out.println("SANTUARIO vuelta 14 completa");
+            servidor.halt(false);
+        });
+    }
+
+    /** Cada cara del mapa cae en el bloque que dice, y el trozo del centro avisa dónde y hacia dónde. */
+    private void calza(java.util.List<moonlight.cielo.logica.dominio.Sitio> sitios, BlockPos cerca, moonlight.cielo.logica.dominio.Sitio.Zona zona, BlockPos origen, int vueltas) {
+        var mundo = zona == moonlight.cielo.logica.dominio.Sitio.Zona.A ? santuario : mar;
+        int bien = 0, todas = 0;
+        String mal = "";
+        for (var s : sitios) {
+            if (s.zona() != zona) continue;
+            var p = moonlight.cielo.logica.dominio.Sitio.girar(s.x(), s.z(), vueltas);
+            var donde = origen.offset(p[0], s.y(), p[1]);
+            mundo.getChunk(donde);
+            var estado = mundo.getBlockState(donde);
+            boolean es = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(estado.getBlock()).toString().equals(s.bloque());
+            for (var uno : s.estado().entrySet()) es &= estado.getValues().entrySet().stream().anyMatch(q -> q.getKey().getName().equals(uno.getKey()) && q.getValue().toString().equals(uno.getValue()));
+            todas++;
+            if (es) bien++;
+            else if (mal.isEmpty()) mal = s + " es " + estado;
+        }
+        System.out.println("SANTUARIO dominio " + zona + " en " + origen + " con " + vueltas + " vueltas: " + bien + " de " + todas + " " + mal);
+        que(bien == todas, "calzan todas");
+        if (cerca == null) return;
+        boolean avisa = false;
+        for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) for (var aviso : moonlight.cielo.Dominios.de(mundo.getChunk((cerca.getX() >> 4) + x, (cerca.getZ() >> 4) + z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS)))
+            avisa |= aviso.zona() == zona && aviso.origen().equals(origen) && aviso.vueltas() == vueltas;
+        que(avisa, "el trozo del centro lo dice");
     }
 
     private static List<ItemStack> sueltos(ServerLevel mundo, BlockPos donde, Item que) {

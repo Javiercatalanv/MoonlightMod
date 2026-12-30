@@ -424,7 +424,7 @@ public final class LibroPantalla extends Screen {
         String k = "libro.moonlight_cielo.juramento.";
         int a = x0 + IZQUIERDA, b = x0 + DERECHA, y = y0 + ARRIBA;
         titulo(g, Component.translatable(k+"titulo"), a + 58, y);
-        dibujo(g, moonlight.cielo.celestial.Reliquias.CORONA.get(), a+58, y+29, 1.8F);
+        if (!lamina(g, "juramento_friso", a + 18, y + 11, 81, 36)) dibujo(g, moonlight.cielo.celestial.Reliquias.CORONA.get(), a+58, y+29, 1.8F);
         parrafo(g, Component.translatable(k+"izq"), a, y+52, TINTA);
         for (int i=0; i<9; i++) {
             int px=a+10+i*12, py=y+138-(int)(4*Math.sin(i*.79));

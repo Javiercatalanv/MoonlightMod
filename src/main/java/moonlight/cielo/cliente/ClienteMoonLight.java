@@ -29,6 +29,7 @@ public final class ClienteMoonLight {
         ModelosCastillo.registrar(bus);
         DibujoAelyra.registrar(bus);
         ModeloArmadura.registrar(bus);
+        moonlight.cielo.cliente.dominio.Acabados.registrar(bus);
         bus.addListener((RegisterDimensionSpecialEffectsEvent evento) -> {
             evento.register(CieloMar.CUAL, new CieloMar());
             evento.register(CieloSantuario.CUAL, new CieloSantuario());

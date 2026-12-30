@@ -133,7 +133,7 @@ public final class RedCliente {
     }
 
     private final Map<String, Boolean> seisAlas = new java.util.HashMap<>();
-    private int tecla;
+    private int tecla, acabados;
     private boolean volvio;
 
     private void tickDos() {
@@ -158,6 +158,9 @@ public final class RedCliente {
             seisAlas.put(quien.getGameProfile().getName(), tiene);
             System.out.println("RED cliente " + yo.getGameProfile().getName() + ": " + (tiene ? "ve las seis alas de " + quien.getGameProfile().getName() + " en el tick " + hace : "ya no ve las seis alas de " + quien.getGameProfile().getName()));
         }
+        int dominio = moonlight.cielo.cliente.dominio.Acabados.cuantos();
+        if (dominio != acabados) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": acabados " + dominio + " en " + juego.level.dimension().location().getPath());
+        acabados = dominio;
         // Del 11 al 13, una tecla de la corona, una sola vez.
         if (yo.experienceLevel != tecla) {
             tecla = yo.experienceLevel;

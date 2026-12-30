@@ -356,6 +356,22 @@ public final class RedServidor {
             }
         });
         espera(60);
+        // Las dos van a una catedral; Sol se va y vuelve a entrar ahí mismo.
+        paso(() -> true, () -> {
+            var mar = servidor.getLevel(moonlight.cielo.mar.Mar.LLAVE);
+            var castillo = moonlight.cielo.castillo.Castillos.cercano(mar, net.minecraft.core.BlockPos.ZERO);
+            var aqui = Vec3.atBottomCenterOf(castillo.lugar(0, 0, 24));
+            System.out.println("RED catedral " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas());
+            for (var quien : List.of("Sol", "Luna")) {
+                de(quien).setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                de(quien).teleportTo(mar, aqui.x, aqui.y, aqui.z, 0, 0);
+            }
+        });
+        espera(400);
+        paso(() -> true, () -> toca(6));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        espera(300);
         paso(() -> true, () -> {
             System.out.println("RED completo");
             servidor.halt(false);
