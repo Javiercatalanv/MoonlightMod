@@ -38,6 +38,8 @@ Los 80 archivos del paquete calzaban con la aelyra.20, así que no se pisó ning
   - **13:** cerrar el servidor y volver. El secreto, la corona y las esperas siguen.
 - Las tres pruebas de reglas del paquete.
 
+Una de las pruebas de antes, la de las Órbitas, falló una sola vez porque una persona de prueba no llegó a su lugar, y arrastró a otra. No es de Eternal Eclipse y no se repitió en las dos corridas siguientes. No encontré la causa: si vuelve a pasar, ahora dice cuál fue.
+
 **Dentro del juego:**
 
 - Las teclas Z, X y V abren las seis alas de verdad. Miré el reflejo del estanque, los espíritus, las alas, el indicador, la deuda, la flecha y la tregua.
