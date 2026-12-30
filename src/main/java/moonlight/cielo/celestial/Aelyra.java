@@ -159,6 +159,11 @@ public final class Aelyra extends Monster {
 
     /** Lanza ese ataque ya, hacia quien le toque. */
     void atacar(Accion accion) {
+        // Los momentos de la fase IV necesitan también a Vaelkor y a los obeliscos: los prepara ella.
+        if (accion == Accion.SELLOS || accion == Accion.SUPERNOVA || accion == Accion.AGOTADA) {
+            if (ultima != null) ultima.saltar(accion);
+            return;
+        }
         if (accion() != Accion.REPOSO) Escena.interrumpe(this, accion());
         if (!sirve(presa)) presa = encuentro.turno(position());
         if (presa != null) {

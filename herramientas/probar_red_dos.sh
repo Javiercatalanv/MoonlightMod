@@ -46,9 +46,11 @@ if bien:
     bien &= que(len(vuelve) == 2 and all(p == 'false' for *_, p in vuelve), f'volvió dos veces y no quedó presa: {vuelve}')
     bien &= que(r['vuelve_prision'][0] == 'true', 'al volver sigue siendo parte de la pelea')
     ve = re.findall(r'cliente Sol: en su pantalla la tocaron en (\[[^]]*\])', sol)
-    van = [x for x in eval(r['vuelve_orbitas'][1]) if x < 228 and x > 90]
+    # Quien recién entra a un servidor no recibe daño por 60 ticks: eso es de Minecraft.
+    listo = int(vuelve[-1][1]) + 62 if vuelve else 90
+    van = [x for x in eval(r['vuelve_orbitas'][1]) if listo < x < 228]
     bien &= que(vuelve and vuelve[-1][0] == 'ORBITAS', 'al volver ve las órbitas en el tick en que van')
-    if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}')
+    if ve: bien &= que(len(van) == len([x for x in eval(ve[-1]) if listo < x < 228]), f'después de volver, en su pantalla la tocaron en {ve[-1]} y le pegaron en {van}, sin contar los 60 ticks de gracia al entrar')
     regresa = re.findall(r'RED Sol regresó: ve (\w+) en el tick (\d+), quieta: (\w+)', sol)
     bien &= que([x[0] for x in regresa] == ['ECLIPSE', 'PROMESA'] or [x[0] for x in regresa] == ['ECLIPSE', 'DESPEDIDA'], f'se fue y volvió en el eclipse y en el desenlace: {regresa}')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
