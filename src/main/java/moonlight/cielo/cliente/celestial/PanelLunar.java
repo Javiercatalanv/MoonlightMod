@@ -57,7 +57,8 @@ public final class PanelLunar {
             }
             case RECONOCIMIENTO -> Aviso.INDEFENSA;
             case AGOTADA, CAIDA -> Aviso.AGOTADA;
-            default -> cuenta ? Aviso.SERAFINES : Aviso.NORMAL;
+            // En la última fase solo ataca así al final, cuando ya nada la protege.
+            default -> d.fase == 3 && !d.intocable ? Aviso.INDEFENSA : cuenta ? Aviso.SERAFINES : Aviso.NORMAL;
         };
         return new Vista(d.fase, d.intocable ? "amparo" : "fase_" + (d.fase + 1), llena(vida, VIDA), llena(vida, 1000), aviso, cuenta ? d.vivos : 0, cuenta ? d.total : 0, nova, faltan);
     }

@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con el **hito 5**, que está en la rama `feat/aelyra-hito5` y no en `main`.
+Al día con **aelyra.17**, que está en la rama `feat/aelyra-17` y no en `main`.
 
 ## 0. Cómo va
 
@@ -11,7 +11,7 @@ Al día con el **hito 5**, que está en la rama `feat/aelyra-hito5` y no en `mai
 | 2 · Santuario Celestial | Programado y con su arte definitivo: cielo, arquitectura, materiales, coronas, altar, ritual y sonidos. Secciones 14 a 18. Falta que Javier lo juegue |
 | 3 · Fases I y II | **Programadas,** con sus modelos, animaciones, sonidos y voces. Falta que Javier las juegue. Ataques en `hito3.md`, arte en `integracion-v4.3.md`, audio en `integracion-audio.md`, arte 06 en `integracion-arte06.md` |
 | 4 · Fase III | **Los tres ataques, con su arte definitivo:** animaciones, cerrojo, cuerpos celestes, efectos, entrada y sonidos. Reglas en `hito4.md`, resultado en `integracion-hito4.md`. Falta que Javier los juegue y resolver los derechos de audio |
-| 5 · Fase IV y desenlace | **Programado,** con su arte: eclipse, regreso de Vaelkor, sellos, barrera, supernova, desenlace, premios y reliquias. Reglas en la sección 20, resultado en `integracion-hito5.md`. Falta que Javier lo juegue, que apruebe los números provisionales y resolver los derechos de audio |
+| 5 · Fase IV y desenlace | **Programado,** con su arte: eclipse, regreso de Vaelkor, sellos, barrera, supernova, desenlace, premios y reliquias. Reglas en la sección 20, resultado en `integracion-hito5.md`. En la aelyra.17: cierre debilitado, un juicio por supernova, interfaz de combate y visitas al santuario. Sección 21 y `integracion-aelyra17.md`. Falta que Javier lo juegue y resolver los derechos de audio |
 
 La arena del Mar de la Luna sigue, solo para probar con `/moonlight aelyra probar`. La pelea de verdad ocurre en el santuario.
 
@@ -422,15 +422,19 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 35 | La entrada: la luz baja del altar y Aelyra aparece de a poco, dentro de los mismos 60 ticks | **Hecho,** diseño de ChatGPT principal. `EntradaLunar` |
 | 36 | Mientras quema el Juicio, el piso sin sombra se enciende | **Hecho** por Claude: solo con los haces, desde el suelo no se notaba cuándo caía la luz |
 | 37 | La fase IV como secuencia: eclipse, sellos, barrera, supernova, agotada, duelo | **Hecho** según el encargo del hito 5. Sección 20 |
-| 38 | Plazo de los sellos: 1.120, 980, 800 o 540 ticks según cuántos le tocan a cada persona | **Provisional.** Sale de la peor ruta a pie (`SimulaUltimaOrden`) con 30 % de margen o más |
-| 39 | 260 ticks para volver a la barrera, de radio 5,5 | **Provisional.** Desde el obelisco más lejano se tarda 167 caminando |
-| 40 | Supernova: 30 de daño, una vez, solo a quien está afuera. Ningún escudo la para; la armadura sí ayuda | **Provisional** |
-| 41 | Si la barrera falla, los sellos rotos siguen rotos y se intenta de nuevo, sin límite de intentos | **Provisional** |
-| 42 | Agotada, espera sin atacar hasta que alguien la venza | **Provisional** |
-| 43 | Premios: un alma de Aelyra por persona y victoria; la Corona del Equilibrio, una sola vez por persona | **Provisional** |
+| 38 | Plazo de los sellos: 1.120, 980, 800 o 540 ticks según cuántos le tocan a cada persona | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026). Sale de la peor ruta a pie (`SimulaUltimaOrden`) con 30 % de margen o más |
+| 39 | 260 ticks para volver a la barrera, de radio 5,5 | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026). Desde el obelisco más lejano se tarda 167 caminando |
+| 40 | Supernova: 30 de daño, una vez, solo a quien está afuera. Ningún escudo la para; la armadura sí ayuda | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026) |
+| 41 | Si la barrera falla, los sellos rotos siguen rotos y se intenta de nuevo, sin límite de intentos | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026) |
+| 42 | El final: dos tajos a media fuerza y después baja los brazos. Con 5 % de vida los baja de inmediato | **Aprobado y hecho** en la aelyra.17, en vez de esperar sin atacar |
+| 43 | Premios: un alma de Aelyra por persona y victoria; la Corona del Equilibrio, una sola vez por persona | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026) |
 | 44 | Quién recibe la corona en la escena: quien abrió el santuario; si no está, otra persona de la pelea | **Provisional.** Es solo lo que se ve: el objeto lo recibe cada participante |
 | 45 | Lunaris con los números de la espada del Eclipse, la armadura con los del rey y el arco como uno común | **Provisional.** Se sacan con un comando: falta decidir cómo se consiguen |
 | 46 | Alas en el lugar de la pechera, halo y corona en el del casco, sin ningún poder | **Provisional.** No dejan volar |
+| 48 | «Descansen» en texto hasta que haya voz definitiva | **Aprobado** |
+| 49 | Visitas al santuario después de vencer: grabados, estanque y la novena noche | **Hecho,** diseño de ChatGPT. Sección 21 |
+| 50 | Recetas de Lunaris, arco, armadura y pedestales | **Propuesta,** sin programar: `propuesta-recetas.md` |
+| 51 | Habilidades de las reliquias | **Experimentales de ChatGPT.** No están en el JAR |
 | 47 | «Heaven's Collapse» y «Divine Execution» | **Sin programar.** Propuestas aparte, sección 20 |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
 
@@ -439,7 +443,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 1. Javier juega la pelea completa en su computador, ojalá con otra persona, y dice qué se siente injusto, lento o confuso, y qué sonido molesta o falta.
 2. Medir los FPS en un computador normal, sobre todo en las órbitas: son lo único que pesa más que antes.
 3. Resolver los derechos de voces y sonidos. Sin eso no se publica.
-4. Aprobar o cambiar las decisiones provisionales 38 a 46.
+4. Aprobar o cambiar la propuesta de recetas, y las decisiones 44 a 46.
 
 ## 14. El santuario (hito 2)
 
@@ -510,6 +514,7 @@ Solo operadores.
 | `cerrar` | Lo cierra en cualquier momento y devuelve a todos |
 | `ver` | Va a mirar sin abrirlo. En creativo o de espectador |
 | `construir` | Lo arma o repara ya, y dice cuántos bloques cambió |
+| `visita` | Empieza una visita de prueba, desde cero, sin haber vencido. Hay que haber entrado |
 | `obelisco <1 a 4> <true o false>` | Enciende o apaga uno |
 | `proteccion <true o false>` | La saca hasta reiniciar, para construir a mano. **Lo que se cambie a mano se pierde al abrir** |
 
@@ -518,7 +523,7 @@ Los de `/moonlight aelyra ataque`, `fase` y `vida` también sirven adentro. `fin
 | Del hito 5, `/moonlight aelyra …` | Qué hace |
 | --- | --- |
 | `fase 4` | En el santuario empieza el eclipse. En la arena de pruebas no hay obeliscos, y la fase IV sigue como antes |
-| `ataque sellos`, `ataque supernova`, `ataque agotada` | Salta a ese momento de la fase IV |
+| `ataque sellos`, `ataque supernova`, `ataque cierre`, `ataque agotada` | Salta a ese momento de la fase IV |
 | `desenlace` | Muestra solo la escena final, sin pelea ni premios |
 | `reliquias` | Entrega una de cada una |
 
@@ -635,6 +640,7 @@ Todos los tiempos y medidas están en `logica/celestial/UltimaOrden`. Los decide
 | Sellos | Según el plazo | Se encienden los cuatro obeliscos. Tocar o golpear cualquiera de sus caras rompe ese sello, en cualquier orden y entre todos | Se rompen los cuatro, o vence el plazo |
 | Vuelta | 260 | Se teje la barrera alrededor de Vaelkor, en 65 ticks | Se cumple el tiempo |
 | Supernova | 120 | Junta la luz desde el 26, la suelta en el 78 y el frente llega a la barrera en el 82 | Termina. Sin barrera, vuelve a los sellos |
+| Cierre | 72 + dos tajos | Se reconoce vencida y levanta las armas dos veces, a media fuerza. Sección 21 | Los dos tajos, o 5 % de vida |
 | Agotada | Sin límite | Nada la protege y no ataca | Alguien la vence |
 | Caída | 50 | La de siempre, caminando hacia Vaelkor | Se quita la criatura: **aquí es la victoria** |
 | Desenlace | 151, 104 y 480 | Se dan la mano, se despiden, se forma la corona y la guardia recibe la última orden: «Descansen» | Termina, o sale todo el mundo |
@@ -655,3 +661,50 @@ Se anotan al ganar, en el archivo del santuario, y se entregan cuando la persona
 ### Propuestas aparte
 
 **Heaven's Collapse** y **Divine Execution** aparecieron en conversaciones, sin reglas. No están programadas. Para cada una hace falta: qué se ve antes, cuánto dura el aviso, dónde pega, cómo se esquiva, cuánto quita y en qué momento de la fase IV entra.
+
+## 21. Lo que agrega la aelyra.17
+
+### El cierre
+
+Después de resistir la supernova, Aelyra se reconoce vencida durante 72 ticks. Entonces levanta las armas **dos veces como mucho**.
+
+| Regla | Valor |
+| --- | --- |
+| Ataque | El tajo de la sección 7: 24 ticks de aviso, 8 activos y 28 de descanso |
+| Fuerza | La mitad: 6 en dificultad normal |
+| Entre uno y otro | 40 ticks o más |
+| Hacia dónde | Se fija al empezar el aviso. Después no gira |
+| Con 5 % de vida o menos | Suelta lo que esté haciendo, baja los brazos y no vuelve a atacar |
+
+No se cura al bajar los brazos, y el golpe que la mata vale en cualquier momento, también a mitad de un tajo. Si cae, termina mirando a Vaelkor para el desenlace.
+
+### Un juicio por supernova
+
+`JuicioDeLuz` decide una sola vez por persona y por onda, en el primer contacto: **protegida** o **alcanzada**. Quien ya fue juzgado puede entrar, salir, desconectarse o volver, y no cambia. Si en ese instante otro golpe la dejó inmune, el juicio queda pendiente y el daño entra apenas se pueda, una vez.
+
+El servidor escribe un resumen en su registro por cada supernova y por cada ronda de sellos: tiempo sobrante, fallas, juicios y daño efectivo. Sirve para ajustar los números cuando jueguen personas.
+
+### La barra de combate
+
+El servidor manda con la criatura qué barra es la suya y cuántos serafines quedan (`PanelCelestial`). `PanelLunar` decide qué decir y `PanelAelyra` lo dibuja. Si algún dato falta o no tiene sentido, se ve la barra común de Minecraft.
+
+- **Dorada** cuando de verdad nada la hiere, en cualquier fase, y también lo dice con palabras.
+- **Supernova:** la carga llega a cero en el tick 78, cuando la suelta. En el 82 no hay ninguna señal de daño personal.
+- **Serafines:** se cuentan los que hay. Sin serafines, no aparece.
+- **La segunda barra,** la de los sellos, sigue debajo.
+
+### Visitas
+
+Quien ya venció y vuelve a abrir el santuario encuentra cosas que nadie más ve. No cambian bloques ni dan objetos.
+
+| Lugar, desde el centro | Qué hay |
+| --- | --- |
+| (−16, 9) y (16, 9) | Los faroles de Aelyra y de Vaelkor, cada uno con su frase |
+| (0, −19) | Las cuentas del trono: siete muescas y ocho |
+| (0, 20) | El estanque. Aparece con los tres anteriores |
+
+- Se tocan con clic derecho a 3,5 bloques o menos, sin nada en medio.
+- La primera vez que se toca el estanque en cada visita, Aelyra y Vaelkor aparecen 140 ticks en la orilla. Al tocarlo de nuevo se lanza el guijarro: nueve rebotes, 360 ticks.
+- La visita termina al salir o cuando alguien invoca a Aelyra. Desconectarse no empieza otra.
+- Lo encontrado se guarda por persona en el archivo del santuario, en un campo nuevo. Un mundo anterior se lee igual.
+- El mensaje de red es nuevo y la versión pasó a 6: **cliente y servidor deben tener la misma aelyra.17.**
