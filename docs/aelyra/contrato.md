@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.20**, que está en la rama `feat/aelyra-20` y no en `main`.
+Al día con **aelyra.20**, que está en la rama `feat/aelyra-20` y no en `main`. **Es la base estable del desarrollo privado,** aprobada por Javier el 30 de diciembre de 2026: la aelyra.21 parte de aquí.
 
 ## 0. Cómo va
 

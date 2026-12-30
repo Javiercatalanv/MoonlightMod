@@ -12,6 +12,14 @@
 - Jugarla entera en supervivencia.
 - Una pelea de cuatro o más personas de verdad.
 
+## Compatibilidad con shaders
+
+Se miró con MakeUp, BSL, Complementary y Photon, sin tarjeta de video. Falta:
+
+- El cierre del libro y la hoja doblándose con MakeUp, BSL y Complementary: esas capturas salieron a destiempo. Con Photon se vieron bien.
+- La corona en su ranura, la natación y los bloques nuevos: se miraron solo sin shaders.
+- FPS con cada uno, en un computador de verdad.
+
 ## Para arte, cuando se abra otra revisión
 
 | Qué | Detalle |
@@ -29,6 +37,6 @@ El ícono del oro divino ya es el definitivo.
 
 ## Reservado
 
-- **Eternal Eclipse,** en diseño. Nada programado.
-- **Los dos Juicios de la fase IV,** apagados.
+- **Eternal Eclipse.** Javier prepara el paquete definitivo: mecánicas, seis alas, animaciones, efectos, sonidos y balance. No se programa nada hasta que llegue.
+- **Los dos Juicios de la fase IV,** apagados, igual que las voces sin aprobar.
 - **Relieves de exposición y máscaras de luz** de Arte 19 y 20: opcionales, no instalados.
