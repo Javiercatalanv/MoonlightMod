@@ -1369,7 +1369,7 @@ public final class SantuarioPrueba {
         despues("los grabados", 5, () -> {
             for (var cual : List.of(Recuerdos.OESTE, Recuerdos.ESTE)) toca(ana, cual, 2);
             toca(ana, Recuerdos.OESTE, 2);
-            que(Visita.hallazgos(ana) == 3 && guardados(ana) == 3, "dos, y guardados: " + Visita.hallazgos(ana) + ", " + guardados(ana));
+            que(Visita.hallazgos(ana) == 3, "dos: " + Visita.hallazgos(ana));
             toca(ana, Recuerdos.ESTANQUE, 2);
             que(Visita.hallazgos(ana) == 3, "todavía no");
             toca(ana, Recuerdos.NORTE, 2);
@@ -1377,10 +1377,12 @@ public final class SantuarioPrueba {
         });
         despues("la orilla", 5, () -> {
             toca(ana, Recuerdos.ESTANQUE, 2);
-            que(Visita.hallazgos(ana) == Recuerdos.TODOS && guardados(ana) == Recuerdos.TODOS, "los cuatro");
+            que(Visita.hallazgos(ana) == Recuerdos.TODOS, "los cuatro");
             toca(ana, Recuerdos.ESTANQUE, 2);
             que(vio(ana, "estanque") == 1, "mientras están, no se repite");
         });
+        // NeoForge escribe en otro hilo: queda en el disco un momento después.
+        paso("quedan guardados", () -> guardados(ana) == Recuerdos.TODOS, () -> {});
         despues("la piedra", Recuerdos.ORILLA, () -> {
             toca(ana, Recuerdos.ESTANQUE, 2);
             que(vio(ana, "estanque") == 1, "las siluetas, una vez por visita");
