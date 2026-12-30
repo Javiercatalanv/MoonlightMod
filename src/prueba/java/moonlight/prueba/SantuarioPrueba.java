@@ -1933,8 +1933,11 @@ public final class SantuarioPrueba {
 
     /** Un tick de esa persona: las de prueba no avanzan solas. */
     private static void vive(ServerPlayer quien) {
+        // Se queda en su lugar: con el empujón de cada golpe terminaría lejos del saco, y a más de seis bloques ya no es cuerpo a cuerpo.
+        var donde = quien.position();
         quien.tickCount++;
         quien.doTick();
+        quien.setPos(donde);
         quien.setDeltaMovement(Vec3.ZERO);
     }
 
