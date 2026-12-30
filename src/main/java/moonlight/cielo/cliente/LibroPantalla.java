@@ -179,7 +179,7 @@ public final class LibroPantalla extends Screen {
         });
     }
 
-    private int pliegos(Entrada entrada) {
+    public int pliegos(Entrada entrada) {
         if (entrada == null || entrada == Entrada.OCHO_NOCHES) return 1;
         return Math.max(1, (paginas(entrada).size() + 1) / 2)
             + (entrada == Entrada.NOVENA_NOCHE ? Integer.bitCount(relatos) : 0);

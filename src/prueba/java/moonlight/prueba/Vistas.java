@@ -479,6 +479,10 @@ public final class Vistas {
                 dominiosFotos();
                 return;
             }
+            case "tronos" -> {
+                tronos();
+                return;
+            }
             case "dominios" -> {
                 dominios();
                 return;
@@ -2467,6 +2471,129 @@ public final class Vistas {
         foto("p5_criaturas");
     }
 
+    private void tronos() {
+        var donde = new BlockPos[1];
+        cliente(() -> juego.options.hideGui = true, 2);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            var mar = mundo.getServer().getLevel(Mar.LLAVE);
+            castillo = Castillos.cercano(mar, Islas.ALTAR);
+            donde[0] = castillo.lugar(0, 3, 63);
+            System.out.println("CASTILLO " + castillo.lugar(0, 0, 0) + " con " + castillo.vueltas() + " vueltas");
+        }, 20);
+        enCastillo(2, 5, 52, 0, 7, 63, 600, "tronos_v_reposo");
+        aLaVista("en el palacio", 1);
+        // Uno puesto por alguien no cambia, y si alguien construyó donde va el modelo se ve el de antes.
+        servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.lugar(7, 3, 61), Castillos.TRONO.get().defaultBlockState()), 30);
+        aLaVista("con otro al lado", 1);
+        cambiaEnCastillo(2, 6, 64, Blocks.STONE.defaultBlockState());
+        espera(30);
+        aLaVista("con algo construido", 0);
+        foto("tronos_v_construido");
+        cambiaEnCastillo(2, 6, 64, Blocks.AIR.defaultBlockState());
+        servidor((mundo, jugador) -> jugador.serverLevel().setBlockAndUpdate(castillo.lugar(7, 3, 61), Blocks.AIR.defaultBlockState()), 30);
+        aLaVista("como estaba", 1);
+        servidor((mundo, jugador) -> {
+            var mar = jugador.serverLevel();
+            mar.getEntitiesOfClass(moonlight.cielo.castillo.MoonKnight.class, jugador.getBoundingBox().inflate(80)).forEach(moonlight.cielo.castillo.MoonKnight::discard);
+            jugador.setGameMode(GameType.CREATIVE);
+            jugador.setInvulnerable(true);
+            mar.getBlockState(donde[0]).useWithoutItem(mar, jugador, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(donde[0]), net.minecraft.core.Direction.UP, donde[0], false));
+            orden("tick rate 5");
+        }, 0);
+        pasos.add(new Paso(() -> moonlight.cielo.cliente.dominio.DibujoTronos.despierta(donde[0]) >= 24, () -> {
+            if (rey() != null) throw new AssertionError("el rey apareció antes de tiempo");
+        }, 0));
+        foto("tronos_v_despierta");
+        pasos.add(new Paso(() -> moonlight.cielo.cliente.dominio.DibujoTronos.despierta(donde[0]) >= 52, () -> {
+            if (rey() != null) throw new AssertionError("el rey apareció antes de tiempo");
+        }, 0));
+        foto("tronos_v_encendido");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(() -> rey() != null, () -> {
+            if (moonlight.cielo.cliente.dominio.DibujoTronos.despierta(donde[0]) >= 0) System.out.println("TRONOS el aviso de que terminó llega después del rey");
+        }, 60));
+        servidor((mundo, jugador) -> jugador.serverLevel().getEntitiesOfClass(moonlight.cielo.castillo.MoonKing.class, jugador.getBoundingBox().inflate(60)).forEach(rey -> rey.hurt(jugador.damageSources().genericKill(), Float.MAX_VALUE)), 160);
+        arde("tras vencerlo", donde, true);
+        foto("tronos_v_llama");
+        // Más allá del costado, por si queda algo flotando o metido en el muro.
+        enCastillo(9, 6, 58, 0, 6, 63, 40, "tronos_v_costado");
+        // --- el de Aelyra
+        servidor((mundo, jugador) -> {
+            donde[0] = moonlight.cielo.celestial.Santuario.TRONO;
+            jugador.setGameMode(GameType.SURVIVAL);
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario entrar"), 200);
+        camaraEn(arena(3, 6, -30), arena(0, 7.5, -45));
+        espera(100);
+        aLaVista("en el santuario", 1);
+        arde("sin haberla vencido", donde, false);
+        foto("tronos_a_reposo");
+        servidor((mundo, jugador) -> {
+            como(jugador, "moonlight santuario invocar");
+            orden("tick rate 5");
+        }, 0);
+        pasos.add(new Paso(() -> moonlight.cielo.cliente.dominio.DibujoTronos.despierta(donde[0]) >= 52, () -> {
+            if (aelyra() != null) throw new AssertionError("Aelyra apareció antes de tiempo");
+        }, 0));
+        foto("tronos_a_encendido");
+        servidor((mundo, jugador) -> orden("tick rate 20"), 0);
+        pasos.add(new Paso(() -> aelyra() != null, () -> {}, 100));
+        camaraEn(arena(0, 12, -12), arena(0, 8, -45));
+        espera(20);
+        foto("tronos_a_loto");
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(jugador.damageSources().genericKill(), Float.MAX_VALUE), 200);
+        camaraEn(arena(3, 6, -30), arena(0, 7.5, -45));
+        espera(60);
+        arde("tras vencerla", donde, true);
+        foto("tronos_a_llama");
+        relatosDelLibro();
+        cliente(() -> System.out.println("TRONOS completo"), 0);
+    }
+
+    private void aLaVista(String cuando, int cuantos) {
+        cliente(() -> {
+            int hay = moonlight.cielo.cliente.dominio.DibujoTronos.cuantos();
+            System.out.println("TRONOS " + cuando + ": " + hay);
+            if (hay != cuantos) throw new AssertionError(cuando + " debían verse " + cuantos + " tronos y se ven " + hay);
+        }, 0);
+    }
+
+    private void arde(String cuando, BlockPos[] donde, boolean si) {
+        cliente(() -> {
+            if (moonlight.cielo.cliente.dominio.DibujoTronos.arde(donde[0]) != si) throw new AssertionError(cuando + " la llama debía estar " + si);
+        }, 0);
+    }
+
+    /** Las ocho combinaciones de relatos: cada una agrega sus pliegos y ninguno más, y se puede pasar por todos. */
+    private void relatosDelLibro() {
+        int[] base = new int[1];
+        for (int relatos = 0; relatos < 8; relatos++) {
+            int cuales = relatos;
+            cliente(() -> {
+                var libro = new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, cuales);
+                juego.setScreen(libro);
+                libro.ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
+                int hay = libro.pliegos(Entrada.NOVENA_NOCHE);
+                if (cuales == 0) base[0] = hay;
+                if (hay != base[0] + Integer.bitCount(cuales) || libro.conUltimoPliego() != ((cuales & 4) != 0)) throw new AssertionError("con los relatos " + cuales + " hay " + hay + " pliegos");
+            }, 30);
+            for (int n = 0; n < 7; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 12);
+            for (int n = 0; n < 7; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, 0, 0), 6);
+        }
+        cliente(() -> {
+            // Sin haberla vencido no se abre ninguno, diga lo que diga el paquete.
+            var libro = new moonlight.cielo.cliente.LibroPantalla(16, true, false, 0, 7);
+            if (libro.conUltimoPliego()) throw new AssertionError("se adelantó el final");
+            System.out.println("TRONOS libro: ocho combinaciones sobre " + base[0] + " pliegos");
+            juego.setScreen(null);
+        }, 5);
+    }
+
+    /** Los acabados de las estructuras: que estén donde deben, y solo ahí. */
     private void dominios() {
         cliente(() -> juego.options.hideGui = true, 2);
         cuenta("en el mundo de siempre", 0);
