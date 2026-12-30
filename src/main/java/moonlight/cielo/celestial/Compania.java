@@ -96,7 +96,10 @@ final class Compania {
 
     /** Uno menos. Al caer el último, ella queda sin defensa. */
     void cayo(SerafinLunar cual) {
-        if (serafines.remove(cual) && serafines.isEmpty()) vencidos = true;
+        if (serafines.remove(cual) && serafines.isEmpty()) {
+            vencidos = true;
+            if (!cual.vuelve() && jefa.fase() == 1) encuentro.reconocer(Logros.SERAFIN);
+        }
     }
 
     /** Una sola vez: si acaba de caer el último. */

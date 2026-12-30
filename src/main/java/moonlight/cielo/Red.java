@@ -94,10 +94,10 @@ public final class Red {
     }
 
     /** Abre el libro MoonLight, con tantas hojas agregadas y según si ya conoce el santuario. */
-    public record Leer(int hojas, boolean santuario, boolean vencio, int gemas, boolean ultimoPliego) implements CustomPacketPayload {
+    public record Leer(int hojas, boolean santuario, boolean vencio, int gemas, int relatos) implements CustomPacketPayload {
         public static final Type<Leer> TIPO = new Type<>(MoonLightCielo.id("leer"));
         static final StreamCodec<RegistryFriendlyByteBuf, Leer> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, Leer::hojas, ByteBufCodecs.BOOL, Leer::santuario, ByteBufCodecs.BOOL, Leer::vencio, ByteBufCodecs.VAR_INT, Leer::gemas, ByteBufCodecs.BOOL, Leer::ultimoPliego, Leer::new);
+            ByteBufCodecs.VAR_INT, Leer::hojas, ByteBufCodecs.BOOL, Leer::santuario, ByteBufCodecs.BOOL, Leer::vencio, ByteBufCodecs.VAR_INT, Leer::gemas, ByteBufCodecs.VAR_INT, Leer::relatos, Leer::new);
 
         @Override
         public Type<Leer> type() {
@@ -131,12 +131,13 @@ public final class Red {
 
     static void registrar(RegisterPayloadHandlersEvent evento) {
         // Subir este número cuando cambie algún mensaje: así avisa que hay que actualizar el mod.
-        var red = evento.registrar("11");
+        var red = evento.registrar("12");
         red.playToServer(Juramento.Orden.ID, Juramento.Orden.CODEC, (dato, contexto) -> {
             if (contexto.player() instanceof ServerPlayer quien) Juramento.intentar(quien, dato.poder());
         });
         red.playToClient(Juramento.Vista.ID, Juramento.Vista.CODEC, (dato, contexto) -> moonlight.cielo.cliente.celestial.EclipseVisual.recibir(dato));
         red.playToClient(Dominios.Aviso.TIPO, Dominios.Aviso.CODEC, (dato, contexto) -> moonlight.cielo.cliente.dominio.Acabados.recibir(dato));
+        red.playToClient(Tronos.Aviso.TIPO, Tronos.Aviso.CODEC, (dato, contexto) -> moonlight.cielo.cliente.dominio.DibujoTronos.recibir(dato));
         red.playToClient(Estado.TIPO, Estado.CODEC, (dato, contexto) -> CieloCliente.estado(dato));
         red.playToClient(Cielo.TIPO, Cielo.CODEC, (dato, contexto) -> CieloCliente.cielo(dato));
         red.playToClient(Mirar.TIPO, Mirar.CODEC, (dato, contexto) -> Pantallas.abrir(dato));

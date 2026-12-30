@@ -654,24 +654,24 @@ T = {
     "item.moonlight_cielo.halo_luz_eterna": ("Halo de la Luz Eterna", "Eternal Light Halo"),
     "block.moonlight_cielo.pedestal_luz_eterna": ("Pedestal de la Luz Eterna", "Eternal Light Pedestal"),
     "block.moonlight_cielo.pedestal_sombras": ("Pedestal de las Sombras", "Pedestal of Shadows"),
-    "detalle.moonlight_cielo.alma_aelyra": ("Recuerdo de la última orden", "A memento of the last order"),
-    "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. El agua guarda un secreto", "Aelyra’s light and Vaelkor’s shadow. The water holds a secret"),
+    "detalle.moonlight_cielo.alma_aelyra": ('En la herrería, elige entre Lunaris y el Arco del Plenilunio.', 'At a smithing table, choose Lunaris or the Full Moon Bow.'),
+    "detalle.moonlight_cielo.corona_equilibrio": ('La luz de Aelyra y la sombra de Vaelkor. El agua guarda un secreto.', 'Aelyra’s light and Vaelkor’s shadow. The water holds a secret.'),
     "block.moonlight_cielo.trofeo_aelyra": ("Trofeo de Aelyra", "Aelyra Trophy"),
-    "detalle.moonlight_cielo.plenilunio": ("Sus flechas hieren un %s%% más", "Its arrows deal %s%% more damage"),
+    "detalle.moonlight_cielo.plenilunio": ('Las flechas de este arco infligen un %s%% más de daño.', 'Arrows fired from this bow deal %s%% more damage.'),
     "menu.moonlight_cielo.ranura_corona": ("Corona", "Crown"),
     "libro.moonlight_cielo.noche": ("Noche %s", "Night %s"),
     "libro.moonlight_cielo.gema_callada": ("Todavía no la escuchas", "You have yet to hear it"),
-    "detalle.moonlight_cielo.alas_aelyra": ("No dejan volar ni protegen", "They grant no flight and no protection"),
-    "detalle.moonlight_cielo.cosmetico": ("Úsala, o tecla K: va en su propia ranura, junto con la armadura", "Use it, or press K: it goes in its own slot, along with armor"),
+    "detalle.moonlight_cielo.alas_aelyra": ('Alas ceremoniales. El vuelo depende de tus élitros.', 'Ceremonial wings. You still need elytra to glide.'),
+    "detalle.moonlight_cielo.cosmetico": ('Usa el objeto o pulsa K para equiparlo junto a tu armadura.', 'Use this item or press K to wear it alongside your armor.'),
     "item.moonlight_cielo.lingote_divino": ("Oro divino", "Divine Gold"),
-    "detalle.moonlight_cielo.lingote_divino": ("Solo queda donde cayó Aelyra. No se fabrica", "Only found where Aelyra fell. It cannot be crafted"),
+    "detalle.moonlight_cielo.lingote_divino": ('Recibes dos por cada victoria sobre Aelyra.', 'Earn two for each victory over Aelyra.'),
     "menu.moonlight_cielo.cosmeticos": ("Alas, halo y corona", "Wings, Halo and Crown"),
     "menu.moonlight_cielo.ranura_alas": ("Alas", "Wings"),
     "menu.moonlight_cielo.ranura_halo": ("Halo", "Halo"),
-    "menu.moonlight_cielo.solo_lucen": ("Solo se lucen", "Cosmetic"),
+    "menu.moonlight_cielo.solo_lucen": ('Ranuras de alas, halo y corona', 'Wing, halo and crown slots'),
     "menu.moonlight_cielo.vacia": ("Ranura vacía", "Empty slot"),
     "key.moonlight_cielo.cosmeticos": ("MoonLight: alas, halo y corona", "MoonLight: Wings, Halo and Crown"),
-    "detalle.moonlight_cielo.halo_luz_eterna": ("Solo se luce", "Cosmetic only"),
+    "detalle.moonlight_cielo.halo_luz_eterna": ('Un aro de luz sobre la frente. Solo ornamental.', 'A ring of light above your brow. Cosmetic only.'),
     "mensaje.moonlight_cielo.aelyra_amparo": ("Una luz ampara a Aelyra: nada la hiere hasta que lleguen sus serafines", "A light shields Aelyra: nothing can hurt her until her seraphs arrive"),
     "mensaje.moonlight_cielo.aelyra_serafines_vuelven": ("Los serafines le devuelven su luz a Aelyra", "The seraphs return their light to Aelyra"),
     "mensaje.moonlight_cielo.aelyra_vencida": ("Aelyra cayó", "Aelyra has fallen"),
@@ -706,7 +706,7 @@ T = {
     "item.moonlight_cielo.huevo_medusa_estelar": ("Huevo de medusa estelar", "Star Jellyfish Spawn Egg"),
     "item.moonlight_cielo.huevo_zorro_lunar": ("Huevo de zorro lunar", "Moon Fox Spawn Egg"),
     "item.moonlight_cielo.huevo_sombra": ("Huevo de sombra", "Shade Spawn Egg"),
-    "detalle.moonlight_cielo.luna": ("La luna suma %s%% de fuerza y velocidad", "The moon adds %s%% strength and speed"),
+    "detalle.moonlight_cielo.luna": ('Bonificación lunar al daño y la velocidad de minado: %s%%', 'Lunar bonus to damage and mining speed: %s%%'),
     "detalle.moonlight_cielo.armadura": ("Completa, la luna quita %s%% del daño", "Full set: the moon removes %s%% of damage"),
     "detalle.moonlight_cielo.cometa": ("Del cometa n.º %s", "From comet #%s"),
     "mensaje.moonlight_cielo.dejar_de_mirar": ("Agáchate para dejar de mirar", "Sneak to stop looking"),
@@ -899,13 +899,13 @@ SONIDOS.update({
     "aelyra_gema_amor": ('Resuena Amor', 'Love resonates'),
     "aelyra_gema_memoria": ('Resuena Memoria', 'Memory resonates'),
     "aelyra_gema_esperanza": ('Resuena Esperanza', 'Hope resonates'),
-    "aelyra_gema_secreto": ('Resuena Secreto', 'Secret resonates'),
+    "aelyra_gema_secreto": ('Resuena Secreto', 'Secrecy resonates'),
     "aelyra_gema_perdon": ('Resuena Perdón', 'Forgiveness resonates'),
     "aelyra_gema_libertad": ('Resuena Libertad', 'Freedom resonates'),
     "aelyra_gema_refugio": ('Resuena Refugio', 'Shelter resonates'),
     "aelyra_gema_descanso": ('Resuena Descanso', 'Rest resonates'),
     "aelyra_gema_duelo": ('Resuena Duelo', 'Grief resonates'),
-    "aelyra_gema_olvido": ('Resuena Olvido', 'Oblivion resonates'),
+    "aelyra_gema_olvido": ('Resuena Olvido', 'Forgetting resonates'),
     "aelyra_gema_regreso": ('Resuena Regreso', 'Return resonates'),
     "aelyra_patio_sereno": ('Brisa sobre el agua', 'Breeze over water'),
     "aelyra_inscripcion": ('Se ilumina el grabado', 'The engraving lights up'),
@@ -917,6 +917,7 @@ SONIDOS.update({
     "aelyra_guardia_disuelve": ('Los caballeros se desvanecen', 'The knights fade away'),
 })
 T.update({'libro.moonlight_cielo.juramento.titulo': ('El último juramento', 'The Last Oath'), 'libro.moonlight_cielo.juramento.izq': ('Vaelkor contó siete.\nAelyra contó ocho.\n\nAl noveno rebote,\nlos dos perdieron\nla cuenta.\n\nSe estaban riendo.', 'Vaelkor counted 7.\nAelyra counted 8.\n\nOn the ninth skip,\nthey both lost count.\n\nThey were laughing.'), 'libro.moonlight_cielo.juramento.sombra': ('«Mi sombra…»', '“My shadow…”'), 'libro.moonlight_cielo.juramento.luz': ('«Y mi luz…»', '“And my light…”'), 'libro.moonlight_cielo.juramento.ambos': ('«Son tuyas».', '“Are yours.”'), 'libro.moonlight_cielo.juramento.der': ('Te dejé un espacio\nen el margen.\n\nAl abrir el libro,\nvi que ya habían\nescrito tu nombre.', 'I left you room\nin the margin.\n\nWhen I opened the\nbook, they had\nalready written\nyour name.'), 'libro.moonlight_cielo.juramento.fin': ('Reconocí ambas letras.', 'In two different hands.')})
+T.update({'libro.moonlight_cielo.farol_apagado': ('El farol apagado', 'The Unlit Lantern'), 'libro.moonlight_cielo.farol_apagado.izq': ('La primera vez que\nvi una mano en el\nmuro, llamé a la\nguardia.\n\nEl rey bajó el\nfarol. La mano\ndesapareció.', 'The first time I\nsaw a hand on the\nwall, I called the\nguards.\n\nThe king lowered\nhis lantern. The\nhand was gone.'), 'libro.moonlight_cielo.farol_apagado.der': ('«¿Llegó?», me dijo.\n\nAl otro lado del\nagua se apagó una\nlámpara. Una a una,\nlas luciérnagas\ndibujaron la orilla.\n\n«Sí, majestad».\n\nDesde entonces,\nantes de llamar a\nla guardia, yo\ntambién saludaba.', '“Is she here?”\n\nAcross the water,\na lamp went out.\nOne by one, the\nfireflies traced\nthe shore.\n\n“Yes, Your Majesty.”\n\nAfter that, before\nI called the guards,\nI always waved\nback.'), 'libro.moonlight_cielo.cuentas_del_rey': ('Las cuentas del rey', 'The King’s Tally'), 'libro.moonlight_cielo.cuentas_del_rey.izq': ('Siete muescas de\nun lado. Ocho del\notro.\n\nEn la lista de\ngastos del rey\nfiguraban dieciséis\nmuescas de oro.', 'Seven notches on\none side. Eight on\nthe other.\n\nThe king had paid\nthe goldsmith for\nsixteen.'), 'libro.moonlight_cielo.cuentas_del_rey.der': ('Le llevé las cuentas\nal orfebre.\n\n«Me debes una».\n\nAbrió el cajón y\nme dio un cincel\nenvuelto en un\npaño. Dentro había\nuna nota del rey.\n\n«La última le toca\na quien consiga\nnueve».', 'I took the bill to\nthe goldsmith.\n\n“You owe me one.”\n\nHe opened a drawer\nand handed me a\nchisel wrapped in\ncloth. Inside was a\nnote from the king.\n\n“Leave the last one\nfor whoever gets\nto nine.”')})
 SONIDOS["ee_juramento"] = ("Vaelkor y Aelyra · Mi sombra y mi luz son tuyas", "Vaelkor and Aelyra · My shadow and my light are yours")
 SONIDOS.update({'ee_reflejo': ('El agua revela el juramento', 'Water reveals the oath'), 'ee_velo': ('El velo detiene una flecha', 'The veil deflects a projectile'), 'ee_guardia': ('La guardia responde', 'The guard strikes back'), 'ee_union': ('Se unen los soberanos', 'The sovereigns unite'), 'ee_amparo': ('Se despliegan seis alas', 'Six wings unfurl'), 'ee_deuda': ('La sombra devuelve el golpe', 'Shadow strikes back'), 'ee_tregua': ('La luz cierra la herida', 'Light heals the wound')})
 T.update({'key.moonlight_cielo.ee_luz': ('Velo del alba', 'Dawn Veil'), 'key.moonlight_cielo.ee_sombra': ('Guardia del ocaso', 'Dusk Guard'), 'key.moonlight_cielo.ee_union': ('Unión', 'Union'), 'ee.moonlight_cielo.secreto': ('La corona despierta. Alterna el Velo del alba [%s], contra lo que vuela, y la Guardia del ocaso [%s], contra lo que golpea. Con tres marcas, detén un golpe con la Unión [%s] y Lunaris o el Arco del Plenilunio en la mano.', 'The crown awakens. Alternate the Dawn Veil [%s], against what flies, and the Dusk Guard [%s], against what strikes. At three marks, stop a blow with Union [%s] while holding Lunaris or the Full Moon Bow.'),
@@ -934,35 +935,35 @@ T[f"death.attack.{ID}.resplandor"] = ("La luz de %2$s alcanzó a %1$s", "%1$s wa
 # Lo que se dijeron en las ocho noches: ocho promesas de Aelyra y ocho respuestas de Vaelkor. El español es de ChatGPT
 T.update({
     "gema.moonlight_cielo.verdad": ('Verdad', 'Truth'),
-    "gema.moonlight_cielo.verdad.texto": ('Prometo decirte la verdad, aunque amanezca antes de que termine.', 'I promise to tell you the truth, even if dawn breaks before I am done.'),
+    "gema.moonlight_cielo.verdad.texto": ('Te diré la verdad, aunque nos sorprenda el alba.', 'I’ll tell you the truth, even if it takes until dawn.'),
     "gema.moonlight_cielo.justicia": ('Justicia', 'Justice'),
-    "gema.moonlight_cielo.justicia.texto": ('Si me toca juzgar, escucharé primero a quien no tenga voz.', 'If I must judge, I will first listen to those who have no voice.'),
+    "gema.moonlight_cielo.justicia.texto": ('Antes de juzgar, escucharé a quien nadie escucha.', 'Before I judge, I’ll hear those no one listens to.'),
     "gema.moonlight_cielo.guia": ('Guía', 'Guidance'),
-    "gema.moonlight_cielo.guia.texto": ('Dejaré una lámpara encendida al final del camino.', 'I will leave a lamp burning at the end of the road.'),
+    "gema.moonlight_cielo.guia.texto": ('Dejaré una lámpara al final del camino.', 'I’ll leave a lamp burning at the end of the road.'),
     "gema.moonlight_cielo.valor": ('Valor', 'Courage'),
-    "gema.moonlight_cielo.valor.texto": ('Saldré a buscarte aunque el cielo arda.', 'I will come looking for you even if the sky burns.'),
+    "gema.moonlight_cielo.valor.texto": ('Saldré a buscarte aunque el cielo arda.', 'I’ll come for you even if the sky is on fire.'),
     "gema.moonlight_cielo.vida": ('Vida', 'Life'),
-    "gema.moonlight_cielo.vida.texto": ('Plantaré un jardín donde hoy solo quedan lanzas.', 'I will plant a garden where today only spears remain.'),
+    "gema.moonlight_cielo.vida.texto": ('Donde hoy hay lanzas, plantaré un jardín.', 'I’ll plant a garden where the spears stand today.'),
     "gema.moonlight_cielo.amor": ('Amor', 'Love'),
-    "gema.moonlight_cielo.amor.texto": ('Me aprenderé tu risa de memoria.', 'I will learn your laugh by heart.'),
+    "gema.moonlight_cielo.amor.texto": ('Me aprenderé tu risa de memoria.', 'I’ll learn your laugh by heart.'),
     "gema.moonlight_cielo.memoria": ('Memoria', 'Memory'),
-    "gema.moonlight_cielo.memoria.texto": ('Escribiré nuestros nombres donde los lean las mareas.', 'I will write our names where the tides can read them.'),
+    "gema.moonlight_cielo.memoria.texto": ('Escribiré nuestros nombres donde los lean las mareas.', 'I’ll write our names where the tides can read them.'),
     "gema.moonlight_cielo.esperanza": ('Esperanza', 'Hope'),
-    "gema.moonlight_cielo.esperanza.texto": ('Si un día nos separa la guerra, me quedará la esperanza.', 'If war should part us one day, I will still have hope.'),
-    "gema.moonlight_cielo.secreto": ('Secreto', 'Secret'),
-    "gema.moonlight_cielo.secreto.texto": ('Y yo guardaré lo que me cuentes hasta que tú decidas contarlo.', 'And I will keep what you tell me until you decide to tell it.'),
+    "gema.moonlight_cielo.esperanza.texto": ('Si nos separa la guerra, me quedará la esperanza.', 'If war parts us, I’ll still have hope.'),
+    "gema.moonlight_cielo.secreto": ('Secreto', 'Secrecy'),
+    "gema.moonlight_cielo.secreto.texto": ('Lo que me confíes, solo tú podrás contarlo.', 'What you tell me will be yours alone to share.'),
     "gema.moonlight_cielo.perdon": ('Perdón', 'Forgiveness'),
-    "gema.moonlight_cielo.perdon.texto": ('Cuando pague su deuda, déjale un lugar en la mesa.', 'When they have paid their debt, leave them a place at the table.'),
+    "gema.moonlight_cielo.perdon.texto": ('Cuando pague su deuda, guárdale un sitio en la mesa.', 'Once their debt is paid, save them a seat at our table.'),
     "gema.moonlight_cielo.libertad": ('Libertad', 'Freedom'),
-    "gema.moonlight_cielo.libertad.texto": ('Y yo dejaré la puerta abierta en ambas direcciones.', 'And I will leave the door open both ways.'),
+    "gema.moonlight_cielo.libertad.texto": ('Dejaré la puerta abierta para que elijas tu camino.', 'I’ll leave the door open. You choose which way to go.'),
     "gema.moonlight_cielo.refugio": ('Refugio', 'Shelter'),
-    "gema.moonlight_cielo.refugio.texto": ('Cuando te canses de ser valiente, ven a descansar aquí.', 'When you tire of being brave, come and rest here.'),
+    "gema.moonlight_cielo.refugio.texto": ('Cuando te canses de ser valiente, ven a descansar aquí.', 'When you tire of being brave, come rest here.'),
     "gema.moonlight_cielo.descanso": ('Descanso', 'Rest'),
-    "gema.moonlight_cielo.descanso.texto": ('Y cuando llegue el invierno, dejaré dormir las raíces.', 'And when winter comes, I will let the roots sleep.'),
+    "gema.moonlight_cielo.descanso.texto": ('Y en invierno dejaré dormir las raíces.', 'And in winter, I’ll let the roots sleep.'),
     "gema.moonlight_cielo.duelo": ('Duelo', 'Grief'),
-    "gema.moonlight_cielo.duelo.texto": ('Si algún día la olvidas, lloraremos juntos hasta que vuelva.', 'If one day you forget it, we will weep together until it returns.'),
-    "gema.moonlight_cielo.olvido": ('Olvido', 'Oblivion'),
-    "gema.moonlight_cielo.olvido.texto": ('Que el agua se lleve también las palabras que dijimos con rabia.', 'Let the water also take the words we said in anger.'),
+    "gema.moonlight_cielo.duelo.texto": ('Si olvidas mi risa, lloraremos hasta que vuelva.', 'If you forget my laugh, we’ll weep until it returns.'),
+    "gema.moonlight_cielo.olvido": ('Olvido', 'Forgetting'),
+    "gema.moonlight_cielo.olvido.texto": ('Que el agua se lleve lo que dijimos con rabia.', 'Let the water wash away the words we spoke in anger.'),
     "gema.moonlight_cielo.regreso": ('Regreso', 'Return'),
     "gema.moonlight_cielo.regreso.texto": ('Entonces yo prometo volver.', 'Then I promise to return.'),
 })
@@ -999,7 +1000,7 @@ disparo("libro", "libro_moonlight", ("Queda espacio en el margen", "Room in the 
 donde = D / "advancement/libro.json"; dato = json.loads(donde.read_text(encoding="utf-8")); dato["criteria"] = {"completo": dato["criteria"]["logra"]}; pon(donde, dato)
 
 # La historia de Aelyra. Son secretos, no dan nada y los anota el servidor. Los íconos son de ChatGPT: no son objetos, así que los presta la hoja lunar
-ICONOS = ["gema_15_regreso", "ultima_orden", "novena_noche", "farol_apagado", "cuentas_del_rey", "dieciseis"]
+ICONOS = ["gema_15_regreso", "ultima_orden", "novena_noche", "farol_apagado", "cuentas_del_rey", "dieciseis", "soberana", "serafin", "equilibrio"]
 hoja = json.loads((A / "models/item/hoja_lunar.json").read_text(encoding="utf-8"))
 hoja["overrides"] = [{"predicate": {"custom_model_data": n + 1}, "model": m(f"item/logros/{i}")} for n, i in enumerate(ICONOS)]
 pon(A / "models/item/hoja_lunar.json", hoja)
@@ -1016,6 +1017,10 @@ secreto("novena_noche", "novena_noche", ("La novena noche", "The Ninth Night"), 
 secreto("farol_apagado", "farol_apagado", ("El farol apagado", "The Unlit Lantern"), ("Encuentra los tres grabados del santuario", "Find the sanctuary's three engravings"), "novena_noche")
 secreto("cuentas_del_rey", "cuentas_del_rey", ("Las cuentas del rey", "The King's Tally"), ("Lanza la piedra en el estanque", "Skip the stone across the pool"), "farol_apagado")
 secreto("cielo_compartido", "dieciseis", ("Un cielo compartido", "A Shared Sky"), ("Lee en el libro las dieciséis promesas y respuestas", "Read all sixteen promises and answers in the book"), "ultima_orden")
+
+secreto("soberana", "soberana", ("La otra cara de la Luna", "The Other Face of the Moon"), ("Llega a la tercera fase de Aelyra en el santuario", "Reach Aelyra's third phase in the sanctuary"), "rey")
+secreto("serafin", "serafin", ("Cuando callan las alas", "When Wings Fall Silent"), ("Derriba al último serafín antes de que vuelva a Aelyra", "Defeat the last seraph before it returns to Aelyra"), "rey")
+secreto("equilibrio", "equilibrio", ("Dos voces, seis alas", "Two Voices, Six Wings"), ("Activa Eternal Eclipse con la Corona del Equilibrio", "Awaken Eternal Eclipse with the Crown of Balance"), "cuentas_del_rey", "challenge")
 
 # El trofeo
 pon(A / "models/item/trofeo_aelyra.json", {"parent": mc("item/generated"), "textures": {"layer0": m("item/trofeo_aelyra")}})

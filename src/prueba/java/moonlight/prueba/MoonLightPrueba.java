@@ -11,6 +11,7 @@ import moonlight.cielo.Memoria;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.Registro;
 import moonlight.cielo.VigiaBloque;
+import moonlight.cielo.Tronos;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.castillo.MoonKing;
 import moonlight.cielo.castillo.MoonKnight;
@@ -282,6 +283,69 @@ public final class MoonLightPrueba {
         pasos.thenIdle(300).thenExecute(() -> {
             ayuda.assertTrue(!Ritual.hay(trono), "la guardia sigue esperando a nadie");
             ayuda.assertTrue(mundo.getBlockState(trono.offset(5, 0, -13)).getValue(PedestalBloque.LLENO), "se perdieron las ofrendas");
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
+        }).thenSucceed();
+    }
+
+    /** El trono se enciende sesenta ticks antes de que aparezca el rey: uno solo, sin cobrar nada antes, y sin nada a medias si se cancela. */
+    @SuppressWarnings("removal")
+    @GameTest(template = "vacio", batch = "trono", timeoutTicks = 30_000)
+    public static void elTronoDespiertaAntesQueElRey(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var trono = ayuda.absolutePos(BlockPos.ZERO).above(200);
+        int trozoX = trono.getX() >> 4, trozoZ = trono.getZ() >> 4;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, true);
+        for (var donde : BlockPos.betweenClosed(trono.offset(-12, -1, -24), trono.offset(12, -1, 8))) mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        var pedestales = java.util.stream.IntStream.range(0, 4).mapToObj(n -> trono.offset(n % 2 == 0 ? -5 : 5, 0, n < 2 ? -13 : -20)).toList();
+        for (int n = 0; n < 4; n++) mundo.setBlockAndUpdate(pedestales.get(n), Castillos.PEDESTAL.get().defaultBlockState().setValue(PedestalBloque.PIDE, n).setValue(PedestalBloque.LLENO, true));
+        mundo.setBlockAndUpdate(trono, Castillos.TRONO.get().defaultBlockState());
+        var persona = ayuda.makeMockServerPlayerInLevel();
+        persona.setGameMode(GameType.CREATIVE);
+        persona.teleportTo(mundo, trono.getX() + 0.5, trono.getY(), trono.getZ() - 9.5, 0, 0);
+        java.util.function.IntSupplier reyes = () -> mundo.getEntitiesOfClass(MoonKing.class, new AABB(trono).inflate(60), MoonKing::isAlive).size();
+        java.util.function.BooleanSupplier llenos = () -> pedestales.stream().allMatch(p -> mundo.getBlockState(p).getValue(PedestalBloque.LLENO));
+        Runnable tocar = () -> mundo.getBlockState(trono).useWithoutItem(mundo, persona, new BlockHitResult(Vec3.atCenterOf(trono), Direction.UP, trono, false));
+        long[] desde = new long[1];
+        var pasos = ayuda.startSequence().thenIdle(5).thenExecute(() -> {
+            tocar.run();
+            ayuda.assertTrue(Tronos.despierta(mundo, trono) && Ritual.hay(trono) && reyes.getAsInt() == 0, "no empezó a encenderse");
+            // Si el trono desaparece no aparece nadie, y se puede volver a empezar.
+            mundo.setBlockAndUpdate(trono, Blocks.AIR.defaultBlockState());
+        }).thenIdle(3).thenExecute(() -> {
+            ayuda.assertTrue(!Tronos.despierta(mundo, trono) && !Ritual.hay(trono), "quedó una reserva suelta");
+            mundo.setBlockAndUpdate(trono, Castillos.TRONO.get().defaultBlockState());
+        });
+        for (boolean ofrenda : new boolean[] {false, true}) {
+            if (!ofrenda) pasos.thenExecute(() -> {
+                desde[0] = mundo.getGameTime();
+                // Dos a la vez.
+                tocar.run();
+                tocar.run();
+            });
+            else pasos.thenExecute(() -> {
+                mundo.setBlockAndUpdate(trono, Castillos.TRONO.get().defaultBlockState().setValue(TronoBloque.VENCIDO, true));
+                tocar.run();
+                tocar.run();
+                ayuda.assertTrue(Tronos.de(mundo, trono) == Tronos.Estado.OCUPADO, "con la guardia la llama se apaga");
+            }).thenWaitUntil(() -> {
+                for (var soldado : mundo.getEntitiesOfClass(MoonKnight.class, new AABB(trono).inflate(40))) soldado.discard();
+                ayuda.assertTrue(Tronos.despierta(mundo, trono), "la guardia sigue");
+                desde[0] = mundo.getGameTime();
+            });
+            pasos.thenWaitUntil(() -> {
+                long va = mundo.getGameTime() - desde[0];
+                if (va < 58 && (reyes.getAsInt() != 0 || !llenos.getAsBoolean())) throw new IllegalStateException("a los " + va + " ticks había " + reyes.getAsInt() + " reyes, o ya se había cobrado");
+                ayuda.assertTrue(reyes.getAsInt() > 0, "todavía no aparece");
+                if (va < 59 || va > 62) throw new IllegalStateException("apareció a los " + va);
+            }).thenIdle(3).thenExecute(() -> {
+                ayuda.assertTrue(reyes.getAsInt() == 1 && Tronos.de(mundo, trono) == Tronos.Estado.CALMA && !Ritual.hay(trono), "reyes: " + reyes.getAsInt());
+                ayuda.assertTrue(llenos.getAsBoolean() != ofrenda, "las ofrendas se cobran una vez, y solo cuando aparece");
+                ayuda.assertTrue(!mundo.getBlockState(trono).getValue(TronoBloque.VENCIDO), "vuelve a estar vivo");
+                mundo.getEntitiesOfClass(MoonKing.class, new AABB(trono).inflate(60)).forEach(MoonKing::discard);
+            });
+        }
+        pasos.thenExecute(() -> {
+            mundo.getServer().getPlayerList().remove(persona);
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) mundo.setChunkForced(trozoX + x, trozoZ + z, false);
         }).thenSucceed();
     }

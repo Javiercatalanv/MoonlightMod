@@ -18,6 +18,8 @@ final class Logros {
     /** Leer las dieciséis promesas y respuestas. */
     static final String CIELO_COMPARTIDO = "cielo_compartido";
 
+    static final String SOBERANA = "soberana", SERAFIN = "serafin", EQUILIBRIO = "equilibrio";
+
     private Logros() {}
 
     static void dar(ServerPlayer quien, String cual) {

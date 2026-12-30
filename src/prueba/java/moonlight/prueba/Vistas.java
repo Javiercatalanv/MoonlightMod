@@ -1716,7 +1716,7 @@ public final class Vistas {
             jugador.setGameMode(GameType.SURVIVAL);
             jugador.setInvulnerable(true);
             como(jugador, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
         servidor((mundo, jugador) -> {
             jugador.getInventory().clearContent();
@@ -1880,7 +1880,7 @@ public final class Vistas {
         servidor((mundo, jugador) -> {
             jugador.setGameMode(GameType.SPECTATOR);
             como(luna, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
         camaraEn(arena(-6.5, 2.7, 10.5), arena(0, 4.5, -6));
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 0), () -> {}, 0));
@@ -1909,7 +1909,7 @@ public final class Vistas {
             jugador.setGameMode(GameType.SURVIVAL);
             jugador.setInvulnerable(true);
             como(jugador, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         cliente(() -> juego.options.hideGui = false, 0);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 2"), 60);
         servidor((mundo, jugador) -> orden("moonlight aelyra ataque serafines"), 90);
@@ -2064,7 +2064,7 @@ public final class Vistas {
             var a = arena(0.5, 0, -1);
             jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
             como(jugador, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
         // Recién entonces está Vaelkor, y se puede saltar al final.
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 30), () -> {}, 0));
@@ -2128,7 +2128,7 @@ public final class Vistas {
         }, 40);
         foto("ranuras");
         servidor((mundo, jugador) -> jugador.closeContainer(), 10);
-        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0b0000_0011_0000_0111, false)), 20);
+        cliente(() -> juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0b0000_0011_0000_0111, 0)), 20);
         libro(Entrada.Seccion.LUGARES, Entrada.OCHO_NOCHES, "libro_tapa_abre");
         cliente(() -> {
             // La tapa se salta con un clic, y después se toca la segunda gema.
@@ -2145,7 +2145,7 @@ public final class Vistas {
             jugador.setGameMode(GameType.SURVIVAL);
             jugador.serverLevel().removeBlock(net.minecraft.core.BlockPos.containing(arena(0, 0, 9)), false);
             como(jugador, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
         pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 660), () -> {}, 0));
         // El rey, de frente y a medio salir de la pantalla: lo que se deja de dibujar no se tiene que notar.
@@ -2221,7 +2221,7 @@ public final class Vistas {
             for (var quien : jugador.getServer().getPlayerList().getPlayers()) quien.setInvulnerable(true);
             jugador.setGameMode(GameType.SURVIVAL);
             como(jugador, "moonlight santuario invocar");
-        }, 100);
+        }, 160);
         servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 30);
         camaraEn(arena(0, 1.7, 26), arena(0, 2.4, 0));
         ataca(LUZ);
@@ -2289,7 +2289,7 @@ public final class Vistas {
     private void ultimoPliego() {
         for (boolean suyo : new boolean[] {false, true}) {
             cliente(() -> {
-                juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, suyo));
+                juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, suyo ? 4 : 0));
                 ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
             }, 45);
             for (int n = 0; n < 6; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 24);
@@ -2301,7 +2301,7 @@ public final class Vistas {
         cliente(() -> juego.setScreen(null), 5);
         cliente(() -> juego.options.screenEffectScale().set(0.0), 2);
         cliente(() -> {
-            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, true));
+            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, 4));
             ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
         }, 45);
         for (int n = 0; n < 6; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 3);
@@ -2612,7 +2612,7 @@ public final class Vistas {
         foto("p5_libro_lejos");
         // El último pliego con su friso.
         cliente(() -> {
-            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, true));
+            juego.setScreen(new moonlight.cielo.cliente.LibroPantalla(16, true, true, 0, 4));
             ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(Entrada.Seccion.HISTORIA, Entrada.NOVENA_NOCHE);
         }, 45);
         for (int n = 0; n < 4; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 24);
@@ -2740,7 +2740,7 @@ public final class Vistas {
     }
 
     private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
-        return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas, false);
+        return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas, 0);
     }
 
     private void clicEnLibro(double x, double y) {
@@ -3152,7 +3152,7 @@ public final class Vistas {
             mira(jugador, arena(4, 1.62, 19), arena(0, 6.5, -4));
             orden("tick rate 4");
         }, 8);
-        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 0);
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 60);
         toma(false, 78);
         servidor((mundo, jugador) -> orden("tick rate 20"), 0);
         pasos.add(new Paso(() -> aelyra() != null && aelyra().accion() != moonlight.cielo.logica.celestial.Accion.APARICION, () -> {}, 5));
@@ -3817,7 +3817,7 @@ public final class Vistas {
         mirarSantuario(12, 1, -12, -135, -12);
         foto("111_obelisco_encendido");
         mirarSantuario(0, 0, 14, 180, 0);
-        servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 12);
+        servidor((mundo, jugador) -> tocarAltar(jugador, moonlight.cielo.celestial.Santuario.altar()), 72);
         foto("112_invocacion");
         servidor((mundo, jugador) -> {}, 14);
         foto("112b_invocacion_26");

@@ -39,6 +39,24 @@
         "custom_model_data": 6
       },
       "model": "moonlight_cielo:item/logros/dieciseis"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "moonlight_cielo:item/logros/soberana"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "moonlight_cielo:item/logros/serafin"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "moonlight_cielo:item/logros/equilibrio"
     }
   ]
 }

@@ -57,6 +57,8 @@ final class PaletaSantuario {
             case FOLLAJE -> Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
             case FLOR -> Blocks.AMETHYST_BLOCK.defaultBlockState();
             case ALTAR -> Celestial.ALTAR.get().defaultBlockState();
+            case TRONO -> Blocks.BARRIER.defaultBlockState();
+            case CLARIDAD -> Blocks.LIGHT.defaultBlockState();
         };
     }
 

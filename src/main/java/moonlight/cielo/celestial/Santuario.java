@@ -21,6 +21,8 @@ public final class Santuario {
     public static final ResourceKey<Level> LLAVE = ResourceKey.create(Registries.DIMENSION, MoonLightCielo.id("santuario_lunar"));
     /** El medio de la arena, donde se camina. */
     public static final BlockPos CENTRO = new BlockPos(0, 128, 0);
+    /** Donde se apoya el trono de Aelyra, que mira al medio. */
+    public static final BlockPos TRONO = CENTRO.offset(0, PlanoSantuario.TRONO_Y, PlanoSantuario.TRONO_Z);
     /** Cuánto se puede caer antes de volver arriba. */
     private static final int CAIDA = 8;
     private static final TicketType<ChunkPos> CARGADO = TicketType.create("moonlight_santuario", java.util.Comparator.comparingLong(ChunkPos::toLong));

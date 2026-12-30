@@ -129,6 +129,17 @@ public final class Juramento {
             && quien.getInventory().contains(objeto -> objeto.is(Castillos.ALMA.get()));
     }
 
+    private static boolean leido(ServerPlayer p, String id) {
+        var logro = p.server.getAdvancements().get(moonlight.cielo.MoonLightCielo.id(id));
+        return logro != null && p.getAdvancements().getOrStartProgress(logro).isDone();
+    }
+
+    public static int relatos(ServerPlayer p) {
+        return (leido(p, Logros.FAROL_APAGADO) ? 1 : 0)
+            | (leido(p, Logros.CUENTAS_DEL_REY) ? 2 : 0)
+            | (ultimoPliego(p) ? 4 : 0);
+    }
+
     /** Ya abrió las seis alas y oyó el juramento, en este mundo. */
     public static boolean ultimoPliego(ServerPlayer quien) {
         return memoria(quien).vocesEclipse.contains(quien.getUUID());
@@ -263,6 +274,7 @@ public final class Juramento {
             memoria(quien).eclipseHasta.put(quien.getUUID(), e.listo());
             memoria(quien).setDirty();
             enviar(quien, e, ABRE, ahora, null);
+            Logros.dar(quien, Logros.EQUILIBRIO);
             if (!memoria(quien).vocesEclipse.contains(quien.getUUID())) {
                 PRIMERA.put(quien.getUUID(), new Primera(ahora, -1));
                 quien.playNotifySound(Sonidos.EE_UNION.get(), SoundSource.PLAYERS, BAJO, 1);

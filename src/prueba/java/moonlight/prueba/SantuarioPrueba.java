@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import moonlight.cielo.Cometa;
+import moonlight.cielo.Tronos;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.celestial.Cosmeticos;
 import moonlight.cielo.celestial.Visita;
@@ -218,6 +219,12 @@ public final class SantuarioPrueba {
         if (!cierto) throw new AssertionError("no se cumple: " + que);
     }
 
+    private long encendido;
+
+    private int jefas() {
+        return santuario.getEntities(Celestial.AELYRA.get(), ella -> !ella.isRemoved()).size();
+    }
+
     private boolean es(Estado cual) {
         return Acceso.estado(servidor) == cual;
     }
@@ -385,8 +392,20 @@ public final class SantuarioPrueba {
             que(beto.getHealth() == 20, "sin daño");
         });
         paso("la corona invoca a Aelyra", () -> true, () -> {
+            que(Tronos.de(santuario, Santuario.TRONO) == Tronos.Estado.CALMA, "sin victorias no hay llama");
             tocar(ana, Santuario.altar());
+            encendido = santuario.getGameTime();
+            tocar(ana, Santuario.altar());
+            que(orden("moonlight santuario invocar") == 1 && jefas() == 0 && es(Estado.ABIERTO), "llamarla otra vez no cambia nada");
+        });
+        paso("el trono se enciende tres segundos, y aparece una sola", () -> {
+            long va = santuario.getGameTime() - encendido;
+            if (va < 60) que(jefas() == 0 && Encuentro.actual() == null && es(Estado.ABIERTO) && Tronos.despierta(santuario, Santuario.TRONO), "nadie aparece a los " + va);
+            return va > 60;
+        }, () -> {
+            que(jefas() == 1 && Encuentro.actual().jefa().tickCount <= 2, "una, recién aparecida: " + jefas());
             que(es(Estado.PELEA) && Encuentro.actual() != null, "empezó la pelea");
+            que(Tronos.de(santuario, Santuario.TRONO) == Tronos.Estado.OCUPADO, "el trono está ocupado");
             que(ana.getMainHandItem().is(Celestial.CORONA.get()), "la corona sigue");
             var jefa = Encuentro.actual().jefa();
             que(jefa.accion() == Accion.APARICION, "está apareciendo");
@@ -453,7 +472,8 @@ public final class SantuarioPrueba {
         paso("abierto para probar el margen", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto, caro);
             tocar(ana, Santuario.altar());
-            que(es(Estado.PELEA), "pelean los tres");
+        });
+        paso("pelean los tres", () -> es(Estado.PELEA), () -> {
             ana.setInvulnerable(true);
             beto.setInvulnerable(true);
             alMar(beto);
@@ -516,7 +536,8 @@ public final class SantuarioPrueba {
         paso("otra vez abierto", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
-            que(es(Estado.PELEA), "otra pelea");
+        });
+        paso("otra pelea", () -> es(Estado.PELEA), () -> {
             que(Acceso.margen(beto.getUUID()) == 1200 && Acceso.margen(caro.getUUID()) == 1200, "en un encuentro nuevo el margen vuelve a estar completo");
         });
         faseTres();
@@ -545,8 +566,8 @@ public final class SantuarioPrueba {
         paso("abre para el corte", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
-            que(es(Estado.PELEA), "pelean");
         });
+        paso("pelean", () -> es(Estado.PELEA), () -> {});
         despues("se corta el servidor a media pelea", 80, () -> {
             var suelto = new ItemEntity(santuario, 5.5, Santuario.CENTRO.getY() + 0.5, 5.5, new ItemStack(Items.EMERALD, 5), 0, 0, 0);
             santuario.addFreshEntity(suelto);
@@ -661,6 +682,8 @@ public final class SantuarioPrueba {
         paso("pelean", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
+        });
+        paso("aparece antes del corte", () -> es(Estado.PELEA), () -> {
             ana.setInvulnerable(true);
             beto.getInventory().clearContent();
             beto.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 11));
@@ -823,7 +846,8 @@ public final class SantuarioPrueba {
         paso("entran tres", () -> es(Estado.ABIERTO), () -> {
             entran(ana, beto, caro);
             tocar(ana, Santuario.altar());
-            que(es(Estado.PELEA), "pelean");
+        });
+        paso("pelean", () -> es(Estado.PELEA), () -> {
             for (var quien : List.of(ana, beto, caro)) quien.setInvulnerable(true);
         });
         for (var especial : moonlight.cielo.logica.celestial.Reparto.ESPECIALES) {
@@ -1035,7 +1059,7 @@ public final class SantuarioPrueba {
             entran(ana, beto);
             tocar(ana, Santuario.altar());
         });
-        paso("directo a agotada", () -> jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
+        paso("directo a agotada", () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
         paso("salta", () -> acto(Acto.ECLIPSE), () -> que(orden("moonlight aelyra ataque agotada") == 1, "agotada"));
         despues("la vencen otra vez", 10, () -> jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
         paso("cerrar a mitad del desenlace", () -> acto(Acto.EQUILIBRIO), () -> {
@@ -1094,7 +1118,7 @@ public final class SantuarioPrueba {
             for (var quien : grupo) fuerte(quien);
             tocar(persona(0), Santuario.altar());
         });
-        paso("fase IV para " + momento, () -> jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
+        paso("fase IV para " + momento, () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> que(orden("moonlight aelyra fase 4") == 1, "a la IV"));
         paso("salta a " + momento, () -> acto(Acto.ECLIPSE), () -> {
             if (momento != Acto.ECLIPSE) orden("moonlight aelyra ataque " + switch (momento) {
                 case SELLOS, VUELVE -> "sellos";
@@ -1358,9 +1382,25 @@ public final class SantuarioPrueba {
             queda = hay;
         });
         despues("cae uno", 5, () -> que(jefa().panel().total() == queda && jefa().panel().vivos() == queda - 1, "queda uno menos: " + jefa().panel()));
-        paso("cambia de fase", () -> true, () -> orden("moonlight aelyra fase 3"));
+        // Los logros secretos de la aelyra.24: entrar a la fase III, y vencer al último serafín en la II. Que se retiren solos no cuenta.
+        paso("cambia de fase a golpes", () -> {
+            if (jefa().fase() == 1) {
+                que(!logro(persona(0), "soberana") && !logro(persona(0), "serafin"), "todavía nada");
+                jefa().invulnerableTime = 0;
+                jefa().hurt(santuario.damageSources().playerAttack(persona(0)), 500);
+            }
+            return jefa().fase() == 2;
+        }, () -> {});
         despues("la cuenta se borra", 5, () -> {
             que(jefa().panel().total() == 0 && jefa().panel().vivos() == 0, "ya no cuenta: " + jefa().panel());
+            for (int n = 0; n < 2; n++) que(logro(persona(n), "soberana") && !logro(persona(n), "serafin"), "conocieron a la soberana, y los serafines se fueron solos");
+            orden("moonlight aelyra fase 2");
+        });
+        paso("los llama otra vez", () -> jefa().accion() == Accion.REPOSO && jefa().fase() == 1, () -> orden("moonlight aelyra ataque serafines"));
+        paso("caen todos", () -> jefa().panel().total() > 0, () ->
+            santuario.getEntitiesOfClass(moonlight.cielo.celestial.SerafinLunar.class, new AABB(Santuario.CENTRO).inflate(80)).forEach(uno -> uno.kill()));
+        despues("la cuenta vuelve a borrarse", 5, () -> {
+            for (int n = 0; n < 2; n++) que(logro(persona(n), "serafin"), "vencieron al último serafín");
             orden("moonlight santuario cerrar");
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 8 completa");
@@ -1458,6 +1498,7 @@ public final class SantuarioPrueba {
             que(orden("moonlight santuario construir") == 0, "no cambia ni un bloque");
             que(orden("moonlight santuario invocar") == 1, "la invocan");
         });
+        paso("la visita sigue mientras despierta", () -> es(Estado.PELEA) || !Visita.de(ana), () -> que(es(Estado.PELEA), "aparece"));
         despues("la pelea la termina", 5, () -> {
             que(!Visita.de(ana), "ya no está de visita");
             toca(ana, Recuerdos.OESTE, 2);
@@ -1470,7 +1511,14 @@ public final class SantuarioPrueba {
             que(Visita.de(ana) && Visita.hallazgos(ana) == Recuerdos.TODOS, "sigue sabiendo dónde está todo");
             toca(ana, Recuerdos.ESTANQUE, 2);
             que(vio(ana, "estanque") == 1, "en otra visita vuelven a aparecer");
+            que(Tronos.de(santuario, Santuario.TRONO) == Tronos.Estado.LLAMA, "arde la llama de quien ya la venció");
+            que(orden("moonlight santuario invocar") == 1 && Tronos.despierta(santuario, Santuario.TRONO), "despierta, y la llama se apaga");
             orden("moonlight santuario cerrar");
+            que(!Tronos.despierta(santuario, Santuario.TRONO), "cerrar lo cancela");
+        });
+        despues("lo cancelado no aparece", 70, () -> {
+            que(jefas() == 0 && Encuentro.actual() == null && es(Estado.DORMIDO), "no apareció nadie");
+            que(Tronos.de(santuario, Santuario.TRONO) == Tronos.Estado.LLAMA, "vuelve la llama");
         });
         despues("al salir se acaba", 5, () -> {
             que(!Visita.de(ana), "terminó");
@@ -2089,6 +2137,7 @@ public final class SantuarioPrueba {
             que(casi(recibe(ana, delSaco(), 12), 4), "la unión evita ocho");
             que(casi(recibe(ana, delSaco(), 10), 8), "con las alas abiertas, un 20 % menos");
             que(sono(ana, "ee_juramento") == 1 && sono(beto, "ee_juramento") == 0, "la primera vez se oye el juramento, y solo quien las abrió");
+            que(logro(ana, "equilibrio") && !logro(beto, "equilibrio"), "y el logro es solo suyo");
             que(moonlight.cielo.celestial.Juramento.ultimoPliego(ana) && !moonlight.cielo.celestial.Juramento.ultimoPliego(beto), "y solo a esa persona se le abre el último pliego");
         });
         viven("la deuda", 25, () -> new ServerPlayer[] {ana}, () -> {
@@ -2282,6 +2331,7 @@ public final class SantuarioPrueba {
                 var castillo = Castillos.cercano(mar, BlockPos.containing(Math.sin(a) * r, 80, Math.cos(a) * r));
                 if (castillo == null || !vistos.add(castillo.lugar(0, 0, 0)) || giros.containsKey(castillo.vueltas())) continue;
                 calza(sitios, castillo.lugar(0, 0, moonlight.cielo.logica.Catedral.TRONO_Z), moonlight.cielo.logica.dominio.Sitio.Zona.V, castillo.lugar(0, 0, 0), castillo.vueltas());
+                trono(castillo);
                 giros.put(castillo.vueltas(), castillo.lugar(0, 0, 0));
             }
             System.out.println("SANTUARIO catedrales por giro: " + giros + ", de " + vistos.size() + " distintas");
@@ -2301,6 +2351,18 @@ public final class SantuarioPrueba {
             System.out.println("SANTUARIO vuelta 14 completa");
             servidor.halt(false);
         });
+    }
+
+    /** Donde va el trono aprobado está el bloque de siempre, mirando a la puerta, con sus dos cofres y nada más en medio. */
+    private void trono(moonlight.cielo.castillo.CastilloPieza castillo) {
+        for (int x = -4; x <= 4; x++) for (int y = 3; y < 12; y++) for (int z = 61; z <= 64; z++) {
+            var donde = castillo.lugar(x, y, z);
+            mar.getChunk(donde);
+            var hay = mar.getBlockState(donde);
+            boolean medio = y == 3 && z == 63;
+            que(medio && x == 0 ? hay.is(Castillos.TRONO.get()) && net.minecraft.util.Mth.degreesDifferenceAbs(hay.getValue(moonlight.cielo.castillo.TronoBloque.MIRA).toYRot(), castillo.haciaAdentro() + 180) < 1
+                : medio && Math.abs(x) == 4 ? hay.is(net.minecraft.world.level.block.Blocks.CHEST) : hay.isAir(), "en " + x + " " + y + " " + z + " hay " + hay);
+        }
     }
 
     /** Cada cara del mapa cae en el bloque que dice, y el trozo del centro avisa dónde y hacia dónde. */

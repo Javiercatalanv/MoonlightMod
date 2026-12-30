@@ -22,8 +22,13 @@ public final class PlanoSantuario {
 
     /** Los materiales. Se guardan por su orden: los nuevos van al final. */
     public enum Que {
-        AIRE, MARMOL, MARMOL_LISO, LADRILLO, COLUMNA, CINCELADO, ORO, LUZ, LOSA, ESCALERA, ESCALERA_ALTA, ROCA, SELLO, ALTAR, NOCHE, TURQUESA, CRISTAL, CADENA, FOLLAJE, FLOR
+        AIRE, MARMOL, MARMOL_LISO, LADRILLO, COLUMNA, CINCELADO, ORO, LUZ, LOSA, ESCALERA, ESCALERA_ALTA, ROCA, SELLO, ALTAR, NOCHE, TURQUESA, CRISTAL, CADENA, FOLLAJE, FLOR,
+        /** Lo que ocupa el trono, que dibuja `DibujoTronos`: se choca y no se ve. Y la luz que daban sus faroles. */
+        TRONO, CLARIDAD
     }
+
+    /** El lugar del trono: el medio de su cara de abajo. */
+    public static final int TRONO_Y = 3, TRONO_Z = -45;
 
     /** `giro` es hacia dónde sube una escalera: 0 sur, 1 oeste, 2 norte, 3 este. */
     public record Pieza(int x, int y, int z, Que que, int giro) {}
@@ -241,14 +246,6 @@ public final class PlanoSantuario {
             }
         }
         for (int z = -48; z <= -39; z++) if (z != -47) for (int y = 0; y < 3; y++) if (z <= pisos[y][2]) pon(caja, 0, y, z, y == 2 || z > pisos[y + 1][2] + 1 ? Que.ORO : Que.MARMOL);
-        // El asiento, sus brazos y el respaldo.
-        for (int x = -1; x <= 1; x++) pon(caja, x, 3, -45, Que.ESCALERA, 2);
-        llenar(caja, -2, 2, 3, 3, -47, -46, Que.MARMOL);
-        for (int lado = -2; lado <= 2; lado += 4) {
-            llenar(caja, lado, lado, 3, 3, -45, -45, Que.CINCELADO);
-            llenar(caja, lado, lado, 4, 4, -46, -46, Que.ORO);
-            pon(caja, lado, 4, -45, Que.LOSA);
-        }
         // Siete pétalos escalonados en cuatro planos, de atrás hacia delante.
         motivo(caja,-4,3,-49,1,0,
             "....o....","...olo...","..omomo..",".ommmmmo.",".ommmmmo.",
@@ -264,14 +261,13 @@ public final class PlanoSantuario {
             motivo(caja,lado*3,3,-46,lado,0,
                 "........ooo",".....ooommo","...oommmmo.","..ommmmoo..","ooooooo....");
         }
-        motivo(caja,-3,3,-47,1,0,
-            "...o...","..oto..",".oonoo.","oonnnoo","onnnnno","onnnnno",
-            "onnnnno","onnnnno","onnnnno","onnnnno");
-        for(int lado : new int[]{-1,1}) {
-            pon(caja,2*lado,5,-45,Que.LUZ);
-            pon(caja,2*lado,4,-45,Que.ORO);
-            for(int z=-47;z<=-44;z++) pon(caja,lado*3,3,z,Que.ORO);
-        }
+        // El plano de adelante se despeja donde va el trono. Lo que ocupa: la tarima con su asiento, los brazos y el respaldo.
+        for (int lado : new int[] {-1, 1}) pon(caja, 3 * lado, 3, -46, Que.AIRE);
+        llenar(caja, -2, 2, 3, 3, -46, -43, Que.TRONO);
+        for (int lado : new int[] {-1, 1}) llenar(caja, Math.min(lado, 2 * lado), Math.max(lado, 2 * lado), 4, 4, -45, -44, Que.TRONO);
+        llenar(caja, -1, 1, 4, 10, -46, -46, Que.TRONO);
+        for (int lado : new int[] {-1, 1}) pon(caja, 2 * lado, 5, -45, Que.CLARIDAD);
+        pon(caja, 0, 11, -46, Que.CLARIDAD);
     }
 
     private static void altar(byte[] caja) {

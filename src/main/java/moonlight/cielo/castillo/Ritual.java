@@ -3,6 +3,7 @@ package moonlight.cielo.castillo;
 import java.util.ArrayList;
 import java.util.List;
 import moonlight.cielo.Sonidos;
+import moonlight.cielo.Tronos;
 import moonlight.cielo.criatura.Criaturas;
 import moonlight.cielo.mar.Eclipse;
 import net.minecraft.ChatFormatting;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +51,24 @@ public abstract class Ritual {
     /** Con los pedestales llenos aparece la guardia, en dos oleadas. Vencida, vuelve el rey. */
     public static void guardia(ServerLevel mundo, BlockPos trono, List<BlockPos> pedestales) {
         EN_CURSO.add(new DelRey(mundo, trono, pedestales));
+    }
+
+    /** El trono se enciende tres segundos, y recién entonces aparece el rey. */
+    public static void despertar(ServerLevel mundo, BlockPos trono) {
+        EN_CURSO.add(new Despierta(mundo, trono));
+    }
+
+    /**
+     * Un tick del trono encendiéndose. Verdadero cuando terminó: con el rey de pie, o sin él si ya no puede aparecer. Lo que cuesta se cobra
+     * en el mismo tick en que aparece: cancelar antes no cuesta nada.
+     */
+    protected boolean encender(Runnable cobrar) {
+        boolean puede = mundo.isLoaded(centro) && mundo.getBlockState(centro).is(Castillos.TRONO.get())
+            && mundo.getDifficulty() != Difficulty.PEACEFUL && !MoonKing.hay(mundo, centro);
+        if (puede && !Tronos.listo(mundo, centro)) return false;
+        if (puede && MoonKing.invocar(mundo, centro) != null) cobrar.run();
+        Tronos.poner(mundo, centro, Tronos.Estado.CALMA);
+        return true;
     }
 
     @SubscribeEvent
@@ -142,6 +162,23 @@ public abstract class Ritual {
         }
     }
 
+    private static final class Despierta extends Ritual {
+        Despierta(ServerLevel mundo, BlockPos trono) {
+            super(mundo, trono);
+            Tronos.poner(mundo, centro, Tronos.Estado.DESPIERTA);
+        }
+
+        @Override
+        protected boolean avanzar() {
+            return encender(() -> {});
+        }
+
+        @Override
+        protected void devolver() {
+            Tronos.poner(mundo, centro, Tronos.Estado.CALMA);
+        }
+    }
+
     private static final class DelRey extends Ritual {
         private static final int LIMITE = 20 * 60 * 5;
         private static final int SOLOS = 200;
@@ -154,6 +191,8 @@ public abstract class Ritual {
         DelRey(ServerLevel mundo, BlockPos trono, List<BlockPos> pedestales) {
             super(mundo, trono);
             this.pedestales = List.copyOf(pedestales);
+            // La llama de la reconciliación se apaga en cuanto lo llaman otra vez.
+            Tronos.poner(mundo, centro, Tronos.Estado.OCUPADO);
         }
 
         @Override
@@ -161,7 +200,7 @@ public abstract class Ritual {
             solos = cerca(60).isEmpty() ? solos + 1 : 0;
             if (solos > SOLOS || tiempo > LIMITE) {
                 // Las ofrendas quedan en su lugar: fallar cuesta volver a pelear, no volver a juntarlas.
-                guardia.forEach(MoonKnight::discard);
+                devolver();
                 decir("guardia_perdida");
                 return true;
             }
@@ -170,12 +209,9 @@ public abstract class Ritual {
                     linea(mundo, ParticleTypes.END_ROD, Vec3.atCenterOf(pedestal).add(0, 0.6, 0), Vec3.atCenterOf(centro).add(0, 4, 0), 18);
                 }
             }
+            if (Tronos.despierta(mundo, centro)) return encender(this::cobrar);
             if (descanso > 0) {
                 if (--descanso > 0) return false;
-                if (oleada == 2) {
-                    terminar();
-                    return true;
-                }
                 oleada++;
                 aparecer();
                 return false;
@@ -183,7 +219,10 @@ public abstract class Ritual {
             int antes = guardia.size();
             guardia.removeIf(soldado -> !soldado.isAlive());
             if (guardia.size() != antes) decir("guardia_quedan", oleada, 2, guardia.size());
-            if (guardia.isEmpty()) descanso = 50;
+            if (!guardia.isEmpty()) return false;
+            // Tras la segunda oleada, la espera es el despertar mismo.
+            if (oleada == 2) Tronos.poner(mundo, centro, Tronos.Estado.DESPIERTA);
+            else descanso = 50;
             return false;
         }
 
@@ -191,6 +230,7 @@ public abstract class Ritual {
         @Override
         protected void devolver() {
             guardia.forEach(MoonKnight::discard);
+            Tronos.poner(mundo, centro, Tronos.Estado.CALMA);
         }
 
         private void aparecer() {
@@ -212,14 +252,13 @@ public abstract class Ritual {
             decir("guardia_quedan", oleada, 2, guardia.size());
         }
 
-        private void terminar() {
+        private void cobrar() {
             for (var pedestal : pedestales) {
                 var estado = mundo.getBlockState(pedestal);
                 if (estado.is(Castillos.PEDESTAL.get())) mundo.setBlock(pedestal, estado.setValue(PedestalBloque.LLENO, false), Block.UPDATE_ALL);
             }
             var trono = mundo.getBlockState(centro);
             if (trono.is(Castillos.TRONO.get())) mundo.setBlock(centro, trono.setValue(TronoBloque.VENCIDO, false), Block.UPDATE_ALL);
-            MoonKing.invocar(mundo, centro);
         }
     }
 }

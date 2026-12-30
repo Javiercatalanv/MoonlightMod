@@ -317,7 +317,9 @@ public final class Aelyra extends Monster {
             Escena.interrumpe(this, accion());
             boolean vuelven = compania.haySerafines();
             compania.despedir();
+            boolean tercera = fase() == 1;
             empezar(Accion.CAMBIO_FASE, fase() + 1);
+            if (tercera) encuentro.reconocer(Logros.SOBERANA);
             descanso = DESCANSO;
             Escena.cambia(this, fase());
             encuentro.avisar(vuelven ? "aelyra_serafines_vuelven" : "aelyra_fase" + fase());

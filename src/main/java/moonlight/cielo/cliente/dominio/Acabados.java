@@ -54,6 +54,7 @@ public final class Acabados {
 
     public static void registrar(IEventBus bus) {
         bus.addListener(Acabados::cocer);
+        DibujoTronos.registrar(bus);
         NeoForge.EVENT_BUS.register(Acabados.class);
     }
 
@@ -125,6 +126,7 @@ public final class Acabados {
     public static void recibir(Dominios.Aviso aviso) {
         var actual = Minecraft.getInstance().level;
         if (actual == null) return;
+        DibujoTronos.conocer(aviso);
         synchronized (conocidos) {
             entrar(actual);
             if (!conocidos.add(aviso)) return;

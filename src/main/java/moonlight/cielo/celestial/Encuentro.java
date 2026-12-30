@@ -168,6 +168,11 @@ public final class Encuentro {
         return recinto.correa();
     }
 
+    void reconocer(String logro) {
+        if (!Acceso.esCombateDelSantuario(recinto)) return;
+        for (var jugador : presentes()) Logros.dar(jugador, logro);
+    }
+
     boolean pilares() {
         return recinto.pilares();
     }

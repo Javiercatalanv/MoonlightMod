@@ -88,6 +88,7 @@ public final class LibroPantalla extends Screen {
     private final int hojas;
     private final boolean santuario;
     private final boolean vencio, ultimoPliego;
+    private final int relatos;
     /** Cuánto lleva escribiéndose la firma del último pliego. Una sola vez por cada vez que se abre el libro. */
     private float tintaFinal;
     /** Las gemas leídas, un bit por cada una. */
@@ -106,15 +107,16 @@ public final class LibroPantalla extends Screen {
     private int y0;
 
     public LibroPantalla(int hojas, boolean santuario) {
-        this(hojas, santuario, false, 0, false);
+        this(hojas, santuario, false, 0, 0);
     }
 
-    public LibroPantalla(int hojas, boolean santuario, boolean vencio, int gemas, boolean ultimoPliego) {
+    public LibroPantalla(int hojas, boolean santuario, boolean vencio, int gemas, int relatos) {
         super(Component.translatable("item.moonlight_cielo.libro_moonlight"));
         this.hojas = hojas;
         this.santuario = santuario;
         this.vencio = vencio;
-        this.ultimoPliego = vencio && ultimoPliego;
+        this.relatos = vencio ? relatos & 7 : 0;
+        this.ultimoPliego = (this.relatos & 4) != 0;
         this.gemas = gemas;
         var entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas, santuario, vencio) ? ultimaEntrada : null;
         giro = new GiroLibro<>(new Lugar(ultimaSeccion, entrada, 0, -1), (de, a) -> Integer.compare(a.orden(), de.orden()));
@@ -180,7 +182,7 @@ public final class LibroPantalla extends Screen {
     private int pliegos(Entrada entrada) {
         if (entrada == null || entrada == Entrada.OCHO_NOCHES) return 1;
         return Math.max(1, (paginas(entrada).size() + 1) / 2)
-            + (ultimoPliego && entrada == Entrada.NOVENA_NOCHE ? 1 : 0);
+            + (entrada == Entrada.NOVENA_NOCHE ? Integer.bitCount(relatos) : 0);
     }
 
     private void pasar(int cuantos) {
@@ -463,7 +465,18 @@ public final class LibroPantalla extends Screen {
             boton(pintor, ratonX, ratonY, x0 + IZQUIERDA + HOJA - 16, y0 + ALTO - 24, 16, Component.literal("<"), () -> pasar(-1));
             return;
         }
-        if (pliego == 0) {
+        int extra = entrada == Entrada.NOVENA_NOCHE ? pliego - Math.max(1, (paginas(entrada).size()+1)/2) : -1;
+        if (extra >= 0) {
+            String id = extra == 0 && (relatos & 1) != 0 ? "farol_apagado" : "cuentas_del_rey";
+            String k = "libro.moonlight_cielo." + id;
+            if (!lamina(pintor, "entrada_" + id, x0+45, y0+18, 66, 44)) {
+                var icono = MoonLightCielo.id("textures/item/logros/" + id + ".png");
+                pintor.blit(icono, x+42, y0+23, 32, 32, 0, 0, 32, 32, 32, 32);
+            }
+            titulo(pintor, Component.translatable(k), x+58, y0+66);
+            parrafo(pintor, Component.translatable(k+".izq"), x, y0+81, TINTA);
+            parrafo(pintor, Component.translatable(k+".der"), x0+DERECHA, y0+ARRIBA, TINTA);
+        } else if (pliego == 0) {
             if (entrada.criatura != null) criatura(pintor, entrada, x, ratonX, ratonY);
             else if (entrada == Entrada.COMO_LEER) lamina(pintor, "receta", x0 + 20, y0 + 18, 116, 42);
             else if (!lamina(pintor, "entrada_" + entrada.name().toLowerCase(java.util.Locale.ROOT), x0 + 45, y0 + 18, 66, 44)) dibujo(pintor, entrada.icono(), x + HOJA / 2, y0 + ARRIBA + 22, 2.5F);
@@ -472,7 +485,7 @@ public final class LibroPantalla extends Screen {
         } else {
             columna(pintor, entrada, x, y0 + ARRIBA, pliego * 2);
         }
-        columna(pintor, entrada, x0 + DERECHA, y0 + ARRIBA, pliego * 2 + 1);
+        if (extra < 0) columna(pintor, entrada, x0 + DERECHA, y0 + ARRIBA, pliego * 2 + 1);
         int abajo = y0 + ALTO - 24, pliegos = pliegos(entrada);
         if (pliegos > 1) centrado(pintor, Component.literal(pliego + 1 + " / " + pliegos), x0 + DERECHA + HOJA / 2, abajo + 2, SUAVE);
         if (pliego > 0) boton(pintor, ratonX, ratonY, x0 + DERECHA, abajo, 16, Component.literal("<"), () -> pasar(-1));

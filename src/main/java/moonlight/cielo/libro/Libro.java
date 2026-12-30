@@ -99,7 +99,7 @@ public final class Libro {
         public InteractionResultHolder<ItemStack> use(Level mundo, Player quien, InteractionHand mano) {
             if (quien instanceof ServerPlayer jugador) {
                 boolean vencio = Acceso.victorias(jugador.server, jugador.getUUID()) > 0;
-                PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS), jugador.getData(SANTUARIO), vencio, jugador.getData(GEMAS), vencio && moonlight.cielo.celestial.Juramento.ultimoPliego(jugador)));
+                PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS), jugador.getData(SANTUARIO), vencio, jugador.getData(GEMAS), vencio ? moonlight.cielo.celestial.Juramento.relatos(jugador) : 0));
             }
             return InteractionResultHolder.sidedSuccess(quien.getItemInHand(mano), mundo.isClientSide);
         }

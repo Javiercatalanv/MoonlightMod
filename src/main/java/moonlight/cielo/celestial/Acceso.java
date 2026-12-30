@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
 import moonlight.cielo.celestial.MemoriaCelestial.Pendiente;
+import moonlight.cielo.Tronos;
 import moonlight.cielo.castillo.Castillos;
 import moonlight.cielo.libro.Libro;
 import moonlight.cielo.mar.Mar;
@@ -197,11 +198,20 @@ public final class Acceso {
         return mundo.getPlayers(quien -> quien.hasData(Celestial.REGRESO));
     }
 
-    /** Llama a Aelyra. Pelean todos los que estén adentro en este momento, y nadie más. */
+    /** Llama a Aelyra: su trono se enciende tres segundos y después aparece. Llamarla otra vez mientras tanto no cambia nada. */
     static String invocar(MinecraftServer servidor) {
-        var memoria = MemoriaCelestial.de(servidor);
         var mundo = Santuario.mundo(servidor);
-        if (mundo == null || memoria.estado != Estado.ABIERTO) return "santuario_no_abierto";
+        if (mundo == null || estado(servidor) != Estado.ABIERTO) return "santuario_no_abierto";
+        if (Tronos.despierta(mundo, Santuario.TRONO)) return null;
+        if (mundo.getDifficulty() == Difficulty.PEACEFUL) return "altar_pacifico";
+        if (adentro(mundo).stream().noneMatch(quien -> quien.isAlive() && !quien.isSpectator())) return "santuario_vacio";
+        if (Encuentro.actual() != null) return "aelyra_ya_esta";
+        Tronos.poner(mundo, Santuario.TRONO, Tronos.Estado.DESPIERTA);
+        return null;
+    }
+
+    /** Aparece. Pelean todos los que estén adentro en este momento, y nadie más. Nada si se pudo; si no, por qué. */
+    private static String aparece(ServerLevel mundo, MemoriaCelestial memoria) {
         if (mundo.getDifficulty() == Difficulty.PEACEFUL) return "altar_pacifico";
         memoria.participantes.clear();
         memoria.caidos.clear();
@@ -217,12 +227,16 @@ public final class Acceso {
         abandonaron.clear();
         pelea.jefa().aparecer();
         memoria.estado = Estado.PELEA;
-        memoria.asegurar(servidor);
+        memoria.asegurar(mundo.getServer());
         Escena.invoca(mundo);
         return null;
     }
 
     /** El santuario visto desde la pelea. */
+    static boolean esCombateDelSantuario(Recinto recinto) {
+        return recinto instanceof Lugar;
+    }
+
     private record Lugar(ServerLevel mundo) implements Recinto {
         private MemoriaCelestial memoria() {
             return MemoriaCelestial.de(mundo.getServer());
@@ -307,6 +321,7 @@ public final class Acceso {
         // Primero el estado: si la pelea sigue, terminarla vuelve a pasar por aquí y ya no encuentra nada que hacer.
         memoria.estado = Estado.DORMIDO;
         var mundo = Santuario.mundo(servidor);
+        Tronos.poner(mundo, Santuario.TRONO, Tronos.Estado.CALMA);
         var pelea = Encuentro.actual();
         if (pelea != null && pelea.en(mundo)) pelea.terminar();
         ReyEspectral.despedir(mundo);
@@ -581,10 +596,19 @@ public final class Acceso {
         var memoria = MemoriaCelestial.de(servidor);
         if (recuperando) recuperar(mundo, memoria);
         else avanzar(servidor, mundo, memoria);
+        trono(mundo, memoria);
         if (!memoria.porVolver.isEmpty()) esperar(servidor, memoria);
         if (!mundo.players().isEmpty()) vigilar(servidor, mundo, memoria);
         if (!memoria.premios.isEmpty() && servidor.getTickCount() % 20 == 0) premiar(servidor, mundo, memoria);
         if (!memoria.pendientes.isEmpty() && servidor.getTickCount() % 10 == 0) entregar(servidor, memoria);
+    }
+
+    /** Fuera del despertar: ocupado mientras pelea, y con la llama cuando alguien ya la venció de verdad y no queda nadie en él. */
+    private static void trono(ServerLevel mundo, MemoriaCelestial memoria) {
+        if (Tronos.despierta(mundo, Santuario.TRONO)) return;
+        boolean pelea = Encuentro.actual() != null && Encuentro.actual().en(mundo);
+        boolean llama = !memoria.victorias.isEmpty() && (memoria.estado != Estado.VICTORIA || ReyEspectral.desenlace(mundo) == null);
+        Tronos.poner(mundo, Santuario.TRONO, pelea ? Tronos.Estado.OCUPADO : llama ? Tronos.Estado.LLAMA : Tronos.Estado.CALMA);
     }
 
     private static void avanzar(MinecraftServer servidor, ServerLevel mundo, MemoriaCelestial memoria) {
@@ -614,6 +638,13 @@ public final class Acceso {
                 }
             }
             case ABIERTO -> {
+                if (Tronos.despierta(mundo, Santuario.TRONO)) {
+                    if (!Tronos.listo(mundo, Santuario.TRONO)) return;
+                    var falla = aparece(mundo, memoria);
+                    Tronos.poner(mundo, Santuario.TRONO, falla == null ? Tronos.Estado.OCUPADO : Tronos.Estado.CALMA);
+                    if (falla != null) for (var quien : adentro(mundo)) quien.displayClientMessage(dice(falla), true);
+                    return;
+                }
                 vacio = adentro(mundo).isEmpty() ? vacio + 1 : 0;
                 if (vacio > SIN_NADIE || tiempo > MAXIMO_ABIERTO) cerrar(servidor);
             }

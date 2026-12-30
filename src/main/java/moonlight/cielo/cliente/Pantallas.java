@@ -11,6 +11,6 @@ public final class Pantallas {
     }
 
     public static void leer(Red.Leer dato) {
-        Minecraft.getInstance().setScreen(new LibroPantalla(dato.hojas(), dato.santuario(), dato.vencio(), dato.gemas(), dato.ultimoPliego()));
+        Minecraft.getInstance().setScreen(new LibroPantalla(dato.hojas(), dato.santuario(), dato.vencio(), dato.gemas(), dato.relatos()));
     }
 }

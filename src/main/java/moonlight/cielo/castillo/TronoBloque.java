@@ -96,7 +96,7 @@ public final class TronoBloque extends Block {
         } else if (Ritual.hay(donde) || MoonKing.hay(mundo, donde)) {
             dice = "trono_ocupado";
         } else if (!estado.getValue(VENCIDO)) {
-            MoonKing.invocar(mundo, donde);
+            Ritual.despertar(mundo, donde);
             dice = "trono_despierta";
         } else {
             var pedestales = pedestales(mundo, donde);
