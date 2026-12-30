@@ -12,7 +12,7 @@ Versión privada **1.0.0-beta.15-aelyra.17**, rama `feat/aelyra-17`, que sale de
 | 4 · Recursos del ZIP | Las 92 rutas de `Seleccion` entraron, unidas por clave. Ningún conflicto |
 | 5 · Corona y armadura | La corona va a la altura medida por ChatGPT. La armadura se dibuja con volumen y con sus ajustes al moverse |
 | 6 · Epílogo | Hechas las visitas: faroles, cuentas, estanque, siluetas y guijarro. Falta el capítulo del libro |
-| Recetas | Solo la propuesta: `propuesta-recetas.md` |
+| Recetas | Solo la propuesta: `recetas.md`, ya definitivas |
 
 Las reglas exactas están en `contrato.md`, sección 21. Las habilidades experimentales (Corona, Unión, Arte 15.1 y 15.2) **no están en el JAR**.
 
