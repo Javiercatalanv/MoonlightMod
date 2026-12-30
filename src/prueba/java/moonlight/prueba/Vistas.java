@@ -470,6 +470,10 @@ public final class Vistas {
                 corona();
                 return;
             }
+            case "arte20" -> {
+                arteVeinte();
+                return;
+            }
             case "grimorio" -> {
                 grimorio(false);
                 grimorio(true);
@@ -2135,6 +2139,89 @@ public final class Vistas {
         foto("rey_borde");
     }
 
+    /** Arte 17-20 fuera del libro: los bloques de cada ritual en sus estados, las señales de la pelea, las alas al nadar y los hombros. */
+    private void arteVeinte() {
+        entraConDos("Estrella", "Nube");
+        servidor((mundo, jugador) -> {
+            var nivel = jugador.serverLevel();
+            var filas = new net.minecraft.world.level.block.state.BlockState[][] {
+                {moonlight.cielo.mar.Mar.ALTAR.get().defaultBlockState(), moonlight.cielo.mar.Mar.CRISTAL_ECLIPSE.get().defaultBlockState(),
+                    moonlight.cielo.castillo.Castillos.PEDESTAL.get().defaultBlockState(), moonlight.cielo.castillo.Castillos.PEDESTAL.get().defaultBlockState().setValue(moonlight.cielo.castillo.PedestalBloque.LLENO, true),
+                    moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState(), moonlight.cielo.celestial.Celestial.ALTAR.get().defaultBlockState().setValue(moonlight.cielo.celestial.AltarCelestialBloque.ABIERTO, true),
+                    moonlight.cielo.castillo.Castillos.TRONO.get().defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH)},
+                {moonlight.cielo.mar.Mar.FAROL.get().defaultBlockState(), moonlight.cielo.mar.Mar.FAROL.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, false),
+                    moonlight.cielo.Registro.BLOQUE_LUNAR.get().defaultBlockState(), moonlight.cielo.castillo.Castillos.LADRILLO.get().defaultBlockState(), moonlight.cielo.mar.Mar.LADRILLO.get().defaultBlockState()}};
+            for (int f = 0; f < filas.length; f++) for (int n = 0; n < filas[f].length; n++)
+                nivel.setBlockAndUpdate(net.minecraft.core.BlockPos.containing(arena(n * 2 - 6, f * 2.01, 6 - f)), filas[f][n]);
+            var lejos = arena(0, 0, -8);
+            jugador.teleportTo(nivel, lejos.x, lejos.y, lejos.z, 180, 0);
+        }, 40);
+        camaraEn(arena(0, 3.4, 13.5), arena(0, 1.2, 6));
+        espera(40);
+        foto("arte_bloques");
+        camaraEn(arena(-2, 2.6, 9.6), arena(-3, 0.6, 6));
+        espera(20);
+        foto("arte_bloques_cerca");
+        servidor((mundo, jugador) -> {
+            for (var d : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(arena(-7, 0, 4)), net.minecraft.core.BlockPos.containing(arena(8, 3, 7)))) jugador.serverLevel().removeBlock(d, false);
+            var nombres = List.of("Luna", "Sol", "Estrella", "Nube");
+            for (int n = 0; n < 4; n++) {
+                var quien = jugador.getServer().getPlayerList().getPlayerByName(nombres.get(n));
+                quien.setGameMode(GameType.CREATIVE);
+                quien.getInventory().clearContent();
+                boolean nada = n >= 2;
+                var a = arena(nada ? n * 5 - 13 : n * 2.4 - 1.2, nada ? 1.4 : 0, nada ? 8 : 3);
+                quien.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, nada ? 90 : 0, 0);
+                quien.setYHeadRot(quien.getYRot());
+                quien.hasChangedDimension();
+                if (!nada) for (var pieza : List.of(moonlight.cielo.celestial.Reliquias.CASCO, moonlight.cielo.celestial.Reliquias.PECHERA, moonlight.cielo.celestial.Reliquias.PANTALONES, moonlight.cielo.celestial.Reliquias.BOTAS))
+                    quien.setItemSlot(pieza.get().getEquipmentSlot(), new net.minecraft.world.item.ItemStack(pieza.get()));
+                viste(quien, moonlight.cielo.celestial.Reliquias.ALAS.get(), moonlight.cielo.celestial.Reliquias.HALO.get());
+                if (n == 1) {
+                    quien.setShiftKeyDown(true);
+                    quien.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+                }
+                if (nada) {
+                    quien.setSwimming(true);
+                    quien.setPose(net.minecraft.world.entity.Pose.SWIMMING);
+                }
+                muestra(quien, jugador);
+            }
+        }, 60);
+        camaraEn(arena(-0.6, 3.1, 14.4), arena(-0.6, 1.5, 8));
+        for (int n = 0; n < 4; n++) {
+            espera(10);
+            foto("arte_nado_" + n);
+        }
+        camaraEn(arena(0, 2.7, 5.6), arena(0, 1.3, 3));
+        espera(20);
+        foto("arte_hombros");
+        camaraEn(arena(0, 2.7, 0.2), arena(0, 1.3, 3));
+        espera(20);
+        foto("arte_hombros_atras");
+        servidor((mundo, jugador) -> {
+            for (var quien : jugador.getServer().getPlayerList().getPlayers()) quien.setInvulnerable(true);
+            jugador.setGameMode(GameType.SURVIVAL);
+            como(jugador, "moonlight santuario invocar");
+        }, 100);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 3"), 30);
+        camaraEn(arena(0, 1.7, 26), arena(0, 2.4, 0));
+        ataca(LUZ);
+        espera(70);
+        foto("arte_combate_juicio");
+        ataca(ASTROS);
+        espera(70);
+        foto("arte_combate_orbitas");
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 30), () -> {}, 0));
+        servidor((mundo, jugador) -> orden("moonlight aelyra ataque sellos"), 0);
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.SELLOS, 40), () -> {}, 0));
+        foto("arte_combate_sellos");
+        camaraEn(arena(0, 24, 30), arena(0, 0, 0));
+        espera(5);
+        foto("arte_combate_sellos_alto");
+    }
+
     private static moonlight.cielo.cliente.LibroPantalla libroAbierto(int hojas, boolean santuario, boolean vencio, int gemas) {
         return new moonlight.cielo.cliente.LibroPantalla(hojas, santuario, vencio, gemas);
     }
@@ -2165,6 +2252,16 @@ public final class Vistas {
         foto("inventario_iconos");
         cliente(() -> juego.setScreen(null), 5);
         if (video) {
+            // Que parta en el índice.
+            servidor((mundo, jugador) -> {
+                jugador.getInventory().setItem(0, moonlight.cielo.libro.Libro.LIBRO.get().getDefaultInstance());
+                jugador.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            }, 5);
+            cliente(() -> {
+                juego.setScreen(libroAbierto(16, true, true, 0));
+                ((moonlight.cielo.cliente.LibroPantalla) juego.screen).ir(null, null);
+            }, 45);
+            cliente(() -> juego.setScreen(null), 10);
             servidor((mundo, jugador) -> orden("tick rate 4"), 20);
             cliente(() -> {
                 // En cámara lenta: el libro va con el tiempo del juego, igual que el video.
@@ -2172,7 +2269,8 @@ public final class Vistas {
                 moonlight.cielo.cliente.celestial.DibujoLibro.reloj = () -> {
                     double va = ahora(juego.getTimer()), paso = va - antes[0];
                     antes[0] = va;
-                    return (float) paso;
+                    // Con el libro cerrado nadie pregunta: ese rato no cuenta.
+                    return paso > 3 ? 0F : (float) paso;
                 };
                 quieto = grabando = true;
             }, 14);

@@ -173,8 +173,8 @@ plano = {"parent": mc("item/generated"), "textures": {"layer0": m("item/libro_mo
 def mano(giro, corre, porte): return {"rotation": giro, "translation": corre, "scale": [porte] * 3}
 pon(A / "models/item/libro_moonlight.json", {"parent": "neoforge:item/default", "loader": "neoforge:separate_transforms", "gui_light": "front", "base": {"parent": mc("builtin/entity"), "gui_light": "front",
     "textures": {"particle": m("item/libro_moonlight")}, "display": {
-        "firstperson_righthand": mano([12, 149, -12], [1.4, 1, -2], .53), "firstperson_lefthand": mano([12, 211, 12], [1.4, 1, -2], .53),
-        "thirdperson_righthand": mano([12, 178, 0], [0, 3, 0], .49), "thirdperson_lefthand": mano([12, 182, 0], [0, 3, 0], .49)}},
+        # Minecraft ya da vuelta las de la mano izquierda: con otras, ahí se veía el canto y no la tapa.
+        "firstperson_righthand": mano([12, 149, -12], [1.4, 1, -2], .53), "thirdperson_righthand": mano([12, 178, 0], [0, 3, 0], .49)}},
     "perspectives": {n: plano for n in ("gui", "ground", "fixed", "head")}})
 # Las láminas del grimorio son más grandes que donde se ven: sin esto se achican a saltos
 for p in sorted((A / "textures/gui/grimorio").glob("*.png")):

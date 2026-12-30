@@ -34,7 +34,9 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
 
     public PantallaCosmeticos(Cosmeticos.Ranuras menu, Inventory suyo, Component titulo) {
         super(menu, suyo, titulo);
-        titleLabelY = 5;
+        // La esquina del marco lleva una estrella.
+        titleLabelX = 12;
+        titleLabelY = 6;
     }
 
     private static net.minecraft.resources.ResourceLocation imagen(String cual) {
