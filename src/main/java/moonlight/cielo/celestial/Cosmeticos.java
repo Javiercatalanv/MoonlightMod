@@ -54,7 +54,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo, ItemStack corona) {
         ItemStack.OPTIONAL_CODEC.optionalFieldOf("corona", ItemStack.EMPTY).forGetter(Cosmeticos::corona)).apply(campos, Cosmeticos::new));
 
     /** Se copia al reaparecer: si murió sin `keepInventory`, a esa altura ya está vacío. */
-    static final Supplier<AttachmentType<Cosmeticos>> LLEVA = Registro.ADJUNTOS.register("cosmeticos",
+    public static final Supplier<AttachmentType<Cosmeticos>> LLEVA = Registro.ADJUNTOS.register("cosmeticos",
         () -> AttachmentType.builder(() -> NADA).serialize(CODEC).copyOnDeath().build());
 
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MoonLightCielo.ID);

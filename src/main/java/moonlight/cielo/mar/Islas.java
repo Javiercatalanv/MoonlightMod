@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Lo que siempre está en el mismo lugar: la isla de llegada, el puente y la arena del Eclipse. */
 public final class Islas {
-    private static final BlockPos LLEGADA = new BlockPos(0, 64, 0);
+    public static final BlockPos LLEGADA = new BlockPos(0, 64, 0);
     public static final BlockPos ALTAR = new BlockPos(0, 64, 50);
     private static final int RADIO_LLEGADA = 11;
     private static final int RADIO_ARENA = 16;

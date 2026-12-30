@@ -545,6 +545,9 @@ public final class SantuarioPrueba {
             beto.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 9));
             matar(beto);
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            Cosmeticos.vestir(ana, new ItemStack(Reliquias.ALAS.get()));
+            Cosmeticos.vestir(ana, new ItemStack(Reliquias.HALO.get()));
+            Cosmeticos.vestir(ana, new ItemStack(Reliquias.CORONA.get()));
             System.out.println("SANTUARIO vuelta 1 completa");
             servidor.halt(false);
         });
@@ -611,6 +614,9 @@ public final class SantuarioPrueba {
         paso("quien estaba adentro volvió", () -> ana.level() == mar && ana.position().closerThan(Vec3.atCenterOf(altar), 5), () -> {
             que(ana.getInventory().getItem(0).is(Celestial.CORONA.get()), "con su corona");
             que(Acceso.victorias(servidor, ana.getUUID()) == 2, "la victoria anterior quedó guardada");
+            var lleva = Cosmeticos.de(ana);
+            que(lleva.alas().is(Reliquias.ALAS.get()) && lleva.halo().is(Reliquias.HALO.get()) && lleva.corona().is(Reliquias.CORONA.get()), "con sus alas, su halo y su corona puestos");
+            ana.setData(Cosmeticos.LLEVA, Cosmeticos.NADA);
         });
         paso("lo que quedó adentro está en el altar", () -> enAltar(Items.DIAMOND, beto) == 9 && enAltar(Items.EMERALD, null) == 5, () -> {
             que(santuario.getEntitiesOfClass(Aelyra.class, new AABB(Santuario.CENTRO).inflate(80)).isEmpty(), "ella no quedó guardada");
@@ -1627,12 +1633,12 @@ public final class SantuarioPrueba {
         // Todos a la vez.
         hasta(Acto.AGOTADA, List.of("Carga0", "Carga1", "Carga2", "Carga3"));
         paso("mueren los cuatro en el mismo tick", () -> true, () -> {
-            tickMarca = Acceso.victorias(servidor, persona(0).getUUID());
+            tickMarca = grupo.stream().mapToLong(quien -> Acceso.victorias(servidor, quien.getUUID())).sum();
             for (var quien : grupo) matar(quien);
         });
         paso("se pierde", () -> es(Estado.DORMIDO), () -> {
             nadaQueda("tras morir todos");
-            for (var quien : grupo) que(Acceso.victorias(servidor, quien.getUUID()) >= tickMarca && Acceso.victorias(servidor, persona(0).getUUID()) == tickMarca, "nadie gana al morir todos");
+            que(grupo.stream().mapToLong(quien -> Acceso.victorias(servidor, quien.getUUID())).sum() == tickMarca, "nadie gana al morir todos");
         });
         // El último golpe y la muerte de todos, en el mismo tick y en los dos órdenes.
         for (boolean primeroElla : new boolean[] {true, false}) {
@@ -1667,6 +1673,50 @@ public final class SantuarioPrueba {
             orden("gamerule keepInventory false");
             orden("moonlight santuario cerrar");
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
+            moonlight.cielo.mar.Islas.preparar(mar);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 4; z++) mar.setChunkForced(x, z, true);
+        });
+        // La única salida del mar: ni a mano ni con explosiones, y si faltaba, vuelve.
+        var llegada = moonlight.cielo.mar.Islas.LLEGADA;
+        java.util.function.BooleanSupplier entero = () -> {
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+                if (Mar.esMarco(x, z) && !mar.getBlockState(llegada.offset(x, 0, z)).is(Mar.MARCO.get())) return false;
+                if (Math.abs(x) <= 1 && Math.abs(z) <= 1 && !mar.getBlockState(llegada.offset(x, 0, z)).is(Mar.PORTAL.get())) return false;
+            }
+            return true;
+        };
+        despues("el portal de vuelta no se rompe", 40, () -> {
+            que(entero.getAsBoolean(), "está completo");
+            var quien = persona(0);
+            llevar(quien, mar, Vec3.atBottomCenterOf(llegada.offset(4, 0, 0)));
+            quien.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (Mar.esMarco(x, z)) quien.gameMode.destroyBlock(llegada.offset(x, 0, z));
+            que(entero.getAsBoolean(), "a mano no se rompe");
+            mar.explode(null, llegada.getX() + 3.5, llegada.getY() + 0.5, llegada.getZ() + 0.5, 6, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            que(entero.getAsBoolean(), "ni con dinamita");
+            mar.setBlockAndUpdate(llegada.offset(2, 0, 0), Blocks.AIR.defaultBlockState());
+            que(!entero.getAsBoolean(), "roto en un mundo de antes, estaba apagado");
+            quien.setInvulnerable(true);
+            for (int n = 0; n < 101 && !entero.getAsBoolean(); n++) {
+                quien.tickCount++;
+                quien.doTick();
+            }
+            que(entero.getAsBoolean(), "y se arregla solo");
+        });
+        // El servidor se cierra cuando ya se rompieron dos de los cuatro cristales.
+        var ofrenda = moonlight.cielo.mar.Islas.ALTAR;
+        var cristales = List.of(ofrenda.offset(3, 0, 0), ofrenda.offset(-3, 0, 0), ofrenda.offset(0, 0, 3), ofrenda.offset(0, 0, -3));
+        paso("empieza la ofrenda del Eclipse", () -> true, () -> {
+            for (var cual : cristales) mar.setBlockAndUpdate(cual, Mar.CRISTAL_ECLIPSE.get().defaultBlockState());
+            moonlight.cielo.castillo.Ritual.eclipse(mar, ofrenda, cristales);
+        });
+        despues("se corta a la mitad", 70, () -> {
+            que(cristales.stream().filter(cual -> mar.getBlockState(cual).is(Mar.CRISTAL_ECLIPSE.get())).count() == 2, "ya se rompieron dos");
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.server.ServerStoppingEvent(servidor));
+            que(cristales.stream().allMatch(cual -> mar.getBlockState(cual).is(Mar.CRISTAL_ECLIPSE.get())), "los cristales vuelven");
+            que(!moonlight.cielo.castillo.Ritual.hay(ofrenda), "y no queda nada a medias");
+            for (var cual : cristales) mar.setBlockAndUpdate(cual, Blocks.AIR.defaultBlockState());
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 4; z++) mar.setChunkForced(x, z, false);
             System.out.println("SANTUARIO vuelta 10 completa");
             servidor.halt(false);
         });
