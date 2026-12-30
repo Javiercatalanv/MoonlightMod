@@ -113,8 +113,7 @@ public final class DibujoVisita {
         boolean espiritu = a.cual.startsWith("espiritu");
         // Las siluetas aparecen cubo a cubo, como todo lo que se deshace en esta historia: así no se transparentan unas plumas con otras.
         modelo.deshecho = espiritu ? 1 - Math.min(1, opaco / OPACO) : 0;
-        // El mármol del estanque, con la misma sombra que el del piso: sin eso se veía recortado sobre él.
-        int color = espiritu ? -1 : Math.round(Math.min(1, opaco) * 255) << 24 | (a.cual.startsWith("estanque") ? 0xE3DDDD : 0xFFFFFF);
+        int color = espiritu ? -1 : Math.round(Math.min(1, opaco) * 255) << 24 | 0xFFFFFF;
         pose.pushPose();
         pose.translate(lugar.x, 0, lugar.z);
         pose.mulPose(Axis.YP.rotationDegrees(giro));

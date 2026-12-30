@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.17**, que está en la rama `feat/aelyra-17` y no en `main`.
+Al día con **aelyra.18**, que está en la rama `feat/aelyra-18` y no en `main`.
 
 ## 0. Cómo va
 
@@ -429,11 +429,13 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 42 | El final: dos tajos a media fuerza y después baja los brazos. Con 5 % de vida los baja de inmediato | **Aprobado y hecho** en la aelyra.17, en vez de esperar sin atacar |
 | 43 | Premios: un alma de Aelyra por persona y victoria; la Corona del Equilibrio, una sola vez por persona | **Aprobado para la versión privada de pruebas** (30 de diciembre de 2026) |
 | 44 | Quién recibe la corona en la escena: quien abrió el santuario; si no está, otra persona de la pelea | **Provisional.** Es solo lo que se ve: el objeto lo recibe cada participante |
-| 45 | Lunaris con los números de la espada del Eclipse, la armadura con los del rey y el arco como uno común | **Provisional.** Se sacan con un comando: falta decidir cómo se consiguen |
-| 46 | Alas en el lugar de la pechera, halo y corona en el del casco, sin ningún poder | **Provisional.** No dejan volar |
+| 45 | Lunaris +15 % sobre la espada del Eclipse, y la Luz Eterna 13 % sobre la del Moon King contando daño y aguante | **Aprobado y hecho** en la aelyra.18. `balance.md`. El arco sigue como uno común |
+| 46 | Alas y halo en ranuras propias, junto con la armadura completa, sin ningún poder | **Aprobado y hecho** en la aelyra.18. La Corona del Equilibrio sigue en el casco |
 | 48 | «Descansen» en texto hasta que haya voz definitiva | **Aprobado** |
 | 49 | Visitas al santuario después de vencer: grabados, estanque y la novena noche | **Hecho,** diseño de ChatGPT. Sección 21 |
-| 50 | Recetas de Lunaris, arco, armadura y pedestales | **Propuesta,** sin programar: `propuesta-recetas.md` |
+| 50 | Recetas de Lunaris, arco, armadura, alas, halo y pedestales. Un alma, una sola arma | **Aprobado y hecho:** `recetas.md` |
+| 52 | Oro divino: dos por persona y victoria, sin receta y sin otra fuente | **Aprobado y hecho.** El bloque de las ruinas que se llamaba igual ahora es «Greca dorada» |
+| 53 | Curios | **No se integra por ahora.** Sección 22 |
 | 51 | Habilidades de las reliquias | **Experimentales de ChatGPT.** No están en el JAR |
 | 47 | «Heaven's Collapse» y «Divine Execution» | **Sin programar.** Propuestas aparte, sección 20 |
 | 17 | Gradas y losas del mármol del mod | **Hecho** por ChatGPT |
@@ -443,7 +445,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 1. Javier juega la pelea completa en su computador, ojalá con otra persona, y dice qué se siente injusto, lento o confuso, y qué sonido molesta o falta.
 2. Medir los FPS en un computador normal, sobre todo en las órbitas: son lo único que pesa más que antes.
 3. Resolver los derechos de voces y sonidos. Sin eso no se publica.
-4. Aprobar o cambiar la propuesta de recetas, y las decisiones 44 a 46.
+4. Decidir lo que quedó abierto en `pendientes-aelyra18.md`.
 
 ## 14. El santuario (hito 2)
 
@@ -708,3 +710,40 @@ Quien ya venció y vuelve a abrir el santuario encuentra cosas que nadie más ve
 - La visita termina al salir o cuando alguien invoca a Aelyra. Desconectarse no empieza otra.
 - Lo encontrado se guarda por persona en el archivo del santuario, en un campo nuevo. Un mundo anterior se lee igual.
 - El mensaje de red es nuevo y la versión pasó a 6: **cliente y servidor deben tener la misma aelyra.17.**
+
+## 22. Lo que agrega la aelyra.18
+
+### Los gestos del cierre
+
+`EstadoCelestial` lleva un byte más, `cierre`, que dice cuál tajo es o si es la pausa. Con eso cada juego elige el mismo gesto, también quien se reconecta. No cambia daño, tiempos, áreas ni la rendición al 5 %.
+
+| Momento | Gesto | Suena, en el tick |
+| --- | --- | --- |
+| Reconocimiento | El de siempre | Alas, 22 |
+| Primer tajo | `RESISTENCIA_I` | Alas, 37 |
+| Pausa | `RESPIRO`. Si se alarga, queda en su última pose | Aliento, 1 |
+| Segundo tajo | `RESISTENCIA_II` | Alas, 33 |
+| Agotada | `ULTIMA_MIRADA`, cada 100 ticks | Suspiro, 4; se apaga, 37. Una sola vez |
+| Caída | La de siempre, partiendo de la pose que tenía | Se apaga, 4 |
+
+- **Los sonidos los manda el servidor** en el tick justo. Quien vuelve no oye lo que ya pasó, y si algo corta el momento, lo que faltaba no suena.
+- **El brillo baja de a poco** y nunca salta: 0,56 al reconocerse, 0,12 en la última mirada, 0 al terminar de caer. En el desenlace vuelve en 40 ticks.
+- **Las plumas** salen de su lugar real en las alas. Con partículas reducidas son la mitad y sin chispas; al mínimo, ninguna.
+
+### Las ranuras de alas y halo
+
+`Cosmeticos`. Son dos lugares de la persona, aparte de la armadura.
+
+- **Se ponen** usándolas con la mano, desde el botón del inventario o con la tecla K, que se puede cambiar.
+- **El servidor cuenta los objetos** igual que en un cofre. En la prueba, 4.000 clics al azar no repitieron ni perdieron ninguno.
+- **Se guardan** con la persona: entre sesiones, dimensiones y al volver del End.
+- **Al morir** caen con todo lo demás. Con `keepInventory` se quedan puestas. En el santuario van al altar de afuera.
+- **Las de antes,** puestas en la pechera o el casco, pasan solas a su ranura.
+- **Con élitros** se ven solo las alas de Aelyra y se vuela igual. La capa también se esconde. Si otro mod cambió esas partes, se esconden las alas en vez de los élitros.
+- **No dan nada:** ni vuelo, ni defensa.
+
+**Curios:** no conviene por ahora. Tener las dos cosas abre dos lugares para el mismo objeto, que es la forma más común de repetirlo, y no agrega nada que falte. Si algún día se quiere, lo seguro es que Curios reemplace a estas ranuras cuando esté instalado, no que se sumen.
+
+### Red
+
+La versión pasó a 7. **Cliente y servidor deben tener la misma aelyra.18.**

@@ -28,6 +28,9 @@ for nombre, pide in lista["texturas"].items():
         if fuera: fallas.append(f"{nombre}: {len(fuera)} colores fuera de la paleta, como #%02X%02X%02X" % sorted(fuera)[0])
     if pide["tipo"] == "luz" and any(max(im.getpixel((x, y))[:3]) > 40 for x in (0, im.width - 1) for y in (0, im.height - 1)):
         fallas.append(f"{nombre}: las esquinas deben ser casi negras")
+# El brillo se suma a lo que hay detrás sin mirar la transparencia: un color escondido bajo alfa 0 se ve igual.
+for p in base.rglob("*_brillo.png"):
+    if any(q[3] == 0 and max(q[:3]) > 0 for q in Image.open(p).convert("RGBA").getdata()): fallas.append(f"{p.stem}: hay color donde es transparente, y se vería como luz")
 sobran = {str(p.relative_to(base).with_suffix("")).replace("\\", "/") for p in base.rglob("*.png")} - set(lista["texturas"])
 fallas += [f"{s}: no está en la lista" for s in sorted(sobran)]
 
