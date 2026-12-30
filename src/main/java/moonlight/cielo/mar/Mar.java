@@ -141,7 +141,7 @@ public final class Mar {
     }
 
     /** Las doce piezas del marco, alrededor de un hueco de tres por tres. */
-    static boolean esMarco(int x, int z) {
+    public static boolean esMarco(int x, int z) {
         return Math.abs(x) == 2 ^ Math.abs(z) == 2 && Math.abs(x) <= 2 && Math.abs(z) <= 2;
     }
 
