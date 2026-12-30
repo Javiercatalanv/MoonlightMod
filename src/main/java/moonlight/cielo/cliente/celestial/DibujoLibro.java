@@ -27,7 +27,12 @@ public final class DibujoLibro {
     private static final float[] LARGOS = {2.0575F, 1.6475F, 1.6475F, 1.6475F, 1.6475F, 1.6475F, 1.6475F, 1.6475F};
 
     /** Cuántos ticks pasaron desde el cuadro anterior. Va aparte del juego, que puede estar en pausa; las pruebas lo cambian para detenerlo. */
-    public static java.util.function.Supplier<Float> reloj = () -> Minecraft.getInstance().getTimer().getRealtimeDeltaTicks();
+    public static java.util.function.Supplier<Float> reloj = () -> {
+        var juego = Minecraft.getInstance();
+        float paso = juego.getTimer().getRealtimeDeltaTicks();
+        // Con cuadros de más de siete ticks Minecraft responde medio: a menos de tres por segundo, el libro no terminaba nunca de abrirse.
+        return paso == 0.5F && juego.getFps() < 4 ? 7 : paso;
+    };
 
     private DibujoLibro() {}
 
