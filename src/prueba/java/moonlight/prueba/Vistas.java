@@ -2292,10 +2292,36 @@ public final class Vistas {
         }, 45);
         for (int n = 0; n < 6; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 3);
         foto("libro_juramento_quieto");
+        // En inglés, en las demás escalas, y con un nombre de dieciséis letras anchas.
+        cliente(() -> {
+            juego.getLanguageManager().setSelected("en_us");
+            juego.reloadResourcePacks();
+        }, 10);
+        pasos.add(new Paso(() -> juego.getOverlay() == null, () -> {
+            try {
+                var nombre = com.mojang.authlib.GameProfile.class.getDeclaredField("name");
+                nombre.setAccessible(true);
+                nombre.set(juego.player.getGameProfile(), "WWWWMMMMWWWWMMMM");
+            } catch (ReflectiveOperationException | RuntimeException problema) {
+                System.out.println("PLIEGO sin nombre largo: " + problema);
+            }
+        }, 5));
+        for (int escala : new int[] {1, 3}) {
+            cliente(() -> {
+                juego.options.guiScale().set(escala);
+                juego.resizeDisplay();
+            }, 10);
+            foto("libro_juramento_ingles_" + escala);
+        }
         cliente(() -> {
             juego.setScreen(null);
+            juego.options.guiScale().set(2);
+            juego.resizeDisplay();
             juego.options.screenEffectScale().set(1.0);
-        }, 5);
+            juego.getLanguageManager().setSelected("es_es");
+            juego.reloadResourcePacks();
+        }, 10);
+        pasos.add(new Paso(() -> juego.getOverlay() == null, () -> {}, 10));
     }
 
     private void mideAlas(String cuales) {
