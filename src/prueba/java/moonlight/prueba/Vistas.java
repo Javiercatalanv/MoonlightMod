@@ -2035,7 +2035,9 @@ public final class Vistas {
             jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 180, 0);
             como(jugador, "moonlight santuario invocar");
         }, 100);
-        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 20);
+        servidor((mundo, jugador) -> orden("moonlight aelyra fase 4"), 0);
+        // Recién entonces está Vaelkor, y se puede saltar al final.
+        pasos.add(new Paso(vaPor(moonlight.cielo.celestial.UltimaEscena.Acto.ECLIPSE, 30), () -> {}, 0));
         servidor((mundo, jugador) -> orden("moonlight aelyra ataque cierre"), 0);
         camaraEn(arena(4.6, 2.3, -3.4), arena(0, 3, -9.7));
         gesto("RESISTENCIA_I", 6);

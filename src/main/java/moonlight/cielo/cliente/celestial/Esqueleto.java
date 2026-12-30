@@ -190,6 +190,14 @@ final class Esqueleto {
         if (hueso != null) suma[hueso * 9 + 7] += cuanto;
     }
 
+    /** Corre ese hueso, en dieciseisavos y con la altura hacia abajo. */
+    void corre(String cual, float y, float z) {
+        var hueso = nombres.get(cual);
+        if (hueso == null) return;
+        suma[hueso * 9 + 1] += y;
+        suma[hueso * 9 + 2] += z;
+    }
+
     /** Esos huesos vuelven a su lugar, aunque un clip los haya movido. */
     void suelta(java.util.function.Predicate<String> cuales) {
         nombres.forEach((nombre, hueso) -> {
