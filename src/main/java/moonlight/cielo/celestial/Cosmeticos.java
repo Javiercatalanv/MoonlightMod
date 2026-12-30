@@ -179,7 +179,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo, ItemStack corona) {
 
     public static final class Ranuras extends AbstractContainerMenu {
         /** Dónde va cada ranura en la pantalla. */
-        public static final int[][] LUGAR = {{98, 52}, {98, 14}, {98, 33}};
+        public static final int[][] LUGAR = {{98, 40}, {98, 18}, {98, 62}};
         private final Container cofre;
 
         public Ranuras(int id, Inventory suyo) {

@@ -24,14 +24,21 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Dónde se ponen y se sacan las alas, el halo y la corona: la persona a un lado, y sus ranuras al otro. Se dibuja sin imágenes. */
+/** Dónde se ponen y se sacan las alas, el halo y la corona: la persona a un lado, y sus ranuras al otro. El fondo es de Arte 17-20, con sus tres ranuras. */
 public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos.Ranuras> {
-    private static final int FONDO = 0xFF1B2145, HUECO = 0xFF0D1128, BORDE = 0xFFD9A94F, SOMBRA = 0xFF6E4E22, CASILLA = 0xFF2B3364, TINTA = 0xFFF4E7C3, SUAVE = 0xFF9FA8D6;
+    private static final int VELO = 0xB81A1430, TINTA = 0xFFF4E7C3;
+    private static final net.minecraft.resources.ResourceLocation FONDO = imagen("fondo"), BOTON = imagen("boton"), BOTON_ACTIVO = imagen("boton_activo");
+    /** La tercera ranura ocupa el lugar donde esto iba escrito: ahora se lee al pasar por encima. */
+    private static final Component SOLO_LUCEN = Component.translatable("menu.moonlight_cielo.solo_lucen").withStyle(net.minecraft.ChatFormatting.BLUE);
     private static final KeyMapping TECLA = new KeyMapping("key.moonlight_cielo.cosmeticos", InputConstants.Type.KEYSYM, InputConstants.KEY_K, "key.categories.inventory");
 
     public PantallaCosmeticos(Cosmeticos.Ranuras menu, Inventory suyo, Component titulo) {
         super(menu, suyo, titulo);
         titleLabelY = 5;
+    }
+
+    private static net.minecraft.resources.ResourceLocation imagen(String cual) {
+        return moonlight.cielo.MoonLightCielo.id("textures/gui/cosmeticos/" + cual + ".png");
     }
 
     static void registrar(IEventBus bus) {
@@ -48,24 +55,15 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
     @Override
     protected void renderBg(GuiGraphics pintor, float parcial, int ratonX, int ratonY) {
         int x = leftPos, y = topPos;
-        pintor.fill(x, y, x + imageWidth, y + imageHeight, SOMBRA);
-        pintor.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, BORDE);
-        pintor.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, FONDO);
-        // La ventana con la persona.
-        pintor.fill(x + 25, y + 16, x + 77, y + 76, BORDE);
-        pintor.fill(x + 26, y + 17, x + 76, y + 75, HUECO);
+        pintor.blit(FONDO, x, y, 0, 0, imageWidth, imageHeight, 176, 166);
         for (var ranura : menu.slots) {
-            boolean suya = ranura.index < Cosmeticos.CUANTAS;
-            pintor.fill(x + ranura.x - 1, y + ranura.y - 1, x + ranura.x + 17, y + ranura.y + 17, suya ? BORDE : SOMBRA);
-            pintor.fill(x + ranura.x, y + ranura.y, x + ranura.x + 16, y + ranura.y + 16, suya ? HUECO : CASILLA);
-            if (suya && !ranura.hasItem()) {
-                // Vacía, se adivina qué va ahí.
-                pintor.renderFakeItem(muestra(ranura.index), x + ranura.x, y + ranura.y);
-                pintor.pose().pushPose();
-                pintor.pose().translate(0, 0, 200);
-                pintor.fill(x + ranura.x, y + ranura.y, x + ranura.x + 16, y + ranura.y + 16, 0xB80D1128);
-                pintor.pose().popPose();
-            }
+            if (ranura.index >= Cosmeticos.CUANTAS || ranura.hasItem()) continue;
+            // Vacía, se adivina qué va ahí.
+            pintor.renderFakeItem(muestra(ranura.index), x + ranura.x, y + ranura.y);
+            pintor.pose().pushPose();
+            pintor.pose().translate(0, 0, 200);
+            pintor.fill(x + ranura.x, y + ranura.y, x + ranura.x + 16, y + ranura.y + 16, VELO);
+            pintor.pose().popPose();
         }
         InventoryScreen.renderEntityInInventoryFollowsMouse(pintor, x + 26, y + 17, x + 76, y + 75, 21, 0.0625F, ratonX, ratonY, minecraft.player);
     }
@@ -79,7 +77,6 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
         pintor.drawString(font, title, titleLabelX, titleLabelY, TINTA, false);
         for (int n = 0; n < Cosmeticos.CUANTAS; n++)
             pintor.drawString(font, Component.translatable("menu.moonlight_cielo.ranura_" + List.of("alas", "halo", "corona").get(n)), Cosmeticos.Ranuras.LUGAR[n][0] + 22, Cosmeticos.Ranuras.LUGAR[n][1] + 4, TINTA, false);
-        pintor.drawString(font, Component.translatable("menu.moonlight_cielo.solo_lucen"), 98, 73, SUAVE, false);
     }
 
     @Override
@@ -87,7 +84,8 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
         super.render(pintor, ratonX, ratonY, parcial);
         renderTooltip(pintor, ratonX, ratonY);
         if (hoveredSlot != null && hoveredSlot.index < Cosmeticos.CUANTAS && !hoveredSlot.hasItem() && menu.getCarried().isEmpty())
-            pintor.renderComponentTooltip(font, List.of(muestra(hoveredSlot.index).getHoverName(), Component.translatable("menu.moonlight_cielo.vacia").withStyle(net.minecraft.ChatFormatting.GRAY)), ratonX, ratonY);
+            pintor.renderComponentTooltip(font, List.of(muestra(hoveredSlot.index).getHoverName(), Component.translatable("menu.moonlight_cielo.vacia").withStyle(net.minecraft.ChatFormatting.GRAY), SOLO_LUCEN), ratonX, ratonY);
+        else if (isHovering(26, 17, 50, 58, ratonX, ratonY) && menu.getCarried().isEmpty()) pintor.renderTooltip(font, SOLO_LUCEN, ratonX, ratonY);
     }
 
     @Override
@@ -125,14 +123,7 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
 
         @Override
         protected void renderWidget(GuiGraphics pintor, int ratonX, int ratonY, float parcial) {
-            pintor.fill(getX(), getY(), getX() + 12, getY() + 12, isHoveredOrFocused() ? TINTA : BORDE);
-            pintor.fill(getX() + 1, getY() + 1, getX() + 11, getY() + 11, FONDO);
-            var pose = pintor.pose();
-            pose.pushPose();
-            pose.translate(getX() + 1, getY() + 1, 0);
-            pose.scale(0.625F, 0.625F, 1);
-            pintor.renderFakeItem(muestra(Cosmeticos.ALAS), 0, 0);
-            pose.popPose();
+            pintor.blit(isHoveredOrFocused() ? BOTON_ACTIVO : BOTON, getX(), getY(), 0, 0, 12, 12, 12, 12);
         }
 
         @Override

@@ -330,9 +330,9 @@ final class DibujoReliquias {
             float quieta = 1 - planea - nada;
             if (enciende) modelo.sumar("ENERGIA_CELESTIAL", t, quieta);
             else if (!cual.startsWith("halo")) modelo.sumar("REPOSO", t < 0 ? edad : t - ENCIENDE, quieta);
-            // Abiertas al planear y recogidas al nadar.
             modelo.sumar("PLANEO", edad, planea);
-            modelo.sumar("CIERRE", 30, nada);
+            // Al nadar, las alas reman. El halo no: gira igual que siempre.
+            if (cual.equals("alas_aelyra")) modelo.sumar("NADO", edad, nada);
             modelo.posar();
             dosPasadas(cual, modelo, pose, pinceles, luz, OverlayTexture.NO_OVERLAY);
             float f = enciende ? curva(curva, t) : 0;
