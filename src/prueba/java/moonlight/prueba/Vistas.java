@@ -479,6 +479,10 @@ public final class Vistas {
                 dominiosFotos();
                 return;
             }
+            case "tronosfotos" -> {
+                tronosFotos();
+                return;
+            }
             case "tronos" -> {
                 tronos();
                 return;
@@ -2471,6 +2475,32 @@ public final class Vistas {
         foto("p5_criaturas");
     }
 
+    /** Los dos tronos encendidos, para mirarlos con cada paquete de shaders. */
+    private void tronosFotos() {
+        cliente(() -> juego.options.hideGui = true, 2);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SPECTATOR);
+            castillo = Castillos.cercano(mundo.getServer().getLevel(Mar.LLAVE), Islas.ALTAR);
+        }, 20);
+        enCastillo(2, 5, 52, 0, 7, 63, 700, "tronos_v_reposo");
+        aLaVista("en el palacio", 1);
+        servidor((mundo, jugador) -> moonlight.cielo.Tronos.poner(jugador.serverLevel(), castillo.lugar(0, 3, 63), moonlight.cielo.Tronos.Estado.DESPIERTA), 60);
+        foto("tronos_v_encendido");
+        servidor((mundo, jugador) -> {
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> {
+            var a = arena(3, 4.4, -30);
+            mira(jugador, a, arena(0, 7.5, -45));
+            moonlight.cielo.Tronos.poner(moonlight.cielo.celestial.Santuario.mundo(jugador.getServer()), moonlight.cielo.celestial.Santuario.TRONO, moonlight.cielo.Tronos.Estado.LLAMA);
+        }, 400);
+        aLaVista("en el santuario", 1);
+        foto("tronos_a_llama");
+    }
+
+    /** Los tronos aprobados: reposo, despertar y llama, con lo que pueda haber construido la gente. */
     private void tronos() {
         var donde = new BlockPos[1];
         cliente(() -> juego.options.hideGui = true, 2);
