@@ -1,0 +1,24 @@
+{
+  "parent": "moonlight_cielo:una_luz",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:hoja_lunar",
+      "components": {
+        "minecraft:custom_model_data": 2
+      }
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.ultima_orden"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.ultima_orden.texto"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "logra": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

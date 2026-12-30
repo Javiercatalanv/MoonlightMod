@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.Supplier;
 import moonlight.cielo.celestial.Cosmeticos;
 import moonlight.cielo.celestial.FlechaCelestial;
 import moonlight.cielo.celestial.PedestalReliquia;
@@ -28,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -46,6 +44,7 @@ final class DibujoReliquias {
         bus.addListener((EntityRenderersEvent.RegisterRenderers evento) -> {
             evento.registerEntityRenderer(Reliquias.FLECHA_LANZADA.get(), Vuela::new);
             evento.registerBlockEntityRenderer(Reliquias.VITRINA.get(), contexto -> new Exhibe());
+            evento.registerBlockEntityRenderer(Reliquias.EFIGIE.get(), contexto -> new Adorna());
         });
         bus.addListener((EntityRenderersEvent.AddLayers evento) -> {
             for (var piel : evento.getSkins()) if (evento.getSkin(piel) instanceof PlayerRenderer dibujo) {
@@ -208,6 +207,19 @@ final class DibujoReliquias {
         }
     }
 
+    /** El trofeo: mira a quien lo puso, y su zafiro sube y baja. */
+    private static final class Adorna implements BlockEntityRenderer<moonlight.cielo.celestial.Trofeo.Efigie> {
+        @Override
+        public void render(moonlight.cielo.celestial.Trofeo.Efigie cual, float parcial, PoseStack pose, MultiBufferSource pinceles, int luz, int golpe) {
+            if (cual.getLevel() == null) return;
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - cual.getBlockState().getValue(moonlight.cielo.celestial.Trofeo.FACING).toYRot()));
+            pintar("trofeo_aelyra", Esqueleto.de("trofeo_aelyra").pose("MEMORIA", cual.getLevel().getGameTime() % 100 + parcial), pose, pinceles, luz, golpe);
+            pose.popPose();
+        }
+    }
+
     private static final class Vuela extends EntityRenderer<FlechaCelestial> {
         Vuela(EntityRendererProvider.Context contexto) {
             super(contexto);
@@ -252,7 +264,8 @@ final class DibujoReliquias {
         public void render(PoseStack pose, MultiBufferSource pinceles, int luz, AbstractClientPlayer quien, float paso, float cuanto, float parcial, float edad, float giro, float altura) {
             var luce = Cosmeticos.de(quien);
             boolean alas = !luce.alas().isEmpty() && (cede || !quien.getItemBySlot(EquipmentSlot.CHEST).canElytraFly(quien));
-            boolean halo = !luce.halo().isEmpty(), corona = lleva(quien, EquipmentSlot.HEAD, Reliquias.CORONA);
+            boolean halo = !luce.halo().isEmpty(), corona = !luce.corona().isEmpty();
+            float sube = corona ? altura(quien.getItemBySlot(EquipmentSlot.HEAD)) : 0;
             // Desde cuándo lleva cada una, cuándo se dibujó, y cuánto planea.
             var cuando = desde.computeIfAbsent(quien, q -> new float[] {-1, -1, -1, edad, 0});
             float pasaron = Mth.clamp(edad - cuando[3], 0, 5);
@@ -284,7 +297,7 @@ final class DibujoReliquias {
                 float sigue = Math.max(planea, nada);
                 if (sigue > 0) pose.mulPose(new org.joml.Quaternionf().slerp(new org.joml.Quaternionf().rotationZYX(cabeza.zRot, cabeza.yRot, cabeza.xRot), sigue));
                 // Con la corona puesta sube, para no cruzarla. Medida de ChatGPT.
-                if (corona) pose.translate(0, -1.35 / 16, 0);
+                if (corona) pose.translate(0, -(1.35F + sube) / 16, 0);
                 pieza("halo_luz_eterna", edad - cuando[1], edad, LUZ_HALO, 0, 0, pose, pinceles, luz);
                 pose.popPose();
             }
@@ -292,7 +305,7 @@ final class DibujoReliquias {
                 pose.pushPose();
                 getParentModel().head.translateAndRotate(pose);
                 // A 30,15 de los pies, con la cabeza en 24: ahí no cruza ni la cabeza ni su segunda capa.
-                pose.translate(0, -1.5 - 6.15 / 16, 0);
+                pose.translate(0, -1.5 - (6.15 + sube) / 16, 0);
                 corona(edad - cuando[2], pose, pinceles, luz);
                 pose.popPose();
             }
@@ -302,8 +315,10 @@ final class DibujoReliquias {
             }
         }
 
-        private static boolean lleva(AbstractClientPlayer quien, EquipmentSlot donde, Supplier<? extends Item> que) {
-            return quien.getItemBySlot(donde).is(que.get());
+        /** Cuánto sube la corona, en dieciseisavos, para posarse sobre el casco. Con el de la Luz Eterna, la medida de ChatGPT: 34,05. */
+        private static float altura(ItemStack casco) {
+            if (casco.is(Reliquias.CASCO.get())) return 3.9F;
+            return casco.getItem() instanceof net.minecraft.world.item.ArmorItem ? 1 : 0;
         }
 
         private static void pieza(String cual, float t, float edad, float[] curva, float planea, float nada, PoseStack pose, MultiBufferSource pinceles, int luz) {

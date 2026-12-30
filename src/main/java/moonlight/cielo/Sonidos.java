@@ -140,6 +140,9 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SUSPIRO = sonido("aelyra_suspiro");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_REPLIEGUE = sonido("aelyra_repliegue");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_DESVANECER = sonido("aelyra_desvanecer");
+    /** Una por gema, en el orden del cielo. Suenan al leerlas en el libro. */
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> GEMAS = java.util.stream.Stream.of("verdad", "justicia", "guia", "valor", "vida", "amor", "memoria", "esperanza",
+        "secreto", "perdon", "libertad", "refugio", "descanso", "duelo", "olvido", "regreso").map(cual -> sonido("aelyra_gema_" + cual)).toList();
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_RODILLAS_MARMOL = sonido("aelyra_rodillas_marmol");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_1 = sonido("aelyra_sello_fractura_1");
     public static final DeferredHolder<SoundEvent, SoundEvent> AELYRA_SELLO_FRACTURA_2 = sonido("aelyra_sello_fractura_2");

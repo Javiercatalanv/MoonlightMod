@@ -55,7 +55,9 @@ public final class Visita {
 
     /** Entró por el altar con el santuario en calma. Solo cuenta para quien ya venció. */
     static void empezar(ServerPlayer quien) {
-        if (Acceso.victorias(quien.getServer(), quien.getUUID()) > 0) abrir(quien);
+        if (Acceso.victorias(quien.getServer(), quien.getUUID()) == 0) return;
+        abrir(quien);
+        Logros.dar(quien, Logros.NOVENA_NOCHE);
     }
 
     /** Para probarla sin haber vencido, desde cero. Falso si no está adentro y en calma. */
@@ -152,7 +154,8 @@ public final class Visita {
         if (aparicion >= 0 && ahora - aparicion < Recuerdos.ORILLA || lanza >= 0 && ahora - lanza < Recuerdos.NOVENA) return;
         var memoria = MemoriaCelestial.de(quien.getServer());
         int habia = hallazgos(quien), hay = habia | lugar.bit();
-        boolean nuevo = hay != habia;
+        boolean nuevo = hay != habia, vencio = Acceso.victorias(quien.getServer(), quien.getUUID()) > 0;
+        if (vencio && Recuerdos.ESTANQUE.seVe(hay)) Logros.dar(quien, Logros.FAROL_APAGADO);
         if (nuevo) {
             memoria.recuerdos.put(quien.getUUID(), hay);
             memoria.asegurar(quien.getServer());
@@ -168,6 +171,7 @@ public final class Visita {
             quien.displayClientMessage(dice("estanque"), false);
         } else {
             lanza = ahora;
+            if (vencio) Logros.dar(quien, Logros.CUENTAS_DEL_REY);
             suena(quien, Sonidos.AELYRA_NUEVE_REBOTES.get(), 0.39F);
         }
         avisar(quien);

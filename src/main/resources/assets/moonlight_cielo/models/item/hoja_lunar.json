@@ -2,5 +2,43 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "moonlight_cielo:item/hoja_lunar"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "moonlight_cielo:item/logros/gema_15_regreso"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "moonlight_cielo:item/logros/ultima_orden"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "moonlight_cielo:item/logros/novena_noche"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "moonlight_cielo:item/logros/farol_apagado"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "moonlight_cielo:item/logros/cuentas_del_rey"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "moonlight_cielo:item/logros/dieciseis"
+    }
+  ]
 }

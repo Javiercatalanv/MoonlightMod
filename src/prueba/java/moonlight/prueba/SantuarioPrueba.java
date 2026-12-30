@@ -761,6 +761,12 @@ public final class SantuarioPrueba {
         return nuevo;
     }
 
+    private boolean logro(ServerPlayer quien, String cual) {
+        var logro = servidor.getAdvancements().get(moonlight.cielo.MoonLightCielo.id(cual));
+        que(logro != null, "existe el logro " + cual);
+        return quien.getAdvancements().getOrStartProgress(logro).isDone();
+    }
+
     private static int tiene(ServerPlayer quien, java.util.function.Supplier<? extends Item> que) {
         return quien.getInventory().countItem(que.get());
     }
@@ -969,7 +975,7 @@ public final class SantuarioPrueba {
             que(adentro(caro) && Acceso.victorias(servidor, caro.getUUID()) == 1, "volvió y también es suya");
             que(rey().escena().portador().equals(beto.getUUID()) || rey().escena().portador().equals(caro.getUUID()), "la corona es para alguien que está");
             que(tiene(ana, Reliquias.ALMA) == 1 && tiene(ana, Reliquias.CORONA) == 1, "quien está afuera ya recibió lo suyo");
-            que(tiene(caro, Reliquias.ALMA) == 0 && Acceso.debe(servidor, caro.getUUID()) == 3, "quien mira lo recibe al final");
+            que(tiene(caro, Reliquias.ALMA) == 0 && Acceso.debe(servidor, caro.getUUID()) == 4, "quien mira lo recibe al final");
             caro = volver(caro);
         });
         paso("salir a mitad de la escena", () -> acto(Acto.DESPEDIDA), () -> {
@@ -984,20 +990,21 @@ public final class SantuarioPrueba {
             nadaQueda("después del desenlace");
         });
         despues("con el inventario lleno no se pierde nada", 60, () -> {
-            que(tiene(beto, Reliquias.ALMA) == 0 && Acceso.debe(servidor, beto.getUUID()) == 3, "se le guarda");
+            que(tiene(beto, Reliquias.ALMA) == 0 && Acceso.debe(servidor, beto.getUUID()) == 4, "se le guarda");
             que(vio(beto, "premio_no_cabe") == 1, "se le dijo una vez");
             beto.getInventory().setItem(20, ItemStack.EMPTY);
         });
         despues("cabe una", 30, () -> {
-            que(tiene(beto, Reliquias.ALMA) + tiene(beto, Reliquias.CORONA) == 1 && Acceso.debe(servidor, beto.getUUID()) == 2, "recibió una");
+            que(tiene(beto, Reliquias.ALMA) + tiene(beto, Reliquias.CORONA) == 1 && Acceso.debe(servidor, beto.getUUID()) == 3, "recibió una");
             beto.getInventory().setItem(21, ItemStack.EMPTY);
         });
         despues("cabe la otra", 30, () -> {
-            que(Acceso.debe(servidor, beto.getUUID()) == 1, "falta una: " + Acceso.debe(servidor, beto.getUUID()));
+            que(Acceso.debe(servidor, beto.getUUID()) == 2, "faltan dos: " + Acceso.debe(servidor, beto.getUUID()));
             beto.getInventory().setItem(22, ItemStack.EMPTY);
+            beto.getInventory().setItem(23, ItemStack.EMPTY);
         });
         despues("y nada más", 100, () -> {
-            for (var quien : List.of(ana, beto, caro)) que(tiene(quien, Reliquias.ALMA) == 1 && tiene(quien, Reliquias.CORONA) == 1 && tiene(quien, Reliquias.ORO) == 2 && Acceso.debe(servidor, quien.getUUID()) == 0, quien.getScoreboardName() + " tiene lo suyo, y dos de oro divino");
+            for (var quien : List.of(ana, beto, caro)) que(tiene(quien, Reliquias.ALMA) == 1 && tiene(quien, Reliquias.CORONA) == 1 && tiene(quien, Reliquias.ORO) == 2 && tiene(quien, Reliquias.TROFEO_OBJETO) == 1 && logro(quien, "ultima_orden") && Acceso.debe(servidor, quien.getUUID()) == 0, quien.getScoreboardName() + " tiene lo suyo, y dos de oro divino");
             que(tiene(dina, Reliquias.ALMA) == 0, "quien vino a mirar no gana nada");
             alMar(dina);
             dina.setGameMode(GameType.SURVIVAL);
@@ -1020,7 +1027,7 @@ public final class SantuarioPrueba {
             nadaQueda("al cerrar a mitad de la escena");
         });
         despues("otra alma, la misma corona", 40, () -> {
-            for (var quien : List.of(ana, beto)) que(tiene(quien, Reliquias.ORO) == 4 && tiene(quien, Reliquias.ALMA) == 2 && tiene(quien, Reliquias.CORONA) == 1, quien.getScoreboardName() + ": " + tiene(quien, Reliquias.ALMA) + " almas");
+            for (var quien : List.of(ana, beto)) que(tiene(quien, Reliquias.ORO) == 4 && tiene(quien, Reliquias.TROFEO_OBJETO) == 1 && tiene(quien, Reliquias.ALMA) == 2 && tiene(quien, Reliquias.CORONA) == 1, quien.getScoreboardName() + ": " + tiene(quien, Reliquias.ALMA) + " almas");
         });
         // Una orden de administrador la termina en cualquier momento, sin desenlace.
         for (var momento : List.of(Acto.ECLIPSE, Acto.SELLOS, Acto.SUPERNOVA)) {
@@ -1379,6 +1386,7 @@ public final class SantuarioPrueba {
             entran(ana, beto);
             almas = Acceso.debe(servidor, ana.getUUID()) + tiene(ana, moonlight.cielo.celestial.Reliquias.ALMA);
             que(Visita.de(ana) && !Visita.de(beto), "solo visita quien ya venció");
+            que(logro(ana, "novena_noche") && !logro(beto, "novena_noche") && !logro(ana, "farol_apagado"), "el logro de volver");
         });
         despues("sin saltarse nada", 5, () -> {
             toca(beto, Recuerdos.OESTE, 2);
@@ -1396,6 +1404,7 @@ public final class SantuarioPrueba {
             que(Visita.hallazgos(ana) == 3, "todavía no");
             toca(ana, Recuerdos.NORTE, 2);
             que(vio(ana, "estanque_aparece") == 1, "con el tercero aparece");
+            que(logro(ana, "farol_apagado") && !logro(ana, "cuentas_del_rey"), "el logro de los grabados");
         });
         despues("la orilla", 5, () -> {
             toca(ana, Recuerdos.ESTANQUE, 2);
@@ -1408,6 +1417,21 @@ public final class SantuarioPrueba {
         despues("la piedra", Recuerdos.ORILLA, () -> {
             toca(ana, Recuerdos.ESTANQUE, 2);
             que(vio(ana, "estanque") == 1, "las siluetas, una vez por visita");
+            que(logro(ana, "cuentas_del_rey"), "el logro de la piedra");
+            // Las gemas: solo quien venció, con el libro encima, y solo las que existen.
+            for (var quien : List.of(ana, beto)) {
+                for (int n = 0; n < 15; n++) moonlight.cielo.libro.Libro.leyo(quien, n);
+                for (int mala : new int[] {-1, 16, 40}) moonlight.cielo.libro.Libro.leyo(quien, mala);
+            }
+            que(ana.getData(moonlight.cielo.libro.Libro.GEMAS) == 0 && beto.getData(moonlight.cielo.libro.Libro.GEMAS) == 0, "sin el libro no se lee");
+            for (var quien : List.of(ana, beto)) {
+                quien.getInventory().setItem(30, new ItemStack(moonlight.cielo.libro.Libro.LIBRO.get()));
+                for (int n = 0; n < 15; n++) moonlight.cielo.libro.Libro.leyo(quien, n);
+            }
+            que(!logro(ana, "cielo_compartido"), "falta una");
+            moonlight.cielo.libro.Libro.leyo(ana, 15);
+            moonlight.cielo.libro.Libro.leyo(beto, 15);
+            que(logro(ana, "cielo_compartido") && beto.getData(moonlight.cielo.libro.Libro.GEMAS) == 0, "las dieciséis, y nada para quien no venció");
             ana = volver(ana);
         });
         despues("vuelve a la misma", 5, () -> {

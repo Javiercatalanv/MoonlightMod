@@ -418,7 +418,7 @@ pon(R / "assets/minecraft/atlases/blocks.json", {"sources": [{"type": "single", 
 # Etiquetas
 from materiales_santuario import nombres as MATERIALES_SANTUARIO, generar as generar_materiales
 def etiqueta(donde, valores): pon(R / "data" / donde, {"values": valores})
-etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m("pedestal_luz_eterna"), m("pedestal_sombras")] + [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(f"{b}_{f}") for b in MARMOL for f in ("escalera","losa")] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
+etiqueta("minecraft/tags/block/mineable/pickaxe.json", [m("trofeo_aelyra"), m("pedestal_luz_eterna"), m("pedestal_sombras")] + [m(n) for n in PIEZAS_PALACIO] + [m(n) for n in MATERIALES_SANTUARIO] + [m(f"{b}_{f}") for b in MARMOL for f in ("escalera","losa")] + [m(n) for n in ("roca_cometa", "mineral_cometa", "bloque_lunar", "cristal_cometa", "telescopio", "piedra_lunar", "ladrillo_lunar", "marco_lunar", "vigia_estelar", "mineral_selenita", "ladrillo_nocturno", "cristal_eclipse")] + [m(f"{b}_{f}") for b in LADRILLOS for f in ("escalera", "losa", "muro")])
 for t, f in (("stairs", "escalera"), ("slabs", "losa"), ("walls", "muro")):
     for de in ("block", "item"): etiqueta(f"minecraft/tags/{de}/{t}.json", [m(f"{b}_{f}") for b in LADRILLOS + (MARMOL if f != "muro" else ())])
 etiqueta("minecraft/tags/block/impermeable.json", [m(f"vitral_{n}") for n in VITRALES])
@@ -635,16 +635,21 @@ T = {
     "block.moonlight_cielo.pedestal_sombras": ("Pedestal de las Sombras", "Pedestal of Shadows"),
     "detalle.moonlight_cielo.alma_aelyra": ("Recuerdo de la última orden", "A memento of the last order"),
     "detalle.moonlight_cielo.corona_equilibrio": ("La luz de Aelyra y la sombra de Vaelkor. Solo se luce", "Aelyra’s light and Vaelkor’s shadow. Cosmetic only"),
+    "block.moonlight_cielo.trofeo_aelyra": ("Trofeo de Aelyra", "Aelyra Trophy"),
+    "detalle.moonlight_cielo.plenilunio": ("Sus flechas hieren un %s%% más", "Its arrows deal %s%% more damage"),
+    "menu.moonlight_cielo.ranura_corona": ("Corona", "Crown"),
+    "libro.moonlight_cielo.noche": ("Noche %s", "Night %s"),
+    "libro.moonlight_cielo.gema_callada": ("Todavía no la escuchas", "You have yet to hear it"),
     "detalle.moonlight_cielo.alas_aelyra": ("No dejan volar ni protegen", "They grant no flight and no protection"),
     "detalle.moonlight_cielo.cosmetico": ("Úsala, o tecla K: va en su propia ranura, junto con la armadura", "Use it, or press K: it goes in its own slot, along with armor"),
     "item.moonlight_cielo.lingote_divino": ("Oro divino", "Divine Gold"),
     "detalle.moonlight_cielo.lingote_divino": ("Solo queda donde cayó Aelyra. No se fabrica", "Only found where Aelyra fell. It cannot be crafted"),
-    "menu.moonlight_cielo.cosmeticos": ("Alas y halo", "Wings and Halo"),
+    "menu.moonlight_cielo.cosmeticos": ("Alas, halo y corona", "Wings, Halo and Crown"),
     "menu.moonlight_cielo.ranura_alas": ("Alas", "Wings"),
     "menu.moonlight_cielo.ranura_halo": ("Halo", "Halo"),
-    "menu.moonlight_cielo.solo_lucen": ("No cambian tu defensa", "Cosmetic only"),
+    "menu.moonlight_cielo.solo_lucen": ("Solo se lucen", "Cosmetic"),
     "menu.moonlight_cielo.vacia": ("Ranura vacía", "Empty slot"),
-    "key.moonlight_cielo.cosmeticos": ("MoonLight: alas y halo", "MoonLight: Wings and Halo"),
+    "key.moonlight_cielo.cosmeticos": ("MoonLight: alas, halo y corona", "MoonLight: Wings, Halo and Crown"),
     "detalle.moonlight_cielo.halo_luz_eterna": ("Solo se luce", "Cosmetic only"),
     "mensaje.moonlight_cielo.aelyra_amparo": ("Una luz ampara a Aelyra: nada la hiere hasta que lleguen sus serafines", "A light shields Aelyra: nothing can hurt her until her seraphs arrive"),
     "mensaje.moonlight_cielo.aelyra_serafines_vuelven": ("Los serafines le devuelven su luz a Aelyra", "The seraphs return their light to Aelyra"),
@@ -865,6 +870,22 @@ SONIDOS.update({
     "aelyra_suspiro": ('Aelyra exhala', 'Aelyra exhales'),
     "aelyra_repliegue": ('Las alas de Aelyra se repliegan', "Aelyra's wings fold"),
     "aelyra_desvanecer": ('Se desvanece la luz de las plumas', 'Feather light fades'),
+    "aelyra_gema_verdad": ('Resuena Verdad', 'Truth resonates'),
+    "aelyra_gema_justicia": ('Resuena Justicia', 'Justice resonates'),
+    "aelyra_gema_guia": ('Resuena Guía', 'Guidance resonates'),
+    "aelyra_gema_valor": ('Resuena Valor', 'Courage resonates'),
+    "aelyra_gema_vida": ('Resuena Vida', 'Life resonates'),
+    "aelyra_gema_amor": ('Resuena Amor', 'Love resonates'),
+    "aelyra_gema_memoria": ('Resuena Memoria', 'Memory resonates'),
+    "aelyra_gema_esperanza": ('Resuena Esperanza', 'Hope resonates'),
+    "aelyra_gema_secreto": ('Resuena Secreto', 'Secret resonates'),
+    "aelyra_gema_perdon": ('Resuena Perdón', 'Forgiveness resonates'),
+    "aelyra_gema_libertad": ('Resuena Libertad', 'Freedom resonates'),
+    "aelyra_gema_refugio": ('Resuena Refugio', 'Shelter resonates'),
+    "aelyra_gema_descanso": ('Resuena Descanso', 'Rest resonates'),
+    "aelyra_gema_duelo": ('Resuena Duelo', 'Grief resonates'),
+    "aelyra_gema_olvido": ('Resuena Olvido', 'Oblivion resonates'),
+    "aelyra_gema_regreso": ('Resuena Regreso', 'Return resonates'),
     "aelyra_patio_sereno": ('Brisa sobre el agua', 'Breeze over water'),
     "aelyra_inscripcion": ('Se ilumina el grabado', 'The engraving lights up'),
     "aelyra_espejo": ('El agua cubre el mármol', 'Water spreads over marble'),
@@ -883,6 +904,42 @@ for n, texto in SONIDOS.items(): T[f"subtitulo.{ID}.{n}"] = texto
 pon(D / "damage_type/resplandor.json", {"message_id": f"{ID}.resplandor", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1})
 pon(D.parent / "minecraft/tags/damage_type/bypasses_shield.json", {"values": [m("resplandor")]})
 T[f"death.attack.{ID}.resplandor"] = ("La luz de %2$s alcanzó a %1$s", "%1$s was judged by the light of %2$s")
+
+# Lo que se dijeron en las ocho noches: ocho promesas de Aelyra y ocho respuestas de Vaelkor. El español es de ChatGPT
+T.update({
+    "gema.moonlight_cielo.verdad": ('Verdad', 'Truth'),
+    "gema.moonlight_cielo.verdad.texto": ('Prometo decirte la verdad, aunque amanezca antes de que termine.', 'I promise to tell you the truth, even if dawn breaks before I am done.'),
+    "gema.moonlight_cielo.justicia": ('Justicia', 'Justice'),
+    "gema.moonlight_cielo.justicia.texto": ('Si me toca juzgar, escucharé primero a quien no tenga voz.', 'If I must judge, I will first listen to those who have no voice.'),
+    "gema.moonlight_cielo.guia": ('Guía', 'Guidance'),
+    "gema.moonlight_cielo.guia.texto": ('Dejaré una lámpara encendida al final del camino.', 'I will leave a lamp burning at the end of the road.'),
+    "gema.moonlight_cielo.valor": ('Valor', 'Courage'),
+    "gema.moonlight_cielo.valor.texto": ('Saldré a buscarte aunque el cielo arda.', 'I will come looking for you even if the sky burns.'),
+    "gema.moonlight_cielo.vida": ('Vida', 'Life'),
+    "gema.moonlight_cielo.vida.texto": ('Plantaré un jardín donde hoy solo quedan lanzas.', 'I will plant a garden where today only spears remain.'),
+    "gema.moonlight_cielo.amor": ('Amor', 'Love'),
+    "gema.moonlight_cielo.amor.texto": ('Me aprenderé tu risa de memoria.', 'I will learn your laugh by heart.'),
+    "gema.moonlight_cielo.memoria": ('Memoria', 'Memory'),
+    "gema.moonlight_cielo.memoria.texto": ('Escribiré nuestros nombres donde los lean las mareas.', 'I will write our names where the tides can read them.'),
+    "gema.moonlight_cielo.esperanza": ('Esperanza', 'Hope'),
+    "gema.moonlight_cielo.esperanza.texto": ('Si un día nos separa la guerra, me quedará la esperanza.', 'If war should part us one day, I will still have hope.'),
+    "gema.moonlight_cielo.secreto": ('Secreto', 'Secret'),
+    "gema.moonlight_cielo.secreto.texto": ('Y yo guardaré lo que me cuentes hasta que tú decidas contarlo.', 'And I will keep what you tell me until you decide to tell it.'),
+    "gema.moonlight_cielo.perdon": ('Perdón', 'Forgiveness'),
+    "gema.moonlight_cielo.perdon.texto": ('Cuando pague su deuda, déjale un lugar en la mesa.', 'When they have paid their debt, leave them a place at the table.'),
+    "gema.moonlight_cielo.libertad": ('Libertad', 'Freedom'),
+    "gema.moonlight_cielo.libertad.texto": ('Y yo dejaré la puerta abierta en ambas direcciones.', 'And I will leave the door open both ways.'),
+    "gema.moonlight_cielo.refugio": ('Refugio', 'Shelter'),
+    "gema.moonlight_cielo.refugio.texto": ('Cuando te canses de ser valiente, ven a descansar aquí.', 'When you tire of being brave, come and rest here.'),
+    "gema.moonlight_cielo.descanso": ('Descanso', 'Rest'),
+    "gema.moonlight_cielo.descanso.texto": ('Y cuando llegue el invierno, dejaré dormir las raíces.', 'And when winter comes, I will let the roots sleep.'),
+    "gema.moonlight_cielo.duelo": ('Duelo', 'Grief'),
+    "gema.moonlight_cielo.duelo.texto": ('Si algún día la olvidas, lloraremos juntos hasta que vuelva.', 'If one day you forget it, we will weep together until it returns.'),
+    "gema.moonlight_cielo.olvido": ('Olvido', 'Oblivion'),
+    "gema.moonlight_cielo.olvido.texto": ('Que el agua se lleve también las palabras que dijimos con rabia.', 'Let the water also take the words we said in anger.'),
+    "gema.moonlight_cielo.regreso": ('Regreso', 'Return'),
+    "gema.moonlight_cielo.regreso.texto": ('Entonces yo prometo volver.', 'Then I promise to return.'),
+})
 
 # Logros
 def logro(n, icono, titulo, texto, padre=None, pide=None, marco="task"):
@@ -914,6 +971,31 @@ logro("armadura_rey", "pechera_rey", ("Larga vida al rey", "Long Live the King")
 
 disparo("libro", "libro_moonlight", ("Queda espacio en el margen", "Room in the Margin"), ("Completa el libro MoonLight", "Complete the MoonLight Book"), "castillo", {"trigger": mc("impossible")}, "challenge")
 donde = D / "advancement/libro.json"; dato = json.loads(donde.read_text(encoding="utf-8")); dato["criteria"] = {"completo": dato["criteria"]["logra"]}; pon(donde, dato)
+
+# La historia de Aelyra. Son secretos, no dan nada y los anota el servidor. Los íconos son de ChatGPT: no son objetos, así que los presta la hoja lunar
+ICONOS = ["gema_15_regreso", "ultima_orden", "novena_noche", "farol_apagado", "cuentas_del_rey", "dieciseis"]
+hoja = json.loads((A / "models/item/hoja_lunar.json").read_text(encoding="utf-8"))
+hoja["overrides"] = [{"predicate": {"custom_model_data": n + 1}, "model": m(f"item/logros/{i}")} for n, i in enumerate(ICONOS)]
+pon(A / "models/item/hoja_lunar.json", hoja)
+for i in ICONOS: pon(A / f"models/item/logros/{i}.json", {"parent": mc("item/generated"), "textures": {"layer0": m(f"item/logros/{i}")}})
+def secreto(n, icono, titulo, texto, padre, marco="task"):
+    disparo(n, "hoja_lunar", titulo, texto, padre, {"trigger": mc("impossible")}, marco)
+    donde = D / f"advancement/{n}.json"; dato = json.loads(donde.read_text(encoding="utf-8"))
+    dato["display"]["hidden"] = True
+    dato["display"]["icon"]["components"] = {"minecraft:custom_model_data": ICONOS.index(icono) + 1}
+    pon(donde, dato)
+secreto("una_luz", "gema_15_regreso", ("Una luz sigue encendida", "One Light Remains"), ("Mira el cielo cuando solo queda Regreso", "Watch the sky when only Return is left"), "rey")
+secreto("ultima_orden", "ultima_orden", ("La última orden", "The Last Order"), ("Vence a Aelyra", "Defeat Aelyra"), "una_luz", "challenge")
+secreto("novena_noche", "novena_noche", ("La novena noche", "The Ninth Night"), ("Vuelve al santuario después de vencer", "Return to the sanctuary after your victory"), "ultima_orden")
+secreto("farol_apagado", "farol_apagado", ("El farol apagado", "The Unlit Lantern"), ("Encuentra los tres grabados del santuario", "Find the sanctuary's three engravings"), "novena_noche")
+secreto("cuentas_del_rey", "cuentas_del_rey", ("Las cuentas del rey", "The King's Tally"), ("Lanza la piedra en el estanque", "Skip the stone across the pool"), "farol_apagado")
+secreto("cielo_compartido", "dieciseis", ("Un cielo compartido", "A Shared Sky"), ("Lee en el libro las dieciséis promesas y respuestas", "Read all sixteen promises and answers in the book"), "ultima_orden")
+
+# El trofeo
+pon(A / "models/item/trofeo_aelyra.json", {"parent": mc("item/generated"), "textures": {"layer0": m("item/trofeo_aelyra")}})
+pon(A / "models/block/trofeo_aelyra.json", {"textures": {"particle": m("block/oro_divino")}})
+pon(A / "blockstates/trofeo_aelyra.json", {"variants": {"": {"model": m("block/trofeo_aelyra")}}})
+tabla("trofeo_aelyra", bolsa(cosa("trofeo_aelyra"), sobrevive))
 
 generar_materiales(A,T,m,pon,tabla,bolsa,cosa,sobrevive)
 T[f"block.{ID}.marmol_pulido_losa"] = ("Losa de mármol pulido", "Polished Marble Slab")

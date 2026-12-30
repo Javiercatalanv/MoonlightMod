@@ -59,16 +59,17 @@ public final class RecompensasPrueba {
     @GameTest(template = "vacio", batch = "ranuras")
     public static void lasRanurasNoRepitenNiPierden(GameTestHelper ayuda) {
         var quien = persona(ayuda, 180);
-        Item alas = Reliquias.ALAS.get(), halo = Reliquias.HALO.get();
+        Item alas = Reliquias.ALAS.get(), halo = Reliquias.HALO.get(), corona = Reliquias.CORONA.get();
         quien.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Reliquias.PECHERA.get()));
         quien.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Reliquias.CASCO.get()));
         // Con la mano, junto con la armadura.
-        for (var cual : List.of(alas, halo)) {
+        for (var cual : List.of(alas, halo, corona)) {
             quien.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(cual));
             quien.gameMode.useItem(quien, quien.level(), quien.getMainHandItem(), InteractionHand.MAIN_HAND);
             ayuda.assertTrue(Cosmeticos.de(quien).en(Cosmeticos.ranura(new ItemStack(cual))).is(cual) && quien.getMainHandItem().isEmpty(), "no se puso " + cual);
         }
         ayuda.assertTrue(quien.getItemBySlot(EquipmentSlot.CHEST).is(Reliquias.PECHERA.get()) && quien.getItemBySlot(EquipmentSlot.HEAD).is(Reliquias.CASCO.get()), "movió la armadura");
+        for (var cual : List.of(alas, halo, corona)) ayuda.assertTrue(new ItemStack(cual).getAttributeModifiers().modifiers().isEmpty(), cual + " da algo");
         ayuda.assertTrue(!quien.mayFly() && !new ItemStack(alas).canElytraFly(quien) && !quien.tryToStartFallFlying(), "deja volar");
         // Unas con otro nombre se cambian por las puestas; unas iguales, no.
         var otras = new ItemStack(alas);
@@ -85,11 +86,11 @@ public final class RecompensasPrueba {
         quien.getInventory().setItem(20, new ItemStack(Items.DIRT, 64));
         for (int n = 0; n < 4000; n++) {
             var clic = List.of(ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.PICKUP_ALL, ClickType.QUICK_CRAFT).get(azar.nextInt(5));
-            int donde = azar.nextInt(3) == 0 ? azar.nextInt(2) : azar.nextInt(quien.containerMenu.slots.size());
+            int donde = azar.nextInt(3) == 0 ? azar.nextInt(Cosmeticos.CUANTAS) : azar.nextInt(quien.containerMenu.slots.size());
             int boton = clic == ClickType.SWAP ? azar.nextInt(10) == 0 ? 40 : azar.nextInt(9) : azar.nextInt(2);
             quien.containerMenu.clicked(donde, boton, clic, quien);
-            ayuda.assertTrue(cuenta(quien, alas) == 2 && cuenta(quien, halo) == 1 && cuenta(quien, Items.DIRT) == 64, "tras " + n + " clics (" + clic + "): " + cuenta(quien, alas) + ", " + cuenta(quien, halo));
-            for (int cual = 0; cual < 2; cual++) {
+            ayuda.assertTrue(cuenta(quien, alas) == 2 && cuenta(quien, halo) == 1 && cuenta(quien, corona) == 1 && cuenta(quien, Items.DIRT) == 64, "tras " + n + " clics (" + clic + "): " + cuenta(quien, alas) + ", " + cuenta(quien, halo));
+            for (int cual = 0; cual < Cosmeticos.CUANTAS; cual++) {
                 var hay = Cosmeticos.de(quien).en(cual);
                 ayuda.assertTrue(hay.isEmpty() || Cosmeticos.ranura(hay) == cual && hay.getCount() == 1, "quedó " + hay + " en la ranura " + cual);
             }
@@ -111,6 +112,10 @@ public final class RecompensasPrueba {
         quien.doTick();
         ayuda.assertTrue(quien.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && Cosmeticos.de(quien).alas().is(alas) && Cosmeticos.de(quien).halo().is(halo), "no se mudaron");
         sueltas(quien, alas).forEach(Entity::discard);
+        // La corona de antes iba en el casco.
+        quien.setItemSlot(EquipmentSlot.HEAD, new ItemStack(corona));
+        quien.doTick();
+        ayuda.assertTrue(quien.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && Cosmeticos.de(quien).corona().is(corona), "la corona no se mudó");
         AelyraPrueba.sacar(ayuda, quien);
         ayuda.succeed();
     }
@@ -129,14 +134,18 @@ public final class RecompensasPrueba {
             var quien = persona(ayuda, guarda ? 200 : 190);
             Cosmeticos.vestir(quien, new ItemStack(alas));
             Cosmeticos.vestir(quien, new ItemStack(halo));
+            Cosmeticos.vestir(quien, new ItemStack(Reliquias.CORONA.get()));
             quien.hurt(quien.damageSources().genericKill(), Float.MAX_VALUE);
             ayuda.assertTrue(quien.isDeadOrDying(), "no murió");
             int cayeron = sueltas(quien, alas).size() + sueltas(quien, halo).size();
             sueltas(quien, alas).forEach(Entity::discard);
             sueltas(quien, halo).forEach(Entity::discard);
+            int coronas = sueltas(quien, Reliquias.CORONA.get()).size();
+            sueltas(quien, Reliquias.CORONA.get()).forEach(Entity::discard);
             var nueva = quien.getServer().getPlayerList().respawn(quien, false, Entity.RemovalReason.KILLED);
             int quedan = cuenta(nueva, alas) + cuenta(nueva, halo);
             ayuda.assertTrue(cayeron == (guarda ? 0 : 2) && quedan == (guarda ? 2 : 0), "con keepInventory " + guarda + " cayeron " + cayeron + " y quedaron " + quedan);
+            ayuda.assertTrue(coronas == (guarda ? 0 : 1) && cuenta(nueva, Reliquias.CORONA.get()) == (guarda ? 1 : 0), "la corona, con keepInventory " + guarda);
             // Volver del End no es morir.
             if (guarda) {
                 var vuelve = nueva.getServer().getPlayerList().respawn(nueva, true, Entity.RemovalReason.CHANGED_DIMENSION);
@@ -242,6 +251,37 @@ public final class RecompensasPrueba {
         if (quien.isDeadOrDying()) throw new AssertionError("un golpe de " + cuanto + " la mató: no sirve para medir");
         quien.setHealth(quien.getMaxHealth());
         return quita;
+    }
+
+    /** Un 15 % sobre lo que haría la misma flecha con un arco común, lleve el encantamiento que lleve. */
+    @GameTest(template = "vacio", batch = "arco")
+    public static void elPlenilunioHiereMas(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var quien = persona(ayuda, 230);
+        var poder = mundo.registryAccess().holderOrThrow(Enchantments.POWER);
+        for (int nivel : new int[] {0, 5}) {
+            var quita = new float[2];
+            for (int n = 0; n < 2; n++) {
+                var arma = new ItemStack(n == 0 ? Items.BOW : Reliquias.ARCO.get());
+                if (nivel > 0) arma.enchant(poder, nivel);
+                var flecha = new net.minecraft.world.entity.projectile.Arrow(mundo, quien, new ItemStack(Items.ARROW), arma);
+                var blanco = EntityType.IRON_GOLEM.create(mundo);
+                blanco.setNoAi(true);
+                blanco.moveTo(quien.getX(), quien.getY(), quien.getZ() + 1.5);
+                mundo.addFreshEntity(blanco);
+                flecha.setPos(blanco.getX(), blanco.getY() + 1, blanco.getZ() - 0.9);
+                flecha.shoot(0, 0, 1, 3, 0);
+                mundo.addFreshEntity(flecha);
+                flecha.tick();
+                quita[n] = blanco.getMaxHealth() - blanco.getHealth();
+                blanco.discard();
+                flecha.discard();
+            }
+            System.out.println(String.format(Locale.ROOT, "BALANCE arco|Poder %d|común %.2f|Plenilunio %.2f", nivel, quita[0], quita[1]));
+            ayuda.assertTrue(quita[0] > 0 && Math.abs(quita[1] / quita[0] - 1.15F) < 0.01F, "con Poder " + nivel + ": " + quita[0] + " y " + quita[1]);
+        }
+        AelyraPrueba.sacar(ayuda, quien);
+        ayuda.succeed();
     }
 
     @GameTest(template = "vacio", batch = "balance", timeoutTicks = 400)

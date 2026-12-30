@@ -281,7 +281,11 @@ public final class Acceso {
         }
         // También quien cayó peleando. A quien está desconectado se le cuenta si alcanza a volver.
         for (var quien : memoria.participantes) {
-            if (!ausentes.contains(quien)) acreditar(memoria, quien);
+            if (!ausentes.contains(quien)) {
+                acreditar(memoria, quien);
+                var esta = mundo.getServer().getPlayerList().getPlayer(quien);
+                if (esta != null) Logros.dar(esta, Logros.ULTIMA_ORDEN);
+            }
             else if (mundo.getServer().getPlayerList().getPlayer(quien) == null) memoria.porVolver.put(quien, margen(quien));
         }
         ausentes.clear();
@@ -371,6 +375,18 @@ public final class Acceso {
         suyo.add(Reliquias.ALMA.get().getDefaultInstance());
         suyo.add(new ItemStack(Reliquias.ORO.get(), ORO));
         if (memoria.coronados.add(quien)) suyo.add(Reliquias.CORONA.get().getDefaultInstance());
+        if (memoria.trofeos.add(quien)) suyo.add(Reliquias.TROFEO_OBJETO.get().getDefaultInstance());
+    }
+
+    /** Quien venció estando desconectado, o antes de que existiera el logro, lo recibe al entrar. */
+    @SubscribeEvent
+    static void reconoce(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent evento) {
+        if (evento.getEntity() instanceof ServerPlayer quien && victorias(quien.getServer(), quien.getUUID()) > 0) Logros.dar(quien, Logros.ULTIMA_ORDEN);
+    }
+
+    /** Leyó en el libro las dieciséis promesas y respuestas. */
+    public static void cieloCompartido(ServerPlayer quien) {
+        Logros.dar(quien, Logros.CIELO_COMPARTIDO);
     }
 
     /** Cuántas cosas ganó esa persona y todavía no recibe. */
@@ -610,6 +626,7 @@ public final class Acceso {
             if (quien != null) {
                 memoria.porVolver.remove(id);
                 acreditar(memoria, id);
+                Logros.dar(quien, Logros.ULTIMA_ORDEN);
                 quien.displayClientMessage(dice("santuario_a_tiempo"), false);
                 memoria.asegurar(servidor);
             } else if (memoria.porVolver.merge(id, -1, Integer::sum) <= 0) {

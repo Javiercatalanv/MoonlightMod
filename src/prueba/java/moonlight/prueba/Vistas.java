@@ -1780,8 +1780,7 @@ public final class Vistas {
 
     private static void viste(ServerPlayer quien, net.minecraft.world.item.Item... adornos) {
         for (var cual : adornos) {
-            var que = new net.minecraft.world.item.ItemStack(cual);
-            if (!moonlight.cielo.celestial.Cosmeticos.vestir(quien, que)) quien.setItemSlot(((moonlight.cielo.celestial.Reliquias.Adorno) cual).getEquipmentSlot(), que);
+            if (!moonlight.cielo.celestial.Cosmeticos.vestir(quien, new net.minecraft.world.item.ItemStack(cual))) throw new AssertionError("no es un adorno: " + cual);
         }
     }
 

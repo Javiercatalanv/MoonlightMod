@@ -723,6 +723,102 @@
       "moonlight_cielo:aelyra_desvanecer"
     ]
   },
+  "aelyra_gema_verdad": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_verdad",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_verdad"
+    ]
+  },
+  "aelyra_gema_justicia": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_justicia",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_justicia"
+    ]
+  },
+  "aelyra_gema_guia": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_guia",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_guia"
+    ]
+  },
+  "aelyra_gema_valor": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_valor",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_valor"
+    ]
+  },
+  "aelyra_gema_vida": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_vida",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_vida"
+    ]
+  },
+  "aelyra_gema_amor": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_amor",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_amor"
+    ]
+  },
+  "aelyra_gema_memoria": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_memoria",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_memoria"
+    ]
+  },
+  "aelyra_gema_esperanza": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_esperanza",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_esperanza"
+    ]
+  },
+  "aelyra_gema_secreto": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_secreto",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_secreto"
+    ]
+  },
+  "aelyra_gema_perdon": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_perdon",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_perdon"
+    ]
+  },
+  "aelyra_gema_libertad": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_libertad",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_libertad"
+    ]
+  },
+  "aelyra_gema_refugio": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_refugio",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_refugio"
+    ]
+  },
+  "aelyra_gema_descanso": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_descanso",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_descanso"
+    ]
+  },
+  "aelyra_gema_duelo": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_duelo",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_duelo"
+    ]
+  },
+  "aelyra_gema_olvido": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_olvido",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_olvido"
+    ]
+  },
+  "aelyra_gema_regreso": {
+    "subtitle": "subtitulo.moonlight_cielo.aelyra_gema_regreso",
+    "sounds": [
+      "moonlight_cielo:aelyra_gema_regreso"
+    ]
+  },
   "aelyra_patio_sereno": {
     "subtitle": "subtitulo.moonlight_cielo.aelyra_patio_sereno",
     "sounds": [

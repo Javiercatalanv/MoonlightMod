@@ -29,6 +29,7 @@ final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
 
     private static final java.util.Set<String> ESPALDA = java.util.Set.of("body_ajuste_01", "body_ajuste_02", "body_ajuste_03");
 
+    private static final List<String> HOMBRERA = java.util.stream.IntStream.range(8, 32).mapToObj(n -> String.format(java.util.Locale.ROOT, "body_ajuste_%02d", n)).toList();
     private static final List<String> HOMBROS = java.util.stream.IntStream.concat(java.util.stream.IntStream.rangeClosed(8, 13), java.util.stream.IntStream.rangeClosed(21, 26)).mapToObj(n -> String.format(java.util.Locale.ROOT, "body_ajuste_%02d", n)).toList();
 
     private final String nombre;
@@ -77,7 +78,7 @@ final class ArmaduraLuz extends HumanoidModel<LivingEntity> {
         // Agachado, el casco baja sobre la espalda y solo ahí se encoge. Adelante y en los hombros quedaría la piel a la vista.
         if (agachado > 0) modelo.suelta(hueso -> hueso.startsWith("body_ajuste") && !ESPALDA.contains(hueso));
         // Al agacharse los brazos se adelantan un píxel respecto del pecho: las hombreras van con ellos.
-        if (agachado > 0 && nombre.equals("pechera_luz_eterna")) for (int n = 8; n < 32; n++) modelo.corre(String.format(java.util.Locale.ROOT, "body_ajuste_%02d", n), -0.25F * agachado, -0.96F * agachado);
+        if (agachado > 0 && nombre.equals("pechera_luz_eterna")) for (var placa : HOMBRERA) modelo.corre(placa, -0.25F * agachado, -0.96F * agachado);
         modelo.sumar("AJUSTE_VUELO", 0, vuelo);
         modelo.sumar("AJUSTE_COMBATE", tajo, golpe);
         // Las placas de los hombros empezaban más abajo que la segunda capa de la piel: desde arriba se veía la manga.

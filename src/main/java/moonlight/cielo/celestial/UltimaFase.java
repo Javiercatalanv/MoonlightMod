@@ -160,6 +160,8 @@ final class UltimaFase {
         var c = encuentro.centro;
         ella.setPos(Mth.lerp(k, sale.x, c.x), Mth.lerp(k, sale.y, c.y), Mth.lerp(k, sale.z, c.z + UltimaOrden.ELLA));
         Escena.eclipse(mundo, ella, rey, t);
+        // Ya se apagaron las otras quince.
+        if (t == UltimaOrden.apaga(UltimaOrden.APAGADAS - 1) + 10) for (var quien : encuentro.presentes()) Logros.dar(quien, Logros.UNA_LUZ);
         if (t == UltimaOrden.GRITO) for (var quien : encuentro.presentes()) Escena.letrero(quien, "arise", ChatFormatting.LIGHT_PURPLE);
         if (t >= Accion.ARISE.dura()) abrirSellos();
     }

@@ -1,5 +1,6 @@
 package moonlight.cielo;
 
+import moonlight.cielo.celestial.Reliquias;
 import moonlight.cielo.logica.Luna;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -8,6 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,6 +28,8 @@ public final class EquipoLunar {
 
     /** Las que siempre rinden como en luna llena. */
     private static final TagKey<Item> SIEMPRE_LLENA = TagKey.create(Registries.ITEM, MoonLightCielo.id("siempre_luna_llena"));
+
+    public static final float PLENILUNIO = 1.15F;
 
     private EquipoLunar() {}
 
@@ -48,6 +52,9 @@ public final class EquipoLunar {
         if (evento.getSource().getDirectEntity() instanceof Player persona && persona.getMainHandItem().is(HERRAMIENTAS)) {
             evento.setAmount(evento.getAmount() * (1 + Luna.mejora(brillo(persona.getMainHandItem(), persona.level()))));
         }
+        // El Plenilunio hiere un 15 % más que un arco común, con los encantamientos que lleven los dos.
+        if (evento.getSource().getDirectEntity() instanceof AbstractArrow flecha && flecha.getWeaponItem() != null && flecha.getWeaponItem().is(Reliquias.ARCO.get()))
+            evento.setAmount(evento.getAmount() * PLENILUNIO);
         if (completa(evento.getEntity(), SELENITA)) evento.setAmount(evento.getAmount() * (1 - Luna.MAXIMO_ARMADURA));
         else if (completa(evento.getEntity(), ARMADURA)) evento.setAmount(evento.getAmount() * (1 - Luna.proteccion(brillo)));
     }

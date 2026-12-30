@@ -8,6 +8,7 @@ import moonlight.cielo.Red;
 import moonlight.cielo.Registro;
 import moonlight.cielo.castillo.CastilloPieza;
 import moonlight.cielo.castillo.Castillos;
+import moonlight.cielo.celestial.Acceso;
 import moonlight.cielo.mar.Mar;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -64,7 +65,20 @@ public final class Libro {
     public static final Supplier<AttachmentType<Boolean>> SANTUARIO = Registro.ADJUNTOS.register("santuario_visto",
         () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    /** Cuáles de las dieciséis promesas y respuestas ha leído, un bit por gema. */
+    public static final Supplier<AttachmentType<Integer>> GEMAS = Registro.ADJUNTOS.register("gemas_leidas",
+        () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
+    public static final int CUANTAS_GEMAS = 16;
+
     private Libro() {}
+
+    /** Leyó una gema. Lo dice su juego, y aquí se mira si puede: tiene que haber vencido y llevar el libro. */
+    public static void leyo(ServerPlayer jugador, int cual) {
+        if (cual < 0 || cual >= CUANTAS_GEMAS || Acceso.victorias(jugador.server, jugador.getUUID()) == 0 || !lleva(jugador, LIBRO.get())) return;
+        int van = jugador.getData(GEMAS) | 1 << cual;
+        jugador.setData(GEMAS, van);
+        if (van == (1 << CUANTAS_GEMAS) - 1) Acceso.cieloCompartido(jugador);
+    }
 
     /** Al entrar al santuario. Solo avisa la primera vez. */
     public static void conocerSantuario(ServerPlayer jugador) {
@@ -83,7 +97,7 @@ public final class Libro {
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level mundo, Player quien, InteractionHand mano) {
-            if (quien instanceof ServerPlayer jugador) PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS), jugador.getData(SANTUARIO)));
+            if (quien instanceof ServerPlayer jugador) PacketDistributor.sendToPlayer(jugador, new Red.Leer(jugador.getData(HOJAS), jugador.getData(SANTUARIO), Acceso.victorias(jugador.server, jugador.getUUID()) > 0, jugador.getData(GEMAS)));
             return InteractionResultHolder.sidedSuccess(quien.getItemInHand(mano), mundo.isClientSide);
         }
 

@@ -92,16 +92,6 @@ public final class DesenlacePrueba {
         mundo.setBlockAndUpdate(piso.below(), Blocks.STONE.defaultBlockState());
         var quien = AelyraPrueba.persona(ayuda, Vec3.atBottomCenterOf(piso));
         quien.getInventory().clearContent();
-        for (var cual : List.of(Reliquias.CORONA)) {
-            quien.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(cual.get()));
-            cual.get().use(mundo, quien, InteractionHand.MAIN_HAND);
-            var puesto = quien.getItemBySlot(cual.get().getEquipmentSlot());
-            ayuda.assertTrue(puesto.is(cual.get()), "no se puso " + cual.getId());
-            ayuda.assertTrue(puesto.getAttributeModifiers().modifiers().isEmpty(), cual.getId() + " da algo");
-            ayuda.assertTrue(!quien.mayFly() && !puesto.canElytraFly(quien), cual.getId() + " deja volar");
-            quien.setItemSlot(cual.get().getEquipmentSlot(), ItemStack.EMPTY);
-            quien.getInventory().clearContent();
-        }
         for (var pieza : List.of(Reliquias.CASCO, Reliquias.PECHERA, Reliquias.PANTALONES, Reliquias.BOTAS)) quien.setItemSlot(pieza.get().getEquipmentSlot(), new ItemStack(pieza.get()));
         // Un tiro con el arco sale con su flecha y gasta una.
         quien.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reliquias.ARCO.get()));

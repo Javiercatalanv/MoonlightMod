@@ -49,10 +49,13 @@ public enum Entrada {
     GEMAS_LUNARES(Seccion.LUGARES, Abre.SANTUARIO, () -> Mar.SELENITA),
     ARMAS_AELYRA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.LUNARIS),
     LUZ_ETERNA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.PECHERA),
-    ADORNOS_AELYRA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.HALO);
+    ADORNOS_AELYRA(Seccion.EQUIPO, Abre.SANTUARIO, () -> Reliquias.HALO),
+    NOVENA_NOCHE(Seccion.HISTORIA, Abre.VICTORIA, () -> Reliquias.CORONA),
+    /** Las promesas y las respuestas, una por una. `LibroPantalla` las muestra como dieciséis gemas. */
+    OCHO_NOCHES(Seccion.LUGARES, Abre.VICTORIA, () -> Reliquias.ALMA);
 
     /** Qué hay que hacer para poder leer un capítulo. */
-    public enum Abre { SIEMPRE, HOJA, SANTUARIO }
+    public enum Abre { SIEMPRE, HOJA, SANTUARIO, VICTORIA }
 
     public enum Seccion {
         INICIO(() -> Libro.LIBRO),
@@ -126,12 +129,18 @@ public enum Entrada {
         return CON_HOJA.get(cual);
     }
 
-    /** Con tantas hojas, y según si esa persona ya entró al santuario. */
-    public boolean abierta(int hojas, boolean santuario) {
+    /** Hasta que se vence ni siquiera se dice que existe. */
+    public boolean seNombra(boolean vencio) {
+        return abre != Abre.VICTORIA || vencio;
+    }
+
+    /** Con tantas hojas, y según si esa persona ya entró al santuario y si ya venció a Aelyra. */
+    public boolean abierta(int hojas, boolean santuario, boolean vencio) {
         return switch (abre) {
             case SIEMPRE -> true;
             case HOJA -> CON_HOJA.indexOf(this) < hojas;
             case SANTUARIO -> santuario;
+            case VICTORIA -> vencio;
         };
     }
 }

@@ -58,6 +58,11 @@ public final class LibroPantalla extends Screen {
 
     private final int hojas;
     private final boolean santuario;
+    private final boolean vencio;
+    /** Las gemas leídas, un bit por cada una, y la que está abierta. */
+    private int gemas;
+    private int gema = -1;
+    private SimpleSoundInstance suena;
     private final List<Zona> zonas = new ArrayList<>();
     private final Map<Entrada, LivingEntity> criaturas = new HashMap<>();
     /** El texto ya repartido: la primera página es más corta, por el dibujo. */
@@ -70,11 +75,17 @@ public final class LibroPantalla extends Screen {
     private int y0;
 
     public LibroPantalla(int hojas, boolean santuario) {
+        this(hojas, santuario, false, 0);
+    }
+
+    public LibroPantalla(int hojas, boolean santuario, boolean vencio, int gemas) {
         super(Component.translatable("item.moonlight_cielo.libro_moonlight"));
         this.hojas = hojas;
         this.santuario = santuario;
+        this.vencio = vencio;
+        this.gemas = gemas;
         seccion = ultimaSeccion;
-        entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas, santuario) ? ultimaEntrada : null;
+        entrada = ultimaEntrada != null && ultimaEntrada.abierta(hojas, santuario, vencio) ? ultimaEntrada : null;
     }
 
     @Override
@@ -89,6 +100,7 @@ public final class LibroPantalla extends Screen {
         seccion = ultimaSeccion = aSeccion;
         entrada = ultimaEntrada = aEntrada;
         pliego = 0;
+        gema = -1;
         abriendo = ABRIR;
         escribir();
         sonar();
@@ -183,7 +195,8 @@ public final class LibroPantalla extends Screen {
         parrafo(pintor, Component.translatable(seccion.clave() + ".sobre"), x, y + 5, TINTA);
         y = y0 + ARRIBA;
         for (var cual : seccion.entradas()) {
-            boolean abierta = cual.abierta(hojas, santuario);
+            if (!cual.seNombra(vencio)) continue;
+            boolean abierta = cual.abierta(hojas, santuario, vencio);
             if (abierta) renglon(pintor, ratonX, ratonY, y, cual.icono(), Component.translatable(cual.clave()), TINTA, () -> ir(seccion, cual));
             else renglon(pintor, ratonX, ratonY, y, null, Component.translatable("libro.moonlight_cielo." + (cual.pideHoja ? "perdida" : "por_descubrir")), SUAVE, null);
             y += 23;
@@ -192,6 +205,10 @@ public final class LibroPantalla extends Screen {
 
     private void capitulo(GuiGraphics pintor, int ratonX, int ratonY) {
         int x = x0 + IZQUIERDA;
+        if (entrada == Entrada.OCHO_NOCHES) {
+            nochesYGemas(pintor, ratonX, ratonY, x);
+            return;
+        }
         if (pliego == 0) {
             if (entrada.criatura != null) criatura(pintor, x, ratonX, ratonY);
             else dibujo(pintor, entrada.icono(), x + HOJA / 2, y0 + ARRIBA + 22, 2.5F);
@@ -205,6 +222,55 @@ public final class LibroPantalla extends Screen {
         if (pliegos() > 1) centrado(pintor, Component.literal(pliego + 1 + " / " + pliegos()), x0 + DERECHA + HOJA / 2, abajo + 2, SUAVE);
         if (pliego > 0) boton(pintor, ratonX, ratonY, x0 + DERECHA, abajo, 16, Component.literal("<"), () -> pasar(-1));
         if (pliego < pliegos() - 1) boton(pintor, ratonX, ratonY, x0 + DERECHA + HOJA - 16, abajo, 16, Component.literal(">"), () -> pasar(1));
+    }
+
+    private static final int GEMAS = 16, POR_FILA = 4, CELDA = 27, ICONO = 22;
+    private static final String[] NOMBRES = {"verdad", "justicia", "guia", "valor", "vida", "amor", "memoria", "esperanza",
+        "secreto", "perdon", "libertad", "refugio", "descanso", "duelo", "olvido", "regreso"};
+
+    private static ResourceLocation iconoGema(int cual) {
+        return MoonLightCielo.id(String.format(java.util.Locale.ROOT, "textures/item/logros/gema_%02d_%s.png", cual, NOMBRES[cual]));
+    }
+
+    /** Las dieciséis a la izquierda, y a la derecha lo que se dijo esa noche: la promesa y su respuesta. */
+    private void nochesYGemas(GuiGraphics pintor, int ratonX, int ratonY, int x) {
+        titulo(pintor, Component.translatable(entrada.clave()), x + HOJA / 2, y0 + ARRIBA);
+        for (int n = 0; n < GEMAS; n++) {
+            int cual = n, a = x + 4 + n % POR_FILA * CELDA, b = y0 + ARRIBA + 16 + n / POR_FILA * CELDA;
+            var zona = new Zona(a, b, CELDA, CELDA, () -> leerGema(cual));
+            zonas.add(zona);
+            if (n == gema || zona.tiene(ratonX, ratonY)) pintor.fill(a, b, a + CELDA, b + CELDA, MARCA);
+            pintor.blit(iconoGema(n), a + (CELDA - ICONO) / 2, b + (CELDA - ICONO) / 2, ICONO, ICONO, 0, 0, 64, 64, 64, 64);
+            // Las leídas llevan un punto.
+            if ((gemas >> n & 1) != 0) pintor.fill(a + CELDA - 5, b + CELDA - 5, a + CELDA - 2, b + CELDA - 2, TITULO);
+        }
+        centrado(pintor, Component.literal(Integer.bitCount(gemas) + " / " + GEMAS), x + HOJA / 2, y0 + ARRIBA + 128, SUAVE);
+        int y = y0 + ARRIBA;
+        if (gema < 0) {
+            parrafo(pintor, Component.translatable(entrada.clave() + ".texto"), x0 + DERECHA, y, TINTA);
+            return;
+        }
+        int noche = gema % 8;
+        centrado(pintor, Component.translatable("libro.moonlight_cielo.noche", noche + 1), x0 + DERECHA + HOJA / 2, y, SUAVE);
+        y += 16;
+        for (int cual : new int[] {noche, noche + 8}) {
+            // La otra se nombra, pero se lee al tocarla.
+            boolean esta = cual == gema || (gemas >> cual & 1) != 0;
+            pintor.blit(iconoGema(cual), x0 + DERECHA, y, 14, 14, 0, 0, 64, 64, 64, 64);
+            pintor.drawString(font, Component.translatable("gema.moonlight_cielo." + NOMBRES[cual]), x0 + DERECHA + 18, y + 3, TITULO, false);
+            y = parrafo(pintor, Component.translatable(esta ? "gema.moonlight_cielo." + NOMBRES[cual] + ".texto" : "libro.moonlight_cielo.gema_callada"), x0 + DERECHA, y + 18, esta ? TINTA : SUAVE) + 10;
+        }
+    }
+
+    private void leerGema(int cual) {
+        gema = cual;
+        gemas |= 1 << cual;
+        var sonidos = minecraft.getSoundManager();
+        // Una a la vez: la última corta la anterior.
+        if (suena != null) sonidos.stop(suena);
+        suena = SimpleSoundInstance.forUI(moonlight.cielo.Sonidos.GEMAS.get(cual).get(), 1, 0.6F);
+        sonidos.play(suena);
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new moonlight.cielo.Red.Gema(cual));
     }
 
     private void columna(GuiGraphics pintor, int x, int y, int cual) {

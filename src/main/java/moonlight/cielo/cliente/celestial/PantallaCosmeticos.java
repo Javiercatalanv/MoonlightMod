@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Dónde se ponen y se sacan las alas y el halo: la persona a un lado, y sus dos ranuras al otro. Se dibuja sin imágenes. */
+/** Dónde se ponen y se sacan las alas, el halo y la corona: la persona a un lado, y sus ranuras al otro. Se dibuja sin imágenes. */
 public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos.Ranuras> {
     private static final int FONDO = 0xFF1B2145, HUECO = 0xFF0D1128, BORDE = 0xFFD9A94F, SOMBRA = 0xFF6E4E22, CASILLA = 0xFF2B3364, TINTA = 0xFFF4E7C3, SUAVE = 0xFF9FA8D6;
     private static final KeyMapping TECLA = new KeyMapping("key.moonlight_cielo.cosmeticos", InputConstants.Type.KEYSYM, InputConstants.KEY_K, "key.categories.inventory");
@@ -71,16 +71,15 @@ public final class PantallaCosmeticos extends AbstractContainerScreen<Cosmeticos
     }
 
     private static ItemStack muestra(int cual) {
-        return new ItemStack(cual == Cosmeticos.ALAS ? Reliquias.ALAS.get() : Reliquias.HALO.get());
+        return new ItemStack(cual == Cosmeticos.ALAS ? Reliquias.ALAS.get() : cual == Cosmeticos.HALO ? Reliquias.HALO.get() : Reliquias.CORONA.get());
     }
 
     @Override
     protected void renderLabels(GuiGraphics pintor, int ratonX, int ratonY) {
         pintor.drawString(font, title, titleLabelX, titleLabelY, TINTA, false);
         for (int n = 0; n < Cosmeticos.CUANTAS; n++)
-            pintor.drawString(font, Component.translatable("menu.moonlight_cielo.ranura_" + (n == Cosmeticos.ALAS ? "alas" : "halo")), Cosmeticos.Ranuras.LUGAR[n][0] + 22, Cosmeticos.Ranuras.LUGAR[n][1] + 4, TINTA, false);
-        var dice = font.split(Component.translatable("menu.moonlight_cielo.solo_lucen"), 78);
-        for (int n = 0; n < Math.min(2, dice.size()); n++) pintor.drawString(font, dice.get(n), 90, 61 + n * 9, SUAVE, false);
+            pintor.drawString(font, Component.translatable("menu.moonlight_cielo.ranura_" + List.of("alas", "halo", "corona").get(n)), Cosmeticos.Ranuras.LUGAR[n][0] + 22, Cosmeticos.Ranuras.LUGAR[n][1] + 4, TINTA, false);
+        pintor.drawString(font, Component.translatable("menu.moonlight_cielo.solo_lucen"), 98, 73, SUAVE, false);
     }
 
     @Override

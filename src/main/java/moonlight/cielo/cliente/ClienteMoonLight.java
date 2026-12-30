@@ -84,6 +84,8 @@ public final class ClienteMoonLight {
         }
         if (evento.getEntity() == null) return;
         float brillo = evento.getEntity().level().getMoonBrightness();
+        if (evento.getItemStack().is(moonlight.cielo.celestial.Reliquias.ARCO.get()))
+            evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.plenilunio", Math.round((EquipoLunar.PLENILUNIO - 1) * 100)).withStyle(ChatFormatting.AQUA));
         if (evento.getItemStack().is(EquipoLunar.HERRAMIENTAS)) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.luna", Math.round(Luna.mejora(EquipoLunar.brillo(evento.getItemStack(), evento.getEntity().level())) * 100))
                 .withStyle(ChatFormatting.AQUA));

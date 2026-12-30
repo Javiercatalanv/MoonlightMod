@@ -36,7 +36,6 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -65,7 +64,8 @@ public final class Reliquias {
     private static final DeferredRegister<BlockEntityType<?>> VELAS = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MoonLightCielo.ID);
 
     public static final DeferredItem<Item> ALMA = Registro.OBJETOS.registerItem("alma_aelyra", p -> new Recuerdo(p, "alma_aelyra"), epico());
-    public static final DeferredItem<Adorno> CORONA = Registro.OBJETOS.registerItem("corona_equilibrio", p -> new Adorno(p, EquipmentSlot.HEAD, "corona_equilibrio"), epico().stacksTo(1));
+    /** Va en su propia ranura, como las alas y el halo: se lleva junto con un casco y no protege. */
+    public static final DeferredItem<Cosmetico> CORONA = Registro.OBJETOS.registerItem("corona_equilibrio", p -> new Cosmetico(p, "corona_equilibrio"), epico().stacksTo(1));
 
     /** 11,5 de daño contra 10 de la espada del Eclipse, a la misma velocidad. Las dos rinden siempre como en luna llena. `balance.md`. */
     private static final Tier CELESTE = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2700, 9F, 7.5F, 22, () -> Ingredient.of(Mar.SELENITA.get()));
@@ -102,6 +102,12 @@ public final class Reliquias {
     public static final Supplier<BlockEntityType<PedestalReliquia.Vitrina>> VITRINA = VELAS.register("vitrina_reliquia",
         () -> BlockEntityType.Builder.of(PedestalReliquia.Vitrina::new, PEDESTAL_LUZ.get(), PEDESTAL_SOMBRAS.get()).build(null));
 
+    /** Uno por persona, con su primera victoria. */
+    public static final DeferredBlock<Trofeo> TROFEO = Registro.BLOQUES.registerBlock("trofeo_aelyra", Trofeo::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noOcclusion().strength(1.5F, 9F).sound(SoundType.LODESTONE).lightLevel(estado -> 6));
+    public static final DeferredItem<BlockItem> TROFEO_OBJETO = Registro.OBJETOS.registerSimpleBlockItem(TROFEO, epico());
+    public static final Supplier<BlockEntityType<Trofeo.Efigie>> EFIGIE = VELAS.register("trofeo_aelyra", () -> BlockEntityType.Builder.of(Trofeo.Efigie::new, TROFEO.get()).build(null));
+
     private Reliquias() {}
 
     private static Item.Properties epico() {
@@ -125,7 +131,7 @@ public final class Reliquias {
 
     /** Una de cada una, para probarlas. */
     static int dar(ServerPlayer quien) {
-        var todas = List.of(ALMA, CORONA, LUNARIS, ARCO, CASCO, PECHERA, PANTALONES, BOTAS, ALAS, HALO, PEDESTAL_LUZ_OBJETO, PEDESTAL_SOMBRAS_OBJETO, ORO);
+        var todas = List.of(ALMA, CORONA, LUNARIS, ARCO, CASCO, PECHERA, PANTALONES, BOTAS, ALAS, HALO, PEDESTAL_LUZ_OBJETO, PEDESTAL_SOMBRAS_OBJETO, ORO, TROFEO_OBJETO);
         for (var cual : todas) quien.getInventory().placeItemBackInInventory(new ItemStack(cual.get()));
         quien.getInventory().placeItemBackInInventory(new ItemStack(FLECHA.get(), 64));
         return todas.size() + 1;
@@ -174,34 +180,7 @@ public final class Reliquias {
         }
     }
 
-    /** Se lleva puesto y no hace nada más. */
-    public static final class Adorno extends Item implements Equipable {
-        private final EquipmentSlot donde;
-        private final String detalle;
-
-        Adorno(Properties p, EquipmentSlot donde, String detalle) {
-            super(p);
-            this.donde = donde;
-            this.detalle = detalle;
-        }
-
-        @Override
-        public EquipmentSlot getEquipmentSlot() {
-            return donde;
-        }
-
-        @Override
-        public InteractionResultHolder<ItemStack> use(Level mundo, Player quien, InteractionHand mano) {
-            return swapWithEquipmentSlot(this, mundo, quien, mano);
-        }
-
-        @Override
-        public void appendHoverText(ItemStack objeto, TooltipContext contexto, List<Component> dice, TooltipFlag como) {
-            dice.add(Component.translatable("detalle.moonlight_cielo." + detalle).withStyle(ChatFormatting.GRAY));
-        }
-    }
-
-    /** Las alas y el halo. Se usa y se pone en su ranura. */
+    /** Las alas, el halo y la corona. Se usa y se pone en su ranura. */
     public static final class Cosmetico extends Item {
         private final String detalle;
 

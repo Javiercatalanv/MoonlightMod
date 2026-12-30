@@ -42,15 +42,16 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Las dos ranuras de adorno, aparte de la armadura: las alas y el halo de Aelyra. Lo guardado es de la persona, el servidor manda y a los
+ * Las tres ranuras de adorno, aparte de la armadura: las alas y el halo de Aelyra, y la Corona del Equilibrio. Lo guardado es de la persona, el servidor manda y a los
  * demás se les cuenta qué se ve. No dan nada: ni vuelo, ni defensa.
  */
-public record Cosmeticos(ItemStack alas, ItemStack halo) {
-    public static final int ALAS = 0, HALO = 1, CUANTAS = 2;
-    public static final Cosmeticos NADA = new Cosmeticos(ItemStack.EMPTY, ItemStack.EMPTY);
+public record Cosmeticos(ItemStack alas, ItemStack halo, ItemStack corona) {
+    public static final int ALAS = 0, HALO = 1, CORONA = 2, CUANTAS = 3;
+    public static final Cosmeticos NADA = new Cosmeticos(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
     private static final Codec<Cosmeticos> CODEC = RecordCodecBuilder.create(campos -> campos.group(
         ItemStack.OPTIONAL_CODEC.optionalFieldOf("alas", ItemStack.EMPTY).forGetter(Cosmeticos::alas),
-        ItemStack.OPTIONAL_CODEC.optionalFieldOf("halo", ItemStack.EMPTY).forGetter(Cosmeticos::halo)).apply(campos, Cosmeticos::new));
+        ItemStack.OPTIONAL_CODEC.optionalFieldOf("halo", ItemStack.EMPTY).forGetter(Cosmeticos::halo),
+        ItemStack.OPTIONAL_CODEC.optionalFieldOf("corona", ItemStack.EMPTY).forGetter(Cosmeticos::corona)).apply(campos, Cosmeticos::new));
 
     /** Se copia al reaparecer: si murió sin `keepInventory`, a esa altura ya está vacío. */
     static final Supplier<AttachmentType<Cosmeticos>> LLEVA = Registro.ADJUNTOS.register("cosmeticos",
@@ -70,11 +71,15 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
     }
 
     public ItemStack en(int cual) {
-        return cual == ALAS ? alas : halo;
+        return switch (cual) {
+            case ALAS -> alas;
+            case HALO -> halo;
+            default -> corona;
+        };
     }
 
     private Cosmeticos con(int cual, ItemStack que) {
-        return cual == ALAS ? new Cosmeticos(que, halo) : new Cosmeticos(alas, que);
+        return new Cosmeticos(cual == ALAS ? que : alas, cual == HALO ? que : halo, cual == CORONA ? que : corona);
     }
 
     private static void pone(Player quien, int cual, ItemStack que) {
@@ -90,7 +95,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
 
     /** En qué ranura va ese objeto, o -1. */
     public static int ranura(ItemStack que) {
-        return que.is(Reliquias.ALAS.get()) ? ALAS : que.is(Reliquias.HALO.get()) ? HALO : -1;
+        return que.is(Reliquias.ALAS.get()) ? ALAS : que.is(Reliquias.HALO.get()) ? HALO : que.is(Reliquias.CORONA.get()) ? CORONA : -1;
     }
 
     /** Usarlo con la mano lo pone en su ranura, y devuelve a la mano lo que hubiera. */
@@ -110,7 +115,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
 
     // ------------------------------------------------------------- la interfaz
 
-    /** Las dos ranuras como un cofre más: así el servidor cuenta cada objeto igual que en cualquier otro. */
+    /** Las ranuras como un cofre más: así el servidor cuenta cada objeto igual que en cualquier otro. */
     private record Cofre(Player quien) implements Container {
         @Override
         public int getContainerSize() {
@@ -119,7 +124,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
 
         @Override
         public boolean isEmpty() {
-            return de(quien).alas.isEmpty() && de(quien).halo.isEmpty();
+            return de(quien).alas.isEmpty() && de(quien).halo.isEmpty() && de(quien).corona.isEmpty();
         }
 
         @Override
@@ -174,7 +179,7 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
 
     public static final class Ranuras extends AbstractContainerMenu {
         /** Dónde va cada ranura en la pantalla. */
-        public static final int[][] LUGAR = {{98, 40}, {98, 18}};
+        public static final int[][] LUGAR = {{98, 52}, {98, 14}, {98, 33}};
         private final Container cofre;
 
         public Ranuras(int id, Inventory suyo) {
@@ -239,10 +244,11 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
     // ------------------------------------------------------------- contarlo a los demás
 
     /** Lo que lleva puesto esa persona, para quien la tiene a la vista y para ella misma. */
-    public record Aviso(int quien, ItemStack alas, ItemStack halo) implements CustomPacketPayload {
+    public record Aviso(int quien, ItemStack alas, ItemStack halo, ItemStack corona) implements CustomPacketPayload {
         public static final Type<Aviso> TIPO = new Type<>(MoonLightCielo.id("cosmeticos"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Aviso> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Aviso::quien,
-            ItemStack.OPTIONAL_STREAM_CODEC, Aviso::alas, ItemStack.OPTIONAL_STREAM_CODEC, Aviso::halo, Aviso::new);
+            ItemStack.OPTIONAL_STREAM_CODEC, Aviso::alas, ItemStack.OPTIONAL_STREAM_CODEC, Aviso::halo,
+            ItemStack.OPTIONAL_STREAM_CODEC, Aviso::corona, Aviso::new);
 
         @Override
         public Type<Aviso> type() {
@@ -252,11 +258,11 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
 
     /** En el juego de quien lo recibe. */
     public static void recibir(Aviso dato, Player yo) {
-        if (yo.level().getEntity(dato.quien) instanceof Player quien) quien.setData(LLEVA, new Cosmeticos(dato.alas, dato.halo));
+        if (yo.level().getEntity(dato.quien) instanceof Player quien) quien.setData(LLEVA, new Cosmeticos(dato.alas, dato.halo, dato.corona));
     }
 
     public static Aviso aviso(Player quien) {
-        return new Aviso(quien.getId(), de(quien).alas.copy(), de(quien).halo.copy());
+        return new Aviso(quien.getId(), de(quien).alas.copy(), de(quien).halo.copy(), de(quien).corona.copy());
     }
 
     private static void manda(ServerPlayer aQuien, Player deQuien) {
@@ -273,13 +279,13 @@ public record Cosmeticos(ItemStack alas, ItemStack halo) {
         mudar(quien, EquipmentSlot.HEAD);
         var lleva = de(quien);
         var antes = CONTADO.getOrDefault(quien, NADA);
-        if (ItemStack.matches(antes.alas, lleva.alas) && ItemStack.matches(antes.halo, lleva.halo)) return;
-        CONTADO.put(quien, new Cosmeticos(lleva.alas.copy(), lleva.halo.copy()));
+        if (ItemStack.matches(antes.alas, lleva.alas) && ItemStack.matches(antes.halo, lleva.halo) && ItemStack.matches(antes.corona, lleva.corona)) return;
+        CONTADO.put(quien, new Cosmeticos(lleva.alas.copy(), lleva.halo.copy(), lleva.corona.copy()));
         manda(quien, quien);
         for (var otro : quien.serverLevel().players()) if (otro != quien && quien.serverLevel().getChunkSource().chunkMap.getPlayers(quien.chunkPosition(), false).contains(otro)) manda(otro, quien);
     }
 
-    /** Hasta la aelyra.17 iban en la pechera y en el casco: quien las traiga ahí las encuentra en su ranura, o en el inventario si está ocupada. */
+    /** Antes las alas iban en la pechera, y el halo y la corona en el casco: quien los traiga ahí los encuentra en su ranura, o en el inventario si está ocupada. */
     private static void mudar(ServerPlayer quien, EquipmentSlot de) {
         var que = quien.getItemBySlot(de);
         int cual = ranura(que);

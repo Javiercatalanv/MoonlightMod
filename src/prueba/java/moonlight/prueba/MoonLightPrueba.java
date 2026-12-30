@@ -359,12 +359,13 @@ public final class MoonLightPrueba {
         ayuda.assertTrue(una.getData(Libro.HOJAS) == 0, "aprendió sin hojas");
         una.getInventory().add(new ItemStack(Libro.HOJA.get(), Entrada.HOJAS + 3));
         for (int n = 1; n <= Entrada.HOJAS; n++) {
-            ayuda.assertTrue(!Entrada.deHoja(n - 1).abierta(una.getData(Libro.HOJAS), true), "estaba abierto antes de tiempo");
+            ayuda.assertTrue(!Entrada.deHoja(n - 1).abierta(una.getData(Libro.HOJAS), true, true), "estaba abierto antes de tiempo");
             Libro.agregar(una, atril);
             ayuda.assertTrue(una.getData(Libro.HOJAS) == n && otra.getData(Libro.HOJAS) == n, "la hoja " + n + " no sirvió a las dos");
-            ayuda.assertTrue(Entrada.deHoja(n - 1).abierta(n, false), "no abrió su capítulo");
+            ayuda.assertTrue(Entrada.deHoja(n - 1).abierta(n, false, false), "no abrió su capítulo");
         }
-        ayuda.assertTrue(!Entrada.GEMAS_LUNARES.abierta(Entrada.HOJAS, false) && Entrada.GEMAS_LUNARES.abierta(0, true), "el capítulo de las gemas se abre entrando al santuario");
+        ayuda.assertTrue(!Entrada.GEMAS_LUNARES.abierta(Entrada.HOJAS, false, false) && Entrada.GEMAS_LUNARES.abierta(0, true, false), "el capítulo de las gemas se abre entrando al santuario");
+        for (var suyo : List.of(Entrada.NOVENA_NOCHE, Entrada.OCHO_NOCHES)) ayuda.assertTrue(!suyo.abierta(Entrada.HOJAS, true, false) && !suyo.seNombra(false) && suyo.abierta(0, false, true), suyo + " se abre solo al vencer a Aelyra");
         Libro.agregar(una, atril);
         ayuda.assertTrue(una.getInventory().countItem(Libro.HOJA.get()) == 3, "gastó hojas con el libro completo");
         var logro = mundo.getServer().getAdvancements().get(moonlight.cielo.MoonLightCielo.id("libro"));
@@ -440,7 +441,7 @@ public final class MoonLightPrueba {
         ayuda.assertTrue(recetas == 72, "cargaron " + recetas + " recetas de 72");
         long logros = servidor.getAdvancements().getAllAdvancements().stream()
             .filter(logro -> logro.id().getNamespace().equals(MoonLightCielo.ID)).count();
-        ayuda.assertTrue(logros == 13, "cargaron " + logros + " logros de 13");
+        ayuda.assertTrue(logros == 19, "cargaron " + logros + " logros de 19");
         var crecido = Registro.CRISTAL_COMETA.get().defaultBlockState().setValue(CristalBloque.EDAD, 2);
         var suelta = net.minecraft.world.level.block.Block.getDrops(crecido, ayuda.getLevel(), ayuda.absolutePos(BlockPos.ZERO), null);
         ayuda.assertTrue(suelta.stream().anyMatch(o -> o.is(Registro.ESQUIRLA_CRISTAL.get())), "el cristal crecido no suelta esquirlas");

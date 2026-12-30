@@ -1,0 +1,24 @@
+{
+  "parent": "moonlight_cielo:ultima_orden",
+  "display": {
+    "icon": {
+      "id": "moonlight_cielo:hoja_lunar",
+      "components": {
+        "minecraft:custom_model_data": 3
+      }
+    },
+    "title": {
+      "translate": "logro.moonlight_cielo.novena_noche"
+    },
+    "description": {
+      "translate": "logro.moonlight_cielo.novena_noche.texto"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "logra": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
