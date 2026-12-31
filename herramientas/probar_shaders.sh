@@ -36,7 +36,7 @@ probar() { # nombre corto, archivo del paquete o nada
 }
 probar sin ""
 # ESCENAS=escudo hace solo el escudo y el regreso de la luz; Photon ahí se ve como sin shaders.
-for p in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined $([[ "$ESCENAS" = escudo || "$ESCENAS" = avisos || "$ESCENAS" = eternafotos || "$ESCENAS" = hitofotos || "$ESCENAS" = desenlacefotos || "$ESCENAS" = mejorasfotos ]] || echo photon-shader); do
+for p in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined $([[ "$ESCENAS" = escudo || "$ESCENAS" = aelyra25fotos || "$ESCENAS" = avisos || "$ESCENAS" = eternafotos || "$ESCENAS" = hitofotos || "$ESCENAS" = desenlacefotos || "$ESCENAS" = mejorasfotos ]] || echo photon-shader); do
     a=$(baja $p iris $juego/shaderpacks) || { echo "SHADERS: no se pudo bajar $p"; continue; }
     probar "${p%%-*}" "$a"
 done

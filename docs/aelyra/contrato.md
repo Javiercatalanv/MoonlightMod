@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.24**, que está en la rama `feat/aelyra-24` y no en `main`. Sale de la aelyra.23, la última versión estable. Eternal Eclipse está en la sección 25, el último juramento en la 26, los dominios de los soberanos en la 27 y sus tronos en la 28.
+Al día con **aelyra.25**, que está en la rama `feat/aelyra-25` y no en `main`. Sale de la aelyra.24. Eternal Eclipse está en la sección 25, el último juramento en la 26, los dominios de los soberanos en la 27, sus tronos en la 28 y lo de la aelyra.25 en la 29.
 
 ## 0. Cómo va
 
@@ -444,6 +444,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 62 | Diálogo conjunto de Vaelkor y Aelyra, aura del equilibrio, desintegración de las alas, página «El último juramento» y firma en dos tintas | **Aprobado e integrado** en la aelyra.22. Sección 26 |
 | 63 | Grimorio ligero de 256, criaturas renovadas y los dominios de los soberanos | **Aprobado e integrado** en la aelyra.23. Sección 27 |
 | 64 | Los dos relatos, los tres logros secretos, los tronos de los soberanos, su despertar de 60 ticks y las llamas de reconciliación | **Aprobado e integrado** en la aelyra.24. Sección 28 |
+| 65 | Vestigios y huellas del Mar de la Luna, telescopio nuevo, recolección del santuario por 3 minutos y acabados que se conservan al construir | **Aprobado e integrado** en la aelyra.25. Sección 29 |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
 | 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
 | 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
@@ -993,3 +994,58 @@ No hay objetos, entidades, mecánicas ni dependencias nuevas. Vida, daño, tiemp
 ### Red
 
 **La versión pasó a 12.** Servidor y jugadores necesitan la misma aelyra.24. `leer` lleva los relatos en vez del último pliego. Mensaje nuevo: `trono` (servidor a cliente), con el lugar, en qué está y desde cuándo. Va a todos los de esa dimensión cuando cambia, y a quien llega, junto con el trozo del trono.
+
+## 29. Lo que agrega la aelyra.25: vestigios, recolección y acabados
+
+No hay bloques, objetos, tablas de botín, jefes ni dependencias nuevas. Vida, daño, tiempos de ataque, premios y recetas son los de la aelyra.24.
+
+### Vestigios y huellas
+
+**Aparecen solos en el Mar de la Luna, únicamente en terreno que nunca se generó.** Son las 33 plantillas aprobadas, en los cuatro giros. No necesitan comandos ni opciones.
+
+| | Vestigios | Huellas |
+| --- | --- | --- |
+| Cuáles | Campamento, jardín, observatorio, puesto y templo | Espadas, puente, impacto, columnas, vetas y senda |
+| Variantes | 3 de cada uno: 15 | 3 de cada una: 18 |
+| Pesos del sorteo | 32, 30, 19, 14 y 5 | 10, 8, 18, 16, 22 y 26 |
+| Candidatos | Uno por cuadro de 7 × 7 trozos, separados al menos 3 | Uno de cada 12 trozos |
+| Cofres | 1, 1, 2, 2 y 3, todos con `chests/ruina` | Ninguno. Tampoco minerales |
+
+- **El lugar se decide solo con la semilla y el ruido del terreno,** sin mirar el mundo. Por eso sale igual sin importar en qué orden se explore. Si la planta no se apoya entera, ese candidato se pierde: no se busca otro lugar ni se rellena.
+- **Las ruinas comparten presupuesto.** La ruina pequeña de siempre pasó de una oportunidad en 26 a una en 56, y el resto es de los vestigios. No hay más ruinas que antes: hay más distintas.
+- Se alejan de las catedrales (5 trozos), de las Ruinas Celestiales (3), de la ruina pequeña y de la llegada al Mar (110 bloques).
+- Un vestigio ocupa como mucho cuatro trozos, y cada trozo pone solo su parte. **Junto a terreno viejo no se pone ninguno a medias.**
+- Solo quitan flores, cristales y arbustos. Lo construido no se toca, porque ahí el terreno ya existe.
+
+### La recolección
+
+Al vencer a Aelyra de verdad, quienes ganaron pueden llevarse materiales del santuario **por 3 600 ticks de servidor (tres minutos), que empiezan cuando termina la escena final.** Hasta ese momento todo sigue protegido.
+
+- **Quiénes:** los que ganaron y siguen adentro. Quien se desconecta puede volver y seguir. Quien toca el altar para irse, o muere, ya no.
+- **Cómo:** con la mano o la herramienta, picando un bloque a la vista. Suelta lo de siempre, con Toque de Seda y Fortuna. No sirven explosiones, máquinas, creativo ni herramientas que rompen a la redonda, y no se puede poner nada.
+- **Qué:** los trece materiales del santuario y sus acabados, en los lugares abiertos. **Nunca** el altar, los obeliscos, los sellos, el trono con sus gradas, la llegada, el camino entre ellos ni lo que sostiene el piso.
+- **La roca profunda** se saca en cuatro ventanas, de a un escalón, para que siempre se pueda salir a pie.
+- **Una vez por victoria.** Volver a vencerla abre otra recolección: es intencional. Antes de otra pelea el santuario se rehace entero.
+- **Si gana con ayuda de un comando** (`/moonlight aelyra fase`, `ataque` o `vida`), no hay recolección.
+- **Cortes:** cada bloque se anota en `data/moonlight_cielo_recoleccion.txt` antes de entregarse. Tras un corte sigue donde iba, sin repetir lo entregado. Si no se puede escribir, no se entrega más. En un corte de golpe se pierde como mucho un segundo.
+- `logica.celestial.Cosecha` dice qué lugares se abren y `celestial.Recoleccion` lleva la sesión.
+
+### Acabados y glifos al construir
+
+- **Los siete acabados del santuario viajan con su bloque:** perla lisa, perla, oro liso, nácar, luminaria, cristal y cadena. Se ven en la mano, al ponerlos y al volver a sacarlos. Los 16 glifos conservan su gema.
+- **No son bloques nuevos.** El acabado es una marca en la pila (`moonlight_cielo:acabado`) y otra en el trozo del mundo (`moonlight_cielo:acabados`). Una linterna o una cadena de Minecraft sin marca se ven como siempre.
+- El dibujo va en la cara que mira a quien lo puso. La cadena lo muestra solo de pie y sin agua. En el inventario la cadena se ve como la común y lo dice en su descripción.
+- Si el bloque cambia por otro, la marca se borra. Un pistón se la lleva con él. Dos acabados distintos no se apilan.
+- **Si se quita el mod o se vuelve a la aelyra.24,** los bloques siguen ahí y se ven comunes.
+
+### Telescopio
+
+Modelo de 40 piezas con 7 texturas. No cambian su receta, su choque ni lo que hace.
+
+### Las gemas de los tronos con MakeUp
+
+MakeUp dejaba blanco todo lo que suma luz. **Solo con ese paquete,** reconocido por su nombre, las gemas se dibujan con su propio color a plena luz. Con los demás y sin shaders el código es el de la aelyra.24. La medialuna de Vaelkor queda como está, por decisión del paquete de la aelyra.25, y su trono sigue sin chocar.
+
+### Red
+
+**La versión pasó a 13.** Servidor y jugadores necesitan la misma aelyra.25. Mensaje nuevo: `acabados` (servidor a cliente), con los de un trozo al empezar a verlo y después solo lo que cambia.

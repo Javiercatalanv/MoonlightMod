@@ -483,6 +483,18 @@ public final class Vistas {
                 veinticinco();
                 return;
             }
+            case "aelyra25fotos" -> {
+                puestosAfuera();
+                mirar(0, 3, -2, 0, 28);
+                foto("a25_puestos");
+                mirar(6, 1, 0, -20, 14);
+                foto("a25_telescopios");
+                servidor((mundo, jugador) -> orden("time set 18000"), 20);
+                mirar(0, 3, -2, 0, 28);
+                foto("a25_puestos_noche");
+                vestigios(List.of("jardin", "templo"));
+                return;
+            }
             case "tronosfotos" -> {
                 tronosFotos();
                 return;
@@ -2512,7 +2524,7 @@ public final class Vistas {
     }
 
     /** Lo de la aelyra.25 en el juego: acabados puestos afuera, glifos, telescopio, vestigios y recolección. */
-    private void veinticinco() {
+    private void puestosAfuera() {
         cliente(() -> juego.options.hideGui = true, 2);
         servidor((mundo, jugador) -> {
             jugador.setGameMode(GameType.CREATIVE);
@@ -2552,6 +2564,10 @@ public final class Vistas {
             }
         }, 40);
         construidos("recién puestos", 11);
+    }
+
+    private void veinticinco() {
+        puestosAfuera();
         mirar(0, 3, -2, 0, 28);
         foto("a25_puestos");
         mirar(6, 1, 0, -20, 14);
@@ -2595,9 +2611,19 @@ public final class Vistas {
         construidos("tras recargar los recursos", 10);
         mirar(0, 3, -2, 0, 28);
         foto("a25_cambiados");
-        // Los vestigios, como salen solos.
+        vestigios(List.of("campamento", "jardin", "observatorio", "puesto", "templo"));
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(base);
+            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y + 3, a.z - 2, 0, 28);
+        }, 300);
+        construidos("al volver de otra dimensión", 10);
+        recoleccion();
+    }
+
+    /** Como salen solos. */
+    private void vestigios(List<String> familias) {
         servidor((mundo, jugador) -> jugador.setGameMode(GameType.SPECTATOR), 5);
-        for (var familia : List.of("campamento", "jardin", "observatorio", "puesto", "templo")) {
+        for (var familia : familias) {
             servidor((mundo, jugador) -> {
                 var mar = mundo.getServer().getLevel(Mar.LLAVE);
                 var cual = mar.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).get(moonlight.cielo.MoonLightCielo.id("vestigios"));
@@ -2617,12 +2643,10 @@ public final class Vistas {
             }, 500);
             foto("a25_" + familia);
         }
-        servidor((mundo, jugador) -> {
-            var a = Vec3.atBottomCenterOf(base);
-            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y + 3, a.z - 2, 0, 28);
-        }, 300);
-        construidos("al volver de otra dimensión", 10);
-        // La recolección: la gana sin ayuda, y saca un bloque con su propia mano.
+    }
+
+    /** La gana sin ayuda, y saca un bloque con su propia mano. */
+    private void recoleccion() {
         servidor((mundo, jugador) -> {
             jugador.setGameMode(GameType.SURVIVAL);
             jugador.setInvulnerable(true);
