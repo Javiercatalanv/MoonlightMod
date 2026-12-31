@@ -407,11 +407,13 @@ public final class DibujoTronos {
         boolean despierta = hay != null && hay.estado() == Tronos.Estado.DESPIERTA;
         Long termino = APAGAN.get(puesto.base);
         double calma = puesto.llama ? Despertar.EPILOGO : Despertar.REPOSO;
+        // Con shaders lo que suma luz se quema a blanco.
+        double tope = !suave && Shaders.activos() ? 0.55 : 1;
         for (var cara : modelo.gemas) {
             // Lo que ya se encendió no se apaga hasta que aparezca, aunque el aviso tarde en llegar.
             double fuerza = despierta ? Despertar.fuerza(Math.min(Despertar.DURA, ahora - hay.desde()), cara.inicio)
                 : termino != null ? Despertar.apaga(ahora - termino, cara.inicio, calma) : calma;
-            int cuanto = Mth.clamp((int) Math.round(255 * fuerza), 0, 255), color = suave ? cuanto << 24 | 0xFFFFFF : 0xFF000000 | cuanto * 0x010101;
+            int cuanto = Mth.clamp((int) Math.round(255 * fuerza * tope), 0, 255), color = suave ? cuanto << 24 | 0xFFFFFF : 0xFF000000 | cuanto * 0x010101;
             for (int n = 0; n < 4; n++) {
                 pincel.addVertex(pose, cara.puntos[n * 3], cara.puntos[n * 3 + 1], cara.puntos[n * 3 + 2]).setColor(color).setUv(cara.uv[n * 2], cara.uv[n * 2 + 1])
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
