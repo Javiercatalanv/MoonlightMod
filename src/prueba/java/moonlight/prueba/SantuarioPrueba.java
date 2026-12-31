@@ -19,6 +19,7 @@ import moonlight.cielo.celestial.Celestial;
 import moonlight.cielo.celestial.Encuentro;
 import moonlight.cielo.celestial.Frase;
 import moonlight.cielo.celestial.MemoriaCelestial.Estado;
+import moonlight.cielo.celestial.Recoleccion;
 import moonlight.cielo.celestial.Reliquias;
 import moonlight.cielo.celestial.ReyEspectral;
 import moonlight.cielo.celestial.Ruinas;
@@ -2331,6 +2332,13 @@ public final class SantuarioPrueba {
         quien.setNoGravity(true);
     }
 
+    private static net.minecraft.world.level.block.Block material(String cual) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(moonlight.cielo.MoonLightCielo.id(cual));
+    }
+
+    private static final net.minecraft.world.level.block.state.properties.IntegerProperty GEMA =
+        VA ? (net.minecraft.world.level.block.state.properties.IntegerProperty) material("glifo_lunar").getStateDefinition().getProperty("gema") : null;
+
     private static BlockPos local(int x, int y, int z) {
         return Santuario.CENTRO.offset(x, y, z);
     }
@@ -2446,9 +2454,9 @@ public final class SantuarioPrueba {
             int glifos = 0;
             for (int x = -22; x <= 22; x++) for (int z = -22; z <= 22; z++) {
                 var estado = santuario.getBlockState(local(x, -1, z));
-                if (!estado.is(MaterialesSantuario.GLIFO.get()) || glifos == 3 || !pica(ana, x, -1, z)) continue;
+                if (!estado.is(material("glifo_lunar")) || glifos == 3 || !pica(ana, x, -1, z)) continue;
                 var cosas = suelto();
-                int gema = estado.getValue(MaterialesSantuario.Glifo.GEMA);
+                int gema = estado.getValue(GEMA);
                 var lleva = cosas.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
                 que(cosas.size() == 1 && lleva != null && lleva.properties().get("gema").equals(String.valueOf(gema)), "el glifo conserva su gema " + gema + ": " + cosas);
                 glifos++;
@@ -2476,7 +2484,7 @@ public final class SantuarioPrueba {
             suelto();
             que(pica(ana, 47, -2, z, local(48, -3, z)), "la roca");
             var cosas = suelto();
-            que(cosas.size() == 1 && cosas.getFirst().is(MaterialesSantuario.ROCA.get().asItem()), "una roca: " + cosas);
+            que(cosas.size() == 1 && cosas.getFirst().is(material("roca_celestial_antigua").asItem()), "una roca: " + cosas);
             que(!pica(ana, 48, -3, z, local(48, -4, z)) && !pica(ana, 48, -3, z, local(48, -3, z + 1)) && !pica(ana, 48, -3, z, local(48, -2, z - 1)), "ni el fondo ni las paredes");
         });
         despues("salir y volver", 2, () -> {
@@ -2503,8 +2511,8 @@ public final class SantuarioPrueba {
             que(beto.level() == mar && vio(beto, "recoleccion_queda") > 100, "salen todos, y vieron el reloj " + vio(beto, "recoleccion_queda"));
             que(Recoleccion.queda(servidor) == -1 && Recoleccion.sacados(servidor) == 0, "no queda permiso");
         });
-        paso("lo que quedó en el piso va al altar", () -> mar.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3)).stream().anyMatch(o -> o.getItem().is(MaterialesSantuario.FIRME.get().asItem())
-            || o.getItem().is(MaterialesSantuario.TRAZO.get().asItem()) || o.getItem().is(MaterialesSantuario.PULIDO.get().asItem())), () -> {
+        paso("lo que quedó en el piso va al altar", () -> mar.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3)).stream().anyMatch(o -> o.getItem().is(material("piedra_firmamento").asItem())
+            || o.getItem().is(material("incrustacion_astral").asItem()) || o.getItem().is(material("marmol_pulido").asItem())), () -> {
             limpiarAltar();
             abrirCon(ana);
         });
@@ -2533,7 +2541,7 @@ public final class SantuarioPrueba {
                 if (lleva.isEmpty()) continue;
                 int gema = Integer.parseInt(lleva.get(net.minecraft.core.component.DataComponents.BLOCK_STATE).properties().get("gema"));
                 var donde = pone(ana, 20 + n, 10 + n);
-                que(mar.getBlockState(donde).getValue(MaterialesSantuario.Glifo.GEMA) == gema, "el glifo queda con su gema " + gema);
+                que(mar.getBlockState(donde).getValue(GEMA) == gema, "el glifo queda con su gema " + gema);
             }
             // Una linterna de Minecraft al lado no se contagia.
             beto.getInventory().setItem(30, new ItemStack(Items.SEA_LANTERN));

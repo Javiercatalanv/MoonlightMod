@@ -43,7 +43,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * Los tres minutos en que quienes vencieron pueden llevarse parte del santuario. Cada victoria da una sola vez, con su clave. El reloj es el del
  * servidor y es de todos: no se alarga por morir, salir ni desconectarse. Las reglas están en docs/aelyra/contrato.md, sección 29.
  */
-final class Recoleccion {
+public final class Recoleccion {
     enum Fase { DESENLACE, RECOLECCION }
 
     private static final int VERSION = 1;
@@ -379,12 +379,12 @@ final class Recoleccion {
     }
 
     /** Para las pruebas: cuántos ticks quedan, o -1 si no se está recogiendo. */
-    static int queda(MinecraftServer servidor) {
+    public static int queda(MinecraftServer servidor) {
         var sesion = MemoriaCelestial.de(servidor).cosecha;
         return sesion == null || sesion.fase != Fase.RECOLECCION || esperando ? -1 : sesion.queda;
     }
 
-    static int sacados(MinecraftServer servidor) {
+    public static int sacados(MinecraftServer servidor) {
         var sesion = MemoriaCelestial.de(servidor).cosecha;
         return sesion == null ? 0 : sesion.sacados.size();
     }
