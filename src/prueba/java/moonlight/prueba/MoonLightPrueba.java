@@ -350,6 +350,81 @@ public final class MoonLightPrueba {
         }).thenSucceed();
     }
 
+    /** Los acabados del santuario puestos afuera: al ponerlos, sacarlos, empujarlos, cambiarlos y volarlos. Y los dieciséis glifos. */
+    @SuppressWarnings("removal")
+    @GameTest(template = "vacio", batch = "acabados", timeoutTicks = 400)
+    public static void losAcabadosViajanConSuBloque(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var base = ayuda.absolutePos(BlockPos.ZERO).above(90);
+        for (var donde : BlockPos.betweenClosed(base.offset(-1, -1, -3), base.offset(12, -1, 3))) mundo.setBlockAndUpdate(donde, Blocks.STONE.defaultBlockState());
+        var persona = ayuda.makeMockServerPlayerInLevel();
+        persona.setGameMode(GameType.SURVIVAL);
+        persona.teleportTo(mundo, base.getX() + 0.5, base.getY(), base.getZ() + 2.5, 180, 0);
+        java.util.function.BiFunction<ItemStack, BlockPos, moonlight.cielo.Marcas.Marca> pone = (pila, donde) -> {
+            persona.setItemInHand(InteractionHand.MAIN_HAND, pila);
+            persona.teleportTo(mundo, donde.getX() + 0.5, base.getY(), donde.getZ() + 2.5, 180, 0);
+            persona.gameMode.useItemOn(persona, mundo, pila, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(donde.below()).add(0, 0.5, 0), Direction.UP, donde.below(), false));
+            return moonlight.cielo.Marcas.en(mundo, donde);
+        };
+        java.util.function.Function<moonlight.cielo.logica.dominio.Acabado, ItemStack> con = cual -> {
+            var pila = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(cual.bloque)));
+            pila.set(moonlight.cielo.Marcas.LLEVA.get(), cual);
+            return pila;
+        };
+        int n = 0;
+        for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) {
+            var marca = pone.apply(con.apply(cual), base.offset(n++, 0, 0));
+            ayuda.assertTrue(marca != null && marca.acabado() == cual && marca.cara() == Direction.SOUTH.get3DDataValue(), cual + " quedó " + marca);
+        }
+        ayuda.assertTrue(!ItemStack.isSameItemSameComponents(con.apply(moonlight.cielo.logica.dominio.Acabado.PERLA), con.apply(moonlight.cielo.logica.dominio.Acabado.PERLA_LISA)), "dos acabados no se apilan juntos");
+        ayuda.assertTrue(moonlight.cielo.Marcas.cuantas(mundo, base) > 0 && pone.apply(new ItemStack(Blocks.SEA_LANTERN), base.offset(8, 0, 0)) == null, "una linterna común no se contagia");
+        // Sacarlo con la mano, y poner el mismo bloque sin acabado en el mismo lugar.
+        var primero = base;
+        persona.teleportTo(mundo, primero.getX() + 0.5, base.getY(), primero.getZ() + 2.5, 180, 0);
+        persona.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE));
+        ayuda.assertTrue(persona.gameMode.destroyBlock(primero), "se rompe");
+        var cayo = mundo.getEntitiesOfClass(ItemEntity.class, new AABB(primero).inflate(2));
+        ayuda.assertTrue(cayo.size() == 1 && cayo.getFirst().getItem().get(moonlight.cielo.Marcas.LLEVA.get()) == moonlight.cielo.logica.dominio.Acabado.PERLA_LISA, "al caer lo conserva");
+        cayo.forEach(ItemEntity::discard);
+        var comun = con.apply(moonlight.cielo.logica.dominio.Acabado.PERLA_LISA);
+        comun.remove(moonlight.cielo.Marcas.LLEVA.get());
+        ayuda.assertTrue(pone.apply(comun, primero) == null, "y no queda pegado al lugar");
+        // Cambiarlo con un comando, y volarlo.
+        mundo.setBlockAndUpdate(base.offset(1, 0, 0), Blocks.STONE.defaultBlockState());
+        mundo.setBlockAndUpdate(base.offset(1, 0, 0), mundo.getBlockState(primero));
+        ayuda.assertTrue(moonlight.cielo.Marcas.en(mundo, base.offset(1, 0, 0)) == null, "cambiarlo lo borra, aunque vuelva el mismo bloque");
+        // Un pistón empuja dos juntos.
+        var piston = base.offset(9, 0, -2);
+        pone.apply(con.apply(moonlight.cielo.logica.dominio.Acabado.NACAR), piston.east());
+        pone.apply(con.apply(moonlight.cielo.logica.dominio.Acabado.PERLA), piston.east(2));
+        mundo.setBlockAndUpdate(piston.east(3).below(), Blocks.STONE.defaultBlockState());
+        mundo.setBlockAndUpdate(piston, Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.EAST));
+        mundo.setBlockAndUpdate(piston.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        for (int g = 0; g < 16; g++) {
+            var glifo = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(MoonLightCielo.id("glifo_lunar")).defaultBlockState();
+            var gema = (net.minecraft.world.level.block.state.properties.IntegerProperty) glifo.getBlock().getStateDefinition().getProperty("gema");
+            var donde = base.offset(0, 0, -2);
+            mundo.setBlockAndUpdate(donde, glifo.setValue(gema, g));
+            var cosas = net.minecraft.world.level.block.Block.getDrops(mundo.getBlockState(donde), mundo, donde, null);
+            mundo.setBlockAndUpdate(donde, Blocks.AIR.defaultBlockState());
+            pone.apply(cosas.getFirst().copy(), donde);
+            ayuda.assertTrue(mundo.getBlockState(donde).is(glifo.getBlock()) && mundo.getBlockState(donde).getValue(gema) == g, "el glifo " + g + " quedó " + mundo.getBlockState(donde));
+            mundo.setBlockAndUpdate(donde, Blocks.AIR.defaultBlockState());
+        }
+        ayuda.startSequence().thenIdle(10).thenExecute(() -> {
+            var a = moonlight.cielo.Marcas.en(mundo, piston.east(2));
+            var b = moonlight.cielo.Marcas.en(mundo, piston.east(3));
+            ayuda.assertTrue(a != null && a.acabado() == moonlight.cielo.logica.dominio.Acabado.NACAR && b != null && b.acabado() == moonlight.cielo.logica.dominio.Acabado.PERLA, "empujados: " + a + " y " + b + ", " + mundo.getBlockState(piston.east(2)));
+            var volado = base.offset(4, 0, 0);
+            ayuda.assertTrue(moonlight.cielo.Marcas.en(mundo, volado) != null, "sigue ahí");
+            mundo.explode(null, volado.getX() + 0.5, volado.getY() + 1, volado.getZ() + 0.5, 4F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            ayuda.assertTrue(moonlight.cielo.Marcas.en(mundo, volado) == null && mundo.isEmptyBlock(volado), "volado, no queda anotado");
+            for (var suelto : mundo.getEntitiesOfClass(ItemEntity.class, new AABB(base).inflate(20))) suelto.discard();
+            mundo.getServer().getPlayerList().remove(persona);
+            for (var donde : BlockPos.betweenClosed(base.offset(-2, -4, -4), base.offset(14, 3, 4))) mundo.setBlockAndUpdate(donde, Blocks.AIR.defaultBlockState());
+        }).thenSucceed();
+    }
+
     /** La tolva carga el vigía hasta llenarlo, y no le mete otra cosa. */
     @GameTest(template = "vacio", timeoutTicks = 400)
     public static void laTolvaCargaElVigia(GameTestHelper ayuda) {

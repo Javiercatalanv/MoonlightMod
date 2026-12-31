@@ -153,6 +153,10 @@ public final class SantuarioPrueba {
             case "12" -> duodecima();
             case "13" -> decimotercera();
             case "14" -> dominios();
+            case "15" -> recoleccion();
+            case "16" -> recoleccionCortada();
+            case "17" -> recoleccionSigue();
+            case "18" -> recoleccionTermina();
             default -> primera();
         }
     }
@@ -2309,6 +2313,365 @@ public final class SantuarioPrueba {
             saco.discard();
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, false);
             System.out.println("SANTUARIO vuelta 13 completa");
+            servidor.halt(false);
+        });
+    }
+
+    // ------------------------------------------------------------- lo que se llevan quienes vencen, en la aelyra.25
+
+    /** Con qué romper de un golpe cualquier bloque del santuario, como alguien bien equipado. */
+    private void conPico(ServerPlayer quien, boolean seda) {
+        var encantos = servidor.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var pico = new ItemStack(Items.NETHERITE_PICKAXE);
+        pico.enchant(encantos.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 5);
+        if (seda) pico.enchant(encantos.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        quien.getInventory().selected = 1;
+        quien.getInventory().setItem(1, pico);
+        quien.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SPEED, 1_000_000, 4));
+        quien.setNoGravity(true);
+    }
+
+    private static BlockPos local(int x, int y, int z) {
+        return Santuario.CENTRO.offset(x, y, z);
+    }
+
+    /** Se para ahí y pica ese bloque como lo haría el juego de cualquiera. Verdadero si lo sacó. */
+    private boolean pica(ServerPlayer quien, double desdeX, double desdeY, double desdeZ, BlockPos donde) {
+        llevar(quien, santuario, Santuario.centro().add(desdeX, desdeY, desdeZ));
+        quien.setOnGround(true);
+        var antes = santuario.getBlockState(donde);
+        quien.gameMode.handleBlockBreakAction(donde, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.UP, santuario.getMaxBuildHeight(), 0);
+        quien.gameMode.handleBlockBreakAction(donde, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, Direction.UP, santuario.getMaxBuildHeight(), 0);
+        return santuario.getBlockState(donde) != antes && santuario.isEmptyBlock(donde);
+    }
+
+    /** Desde encima. */
+    private boolean pica(ServerPlayer quien, int x, int y, int z) {
+        return pica(quien, x, y + 1, z, local(x, y, z));
+    }
+
+    /** Lo que quedó en el piso, y lo saca. */
+    private List<ItemStack> suelto() {
+        var hay = santuario.getEntitiesOfClass(ItemEntity.class, new AABB(Santuario.CENTRO).inflate(70));
+        var cosas = hay.stream().map(uno -> uno.getItem().copy()).toList();
+        hay.forEach(Entity::discard);
+        return cosas;
+    }
+
+    private List<moonlight.cielo.logica.dominio.Sitio> acabadosDelSantuario() {
+        try (var texto = new java.io.BufferedReader(new java.io.InputStreamReader(moonlight.cielo.MoonLightCielo.class.getResourceAsStream("/assets/moonlight_cielo/dominios.txt"), java.nio.charset.StandardCharsets.UTF_8))) {
+            return moonlight.cielo.logica.dominio.Sitio.leer(texto).stream().filter(s -> s.zona() == moonlight.cielo.logica.dominio.Sitio.Zona.A).toList();
+        } catch (java.io.IOException problema) {
+            throw new AssertionError(problema);
+        }
+    }
+
+    private boolean picaAcabado(ServerPlayer quien, moonlight.cielo.logica.dominio.Sitio sitio) {
+        // La cadena se ve de los cuatro lados; se la mira desde el medio de la arena.
+        var hacia = sitio.cara() < 6 ? Direction.from3DDataValue(sitio.cara()) : Direction.getNearest(-sitio.x(), 0, -sitio.z());
+        return pica(quien, sitio.x() + hacia.getStepX() * 2, sitio.y() - 1, sitio.z() + hacia.getStepZ() * 2, local(sitio.x(), sitio.y(), sitio.z()));
+    }
+
+    private int abrioEn;
+
+    /** Entran, la llaman y la vencen sin ayuda de comandos. */
+    private void vencer(String cual, Runnable despues) {
+        paso("entran " + cual, () -> es(Estado.ABIERTO), () -> {
+            entran(ana, beto, caro);
+            que(!pica(ana, 20, -1, 5), "antes de pelear no se saca nada");
+            ana.getInventory().selected = 8;
+            tocar(ana, Santuario.altar());
+            que(Tronos.despierta(santuario, Santuario.TRONO), "despierta");
+            conPico(ana, false);
+            que(!pica(ana, 20, -1, 5), "ni mientras despierta");
+        });
+        paso("la vencen " + cual, () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> {
+            for (var quien : List.of(ana, beto, caro)) quien.setInvulnerable(true);
+            que(!pica(ana, 20, -1, 5) && Recoleccion.queda(servidor) == -1, "ni peleando");
+            jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+        });
+        paso("se puede recoger " + cual, () -> Recoleccion.queda(servidor) >= 0, () -> {
+            abrioEn = servidor.getTickCount();
+            que(es(Estado.VICTORIA) && Recoleccion.queda(servidor) >= 3599, "tres minutos: " + Recoleccion.queda(servidor));
+            que(vio(ana, "recoleccion_empieza") >= 1, "se le dice");
+        });
+        despues("recogen " + cual, 2, despues);
+    }
+
+    private void reunir() {
+        paso("se reúnen", () -> es(Estado.DORMIDO), () -> {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced((altar.getX() >> 4) + x, (altar.getZ() >> 4) + z, true);
+            servidor.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            ana = persona("Reca");
+            beto = persona("Recb");
+            caro = persona("Recc");
+            for (var quien : List.of(ana, beto, caro)) {
+                if (quien.isDeadOrDying()) continue;
+                alMar(quien);
+                conPico(quien, quien == beto);
+            }
+        });
+        despues("la abren", 10, () -> abrirCon(ana));
+    }
+
+    private static final int[][] CERRADOS = {{0, -1, 0}, {0, 1, -32}, {0, -1, -35}, {5, 0, -40}, {12, 8, -47}, {25, 3, 25}, {24, 0, 24}, {20, -2, 9}, {49, -1, 0}, {0, -1, 40}, {5, 5, 45}, {45, -1, 2}, {48, -1, 2}, {48, -3, 2}};
+
+    private void recoleccion() {
+        reunir();
+        vencer("la primera vez", () -> {
+            suelto();
+            var piso = santuario.getBlockState(local(20, -1, 5));
+            que(pica(ana, 20, -1, 5), "el piso se saca");
+            var cosas = suelto();
+            que(cosas.size() == 1 && cosas.getFirst().is(piso.getBlock().asItem()) && cosas.getFirst().getCount() == 1, "cae uno solo, el suyo: " + cosas);
+            que(!pica(beto, 20, -1, 5), "ya no está para nadie más");
+            for (var c : CERRADOS) que(!pica(ana, c[0], c[1], c[2]), "sigue cerrado " + java.util.Arrays.toString(c));
+            // Un taladro, una herramienta que rompe a la redonda, o cualquiera que no haya picado ese bloque.
+            al(ana, 21, 5);
+            que(!ana.gameMode.destroyBlock(local(21, -1, 6)) && !santuario.isEmptyBlock(local(21, -1, 6)), "sin picarlo no");
+            que(!pica(ana, 0, 0, 0, local(22, -1, 6)), "de lejos no");
+            beto.setGameMode(GameType.CREATIVE);
+            que(!pica(beto, 21, -1, 6), "en creativo tampoco");
+            beto.setGameMode(GameType.SURVIVAL);
+            // Poner no se puede.
+            al(ana, 21, 7);
+            ana.getInventory().selected = 2;
+            ana.getInventory().setItem(2, new ItemStack(Items.STONE, 5));
+            tocar(ana, local(22, -1, 7));
+            que(santuario.isEmptyBlock(local(22, 0, 7)) && ana.getMainHandItem().getCount() == 5, "no se pone nada");
+            ana.getInventory().selected = 1;
+            que(suelto().isEmpty(), "nada de eso soltó algo");
+        });
+        despues("los glifos y los acabados", 3, () -> {
+            int glifos = 0;
+            for (int x = -22; x <= 22; x++) for (int z = -22; z <= 22; z++) {
+                var estado = santuario.getBlockState(local(x, -1, z));
+                if (!estado.is(MaterialesSantuario.GLIFO.get()) || glifos == 3 || !pica(ana, x, -1, z)) continue;
+                var cosas = suelto();
+                int gema = estado.getValue(MaterialesSantuario.Glifo.GEMA);
+                var lleva = cosas.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+                que(cosas.size() == 1 && lleva != null && lleva.properties().get("gema").equals(String.valueOf(gema)), "el glifo conserva su gema " + gema + ": " + cosas);
+                glifos++;
+                ana.getInventory().setItem(20 + glifos, cosas.getFirst());
+            }
+            que(glifos == 3, "tres glifos: " + glifos);
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) {
+                var sitio = acabadosDelSantuario().stream().filter(s -> s.modelo().equals(cual.nombre)).findFirst().orElseThrow();
+                que(picaAcabado(beto, sitio), "se saca " + sitio);
+                var cosas = suelto();
+                que(cosas.size() == 1 && cosas.getFirst().get(moonlight.cielo.Marcas.LLEVA.get()) == cual, cual + " va anotado: " + cosas);
+                beto.getInventory().setItem(20 + cual.ordinal(), cosas.getFirst());
+            }
+            // Sin Toque de Seda la linterna suelta lo de siempre.
+            var linterna = acabadosDelSantuario().stream().filter(s -> s.modelo().equals("cristal")).skip(1).findFirst().orElseThrow();
+            que(picaAcabado(ana, linterna), "la linterna se saca igual");
+            var cosas = suelto();
+            que(!cosas.isEmpty() && cosas.stream().allMatch(c -> c.is(Items.PRISMARINE_CRYSTALS) && !c.has(moonlight.cielo.Marcas.LLEVA.get())), "y suelta cristales: " + cosas);
+        });
+        despues("la roca, de a un escalón", 2, () -> {
+            int z = 2;
+            que(!pica(ana, 47, 0, z, local(47, -1, z)) && !pica(ana, 48, 0, z, local(48, -1, z)), "en desorden no");
+            que(pica(ana, 45, 0, z, local(46, -1, z)) && pica(ana, 46, -1, z, local(47, -1, z)) && pica(ana, 46, -1, z, local(47, -2, z)), "los dos primeros escalones");
+            que(pica(ana, 47, -2, z, local(48, -1, z)) && pica(ana, 47, -2, z, local(48, -2, z)), "el tercero");
+            suelto();
+            que(pica(ana, 47, -2, z, local(48, -3, z)), "la roca");
+            var cosas = suelto();
+            que(cosas.size() == 1 && cosas.getFirst().is(MaterialesSantuario.ROCA.get().asItem()), "una roca: " + cosas);
+            que(!pica(ana, 48, -3, z, local(48, -4, z)) && !pica(ana, 48, -3, z, local(48, -3, z + 1)) && !pica(ana, 48, -3, z, local(48, -2, z - 1)), "ni el fondo ni las paredes");
+        });
+        despues("salir y volver", 2, () -> {
+            tocar(caro, Santuario.altar());
+            que(caro.level() == mar, "sale por el altar");
+            tocar(caro, altar);
+            que(caro.level() == mar, "y no vuelve a entrar");
+            beto = volver(beto);
+            que(adentro(beto) && pica(beto, 20, -1, 9), "quien se desconecta y vuelve, sigue");
+            suelto();
+            matar(ana);
+            que(pica(beto, 20, -1, 10), "los demás siguen");
+        });
+        despues("muerta no vuelve", 5, () -> {
+            ana = renacer(ana);
+            tocar(ana, altar);
+            que(!adentro(ana), "quien muere no vuelve");
+            int llevan = servidor.getTickCount() - abrioEn;
+            que(Math.abs(Recoleccion.queda(servidor) + llevan - 3600) <= 1, "el tiempo es de todos y corre igual: quedan " + Recoleccion.queda(servidor) + " a los " + llevan);
+        });
+        paso("se acaba", () -> es(Estado.DORMIDO), () -> {
+            int duro = servidor.getTickCount() - abrioEn;
+            que(Math.abs(duro - 3600) <= 1, "duró " + duro);
+            que(beto.level() == mar && vio(beto, "recoleccion_queda") > 100, "salen todos, y vieron el reloj " + vio(beto, "recoleccion_queda"));
+            que(Recoleccion.queda(servidor) == -1 && Recoleccion.sacados(servidor) == 0, "no queda permiso");
+        });
+        paso("lo que quedó en el piso va al altar", () -> mar.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3)).stream().anyMatch(o -> o.getItem().is(MaterialesSantuario.FIRME.get().asItem())
+            || o.getItem().is(MaterialesSantuario.TRAZO.get().asItem()) || o.getItem().is(MaterialesSantuario.PULIDO.get().asItem())), () -> {
+            limpiarAltar();
+            abrirCon(ana);
+        });
+        paso("vuelve a estar entero", () -> es(Estado.ABIERTO), () -> {
+            que(orden("moonlight santuario construir") == 0, "no faltaba nada");
+            entran(ana, beto);
+            conPico(ana, false);
+            que(!pica(ana, 20, -1, 5) && !santuario.isEmptyBlock(local(48, -3, 2)), "volvió la roca, y no se puede sacar de nuevo");
+            ana.getInventory().selected = 8;
+            tocar(ana, Santuario.altar());
+        });
+        paso("con ayuda de comandos", () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> {
+            for (var quien : List.of(ana, beto)) quien.setInvulnerable(true);
+            orden("moonlight aelyra fase 2");
+            jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
+        });
+        despues("cuenta la victoria y no deja recoger", 20, () -> {
+            conPico(ana, false);
+            que(es(Estado.VICTORIA) && Recoleccion.queda(servidor) == -1 && !pica(ana, 20, -1, 5), "sin permiso");
+            orden("moonlight santuario cerrar");
+        });
+        despues("afuera se ponen con su acabado", 5, () -> {
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) poner(cual, 20 + cual.ordinal());
+            for (int n = 1; n <= 3; n++) {
+                var lleva = ana.getInventory().getItem(20 + n);
+                if (lleva.isEmpty()) continue;
+                int gema = Integer.parseInt(lleva.get(net.minecraft.core.component.DataComponents.BLOCK_STATE).properties().get("gema"));
+                var donde = pone(ana, 20 + n, 10 + n);
+                que(mar.getBlockState(donde).getValue(MaterialesSantuario.Glifo.GEMA) == gema, "el glifo queda con su gema " + gema);
+            }
+            // Una linterna de Minecraft al lado no se contagia.
+            beto.getInventory().setItem(30, new ItemStack(Items.SEA_LANTERN));
+            que(moonlight.cielo.Marcas.en(mar, pone(beto, 30, 9)) == null, "una linterna común sigue común");
+            System.out.println("SANTUARIO vuelta 15 completa");
+            servidor.halt(false);
+        });
+    }
+
+    /** Un muro de piedra al norte del altar, y encima lo que se quiera poner. */
+    private BlockPos lugarDe(int cual) {
+        return altar.offset(-8 + cual, 6, 6);
+    }
+
+    private BlockPos pone(ServerPlayer quien, int casilla, int cual) {
+        var donde = lugarDe(cual);
+        mar.setBlockAndUpdate(donde.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        mar.setBlockAndUpdate(donde, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        quien.getInventory().selected = 3;
+        quien.getInventory().setItem(3, quien.getInventory().getItem(casilla).copy());
+        llevar(quien, mar, Vec3.atBottomCenterOf(donde.south(2)));
+        quien.setYRot(180);
+        tocar(quien, donde.below());
+        return donde;
+    }
+
+    private void poner(moonlight.cielo.logica.dominio.Acabado cual, int casilla) {
+        var donde = pone(beto, casilla, cual.ordinal());
+        var marca = moonlight.cielo.Marcas.en(mar, donde);
+        que(marca != null && marca.acabado() == cual && marca.cara() == Direction.SOUTH.get3DDataValue(), cual + " queda anotado mirando a quien lo puso: " + marca + " en " + mar.getBlockState(donde));
+    }
+
+    private java.nio.file.Path apunte() {
+        return servidor.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("prueba_recoleccion.txt");
+    }
+
+    private void apuntar() {
+        try {
+            java.nio.file.Files.writeString(apunte(), Recoleccion.queda(servidor) + " " + Recoleccion.sacados(servidor));
+        } catch (java.io.IOException problema) {
+            throw new AssertionError(problema);
+        }
+    }
+
+    private int[] apuntado() {
+        try {
+            return java.util.Arrays.stream(java.nio.file.Files.readString(apunte()).split(" ")).mapToInt(Integer::parseInt).toArray();
+        } catch (java.io.IOException problema) {
+            throw new AssertionError(problema);
+        }
+    }
+
+    private void recoleccionCortada() {
+        paso("los acabados puestos siguen tras reiniciar", () -> true, () -> {
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) {
+                mar.getChunk(lugarDe(cual.ordinal()));
+                var marca = moonlight.cielo.Marcas.en(mar, lugarDe(cual.ordinal()));
+                que(marca != null && marca.acabado() == cual, cual + " sigue: " + marca);
+                var cosas = net.minecraft.world.level.block.Block.getDrops(mar.getBlockState(marca.donde()), mar, marca.donde(), null, null, seda());
+                que(cosas.size() == 1 && cosas.getFirst().get(moonlight.cielo.Marcas.LLEVA.get()) == cual, "y al sacarlo se lo lleva: " + cosas);
+            }
+            que(moonlight.cielo.Marcas.en(mar, lugarDe(9)) == null, "la común sigue común");
+        });
+        reunir();
+        vencer("antes del corte", () -> {
+            for (int z = 5; z < 10; z++) que(pica(ana, 20, -1, z), "saca " + z);
+            que(Recoleccion.sacados(servidor) == 5, "cinco");
+            servidor.saveEverything(true, true, true);
+            for (int z = 10; z < 13; z++) que(pica(beto, 20, -1, z), "saca después de guardar " + z);
+        });
+        despues("se corta de golpe", 130, () -> {
+            apuntar();
+            System.out.println("SANTUARIO vuelta 16 completa");
+            System.out.flush();
+            Runtime.getRuntime().halt(1);
+        });
+    }
+
+    private ItemStack seda() {
+        var pico = new ItemStack(Items.NETHERITE_PICKAXE);
+        pico.enchant(servidor.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        return pico;
+    }
+
+    private void recoleccionSigue() {
+        paso("sigue donde iba", () -> Recoleccion.queda(servidor) >= 0, () -> {
+            var antes = apuntado();
+            int queda = Recoleccion.queda(servidor);
+            que(es(Estado.VICTORIA) && queda <= antes[0] && queda >= antes[0] - 40, "quedaban " + antes[0] + " y quedan " + queda);
+            que(Recoleccion.sacados(servidor) == antes[1], "recuerda los " + antes[1] + " que se entregaron: " + Recoleccion.sacados(servidor));
+            que(Encuentro.actual() == null, "sin pelea");
+            ana = persona("Reca");
+            beto = persona("Recb");
+        });
+        despues("con lo que faltaba", 5, () -> {
+            for (var quien : List.of(ana, beto)) {
+                quien.hasChangedDimension();
+                if (!adentro(quien)) tocar(quien, altar);
+                que(adentro(quien), quien.getScoreboardName() + " puede seguir");
+                conPico(quien, false);
+            }
+            for (int z = 5; z < 13; z++) que(!pica(ana, 20, -1, z), "lo entregado no se entrega otra vez, aunque el mundo haya vuelto atrás: " + z);
+            suelto();
+            que(pica(ana, 20, -1, 13) && suelto().size() == 1, "lo demás sí");
+            tocarOtroAltar();
+            apuntar();
+            System.out.println("SANTUARIO vuelta 17 completa");
+            servidor.halt(false);
+        });
+    }
+
+    private void tocarOtroAltar() {
+        var otra = persona("Otra");
+        alMar(otra);
+        otra.getInventory().selected = 8;
+        otra.getInventory().setItem(8, new ItemStack(Celestial.CORONA.get()));
+        tocar(otra, altar);
+        que(es(Estado.VICTORIA) && !adentro(otra), "mientras recogen, nadie lo abre ni entra");
+        servidor.getPlayerList().remove(otra);
+    }
+
+    private void recoleccionTermina() {
+        paso("tras un cierre normal queda lo mismo", () -> Recoleccion.queda(servidor) >= 0, () -> {
+            var antes = apuntado();
+            que(Math.abs(Recoleccion.queda(servidor) - antes[0]) <= 3 && Recoleccion.sacados(servidor) == antes[1], "quedaban " + antes[0] + " y quedan " + Recoleccion.queda(servidor));
+        });
+        paso("se acaba aunque no haya vuelto nadie", () -> es(Estado.DORMIDO), () -> que(Recoleccion.queda(servidor) == -1, "sin permiso"));
+        reunir();
+        vencer("otra vez", () -> {
+            que(Recoleccion.sacados(servidor) == 0 && pica(ana, 20, -1, 5), "otra victoria, otros tres minutos, y el mismo lugar otra vez");
+            orden("moonlight santuario cerrar");
+            que(es(Estado.DORMIDO) && Recoleccion.queda(servidor) == -1, "cerrarlo a mano lo gasta");
+        });
+        despues("lo abren", 10, () -> abrirCon(ana));
+        paso("entero otra vez", () -> es(Estado.ABIERTO), () -> {
+            que(orden("moonlight santuario construir") == 0, "no faltaba nada");
+            orden("moonlight santuario cerrar");
+            System.out.println("SANTUARIO vuelta 18 completa");
             servidor.halt(false);
         });
     }
