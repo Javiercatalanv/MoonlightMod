@@ -119,7 +119,7 @@ public final class Vestigios extends Structure {
         private final long ancla;
 
         Pieza(StructureTemplateManager plantillas, Plan plan, ChunkPos ancla) {
-            super(Mar.PIEZA_VESTIGIO.get(), 0, plantillas, MoonLightCielo.id(plan.eleccion.ruta()), plan.eleccion.ruta(), ajustes(Rotation.values()[plan.eleccion.cuartos()]), plan.origen());
+            super(Mar.PIEZA_VESTIGIO.get(), 0, plantillas, MoonLightCielo.id(plan.eleccion.ruta()), MoonLightCielo.id(plan.eleccion.ruta()).toString(), ajustes(Rotation.values()[plan.eleccion.cuartos()]), plan.origen());
             this.ancla = ancla.toLong();
         }
 
@@ -135,7 +135,7 @@ public final class Vestigios extends Structure {
             datos.putLong("ancla", ancla);
         }
 
-        /** Cuál de las quince es. */
+        /** Cuál de las quince es, con el nombre del mod: así la busca Minecraft al leer un trozo que quedó a medio hacer. */
         public String cual() {
             return templateName;
         }
