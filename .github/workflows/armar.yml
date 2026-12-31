@@ -8,7 +8,7 @@ permissions:
 jobs:
   armar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -69,6 +69,8 @@ jobs:
         run: bash herramientas/probar_santuario.sh
       - name: Los vestigios, en mundos nuevos y en uno de la aelyra.24
         run: bash herramientas/probar_vestigios.sh
+      - name: El botín de cada persona, con Lootr
+        run: bash herramientas/probar_botin.sh
       - uses: actions/upload-artifact@v4
         with:
           name: moonlight-cielo

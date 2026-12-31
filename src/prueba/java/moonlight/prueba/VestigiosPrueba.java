@@ -84,6 +84,8 @@ public final class VestigiosPrueba {
             case "ida" -> generar(false);
             case "vuelta" -> generar(true);
             case "viejo" -> frontera();
+            case "botin" -> botin(false);
+            case "botin2" -> botin(true);
             default -> throw new AssertionError(VA);
         }
         paso("todo", () -> {
@@ -243,6 +245,119 @@ public final class VestigiosPrueba {
             System.out.printf(java.util.Locale.ROOT, "VESTIGIOS huellas: %d propuestas y %d puestas en %d trozos (%d con isla al medio), una cada %.0f; %d lugares de ruina; %.1f ms por trozo%n",
                 propuestas, puestas, trozos.size(), islas, trozos.size() / (double) Math.max(1, puestas), ruinas, tardo);
             System.out.println("VESTIGIOS firma " + Integer.toHexString(lista.toString().hashCode()));
+        });
+    }
+
+    // ------------------------------------------------------------- el botín de cada persona, con un mod que lo reparte
+
+    private net.minecraft.server.level.ServerPlayer persona(String nombre) {
+        var perfil = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(nombre.getBytes()), nombre);
+        var datos = net.minecraft.server.network.CommonListenerCookie.createInitial(perfil, false);
+        var persona = new net.minecraft.server.level.ServerPlayer(servidor, servidor.overworld(), perfil, datos.clientInformation());
+        var conexion = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(conexion);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(conexion);
+        servidor.getPlayerList().placeNewPlayer(conexion, persona, datos);
+        persona.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        persona.setInvulnerable(true);
+        persona.setNoGravity(true);
+        return persona;
+    }
+
+    /** Abre ese cofre como cualquiera y dice qué ve adentro. Con `saca`, se lo lleva todo. */
+    private List<String> abre(net.minecraft.server.level.ServerPlayer quien, BlockPos cofre, boolean saca) {
+        quien.teleportTo(mar, cofre.getX() + 0.5, cofre.getY() + 1.2, cofre.getZ() + 0.5, 0, 90);
+        quien.hasChangedDimension();
+        quien.gameMode.useItemOn(quien, mar, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cofre), net.minecraft.core.Direction.UP, cofre, false));
+        var menu = quien.containerMenu;
+        que(menu != quien.inventoryMenu, "se abre el cofre de " + cofre.toShortString() + ", " + mar.getBlockState(cofre));
+        var ve = new ArrayList<String>();
+        for (var casilla : menu.slots) {
+            if (casilla.container == quien.getInventory() || casilla.getItem().isEmpty()) continue;
+            ve.add(casilla.getItem().toString());
+            if (saca) casilla.set(net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        quien.closeContainer();
+        return ve;
+    }
+
+    private java.nio.file.Path apunte() {
+        return servidor.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("prueba_botin.txt");
+    }
+
+    private final List<BlockPos> cofres = new ArrayList<>();
+    private net.minecraft.server.level.ServerPlayer una, otra;
+    private int espera;
+
+    private void espera(int ticks) {
+        paso("espera", () -> espera = servidor.getTickCount() + ticks);
+        pasos.add(new Paso("esperó " + ticks, () -> servidor.getTickCount() >= espera, () -> {}));
+    }
+
+    private void botin(boolean reinicio) {
+        paso("busca los cofres", () -> {
+            System.out.println("VESTIGIOS mods: " + net.neoforged.fml.ModList.get().getMods().stream().map(m -> m.getModId() + " " + m.getVersion()).filter(m -> !m.startsWith("neoforge") && !m.startsWith("minecraft")).toList());
+            una = persona("Bota");
+            otra = persona("Botb");
+            // Uno de cada familia, y dos ruinas pequeñas para comparar.
+            var familias = new java.util.HashSet<String>();
+            for (int r = 0; r < 220 && familias.size() < 5; r++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+                if (Math.max(Math.abs(x), Math.abs(z)) != r || !candidato(x, z)) continue;
+                var plan = plan(x, z);
+                if (plan.destino() != Vestigios.Destino.SALE || !familias.add(familia(plan))) continue;
+                for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) mar.getChunk(x + i, z + j);
+                for (var celda : celdas(plan.eleccion().ruta(), plan.eleccion().cuartos(), origen(plan))) if (celda.datos != null && celda.datos.contains("LootTable")) cofres.add(celda.donde);
+            }
+            int ruinas = 0;
+            for (int x = -40; x < 40 && ruinas < 2; x++) for (int z = 20; z < 60 && ruinas < 2; z++) {
+                var p = Reparto.ruina(mar.getSeed(), x, z);
+                if (p == null) continue;
+                mar.getChunk(x, z);
+                for (var cual : mar.getChunk(x, z).getBlockEntitiesPos()) if (cual.getX() == p[0] && cual.getZ() == p[1]) {
+                    cofres.add(cual);
+                    ruinas++;
+                }
+            }
+            que(familias.size() == 5 && ruinas == 2, "cinco familias y dos ruinas: " + familias + " " + ruinas);
+        });
+        espera(5);
+        paso(reinicio ? "tras reiniciar cada una ve lo suyo" : "cada una ve lo suyo", () -> {
+            var apunte = new StringBuilder();
+            int distintos = 0, llenos = 0;
+            for (var cofre : cofres) {
+                var suyo = abre(una, cofre, !reinicio);
+                var ajeno = abre(otra, cofre, false);
+                que(!ajeno.isEmpty(), "a la segunda persona le queda botín en " + cofre.toShortString());
+                if (reinicio) que(suyo.isEmpty(), "lo que ya se llevó no vuelve: " + suyo);
+                else {
+                    que(!suyo.isEmpty(), "la primera encuentra botín");
+                    que(abre(una, cofre, false).isEmpty(), "y no se vuelve a llenar");
+                }
+                llenos++;
+                if (!suyo.equals(ajeno)) distintos++;
+                apunte.append(cofre.toShortString()).append(ajeno).append('\n');
+            }
+            System.out.println("VESTIGIOS botín: " + llenos + " cofres, en " + distintos + " vieron cosas distintas; el primero es " + mar.getBlockState(cofres.getFirst()));
+            try {
+                if (!reinicio) java.nio.file.Files.writeString(apunte(), apunte);
+                else que(java.nio.file.Files.readString(apunte()).equals(apunte.toString()), "la segunda ve exactamente lo mismo que antes de reiniciar");
+            } catch (java.io.IOException problema) {
+                throw new AssertionError(problema);
+            }
+        });
+        if (reinicio) return;
+        paso("se desconecta, se aleja y vuelve", () -> {
+            servidor.getPlayerList().remove(una);
+            otra.teleportTo(mar, 6000, 150, 6000, 0, 0);
+        });
+        espera(400);
+        paso("sigue sin repetirse", () -> {
+            una = persona("Bota");
+            for (var cofre : cofres) {
+                mar.getChunk(cofre);
+                que(abre(una, cofre, false).isEmpty() && !abre(otra, cofre, false).isEmpty(), "igual que antes en " + cofre.toShortString());
+            }
         });
     }
 
