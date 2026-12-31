@@ -1,0 +1,6 @@
+{
+  "type": "moonlight_cielo:vestigio",
+  "biomes": "moonlight_cielo:mar_lunar",
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

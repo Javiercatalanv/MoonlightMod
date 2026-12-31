@@ -196,6 +196,11 @@ pon(D / "worldgen/structure_set/castillos.json", {"structures": [{"structure": m
 pon(D / "worldgen/structure/ruinas_celestiales.json", {"type": m("ruinas_celestiales"), "biomes": m("mar_lunar"), "step": "surface_structures", "spawn_overrides": {}})
 pon(D / "worldgen/structure_set/ruinas_celestiales.json", {"structures": [{"structure": m("ruinas_celestiales"), "weight": 1}],
     "placement": {"type": mc("random_spread"), "spacing": 24, "separation": 10, "salt": 20270103, "exclusion_zone": {"other_set": m("castillos"), "chunk_count": 5}}})
+# Los vestigios: la cuadrícula y las distancias están también en `logica/mar/Reparto`. Van al final, para que ni los minerales ni las flores les caigan encima
+pon(D / "worldgen/structure/vestigio.json", {"type": m("vestigio"), "biomes": m("mar_lunar"), "step": "top_layer_modification", "spawn_overrides": {}})
+pon(D / "worldgen/structure_set/vestigios.json", {"structures": [{"structure": m("vestigio"), "weight": 1}],
+    "placement": {"type": m("vestigios"), "spacing": 7, "separation": 3, "salt": 20270225, "lejos_de": [
+        {"other_set": m("castillos"), "chunk_count": 5}, {"other_set": m("ruinas_celestiales"), "chunk_count": 3}]}})
 pon(D / "tags/worldgen/structure/en_mapas.json", {"values": [m("castillo")]})
 pon(D / "tags/worldgen/structure/ruinas_en_mapa.json", {"values": [m("ruinas_celestiales")]})
 
@@ -227,7 +232,7 @@ pon(D / "worldgen/biome/mar_lunar.json", {"has_precipitation": False, "temperatu
         "particle": {"options": {"type": mc("end_rod")}, "probability": .0004}},
     "spawners": {"ambient": [grupo("medusa_estelar", 10, 1, 3)], "axolotls": [], "creature": [], "misc": [], "monster": [grupo("sombra", 10, 1, 2)],
         "underground_water_creature": [], "water_ambient": [], "water_creature": []},
-    "features": [[], [], [m("mar_ruina")], [], [], [], [m("mar_mineral"), m("mar_selenita")], [], [], [m("mar_flores"), m("mar_cristales"), m("mar_arbustos")], []]})
+    "features": [[], [], [m("mar_ruina")], [], [], [], [m("mar_mineral"), m("mar_selenita")], [], [], [m("mar_flores"), m("mar_cristales"), m("mar_arbustos")], [m("mar_huella")]]})
 def rasgo(n, tipo, config, *lugar):
     pon(D / f"worldgen/configured_feature/{n}.json", {"type": tipo, "config": config})
     pon(D / f"worldgen/placed_feature/{n}.json", {"feature": m(n), "placement": list(lugar) + [{"type": mc("biome")}]})
@@ -247,7 +252,9 @@ rasgo("mar_arbustos", mc("random_patch"), manchon("arbusto_estelar", 20, {"edad"
 rasgo("mar_selenita", mc("ore"), {"size": 4, "discard_chance_on_air_exposure": 0.0, "targets": [{"target": {"predicate_type": mc("block_match"),
     "block": m("piedra_lunar")}, "state": {"Name": m("mineral_selenita")}}]}, {"type": mc("count"), "count": 14}, {"type": mc("in_square")},
     {"type": mc("height_range"), "height": {"type": mc("uniform"), "min_inclusive": {"absolute": 8}, "max_inclusive": {"absolute": 80}}})
-rasgo("mar_ruina", m("ruina"), {}, cada(26), *en_suelo)
+# La oportunidad de antes, una en 26, la comparte con los vestigios: ver `logica/mar/Reparto`
+rasgo("mar_ruina", m("ruina"), {}, {"type": m("ruina")}, en_suelo[1])
+rasgo("mar_huella", m("huella"), {})
 
 # Reliquias del santuario
 from reliquias import generar as generar_reliquias

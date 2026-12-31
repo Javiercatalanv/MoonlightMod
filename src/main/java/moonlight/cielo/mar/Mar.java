@@ -25,6 +25,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -33,6 +37,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -100,14 +105,30 @@ public final class Mar {
     public static final DeferredItem<SwordItem> ESPADA_ECLIPSE = Registro.OBJETOS.registerItem("espada_eclipse",
         p -> new SwordItem(ECLIPSE, p.rarity(Rarity.EPIC).fireResistant().attributes(SwordItem.createAttributes(ECLIPSE, 3, -2.4F))));
 
+    private static final DeferredRegister<StructureType<?>> ESTRUCTURAS = DeferredRegister.create(Registries.STRUCTURE_TYPE, MoonLightCielo.ID);
+    private static final DeferredRegister<StructurePieceType> PIEZAS = DeferredRegister.create(Registries.STRUCTURE_PIECE, MoonLightCielo.ID);
+    private static final DeferredRegister<StructurePlacementType<?>> COLOCACIONES = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, MoonLightCielo.ID);
+    private static final DeferredRegister<PlacementModifierType<?>> LUGARES = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, MoonLightCielo.ID);
+    static final DeferredHolder<StructureType<?>, StructureType<Vestigios>> VESTIGIO = ESTRUCTURAS.register("vestigio", () -> () -> Vestigios.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIEZA_VESTIGIO =
+        PIEZAS.register("vestigio", () -> (contexto, datos) -> new Vestigios.Pieza(contexto.structureTemplateManager(), datos));
+    static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<ColocacionVestigios>> COLOCACION_VESTIGIOS =
+        COLOCACIONES.register("vestigios", () -> () -> ColocacionVestigios.CODEC);
+    static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<LugarRuina>> LUGAR_RUINA = LUGARES.register("ruina", () -> () -> LugarRuina.CODEC);
+
     static {
         RASGOS.register("ruina", () -> new Ruina(NoneFeatureConfiguration.CODEC));
+        RASGOS.register("huella", () -> new Huella(NoneFeatureConfiguration.CODEC));
     }
 
     private Mar() {}
 
     public static void registrar(IEventBus bus) {
         RASGOS.register(bus);
+        ESTRUCTURAS.register(bus);
+        PIEZAS.register(bus);
+        COLOCACIONES.register(bus);
+        LUGARES.register(bus);
         NeoForge.EVENT_BUS.register(Mar.class);
     }
 

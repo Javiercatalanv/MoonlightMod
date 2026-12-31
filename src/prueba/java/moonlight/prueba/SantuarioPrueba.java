@@ -63,7 +63,7 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  */
 @EventBusSubscriber(modid = "moonlight_prueba")
 public final class SantuarioPrueba {
-    private static final boolean VA = System.getProperty("moonlight.santuario") != null;
+    private static final boolean VA = System.getProperty("moonlight.santuario") != null && System.getenv("MOONLIGHT_VESTIGIOS") == null;
     private static SantuarioPrueba actual;
 
     private record Paso(String que, BooleanSupplier cuando, Runnable hacer) {}

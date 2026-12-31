@@ -2,11 +2,7 @@
   "feature": "moonlight_cielo:mar_ruina",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 26
-    },
-    {
-      "type": "minecraft:in_square"
+      "type": "moonlight_cielo:ruina"
     },
     {
       "type": "minecraft:heightmap",

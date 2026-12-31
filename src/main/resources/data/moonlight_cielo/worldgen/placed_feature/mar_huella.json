@@ -1,0 +1,8 @@
+{
+  "feature": "moonlight_cielo:mar_huella",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "structures": [
+    {
+      "structure": "moonlight_cielo:vestigio",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "moonlight_cielo:vestigios",
+    "spacing": 7,
+    "separation": 3,
+    "salt": 20270225,
+    "lejos_de": [
+      {
+        "other_set": "moonlight_cielo:castillos",
+        "chunk_count": 5
+      },
+      {
+        "other_set": "moonlight_cielo:ruinas_celestiales",
+        "chunk_count": 3
+      }
+    ]
+  }
+}
