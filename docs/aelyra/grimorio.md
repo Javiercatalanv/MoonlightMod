@@ -143,6 +143,10 @@ Para que otras personas vean a alguien abrir el libro haría falta un mensaje nu
 
 Dos páginas después del final de «La novena noche», para quien venció y oyó el juramento. Las dibuja `juramentoFinal` en `LibroPantalla`. El total de pliegos sube solo para esa persona; a las demás no se les nombra. Reglas en `contrato.md`, sección 26.
 
+## Los dos relatos, desde la aelyra.24
+
+«El farol apagado» y «Las cuentas del rey» van después del final de «La novena noche» y antes del último pliego. Cada uno ocupa un pliego y se agrega solo para quien tiene su logro. El servidor los manda en un número: 1, 2 y 4 son el farol, las cuentas y el último pliego. Reglas en `contrato.md`, sección 28.
+
 ## Lo que no debe cambiar
 
 - Los nombres de los datos guardados y del objeto `libro_moonlight`.
@@ -160,4 +164,4 @@ Dos páginas después del final de «La novena noche», para quien venció y oy�
 
 ## Sin resolver
 
-Está en `pendientes-aelyra23.md`.
+Está en `pendientes-aelyra24.md`.

@@ -1,6 +1,6 @@
 # Aelyra: contrato técnico
 
-Al día con **aelyra.23**, que está en la rama `feat/aelyra-23` y no en `main`. Sale de la aelyra.22, la base estable que Javier aprobó el 30 de diciembre de 2026. Eternal Eclipse está en la sección 25, el último juramento en la 26 y los dominios de los soberanos en la 27.
+Al día con **aelyra.24**, que está en la rama `feat/aelyra-24` y no en `main`. Sale de la aelyra.23, la última versión estable. Eternal Eclipse está en la sección 25, el último juramento en la 26, los dominios de los soberanos en la 27 y sus tronos en la 28.
 
 ## 0. Cómo va
 
@@ -443,6 +443,7 @@ Las pruebas esperan **estados**, no cantidades de ticks: en el servidor de prueb
 | 57 | Eternal Eclipse | **Integrado** en la aelyra.21. Balance aprobado por Javier (30 de diciembre de 2026). Sección 25 |
 | 62 | Diálogo conjunto de Vaelkor y Aelyra, aura del equilibrio, desintegración de las alas, página «El último juramento» y firma en dos tintas | **Aprobado e integrado** en la aelyra.22. Sección 26 |
 | 63 | Grimorio ligero de 256, criaturas renovadas y los dominios de los soberanos | **Aprobado e integrado** en la aelyra.23. Sección 27 |
+| 64 | Los dos relatos, los tres logros secretos, los tronos de los soberanos, su despertar de 60 ticks y las llamas de reconciliación | **Aprobado e integrado** en la aelyra.24. Sección 28 |
 | 58 | El portal de vuelta del Mar no se rompe | **Hecho,** era un error. `progresion.md` |
 | 59 | Mapa a las ruinas, aviso al dormir, cristales que se gastan al vencer, corazón personal y mineral que recuerda su cometa | **Aprobado y hecho** en la aelyra.20. `progresion.md`, sección 3 |
 | 60 | Tres cometas, lo que cae al vacío y la dificultad pacífica | **Se mantienen,** por decisión de Javier |
@@ -944,3 +945,51 @@ Todo es dibujo. **No hay bloques, objetos ni entidades nuevas,** y no cambian el
 ### Red
 
 **La versión pasó a 11.** Servidor y jugadores necesitan la misma aelyra.23. Mensaje nuevo: `dominio` (servidor a cliente), con la zona, el origen y los cuartos de vuelta.
+
+## 28. Lo que agrega la aelyra.24: los tronos de los soberanos
+
+No hay objetos, entidades, mecánicas ni dependencias nuevas. Vida, daño, tiempos de ataque y premios son los de la aelyra.23.
+
+### El despertar
+
+**El trono se enciende 60 ticks de servidor y recién entonces aparece el jefe.** Durante esos 60 ticks el jefe no existe como entidad. Aparece en su lugar de siempre, con su entrada de siempre, y desde ahí corren los tiempos de la pelea.
+
+| | Vaelkor | Aelyra |
+| --- | --- | --- |
+| Empieza | Al tocar su trono la primera vez, o al caer el último de su guardia | Al usar la corona en el altar del santuario |
+| Espera que había antes | 50 ticks después de la guardia. **Ahora esa espera es el despertar** | Ninguna |
+| Se cobra | Las cuatro ofrendas, **en el mismo tick en que aparece** | Nada: la corona no se gasta |
+| Quiénes pelean | Como siempre | Quienes estén adentro cuando aparece |
+| Se cancela si | El trono ya no está, se descarga, el mundo pasa a pacífico o se cierra el servidor | Se vacía o se cierra el santuario, el mundo pasa a pacífico o se cierra el servidor |
+
+- Tocarlo o llamarla otra vez mientras se enciende no hace nada.
+- **No se guarda.** Cancelar no cuesta nada, porque todavía no se cobró nada.
+- `Tronos` lleva el reloj. `Ritual` y `Acceso` le preguntan si ya toca. Las visitas, el desenlace, los espectros y los jefes que ya estaban en el mundo no pasan por ahí.
+
+### Los modelos
+
+- Son los `.bbmodel` aprobados, sin cambiar una medida: **532 cubos el de Vaelkor y 496 el de Aelyra.** Están en `arte/tronos`, y `herramientas/tronos.py` los pasa a `assets/moonlight_cielo/tronos/*.txt`. Lo único que saca son las caras que otro cubo tapa por completo.
+- **La piedra va dentro de la malla del terreno** (`DibujoTronos`, con `AddSectionGeometryEvent`). Se arma una vez, recibe la luz del lugar y se descarta como cualquier bloque. Por cuadro solo se dibujan las gemas y la llama, y solo si el trono está a la vista y a menos de 128 bloques.
+- **Vaelkor:** centrado sobre el bloque de siempre, que conserva su forma, su luz, su memoria y lo que hace al tocarlo. En el palacio su dibujo anterior no se ve, y la medialuna vieja del muro se ve como el resto del arco. Los cofres quedan libres. El modelo no agrega choques: se lo puede atravesar.
+- **Aelyra:** en el santuario, que se rehace al abrirse, la silla anterior y su motivo azul dejan su lugar a bloques invisibles que chocan, y sus faroles a luz sin bloque. Los siete pétalos y las gradas no cambian.
+
+### Mundos que ya existen
+
+- El palacio se reconoce con el mismo aviso de los dominios. **No se cambia ni un bloque.** Un trono puesto por alguien en otro lugar se ve como siempre.
+- **Si alguien construyó donde va el modelo** (7 de ancho, 9 de alto y 4 de fondo), en ese palacio se ve el trono anterior. Al despejarlo aparece el nuevo.
+- El santuario muestra el nuevo desde la primera vez que se abre con esta versión.
+
+### Las llamas de reconciliación
+
+- Solo son dibujo: no queman, no chocan y no alumbran bloques.
+- **Vaelkor, celestial:** mientras su trono recuerde que lo vencieron. Se apaga al llamar a su guardia.
+- **Aelyra, violeta:** desde que alguien la vence en ese mundo, y después del desenlace. Se apaga al llamarla. Es de todo el mundo, no de cada persona, igual que la de Vaelkor.
+
+### Los relatos y los logros
+
+- **«El farol apagado» y «Las cuentas del rey»** son dos pliegos más de «La novena noche», cada uno con su lámina. Se abren por separado: el primero al encontrar los tres grabados, el segundo con la piedra. Los dos piden haber vencido, y no estorban al último pliego.
+- **Logros secretos nuevos:** `soberana` (Aelyra entra en la fase III), `serafin` (cae el último serafín en la fase II; que se retiren solos no cuenta) y `equilibrio` (se activa Eternal Eclipse). Los dos primeros solo cuentan en el santuario, para quienes estén peleando.
+
+### Red
+
+**La versión pasó a 12.** Servidor y jugadores necesitan la misma aelyra.24. `leer` lleva los relatos en vez del último pliego. Mensaje nuevo: `trono` (servidor a cliente), con el lugar, en qué está y desde cuándo. Va a todos los de esa dimensión cuando cambia, y a quien llega, junto con el trozo del trono.

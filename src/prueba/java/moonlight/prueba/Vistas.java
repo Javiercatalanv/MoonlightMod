@@ -2617,7 +2617,11 @@ public final class Vistas {
                 if (cuales == 0) base[0] = hay;
                 if (hay != base[0] + Integer.bitCount(cuales) || libro.conUltimoPliego() != ((cuales & 4) != 0)) throw new AssertionError("con los relatos " + cuales + " hay " + hay + " pliegos");
             }, 30);
-            for (int n = 0; n < 7; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), 12);
+            for (int n = 0; n < 7; n++) {
+                cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0), relatos == 3 ? 30 : 12);
+                // Los dos relatos, y cómo quedan juntos.
+                if (relatos == 3 && n < 3) foto("tronos_libro_" + n);
+            }
             for (int n = 0; n < 7; n++) cliente(() -> juego.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, 0, 0), 6);
         }
         cliente(() -> {
