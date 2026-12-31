@@ -2449,6 +2449,11 @@ public final class SantuarioPrueba {
             tocar(ana, local(22, -1, 7));
             que(santuario.isEmptyBlock(local(22, 0, 7)) && ana.getMainHandItem().getCount() == 5, "no se pone nada");
             ana.getInventory().selected = 1;
+            // Ni con una explosión, en un lugar que con la mano sí se puede.
+            var lejos = local(-24, -1, -8);
+            var habia = santuario.getBlockState(lejos);
+            santuario.explode(null, lejos.getX() + 0.5, lejos.getY() + 1.5, lejos.getZ() + 0.5, 6, Level.ExplosionInteraction.TNT);
+            que(!habia.isAir() && santuario.getBlockState(lejos) == habia, "una explosión no saca nada");
             que(suelto().isEmpty(), "nada de eso soltó algo");
         });
         despues("los glifos y los acabados", 3, () -> {

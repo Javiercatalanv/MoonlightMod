@@ -28,7 +28,6 @@ Con MakeUp, BSL y Complementary sí se miró, sin tarjeta de video. Falta:
 - **Las seis alas, los espíritus, el aura y sus cierres:** solo se miraron sin shaders.
 - La corona en su ranura, la natación y los bloques nuevos: también.
 - **Los tronos:** lo de MakeUp quedó resuelto. Falta verlo en un computador de verdad.
-- **Los vestigios, el telescopio y los acabados puestos afuera:** solo se miraron sin shaders.
 - **Los dominios y las criaturas** se miraron con MakeUp, BSL y Complementary.
 - FPS con cada uno, en un computador de verdad. Varias escenas de Aelyra midieron entre 3 y 6 % más lentas que en la .22, sin causa conocida: conviene confirmarlo ahí.
 

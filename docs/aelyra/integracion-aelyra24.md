@@ -54,3 +54,5 @@ El friso del juramento sigue igual. No cambiaron balance, premios, voces, Juicio
 - Ninguna tarjeta de video. **Nada de esto valida FPS reales.**
 - Una partida entera en supervivencia: es lo que viene ahora.
 - Mods que cambian cómo se arma el terreno, aparte de Sodium e Iris.
+
+**Corrección, en la aelyra.25:** Photon no cargó en estas pruebas. Lo que este informe dice de Photon era, en realidad, sin shaders.
