@@ -643,7 +643,7 @@ public final class Acceso {
             case ABRIENDO -> {
                 if (obra == null) obra = new Santuario.Obra(mundo);
                 // Lo que haya quedado de antes se saca cuando ya se leyó del disco.
-                if (!obra.avanzar() || !Santuario.leido(mundo) || !adentro(mundo).isEmpty()) return;
+                if (!obra.avanzar() || !Santuario.leido(mundo) || adentro(mundo).stream().anyMatch(ServerPlayer::isAlive)) return;
                 // Otra pasada, y otra, hasta que no haya nada que arreglar: así se sabe que volvió todo lo que se llevaron.
                 boolean igual = obra.puestos() == 0;
                 obra = null;
