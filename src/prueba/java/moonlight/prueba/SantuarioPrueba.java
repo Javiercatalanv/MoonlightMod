@@ -2668,7 +2668,9 @@ public final class SantuarioPrueba {
     private void recoleccionTermina() {
         paso("tras un cierre normal queda lo mismo", () -> Recoleccion.queda(servidor) >= 0, () -> {
             var antes = apuntado();
-            que(Math.abs(Recoleccion.queda(servidor) - antes[0]) <= 3 && Recoleccion.sacados(servidor) == antes[1], "quedaban " + antes[0] + " y quedan " + Recoleccion.queda(servidor));
+            // Mientras el servidor estuvo apagado no corrió nada. Desde que partió, sí: esta prueba empieza unos ticks después.
+            int corrio = antes[0] - Recoleccion.queda(servidor);
+            que(corrio >= 0 && corrio <= servidor.getTickCount() && Recoleccion.sacados(servidor) == antes[1], "quedaban " + antes[0] + " y quedan " + Recoleccion.queda(servidor));
         });
         paso("se acaba aunque no haya vuelto nadie", () -> es(Estado.DORMIDO), () -> que(Recoleccion.queda(servidor) == -1, "sin permiso"));
         reunir();

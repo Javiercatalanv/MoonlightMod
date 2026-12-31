@@ -306,7 +306,7 @@ public final class VestigiosPrueba {
                 if (Math.max(Math.abs(x), Math.abs(z)) != r || !candidato(x, z)) continue;
                 var plan = plan(x, z);
                 if (plan.destino() != Vestigios.Destino.SALE || !familias.add(familia(plan))) continue;
-                for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) mar.getChunk(x + i, z + j);
+                // Sin cargarlos: que la primera vez sea cuando alguien llega.
                 for (var celda : celdas(plan.eleccion().ruta(), plan.eleccion().cuartos(), origen(plan))) if (celda.datos != null && celda.datos.contains("LootTable")) cofres.add(celda.donde);
             }
             int ruinas = 0;
@@ -321,6 +321,8 @@ public final class VestigiosPrueba {
             }
             que(familias.size() == 5 && ruinas == 2, "cinco familias y dos ruinas: " + familias + " " + ruinas);
         });
+        // Que se descargue lo que se miró para encontrar las ruinas.
+        espera(700);
         var apunte = new StringBuilder();
         int[] distintos = new int[1];
         cadaCofre(reinicio ? "tras reiniciar cada una ve lo suyo" : "cada una ve lo suyo", cofre -> {
