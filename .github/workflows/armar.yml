@@ -1,7 +1,7 @@
 name: Armar
 on:
   push:
-    branches-ignore: [vistas, capturas, publicar, publicar-actualizador]
+    branches-ignore: [vistas, suelto, capturas, publicar, publicar-actualizador]
   workflow_dispatch:
 permissions:
   contents: read
