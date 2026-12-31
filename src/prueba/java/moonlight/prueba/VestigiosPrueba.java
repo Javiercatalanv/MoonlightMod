@@ -321,24 +321,23 @@ public final class VestigiosPrueba {
             }
             que(familias.size() == 5 && ruinas == 2, "cinco familias y dos ruinas: " + familias + " " + ruinas);
         });
-        espera(5);
-        paso(reinicio ? "tras reiniciar cada una ve lo suyo" : "cada una ve lo suyo", () -> {
-            var apunte = new StringBuilder();
-            int distintos = 0, llenos = 0;
-            for (var cofre : cofres) {
-                var suyo = abre(una, cofre, !reinicio);
-                var ajeno = abre(otra, cofre, false);
-                que(!ajeno.isEmpty(), "a la segunda persona le queda botín en " + cofre.toShortString());
-                if (reinicio) que(suyo.isEmpty(), "lo que ya se llevó no vuelve: " + suyo);
-                else {
-                    que(!suyo.isEmpty(), "la primera encuentra botín");
-                    que(abre(una, cofre, false).isEmpty(), "y no se vuelve a llenar");
-                }
-                llenos++;
-                if (!suyo.equals(ajeno)) distintos++;
-                apunte.append(cofre.toShortString()).append(ajeno).append('\n');
+        var apunte = new StringBuilder();
+        int[] distintos = new int[1];
+        cadaCofre(reinicio ? "tras reiniciar cada una ve lo suyo" : "cada una ve lo suyo", cofre -> {
+            if (cofre == cofres.getFirst() || cofre == cofres.getLast()) System.out.println("VESTIGIOS cofre en " + cofre.toShortString() + ": " + mar.getBlockState(cofre));
+            var suyo = abre(una, cofre, !reinicio);
+            var ajeno = abre(otra, cofre, false);
+            que(!ajeno.isEmpty(), "a la segunda persona le queda botín en " + cofre.toShortString() + ", " + mar.getBlockState(cofre));
+            if (reinicio) que(suyo.isEmpty(), "lo que ya se llevó no vuelve: " + suyo);
+            else {
+                que(!suyo.isEmpty(), "la primera encuentra botín");
+                que(abre(una, cofre, false).isEmpty(), "y no se vuelve a llenar");
             }
-            System.out.println("VESTIGIOS botín: " + llenos + " cofres, en " + distintos + " vieron cosas distintas; el primero es " + mar.getBlockState(cofres.getFirst()));
+            if (!suyo.equals(ajeno)) distintos[0]++;
+            apunte.append(cofre.toShortString()).append(ajeno).append('\n');
+        });
+        paso("se apunta", () -> {
+            System.out.println("VESTIGIOS botín: " + cofres.size() + " cofres, en " + distintos[0] + " vieron cosas distintas");
             try {
                 if (!reinicio) java.nio.file.Files.writeString(apunte(), apunte);
                 else que(java.nio.file.Files.readString(apunte()).equals(apunte.toString()), "la segunda ve exactamente lo mismo que antes de reiniciar");
@@ -352,13 +351,26 @@ public final class VestigiosPrueba {
             otra.teleportTo(mar, 6000, 150, 6000, 0, 0);
         });
         espera(400);
-        paso("sigue sin repetirse", () -> {
-            una = persona("Bota");
-            for (var cofre : cofres) {
-                mar.getChunk(cofre);
-                que(abre(una, cofre, false).isEmpty() && !abre(otra, cofre, false).isEmpty(), "igual que antes en " + cofre.toShortString());
+        paso("se conecta otra vez", () -> una = persona("Bota"));
+        cadaCofre("sigue sin repetirse", cofre -> que(abre(una, cofre, false).isEmpty() && !abre(otra, cofre, false).isEmpty(), "igual que antes en " + cofre.toShortString()));
+    }
+
+    /** Se paran junto a cada uno, esperan a que ese lugar ande como en una partida, y lo abren. */
+    private void cadaCofre(String que, java.util.function.Consumer<BlockPos> hacer) {
+        int[] va = {-1, 0};
+        pasos.add(new Paso(que, () -> {
+            int ahora = servidor.getTickCount();
+            if (va[0] >= 0 && ahora < va[1]) return false;
+            if (va[0] >= 0) hacer.accept(cofres.get(va[0]));
+            if (++va[0] == cofres.size()) return true;
+            var cofre = cofres.get(va[0]);
+            for (var quien : List.of(una, otra)) {
+                quien.teleportTo(mar, cofre.getX() + 0.5, cofre.getY() + 1.2, cofre.getZ() + 0.5, 0, 90);
+                quien.hasChangedDimension();
             }
-        });
+            va[1] = ahora + 80;
+            return false;
+        }, () -> {}));
     }
 
     /** Un mundo donde la versión anterior ya había generado uno de los trozos que toca un vestigio: no se pone nada, ni ahí ni al lado. */
