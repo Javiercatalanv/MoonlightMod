@@ -171,6 +171,19 @@ public final class RedServidor {
         System.out.println("RED dos " + nombre + "|" + que + "|Sol " + SUYOS.getOrDefault("Sol", List.of()) + "|Luna " + SUYOS.getOrDefault("Luna", List.of()));
     }
 
+    /** Luna acaba de levantar una defensa y todavía dura. */
+    private static boolean levantada() {
+        long hasta;
+        try {
+            var plazos = MemoriaCelestial.class.getDeclaredField("defensaHasta");
+            plazos.setAccessible(true);
+            hasta = (Long) ((java.util.Map<?, ?>) plazos.get(MemoriaCelestial.de(servidor))).entrySet().stream().filter(uno -> uno.getKey().equals(de("Luna").getUUID())).map(java.util.Map.Entry::getValue).findFirst().orElse(0L);
+        } catch (ReflectiveOperationException problema) {
+            throw new AssertionError(problema);
+        }
+        return hasta - servidor.overworld().getGameTime() > moonlight.cielo.logica.eclipse.CoronaEquilibrio.RECARGA - 18;
+    }
+
     private static void armarDos() {
         paso(() -> de("Sol") != null && de("Luna") != null && de("Sol").tickCount > 40 && de("Luna").tickCount > 40, () -> {
             orden("gamerule doMobSpawning false");
@@ -336,8 +349,10 @@ public final class RedServidor {
             int va = n;
             espera(72);
             paso(() -> true, () -> toca(va == 3 ? 13 : va % 2 == 0 ? 11 : 12));
-            espera(14);
-            paso(() -> true, () -> {
+            // La tecla llega cuando llega: en un computador lento puede tardar más. El golpe va con la defensa recién levantada, como lo haría una persona.
+            espera(10);
+            paso(() -> levantada() || servidor.getTickCount() - desde > 90, () -> {
+                System.out.println("RED defensa " + va + " levantada: " + levantada() + ", a los " + (servidor.getTickCount() - desde) + " ticks");
                 toca(0);
                 var luna = de("Luna");
                 luna.invulnerableTime = 0;
