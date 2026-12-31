@@ -479,6 +479,10 @@ public final class Vistas {
                 dominiosFotos();
                 return;
             }
+            case "aelyra25" -> {
+                veinticinco();
+                return;
+            }
             case "tronosfotos" -> {
                 tronosFotos();
                 return;
@@ -2473,6 +2477,164 @@ public final class Vistas {
         reparto();
         mirar(0, 0, 0, 0, 8);
         foto("p5_criaturas");
+    }
+
+    private static net.minecraft.world.level.block.Block delMod(String cual) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(moonlight.cielo.MoonLightCielo.id(cual));
+    }
+
+    private static net.minecraft.world.item.ItemStack con(moonlight.cielo.logica.dominio.Acabado cual) {
+        var pila = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(cual.bloque)), 8);
+        pila.set(moonlight.cielo.Marcas.LLEVA.get(), cual);
+        return pila;
+    }
+
+    private static net.minecraft.world.item.ItemStack glifo(int gema) {
+        var pila = new net.minecraft.world.item.ItemStack(delMod("glifo_lunar"));
+        pila.set(net.minecraft.core.component.DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(java.util.Map.of("gema", String.valueOf(gema))));
+        return pila;
+    }
+
+    /** Lo pone como cualquiera, mirando hacia ahí. */
+    private static void pone(ServerPlayer quien, net.minecraft.world.item.ItemStack pila, BlockPos donde, float giro) {
+        quien.setYRot(giro);
+        quien.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pila.copy());
+        quien.gameMode.useItemOn(quien, quien.level(), quien.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(donde.below()).add(0, 0.5, 0), Direction.UP, donde.below(), false));
+    }
+
+    private void construidos(String cuando, int cuantos) {
+        cliente(() -> {
+            int hay = moonlight.cielo.cliente.dominio.Construidos.cuantos();
+            System.out.println("CONSTRUIDOS " + cuando + ": " + hay + ", por rehacer " + moonlight.cielo.cliente.dominio.DibujoTronos.porRehacer());
+            if (hay != cuantos) throw new AssertionError(cuando + " debían ser " + cuantos + " y son " + hay);
+        }, 0);
+    }
+
+    /** Lo de la aelyra.25 en el juego: acabados puestos afuera, glifos, telescopio, vestigios y recolección. */
+    private void veinticinco() {
+        cliente(() -> juego.options.hideGui = true, 2);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.CREATIVE);
+            jugador.getInventory().clearContent();
+            orden("gamerule doMobSpawning false");
+            orden("gamerule doDaylightCycle false");
+            orden("time set 6000");
+            for (int x = -9; x <= 9; x++) for (int z = -3; z <= 12; z++) {
+                mundo.setBlockAndUpdate(base.offset(x, -1, z), Mar.LADRILLO.get().defaultBlockState());
+                for (int y = 0; y < 5; y++) mundo.setBlockAndUpdate(base.offset(x, y, z), Blocks.AIR.defaultBlockState());
+            }
+        }, 20);
+        servidor((mundo, jugador) -> {
+            // Una fila marcada y otra igual sin marcar. Detrás, las cuatro orientaciones de una.
+            int n = 0;
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) {
+                pone(jugador, con(cual), base.offset(n - 3, 0, 5), 0);
+                var comun = con(cual);
+                comun.remove(moonlight.cielo.Marcas.LLEVA.get());
+                pone(jugador, comun, base.offset(n - 3, 0, 8), 0);
+                n++;
+            }
+            for (int g = 0; g < 4; g++) {
+                pone(jugador, con(moonlight.cielo.logica.dominio.Acabado.NACAR), base.offset(-8, 0, 3 + g * 2), g * 90);
+                mundo.setBlockAndUpdate(base.offset(8, 0, 3 + g * 2), Registro.TELESCOPIO.get().defaultBlockState().rotate(net.minecraft.world.level.block.Rotation.values()[g]));
+            }
+            for (int g = 0; g < 16; g++) pone(jugador, glifo(g), base.offset(g % 8 - 4, 0, 1 + g / 8), 0);
+            jugador.getInventory().clearContent();
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) jugador.getInventory().setItem(cual.ordinal(), con(cual));
+            jugador.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(Registro.TELESCOPIO.get()));
+            for (int g = 0; g < 16; g++) jugador.getInventory().setItem(9 + g, glifo(g));
+            int c = 0;
+            for (var cual : moonlight.cielo.logica.dominio.Acabado.values()) {
+                var comun = con(cual);
+                comun.remove(moonlight.cielo.Marcas.LLEVA.get());
+                jugador.getInventory().setItem(27 + c++, comun);
+            }
+        }, 40);
+        construidos("recién puestos", 11);
+        mirar(0, 3, -2, 0, 28);
+        foto("a25_puestos");
+        mirar(6, 1, 0, -20, 14);
+        foto("a25_telescopios");
+        cliente(() -> {
+            juego.options.hideGui = false;
+            juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player));
+        }, 20);
+        foto("a25_inventario");
+        cliente(() -> {
+            juego.setScreen(null);
+            juego.options.hideGui = true;
+        }, 5);
+        // Uno se cambia por otra cosa, y otro lo empuja un pistón.
+        servidor((mundo, jugador) -> {
+            mundo.setBlockAndUpdate(base.offset(-3, 0, 5), Blocks.STONE.defaultBlockState());
+            mundo.setBlockAndUpdate(base.offset(-1, 0, 4), Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.SOUTH));
+            mundo.setBlockAndUpdate(base.offset(-1, 1, 4), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        }, 20);
+        construidos("tras cambiar uno y empujar otro", 10);
+        cliente(() -> juego.reloadResourcePacks(), 10);
+        pasos.add(new Paso(() -> juego.getOverlay() == null, () -> {}, 60));
+        construidos("tras recargar los recursos", 10);
+        mirar(0, 3, -2, 0, 28);
+        foto("a25_cambiados");
+        // Los vestigios, como salen solos.
+        servidor((mundo, jugador) -> jugador.setGameMode(GameType.SPECTATOR), 5);
+        for (var familia : List.of("campamento", "jardin", "observatorio", "puesto", "templo")) {
+            servidor((mundo, jugador) -> {
+                var mar = mundo.getServer().getLevel(Mar.LLAVE);
+                var cual = mar.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).get(moonlight.cielo.MoonLightCielo.id("vestigios"));
+                for (int r = 0; r < 260; r++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != r || !cual.placement().isStructureChunk(mar.getChunkSource().getGeneratorState(), x, z)) continue;
+                    var plan = moonlight.cielo.mar.Vestigios.planear(mar.getSeed(), mar.getChunkSource().randomState(), new net.minecraft.world.level.ChunkPos(x, z));
+                    if (plan.destino() != moonlight.cielo.mar.Vestigios.Destino.SALE || !plan.eleccion().ruta().contains(familia)) continue;
+                    double lado = plan.eleccion().ancho(), medio = lado / 2, lejos = medio + lado * 0.75 + 3;
+                    var hacia = Vec3.atLowerCornerOf(plan.esquina()).add(medio, plan.eleccion().altura() * 0.4, medio);
+                    var ojo = hacia.add(lejos * 0.8, plan.eleccion().altura() * 0.35 + 2, -lejos);
+                    var d = hacia.subtract(ojo);
+                    jugador.teleportTo(mar, ojo.x, ojo.y, ojo.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+                    System.out.println("VESTIGIO " + plan);
+                    return;
+                }
+                throw new AssertionError("no hay " + familia);
+            }, 500);
+            foto("a25_" + familia);
+        }
+        servidor((mundo, jugador) -> {
+            var a = Vec3.atBottomCenterOf(base);
+            jugador.teleportTo(jugador.getServer().overworld(), a.x, a.y + 3, a.z - 2, 0, 28);
+        }, 300);
+        construidos("al volver de otra dimensión", 10);
+        // La recolección: la gana sin ayuda, y saca un bloque con su propia mano.
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.SURVIVAL);
+            jugador.setInvulnerable(true);
+            jugador.getInventory().clearContent();
+            orden("moonlight santuario construir");
+            como(jugador, "moonlight santuario abrir");
+        }, 20);
+        pasos.add(new Paso(() -> santuarioEn(moonlight.cielo.celestial.MemoriaCelestial.Estado.ABIERTO), () -> {}, 10));
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario entrar"), 100);
+        servidor((mundo, jugador) -> como(jugador, "moonlight santuario invocar"), 160);
+        servidor((mundo, jugador) -> moonlight.cielo.celestial.Encuentro.actual().jefa().hurt(jugador.damageSources().genericKill(), Float.MAX_VALUE), 40);
+        servidor((mundo, jugador) -> {
+            jugador.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE));
+            jugador.getInventory().selected = 0;
+            var a = arena(20, 0, 5);
+            jugador.teleportTo(jugador.serverLevel(), a.x, a.y, a.z, 90, 60);
+        }, 20);
+        cliente(() -> {
+            juego.options.hideGui = false;
+            juego.player.getInventory().selected = 0;
+            juego.options.keyAttack.setDown(true);
+        }, 60);
+        foto("a25_recoleccion");
+        cliente(() -> {
+            juego.options.keyAttack.setDown(false);
+            int sacados = moonlight.cielo.celestial.Recoleccion.sacados(juego.getSingleplayerServer());
+            System.out.println("RECOLECCION con la mano: " + sacados + ", quedan " + moonlight.cielo.celestial.Recoleccion.queda(juego.getSingleplayerServer()));
+            if (sacados == 0) throw new AssertionError("el juego no sacó ninguno");
+        }, 5);
+        cliente(() -> System.out.println("AELYRA25 completo"), 0);
     }
 
     /** Los dos tronos encendidos, para mirarlos con cada paquete de shaders. */
