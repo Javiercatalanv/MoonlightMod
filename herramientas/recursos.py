@@ -7,7 +7,7 @@ R = Path(__file__).parent.parent / "src/main/resources"
 ID = "moonlight_cielo"
 A, D = R / "assets" / ID, R / "data" / ID
 # Los modelos que entregó arte (Arte 19). Este programa no los escribe: antes los hacía él, y los volvería a dejar como estaban.
-DE_ARTE = {f"models/block/{n}.json" for n in ("altar_celestial", "altar_celestial_abierto", "altar_eclipse", "cristal_eclipse", "pedestal_lunar", "pedestal_lunar_lleno", "trono_lunar")}
+DE_ARTE = {f"models/block/{n}.json" for n in ("altar_celestial", "altar_celestial_abierto", "altar_eclipse", "cristal_eclipse", "pedestal_lunar", "pedestal_lunar_lleno", "trono_lunar", "telescopio")}
 def pon(donde, dato):
     if donde.is_relative_to(A) and donde.relative_to(A).as_posix() in DE_ARTE:
         assert donde.exists(), f"falta el modelo de arte {donde.name}"
