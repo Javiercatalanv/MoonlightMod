@@ -350,6 +350,83 @@ public final class MoonLightPrueba {
         }).thenSucceed();
     }
 
+    /** Las 33 plantillas en los cuatro giros: que existan sus bloques y propiedades, que nada quede distinto y que nada se caiga al tocarlo. */
+    @GameTest(template = "vacio", batch = "plantillas", timeoutTicks = 6000)
+    public static void lasPlantillasSeColocanEnLosCuatroGiros(GameTestHelper ayuda) {
+        var mundo = ayuda.getLevel();
+        var base = ayuda.absolutePos(BlockPos.ZERO).above(150);
+        var recursos = mundo.getServer().getResourceManager().listResources("structure/vestigios", r -> r.getNamespace().equals("moonlight_cielo") && r.getPath().endsWith(".nbt"));
+        ayuda.assertTrue(recursos.size() == 33, "hay " + recursos.size() + " plantillas");
+        var trozo = new net.minecraft.world.level.ChunkPos(base);
+        for (int x = -1; x <= 2; x++) for (int z = -1; z <= 2; z++) mundo.setChunkForced(trozo.x + x, trozo.z + z, true);
+        var cambian = new java.util.TreeMap<String, Integer>();
+        var cuenta = new int[3];
+        var sigue = ayuda.startSequence();
+        for (var uno : recursos.entrySet()) {
+            String ruta = uno.getKey().getPath().substring("structure/".length()).replace(".nbt", "");
+            net.minecraft.nbt.CompoundTag datos;
+            try (var entra = uno.getValue().open()) {
+                datos = net.minecraft.nbt.NbtIo.readCompressed(entra, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+            } catch (java.io.IOException problema) {
+                throw new java.io.UncheckedIOException(problema);
+            }
+            var paleta = datos.getList("palette", 10);
+            // Lo que no existe se leería como aire, sin avisar: se compara lo escrito con lo leído.
+            var estados = new java.util.ArrayList<net.minecraft.world.level.block.state.BlockState>();
+            for (int n = 0; n < paleta.size(); n++) {
+                var pide = paleta.getCompound(n);
+                var estado = net.minecraft.nbt.NbtUtils.readBlockState(mundo.holderLookup(net.minecraft.core.registries.Registries.BLOCK), pide);
+                var vuelta = net.minecraft.nbt.NbtUtils.writeBlockState(estado);
+                ayuda.assertTrue(vuelta.getString("Name").equals(pide.getString("Name")), ruta + " pide " + pide);
+                for (var cual : pide.getCompound("Properties").getAllKeys())
+                    ayuda.assertTrue(vuelta.getCompound("Properties").getString(cual).equals(pide.getCompound("Properties").getString(cual)), ruta + " pide " + pide + " y queda " + vuelta);
+                estados.add(estado);
+            }
+            var plantilla = mundo.getStructureManager().getOrCreate(moonlight.cielo.MoonLightCielo.id(ruta));
+            for (var giro : net.minecraft.world.level.block.Rotation.values()) {
+                var ajustes = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(giro).setKnownShape(true).setIgnoreEntities(true);
+                var medida = plantilla.getSize(giro);
+                var esquina = plantilla.getZeroPositionWithTransform(base, net.minecraft.world.level.block.Mirror.NONE, giro);
+                var espera = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+                var limite = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(base, base.offset(medida.getX() - 1, medida.getY() - 1, medida.getZ() - 1));
+                sigue = sigue.thenExecute(() -> {
+                    for (var donde : BlockPos.betweenClosed(base.offset(-1, -1, -1), base.offset(medida.getX(), -1, medida.getZ()))) mundo.setBlock(donde, Mar.LADRILLO.get().defaultBlockState(), 2);
+                    plantilla.placeInWorld(mundo, esquina, esquina, ajustes, mundo.random, 2);
+                    var bloques = datos.getList("blocks", 10);
+                    for (int n = 0; n < bloques.size(); n++) {
+                        var pos = bloques.getCompound(n).getList("pos", 3);
+                        var estado = estados.get(bloques.getCompound(n).getInt("state"));
+                        if (estado.is(Blocks.STRUCTURE_VOID)) continue;
+                        var donde = net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.calculateRelativePosition(ajustes, new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2))).offset(esquina);
+                        ayuda.assertTrue(limite.isInside(donde), ruta + " " + giro + " se sale en " + donde.subtract(base));
+                        estado = estado.rotate(mundo, donde, giro);
+                        espera.put(donde.immutable(), estado);
+                        ayuda.assertTrue(mundo.getBlockState(donde) == estado, ruta + " " + giro + " en " + donde.subtract(base) + ": " + mundo.getBlockState(donde) + " y era " + estado);
+                    }
+                    for (var va : espera.entrySet()) {
+                        ayuda.assertTrue(va.getValue().canSurvive(mundo, va.getKey()), ruta + " " + giro + ": no se sostiene " + va.getValue() + " en " + va.getKey().subtract(base));
+                        var tocado = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(va.getValue(), mundo, va.getKey());
+                        if (tocado != va.getValue()) cambian.merge("al tocarlo " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(va.getValue().getBlock()), 1, Integer::sum);
+                        cuenta[1]++;
+                    }
+                    cuenta[0]++;
+                }).thenIdle(12).thenExecute(() -> {
+                    for (var va : espera.entrySet()) if (mundo.getBlockState(va.getKey()) != va.getValue()) cambian.merge("solo " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(va.getValue().getBlock()), 1, Integer::sum);
+                    var suelto = mundo.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, net.minecraft.world.phys.AABB.of(limite).inflate(6));
+                    ayuda.assertTrue(suelto.isEmpty(), ruta + " " + giro + " soltó " + suelto);
+                    for (var donde : BlockPos.betweenClosed(base.offset(-3, -1, -3), base.offset(medida.getX() + 3, medida.getY() + 1, medida.getZ() + 3))) {
+                        if (mundo.getBlockEntity(donde) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity cofre) {
+                            cuenta[2]++;
+                            cofre.setLootTable(null);
+                        }
+                        mundo.setBlock(donde, Blocks.AIR.defaultBlockState(), 2 | 16);
+                    }
+                }).thenIdle(1);
+            }
+        }
+        sigue.thenExecute(() -> System.out.println("PLANTILLAS " + cuenta[0] + " colocadas, " + cuenta[1] + " bloques iguales, " + cuenta[2] + " cofres; cambian después: " + cambian)).thenSucceed();
+    }
+
     /** Los acabados del santuario puestos afuera: al ponerlos, sacarlos, empujarlos, cambiarlos y volarlos. Y los dieciséis glifos. */
     @SuppressWarnings("removal")
     @GameTest(template = "vacio", batch = "acabados", timeoutTicks = 400)
