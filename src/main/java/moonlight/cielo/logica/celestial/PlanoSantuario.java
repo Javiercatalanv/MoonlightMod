@@ -53,6 +53,12 @@ public final class PlanoSantuario {
         return new Pieza(n % ANCHO - LADO, n / (ANCHO * ANCHO) + ABAJO, n / ANCHO % ANCHO - LADO, Que.values()[dato >> 2], dato & 3);
     }
 
+    /** Lo que va en ese lugar, con su giro. Fuera de la caja, aire. */
+    public static Pieza pieza(int x, int y, int z) {
+        armar();
+        return Math.abs(x) > LADO || Math.abs(z) > LADO || y < ABAJO || y > ARRIBA ? new Pieza(x, y, z, Que.AIRE, 0) : celda(indice(x, y, z));
+    }
+
     public static Que que(int x, int y, int z) {
         armar();
         return Math.abs(x) > LADO || Math.abs(z) > LADO || y < ABAJO || y > ARRIBA ? Que.AIRE : Que.values()[(caja[indice(x, y, z)] & 0xFF) >> 2];

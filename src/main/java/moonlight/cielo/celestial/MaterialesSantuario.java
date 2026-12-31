@@ -44,6 +44,13 @@ final class MaterialesSantuario {
         piedra().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 15 : 0));
     static final DeferredBlock<Glifo> GLIFO = Registro.BLOQUES.registerBlock("glifo_lunar",Glifo::new,piedra().lightLevel(s -> 15));
 
+    /** Los trece que se puede llevar quien vence. La cara del obelisco no: es parte de la pelea. */
+    static boolean seLleva(Block cual) {
+        for (DeferredBlock<?> b : new DeferredBlock<?>[]{MARMOL,PULIDO,ESCALERA_PULIDA,LOSA_PULIDA,LADRILLO,TALLADO,ORO,FIRME,LUZ,ROCA,COLUMNA,TRAZO,GLIFO})
+            if (b.get() == cual) return true;
+        return false;
+    }
+
     static void registrar() {
         for (DeferredBlock<?> b : new DeferredBlock<?>[]{MARMOL,PULIDO,ESCALERA_PULIDA,LOSA_PULIDA,LADRILLO,TALLADO,ORO,FIRME,LUZ,ROCA,COLUMNA,TRAZO,SELLO,GLIFO})
             Registro.OBJETOS.registerSimpleBlockItem(b);

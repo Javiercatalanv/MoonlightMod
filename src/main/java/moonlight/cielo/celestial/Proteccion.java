@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-/** En el santuario nadie rompe ni pone nada, tampoco en creativo. Y el altar de afuera no se rompe mientras el paso está abierto. */
+/** En el santuario nadie rompe ni pone nada, tampoco en creativo, salvo lo que deja sacar `Recoleccion`. Y el altar de afuera no se rompe mientras el paso está abierto. */
 final class Proteccion {
     private static boolean puesta = true;
 
@@ -42,7 +42,8 @@ final class Proteccion {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void rompe(BlockEvent.BreakEvent evento) {
-        cancelar(evento.getLevel(), evento);
+        // Lo único que se deja pasar: lo que se lleva quien acaba de vencer.
+        if (!Recoleccion.autoriza(evento)) cancelar(evento.getLevel(), evento);
         if (evento.getLevel() instanceof ServerLevel mundo && enUso(mundo, evento.getPos())) evento.setCanceled(true);
     }
 

@@ -57,6 +57,10 @@ public final class MemoriaCelestial extends SavedData {
     final Map<UUID, Long> eclipseHasta = new HashMap<>(), defensaHasta = new HashMap<>();
     /** Lo que encontró cada persona en sus visitas, un bit por lugar de `Recuerdos`. */
     final Map<UUID, Integer> recuerdos = new HashMap<>();
+    /** Lo que ganaron quienes acaban de vencer: tres minutos para llevarse materiales. Nulo si no hay nada en curso. */
+    Recoleccion.Sesion cosecha;
+    /** La última que se cerró: no vuelve a servir aunque aparezca otra vez. */
+    UUID gastada;
     final List<Pendiente> pendientes = new ArrayList<>();
     /** Ya aparecieron en su altar, pero ese mundo todavía no se guarda en el disco. */
     final List<Pendiente> entregados = new ArrayList<>();
@@ -71,7 +75,7 @@ public final class MemoriaCelestial extends SavedData {
         servidor.overworld().getDataStorage().save();
     }
 
-    private static ListTag ids(Iterable<UUID> cuales) {
+    static ListTag ids(Iterable<UUID> cuales) {
         var lista = new ListTag();
         cuales.forEach(id -> lista.add(NbtUtils.createUUID(id)));
         return lista;
@@ -94,6 +98,8 @@ public final class MemoriaCelestial extends SavedData {
         datos.putString("estado", estado.name());
         if (altar != null) datos.put("altar", lugar(altar));
         if (portador != null) datos.putUUID("portador", portador);
+        if (cosecha != null) datos.put("recoleccion", cosecha.guardar());
+        if (gastada != null) datos.putUUID("gastada", gastada);
         datos.put("participantes", ids(participantes));
         datos.put("caidos", ids(caidos));
         var ganadas = new CompoundTag();
@@ -142,6 +148,8 @@ public final class MemoriaCelestial extends SavedData {
         }
         if (datos.contains("altar")) memoria.altar = lugar(datos.getCompound("altar"));
         if (datos.hasUUID("portador")) memoria.portador = datos.getUUID("portador");
+        if (datos.contains("recoleccion", Tag.TAG_COMPOUND)) memoria.cosecha = Recoleccion.Sesion.leer(datos.getCompound("recoleccion"));
+        if (datos.hasUUID("gastada")) memoria.gastada = datos.getUUID("gastada");
         for (var id : datos.getList("participantes", Tag.TAG_INT_ARRAY)) memoria.participantes.add(NbtUtils.loadUUID(id));
         for (var id : datos.getList("caidos", Tag.TAG_INT_ARRAY)) memoria.caidos.add(NbtUtils.loadUUID(id));
         var ganadas = datos.getCompound("victorias");

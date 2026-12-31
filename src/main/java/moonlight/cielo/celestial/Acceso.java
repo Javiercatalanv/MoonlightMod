@@ -63,6 +63,10 @@ public final class Acceso {
     private static final TicketType<ChunkPos> ENTREGA = TicketType.create("moonlight_altar", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
 
     private static Santuario.Obra obra;
+    /** Cuántas veces se repasó la obra: no se abre hasta que una pasada entera no encuentre nada que arreglar. */
+    private static int repasos;
+    /** La pelea que empezó por el altar. */
+    private static Encuentro pelea;
     private static int tiempo, vacio;
     /** Tras un cierre a medias, se espera a leer lo que quedó en el piso para devolverlo. */
     private static boolean recuperando;
@@ -108,7 +112,11 @@ public final class Acceso {
             return switch (memoria.estado) {
                 case ABIERTO -> entrar(quien) ? null : dice("santuario_no_entra");
                 case ABRIENDO -> dice("santuario_abriendo");
-                case VICTORIA -> dice("santuario_vencida");
+                case VICTORIA -> {
+                    if (!Recoleccion.puedeVolver(quien)) yield dice("santuario_vencida");
+                    llevar(quien);
+                    yield null;
+                }
                 default -> {
                     // Quien se fue sin querer puede volver mientras le quede margen.
                     if (quien.isAlive() && enPie(memoria, quien.getUUID())) {
@@ -143,6 +151,7 @@ public final class Acceso {
             case PELEA -> {
                 return dice("santuario_no_hay_salida");
             }
+            case VICTORIA -> Recoleccion.sale(quien.getServer(), quien.getUUID());
             default -> {}
         }
         salir(quien);
@@ -165,7 +174,7 @@ public final class Acceso {
         memoria.participantes.clear();
         memoria.caidos.clear();
         memoria.asegurar(servidor);
-        tiempo = vacio = 0;
+        tiempo = vacio = repasos = 0;
         Santuario.cargar(santuario, true);
         obra = new Santuario.Obra(santuario);
         Escena.empiezaAAbrir(mundo, altar);
@@ -184,7 +193,7 @@ public final class Acceso {
     private static void llevar(ServerPlayer quien) {
         var mundo = Santuario.mundo(quien.getServer());
         var llega = Santuario.llegada(adentro(mundo).size());
-        quien.setData(Celestial.REGRESO, Regreso.de(quien));
+        if (!quien.hasData(Celestial.REGRESO)) quien.setData(Celestial.REGRESO, Regreso.de(quien));
         quien.stopRiding();
         quien.ejectPassengers();
         quien.resetFallDistance();
@@ -217,7 +226,7 @@ public final class Acceso {
         memoria.caidos.clear();
         for (var quien : adentro(mundo)) if (quien.isAlive() && !quien.isSpectator()) memoria.participantes.add(quien.getUUID());
         if (memoria.participantes.isEmpty()) return "santuario_vacio";
-        var pelea = Encuentro.empezar(mundo, Santuario.centro(), new Lugar(mundo));
+        pelea = Encuentro.empezar(mundo, Santuario.centro(), new Lugar(mundo));
         if (pelea == null) {
             memoria.participantes.clear();
             return "aelyra_ya_esta";
@@ -293,6 +302,8 @@ public final class Acceso {
             cerrar(mundo.getServer());
             return;
         }
+        var ganan = memoria.participantes.stream().filter(quien -> !ausentes.contains(quien)).toList();
+        var clave = pelea == null || pelea.ayudada ? null : Recoleccion.conceder(memoria, ganan);
         // También quien cayó peleando. A quien está desconectado se le cuenta si alcanza a volver.
         for (var quien : memoria.participantes) {
             if (!ausentes.contains(quien)) {
@@ -308,9 +319,13 @@ public final class Acceso {
         tiempo = 0;
         // Si hay desenlace, la celebración espera a que termine. Se puede salir igual en cualquier momento.
         var rey = ReyEspectral.desenlace(mundo);
-        if (rey == null) Escena.vence(mundo);
-        else rey.alFinal = () -> Escena.vence(mundo);
-        for (var quien : mundo.players()) quien.displayClientMessage(dice("santuario_vuelve"), false);
+        Runnable alFinal = () -> {
+            Escena.vence(mundo);
+            if (clave != null) Recoleccion.empezar(mundo.getServer(), clave);
+        };
+        if (rey == null) alFinal.run();
+        else rey.alFinal = alFinal;
+        if (clave == null || rey != null) for (var quien : mundo.players()) quien.displayClientMessage(dice(clave == null ? "santuario_vuelve" : "santuario_escena"), false);
     }
 
     /** Devuelve a todos, manda al altar lo que quedó en el piso y lo deja dormido. Sirve en cualquier estado. */
@@ -318,12 +333,14 @@ public final class Acceso {
         var memoria = MemoriaCelestial.de(servidor);
         if (memoria.estado == Estado.DORMIDO) return;
         boolean enCalma = memoria.estado == Estado.ABIERTO || memoria.estado == Estado.VICTORIA;
+        Recoleccion.gastar(servidor, memoria);
         // Primero el estado: si la pelea sigue, terminarla vuelve a pasar por aquí y ya no encuentra nada que hacer.
         memoria.estado = Estado.DORMIDO;
         var mundo = Santuario.mundo(servidor);
         Tronos.poner(mundo, Santuario.TRONO, Tronos.Estado.CALMA);
-        var pelea = Encuentro.actual();
-        if (pelea != null && pelea.en(mundo)) pelea.terminar();
+        var actual = Encuentro.actual();
+        if (actual != null && actual.en(mundo)) actual.terminar();
+        pelea = null;
         ReyEspectral.despedir(mundo);
         barrer(mundo, memoria);
         for (var quien : adentro(mundo)) {
@@ -338,6 +355,8 @@ public final class Acceso {
         obra = null;
         Santuario.cargar(mundo, false);
         memoria.asegurar(servidor);
+        // Ya está guardado que se cerró.
+        Bitacora.borrar(servidor);
     }
 
     private static void apagarAltar(MinecraftServer servidor, MemoriaCelestial memoria) {
@@ -533,6 +552,7 @@ public final class Acceso {
         var memoria = MemoriaCelestial.de(evento.getServer());
         memoria.entregados.clear();
         memoria.setDirty();
+        Recoleccion.alCerrar(evento.getServer(), memoria);
         dejarCargar(evento.getServer());
     }
 
@@ -557,6 +577,7 @@ public final class Acceso {
         if (!(evento.getEntity() instanceof ServerPlayer quien) || quien.level().dimension() != Santuario.LLAVE) return;
         var memoria = MemoriaCelestial.de(quien.getServer());
         Escena.cae(quien);
+        if (memoria.estado == Estado.VICTORIA) Recoleccion.sale(quien.getServer(), quien.getUUID());
         if (memoria.estado != Estado.PELEA || !memoria.participantes.contains(quien.getUUID())) return;
         memoria.caidos.add(quien.getUUID());
         memoria.setDirty();
@@ -622,8 +643,11 @@ public final class Acceso {
             case ABRIENDO -> {
                 if (obra == null) obra = new Santuario.Obra(mundo);
                 // Lo que haya quedado de antes se saca cuando ya se leyó del disco.
-                if (!obra.avanzar() || !Santuario.leido(mundo)) return;
+                if (!obra.avanzar() || !Santuario.leido(mundo) || !adentro(mundo).isEmpty()) return;
+                // Otra pasada, y otra, hasta que no haya nada que arreglar: así se sabe que volvió todo lo que se llevaron.
+                boolean igual = obra.puestos() == 0;
                 obra = null;
+                if (!igual && ++repasos < 5) return;
                 barrer(mundo, memoria);
                 mundo.getEntitiesOfClass(Entity.class, Santuario.zona(), algo -> !(algo instanceof Player)).forEach(Entity::discard);
                 tiempo = 0;
@@ -649,7 +673,8 @@ public final class Acceso {
                 if (vacio > SIN_NADIE || tiempo > MAXIMO_ABIERTO) cerrar(servidor);
             }
             case VICTORIA -> {
-                if (tiempo > CELEBRAN || adentro(mundo).isEmpty()) cerrar(servidor);
+                boolean solo = adentro(mundo).isEmpty();
+                if (memoria.cosecha == null ? tiempo > CELEBRAN || solo : Recoleccion.avanzar(servidor, mundo, memoria, solo)) cerrar(servidor);
             }
             // La pelea lleva su propia cuenta. Si ya no existe sin haber avisado, no se queda esperando.
             case PELEA -> {
@@ -685,6 +710,7 @@ public final class Acceso {
             if (quien != null) {
                 memoria.porVolver.remove(id);
                 acreditar(memoria, id);
+                Recoleccion.llega(servidor, id);
                 Logros.dar(quien, Logros.ULTIMA_ORDEN);
                 quien.displayClientMessage(dice("santuario_a_tiempo"), false);
                 memoria.asegurar(servidor);
@@ -726,11 +752,18 @@ public final class Acceso {
         var mundo = Santuario.mundo(servidor);
         var memoria = MemoriaCelestial.de(servidor);
         if (mundo == null || memoria.estado == Estado.DORMIDO) return;
+        if (Recoleccion.reanudar(servidor, memoria)) {
+            tiempo = 0;
+            Santuario.cargar(mundo, true);
+            return;
+        }
+        Recoleccion.gastar(servidor, memoria);
         memoria.estado = Estado.DORMIDO;
         memoria.participantes.clear();
         memoria.caidos.clear();
         marcarAltar(servidor, memoria, false);
         memoria.asegurar(servidor);
+        Bitacora.borrar(servidor);
         recuperando = true;
         Santuario.cargar(mundo, true);
     }
@@ -746,6 +779,7 @@ public final class Acceso {
     @SubscribeEvent
     static void cerro(ServerStoppedEvent evento) {
         obra = null;
+        pelea = null;
         recuperando = false;
         tiempo = vacio = 0;
         gastado.clear();

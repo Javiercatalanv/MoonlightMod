@@ -46,6 +46,8 @@ public final class Encuentro {
     private final Recinto recinto;
     private int vencida = -1;
     final Dialogo dialogo;
+    /** Le cambiaron la fase, la vida o el ataque con un comando: la victoria cuenta como siempre, pero no deja llevarse nada. */
+    boolean ayudada;
 
     private Encuentro(ServerLevel mundo, Vec3 centro, Aelyra jefa, Recinto recinto) {
         this.recinto = recinto;

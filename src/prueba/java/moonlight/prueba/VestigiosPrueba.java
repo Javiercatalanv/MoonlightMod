@@ -256,13 +256,25 @@ public final class VestigiosPrueba {
             que(plan.destino() == Vestigios.Destino.SALE, "el sorteo es el mismo que en un mundo nuevo");
             que(mar.getChunk(vx, vz).getReferencesForStructure(esta).isEmpty(), "el trozo viejo no sabe de los vestigios");
             for (int x = -1; x <= 2; x++) for (int z = -1; z <= 2; z++) mar.getChunk(cx + x, cz + z);
-            que(mar.getChunk(cx, cz).getStartForStructure(esta) != null, "el trozo donde empieza es nuevo");
+            // Minecraft ya había repartido las estructuras de los trozos de alrededor, aunque no estuvieran generados: ahí tampoco empieza ninguna.
+            var inicio = mar.getChunk(cx, cz).getStartForStructure(esta);
+            System.out.println("VESTIGIOS frontera: empieza " + (inicio != null && inicio.isValid()));
             var celdas = celdas(plan.eleccion().ruta(), plan.eleccion().cuartos(), origen(plan));
             // Lo natural también es piedra y polvo: se cuentan las que no salen solas.
             long propias = celdas.stream().filter(c -> !c.estado.isAir() && !c.estado.is(Mar.PIEDRA.get())).count();
             long hay = celdas.stream().filter(c -> !c.estado.isAir() && !c.estado.is(Mar.PIEDRA.get()) && mar.getBlockState(c.donde).is(c.estado.getBlock())).count();
             System.out.println("VESTIGIOS frontera: " + plan.eleccion().ruta() + ", " + hay + " de " + propias + " bloques propios puestos");
             que(hay == 0, "no se puso nada");
+        });
+        paso("y lejos de lo viejo sí salen", () -> {
+            int puestos = 0;
+            for (int x = -60; x < 60 && puestos < 2; x++) for (int z = -60; z < 0 && puestos < 2; z++) {
+                if (!candidato(x, z) || plan(x, z).destino() != Vestigios.Destino.SALE) continue;
+                for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) mar.getChunk(x + i, z + j);
+                revisar(x, z, plan(x, z));
+                puestos++;
+            }
+            que(puestos == 2, "dos enteros en el mismo mundo");
         });
     }
 }

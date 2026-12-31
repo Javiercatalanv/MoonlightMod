@@ -21,6 +21,7 @@ public final class MoonLightCielo {
         NeoForge.EVENT_BUS.register(Cometa.class);
         NeoForge.EVENT_BUS.register(Dominios.class);
         NeoForge.EVENT_BUS.register(Tronos.class);
+        Marcas.registrar(bus);
         NeoForge.EVENT_BUS.register(EquipoLunar.class);
         NeoForge.EVENT_BUS.register(Observatorio.class);
         NeoForge.EVENT_BUS.register(Comandos.class);

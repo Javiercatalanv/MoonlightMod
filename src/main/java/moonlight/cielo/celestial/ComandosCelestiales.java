@@ -57,6 +57,7 @@ public final class ComandosCelestiales {
             rama.then(Commands.literal(momento.getKey()).executes(contexto -> {
                 var pelea = Encuentro.actual();
                 if (pelea == null || pelea.jefa().ultima == null) return falla(contexto, "aelyra_no_fase4");
+                pelea.ayudada = true;
                 pelea.jefa().ultima.saltar(momento.getValue());
                 return 1;
             }));
@@ -75,6 +76,7 @@ public final class ComandosCelestiales {
     private static int con(CommandContext<CommandSourceStack> contexto, Consumer<Encuentro> hacer) {
         var pelea = Encuentro.actual();
         if (pelea == null) return falla(contexto, "aelyra_no_esta");
+        pelea.ayudada = true;
         hacer.accept(pelea);
         return 1;
     }

@@ -29,6 +29,7 @@ final class ModeloAdornado extends BakedModelWrapper<BakedModel> {
     public ModelData getModelData(BlockAndTintGetter mundo, BlockPos donde, BlockState estado, ModelData datos) {
         var suyos = super.getModelData(mundo, donde, estado, datos);
         var adorno = Acabados.en(donde);
+        if (adorno == null) adorno = Construidos.en(donde);
         return adorno == null || !adorno.vale(mundo, estado) ? suyos : suyos.derive().with(ADORNO, adorno).build();
     }
 

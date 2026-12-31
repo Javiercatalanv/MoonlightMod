@@ -337,6 +337,9 @@ suelta("moon_knight", {**bolsa(cosa("insignia_lunar")), "conditions": [{"conditi
     {**bolsa(cosa("lingote_lunar")), "conditions": [{"condition": mc("killed_by_player")}, {"condition": mc("random_chance"), "chance": .1}]}, bolsa(cosa("esquirla_cristal", cuantos(0, 2), saqueo)))
 suelta("moon_king", bolsa(cosa("bloque_lunar", cuantos(2, 4))), bolsa(cosa("selenita", cuantos(2, 5))))
 for n in ("medusa_estelar", "zorro_lunar", "sombra"): pon(A / f"models/item/huevo_{n}.json", {"parent": mc("item/template_spawn_egg")})
+# Lo que se lleva del santuario conserva su acabado: ver `Marcas`
+pon(R / "data/neoforge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": [m("acabado")]})
+pon(D / "loot_modifiers/acabado.json", {"type": m("acabado"), "conditions": []})
 def aparece(n, biomas, peso, menos, mas): pon(D / f"neoforge/biome_modifier/{n}.json", {"type": "neoforge:add_spawns", "biomes": biomas,
     "spawners": {"type": m(n), "weight": peso, "minCount": menos, "maxCount": mas}})
 aparece("zorro_lunar", "#minecraft:is_forest", 5, 1, 2)
@@ -574,6 +577,16 @@ T = {
     "mensaje.moonlight_cielo.santuario_no_existe": ("Falta la dimensión del santuario", "The sanctuary dimension is missing"),
     "mensaje.moonlight_cielo.santuario_vacio": ("No hay nadie adentro que pueda pelear", "There is no one inside who can fight"),
     "mensaje.moonlight_cielo.santuario_no_hay_salida": ("No hay salida hasta que esto termine", "There is no way out until this ends"),
+    "mensaje.moonlight_cielo.santuario_escena": ("Puedes volver cuando quieras: toca el altar", "You may return whenever you like: touch the altar"),
+    "mensaje.moonlight_cielo.recoleccion_empieza": ("El santuario te deja llevarte sus materiales por 3 minutos. Toca el altar para volver", "The sanctuary lets you take its materials for 3 minutes. Touch the altar to return"),
+    "mensaje.moonlight_cielo.recoleccion_queda": ("Recolección · %s", "Gathering · %s"),
+    "acabado.moonlight_cielo.perla_lisa": ("Acabado: perla lisa", "Finish: smooth pearl"),
+    "acabado.moonlight_cielo.perla": ("Acabado: perla", "Finish: pearl"),
+    "acabado.moonlight_cielo.oro_liso": ("Acabado: oro liso", "Finish: smooth gold"),
+    "acabado.moonlight_cielo.nacar": ("Acabado: nácar", "Finish: nacre"),
+    "acabado.moonlight_cielo.luminaria": ("Acabado: luminaria engastada", "Finish: set lamp"),
+    "acabado.moonlight_cielo.cristal": ("Acabado: cristal celestial", "Finish: celestial crystal"),
+    "acabado.moonlight_cielo.cadena": ("Acabado: cadena celestial", "Finish: celestial chain"),
     "mensaje.moonlight_cielo.santuario_vuelve": ("Toca el altar para volver. El santuario se cierra en 3 minutos", "Touch the altar to return. The sanctuary closes in 3 minutes"),
     "libro.moonlight_cielo.por_descubrir": ("Un lugar por descubrir", "A place yet to be found"),
     "mensaje.moonlight_cielo.libro_capitulo": ("Se abrió un capítulo en tu libro: %s", "A chapter opened in your book: %s"),

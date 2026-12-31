@@ -1,3 +1,95 @@
 {
-  "parent": "moonlight_cielo:block/glifo_lunar_0"
+  "parent": "moonlight_cielo:block/glifo_lunar_0",
+  "overrides": [
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.0625
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_1"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.125
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_2"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.1875
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_3"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.25
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_4"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.3125
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_5"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.375
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_6"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.4375
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_7"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.5
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_8"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.5625
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_9"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.625
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_10"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.6875
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_11"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.75
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_12"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.8125
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_13"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.875
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_14"
+    },
+    {
+      "predicate": {
+        "moonlight_cielo:gema": 0.9375
+      },
+      "model": "moonlight_cielo:block/glifo_lunar_15"
+    }
+  ]
 }

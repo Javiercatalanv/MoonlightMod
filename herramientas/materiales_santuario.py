@@ -22,7 +22,9 @@ def generar(A,T,m,pon,tabla,bolsa,cosa,sobrevive):
         return {'model':tex(n)}
     for b,nombre in nombres.items():
         T['block.moonlight_cielo.'+b]=nombre
-        tabla(b,bolsa(cosa(b),sobrevive))
+        # El glifo se lleva con su gema, en el componente de Minecraft para eso.
+        gema=[{'function':'minecraft:copy_state','block':m(b),'properties':['gema']}] if b=='glifo_lunar' else []
+        tabla(b,bolsa(cosa(b,*gema),sobrevive))
         item=b
         if b=='columna_celestial':
             item=b+'_00'
@@ -38,7 +40,9 @@ def generar(A,T,m,pon,tabla,bolsa,cosa,sobrevive):
             variantes={'':[modelo(b+s) for s in ('','_1','_2')]}
         else:variantes={'':modelo(b)}
         pon(A/f'blockstates/{b}.json',{'variants':variantes})
-        pon(A/f'models/item/{b}.json',{'parent':m('block/'+item)})
+        # Las gemas del glifo son dieciséis dibujos y un solo objeto. Sin anotar, el primero.
+        cuales={'overrides':[{'predicate':{m('gema'):i/16},'model':m(f'block/{b}_{i}')} for i in range(1,16)]} if b=='glifo_lunar' else {}
+        pon(A/f'models/item/{b}.json',{'parent':m('block/'+item),**cuales})
 if __name__=='__main__':
     from pathlib import Path
     base=Path(__file__).resolve().parents[1]

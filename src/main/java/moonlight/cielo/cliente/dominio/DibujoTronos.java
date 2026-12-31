@@ -67,7 +67,7 @@ public final class DibujoTronos {
     /** Una cara de un cubo: sus cuatro esquinas en dieciseisavos, dónde está en la textura y cuándo se enciende, o -1. */
     private record Cara(float[] puntos, float[] uv, Direction hacia, int inicio) {}
 
-    private record Modelo(List<Cara> todas, List<Cara> gemas, TextureAtlasSprite piel, RenderType brillo, float[] llama, int color) {}
+    private record Modelo(List<Cara> todas, List<Cara> gemas, TextureAtlasSprite piel, RenderType brillo, RenderType suave, float[] llama, int color) {}
 
     /** Un trono en este mundo. */
     private static final class Puesto {
@@ -123,7 +123,7 @@ public final class DibujoTronos {
             for (var cual : Cual.values()) {
                 var nombre = "trono_" + cual.name().toLowerCase(java.util.Locale.ROOT);
                 nuevos.put(cual, leer(recursos, cual, evento.getTextureGetter().apply(new Material(InventoryMenu.BLOCK_ATLAS, MoonLightCielo.id("block/" + nombre))),
-                    Brillo.de(MoonLightCielo.id("textures/entity/" + nombre + "_brillo.png"))));
+                    MoonLightCielo.id("textures/entity/" + nombre + "_brillo.png")));
             }
             for (var bloque : List.of(Castillos.TRONO.get(), Registro.BLOQUE_LUNAR.get())) for (var estado : bloque.getStateDefinition().getPossibleStates()) {
                 evento.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(estado), (donde, modelo) -> new ModeloCedido(modelo));
@@ -135,7 +135,7 @@ public final class DibujoTronos {
         }
     }
 
-    private static Modelo leer(ResourceManager recursos, Cual cual, TextureAtlasSprite piel, RenderType brillo) throws IOException {
+    private static Modelo leer(ResourceManager recursos, Cual cual, TextureAtlasSprite piel, ResourceLocation brillo) throws IOException {
         var todas = new ArrayList<Cara>();
         float[] llama = null;
         int color = 0;
@@ -156,7 +156,7 @@ public final class DibujoTronos {
             }
         }
         if (llama == null || todas.isEmpty()) throw new IOException("trono incompleto: " + cual);
-        return new Modelo(List.copyOf(todas), todas.stream().filter(cara -> cara.inicio >= 0).toList(), piel, brillo, llama, color);
+        return new Modelo(List.copyOf(todas), todas.stream().filter(cara -> cara.inicio >= 0).toList(), piel, Brillo.de(brillo), Brillo.suave(brillo), llama, color);
     }
 
     /** En el mismo orden que las caras de los modelos de Minecraft. */
@@ -362,6 +362,17 @@ public final class DibujoTronos {
                 RenderType.CompositeState.builder().setShaderState(RENDERTYPE_EYES_SHADER).setTextureState(new TextureStateShard(cual, false, false))
                     .setTransparencyState(ADDITIVE_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(false));
         }
+
+        /**
+         * Para cuando hay shaders. Lo que suma luz, algunos lo multiplican hasta dejarlo blanco sin mirar cuánto se pidió: MakeUp lo hacía incluso en
+         * reposo. Esto es el color de la gema a plena luz, más o menos transparente: nunca puede quedar más claro que su dibujo.
+         */
+        static RenderType suave(ResourceLocation cual) {
+            return RenderType.create("moonlight_trono_suave", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 17, false, true,
+                RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(cual, false, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE)
+                    .setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(false));
+        }
     }
 
     private static final RenderType FUEGO = RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
@@ -380,8 +391,9 @@ public final class DibujoTronos {
             pose.translate(puesto.base.getX() + 0.5 - camara.x, puesto.base.getY() - camara.y, puesto.base.getZ() + 0.5 - camara.z);
             pose.mulPose(Axis.YP.rotationDegrees(-90 * puesto.vueltas));
             pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
-            gemas(puesto, modelo, ahora, pose.last(), pinceles.getBuffer(modelo.brillo));
-            pinceles.endBatch(modelo.brillo);
+            var tipo = Shaders.activos() ? modelo.suave : modelo.brillo;
+            gemas(puesto, modelo, ahora, pose.last(), pinceles.getBuffer(tipo), tipo == modelo.suave);
+            pinceles.endBatch(tipo);
             if (puesto.llama) {
                 llama(modelo, ahora, (float) Mth.clamp((ahora - puesto.llamaDesde) / Despertar.CRECE, 0, 1), pose.last(), pinceles.getBuffer(FUEGO));
                 pinceles.endBatch(FUEGO);
@@ -390,18 +402,16 @@ public final class DibujoTronos {
         }
     }
 
-    private static void gemas(Puesto puesto, Modelo modelo, double ahora, PoseStack.Pose pose, VertexConsumer pincel) {
+    private static void gemas(Puesto puesto, Modelo modelo, double ahora, PoseStack.Pose pose, VertexConsumer pincel, boolean suave) {
         var hay = ESTADOS.get(puesto.base);
         boolean despierta = hay != null && hay.estado() == Tronos.Estado.DESPIERTA;
         Long termino = APAGAN.get(puesto.base);
         double calma = puesto.llama ? Despertar.EPILOGO : Despertar.REPOSO;
-        // Con shaders lo que suma luz se quema a blanco.
-        double tope = Shaders.activos() ? 0.55 : 1;
         for (var cara : modelo.gemas) {
             // Lo que ya se encendió no se apaga hasta que aparezca, aunque el aviso tarde en llegar.
             double fuerza = despierta ? Despertar.fuerza(Math.min(Despertar.DURA, ahora - hay.desde()), cara.inicio)
                 : termino != null ? Despertar.apaga(ahora - termino, cara.inicio, calma) : calma;
-            int gris = Mth.clamp((int) Math.round(255 * fuerza * tope), 0, 255), color = 0xFF000000 | gris * 0x010101;
+            int cuanto = Mth.clamp((int) Math.round(255 * fuerza), 0, 255), color = suave ? cuanto << 24 | 0xFFFFFF : 0xFF000000 | cuanto * 0x010101;
             for (int n = 0; n < 4; n++) {
                 pincel.addVertex(pose, cara.puntos[n * 3], cara.puntos[n * 3 + 1], cara.puntos[n * 3 + 2]).setColor(color).setUv(cara.uv[n * 2], cara.uv[n * 2 + 1])
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 1, 0);

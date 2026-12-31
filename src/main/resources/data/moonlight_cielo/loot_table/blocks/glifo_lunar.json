@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "moonlight_cielo:glifo_lunar"
+          "name": "moonlight_cielo:glifo_lunar",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "moonlight_cielo:glifo_lunar",
+              "properties": [
+                "gema"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

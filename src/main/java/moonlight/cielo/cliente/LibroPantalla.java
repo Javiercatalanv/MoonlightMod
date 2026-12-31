@@ -493,6 +493,11 @@ public final class LibroPantalla extends Screen {
     }
 
     private static final int GEMAS = 16, POR_FILA = 4, CELDA = 27, ICONO = 22;
+    /** El nombre de una gema, de 0 a 15. */
+    static Component gema(int cual) {
+        return Component.translatable("gema.moonlight_cielo." + NOMBRES[cual]);
+    }
+
     private static final String[] NOMBRES = {"verdad", "justicia", "guia", "valor", "vida", "amor", "memoria", "esperanza",
         "secreto", "perdon", "libertad", "refugio", "descanso", "duelo", "olvido", "regreso"};
 

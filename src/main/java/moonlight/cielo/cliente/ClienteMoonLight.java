@@ -34,6 +34,9 @@ public final class ClienteMoonLight {
             evento.register(CieloMar.CUAL, new CieloMar());
             evento.register(CieloSantuario.CUAL, new CieloSantuario());
         });
+        // Los dieciséis dibujos del glifo son un solo objeto: aquí dice cuál va.
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent evento) -> evento.enqueueWork(() ->
+            net.minecraft.client.renderer.item.ItemProperties.register(glifo(), MoonLightCielo.id("gema"), (pila, mundo, quien, semilla) -> Math.max(0, gema(pila)) / 16F)));
         NeoForge.EVENT_BUS.register(ClienteMoonLight.class);
         NeoForge.EVENT_BUS.register(Mirada.class);
         NeoForge.EVENT_BUS.register(moonlight.cielo.cliente.celestial.Tiron.class);
@@ -78,12 +81,27 @@ public final class ClienteMoonLight {
         Mirada.terminar();
     }
 
+    /** Qué gema lleva ese glifo, o -1 si no es uno o no está anotada. */
+    private static int gema(net.minecraft.world.item.ItemStack pila) {
+        var estado = pila.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+        var texto = estado == null || !pila.is(glifo()) ? null : estado.properties().get("gema");
+        return texto != null && texto.matches("\\d|1[0-5]") ? Integer.parseInt(texto) : -1;
+    }
+
+    private static net.minecraft.world.item.Item glifo() {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(MoonLightCielo.id("glifo_lunar"));
+    }
+
     @SubscribeEvent
     static void detalle(ItemTooltipEvent evento) {
         var cometa = evento.getItemStack().get(Registro.COMETA.get());
         if (cometa != null) {
             evento.getToolTip().add(Component.translatable("detalle.moonlight_cielo.cometa", cometa).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
+        var acabado = evento.getItemStack().get(moonlight.cielo.Marcas.LLEVA.get());
+        if (acabado != null) evento.getToolTip().add(Component.translatable("acabado.moonlight_cielo." + acabado.nombre).withStyle(ChatFormatting.LIGHT_PURPLE));
+        int gema = gema(evento.getItemStack());
+        if (gema >= 0) evento.getToolTip().add(LibroPantalla.gema(gema).copy().withStyle(ChatFormatting.LIGHT_PURPLE));
         if (evento.getEntity() == null) return;
         float brillo = evento.getEntity().level().getMoonBrightness();
         if (evento.getItemStack().is(moonlight.cielo.celestial.Reliquias.ARCO.get()))

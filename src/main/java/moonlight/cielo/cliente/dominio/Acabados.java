@@ -12,6 +12,7 @@ import java.util.Set;
 import moonlight.cielo.Dominios;
 import moonlight.cielo.MoonLightCielo;
 import moonlight.cielo.celestial.Santuario;
+import moonlight.cielo.logica.dominio.Acabado;
 import moonlight.cielo.logica.dominio.Sitio;
 import moonlight.cielo.logica.dominio.Sitio.Zona;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -56,12 +58,18 @@ public final class Acabados {
         bus.addListener(Acabados::cocer);
         DibujoTronos.registrar(bus);
         NeoForge.EVENT_BUS.register(Remalla.class);
+        NeoForge.EVENT_BUS.register(Construidos.class);
         NeoForge.EVENT_BUS.register(Acabados.class);
     }
 
     static Adorno en(BlockPos donde) {
         var hay = indice;
         return hay.isEmpty() ? null : hay.get(donde.asLong());
+    }
+
+    /** El número de esa pieza, o -1 si no se pudo preparar. */
+    static int pieza(String nombre) {
+        return nombres.indexOf(nombre);
     }
 
     static List<BakedQuad> pieza(int cual, int vueltas) {
@@ -107,6 +115,8 @@ public final class Acabados {
                         (cual, modelo) -> modelo instanceof ModeloAdornado ? modelo : new ModeloAdornado(modelo));
                 }
             }
+            for (var acabado : Acabado.values()) modelos.computeIfPresent(ModelResourceLocation.inventory(ResourceLocation.parse(acabado.bloque)),
+                (cual, modelo) -> modelo instanceof ObjetoAdornado ? modelo : new ObjetoAdornado(modelo));
             nombres = cuales;
             piezas = List.copyOf(listas);
             sitios = leidos;
