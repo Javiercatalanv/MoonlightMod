@@ -2328,7 +2328,7 @@ public final class SantuarioPrueba {
         if (seda) pico.enchant(encantos.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
         quien.getInventory().selected = 1;
         quien.getInventory().setItem(1, pico);
-        quien.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SPEED, 1_000_000, 4));
+        quien.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SPEED, 1_000_000, 60));
         quien.setNoGravity(true);
     }
 
