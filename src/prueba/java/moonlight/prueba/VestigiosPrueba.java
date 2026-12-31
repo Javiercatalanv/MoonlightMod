@@ -84,6 +84,7 @@ public final class VestigiosPrueba {
             case "ida" -> generar(false);
             case "vuelta" -> generar(true);
             case "viejo" -> frontera();
+            case "medias" -> aMedias();
             case "botin" -> botin(false);
             case "botin2" -> botin(true);
             default -> throw new AssertionError(VA);
@@ -155,6 +156,57 @@ public final class VestigiosPrueba {
         System.out.println("VESTIGIOS " + plan.eleccion().ruta() + " giro " + plan.eleccion().cuartos() + " en " + plan.esquina().toShortString() + " desde el trozo " + cx + " " + cz + ": " + bien + " de "
             + celdas.size() + " celdas, " + cofres + " cofres, al aire " + aire + mal);
         que(bien == celdas.size() && aire == 0, "está entera y apoyada");
+    }
+
+    /** Quien explora deja terreno a medio hacer alrededor. Se guarda así, se descarga y otro día se termina: tiene que salir lo mismo que de una vez. */
+    private void aMedias() {
+        var todos = new ArrayList<int[]>();
+        paso("elige", () -> {
+            for (int cx = -160; cx < 160; cx++) for (int cz = -160; cz < 160; cz++) if (candidato(cx, cz) && plan(cx, cz).destino() == Vestigios.Destino.SALE) todos.add(new int[] {cx, cz});
+            todos.sort(java.util.Comparator.comparingInt(p -> Math.abs(p[0]) + Math.abs(p[1])));
+            while (todos.size() > 72) todos.removeLast();
+        });
+        paso("genera cerca", () -> {
+            for (int n = 0; n < todos.size(); n++) {
+                var p = todos.get(n);
+                // Un tercio, de a uno y a distintas distancias. Otro, con todo a la vez, como al volar. El resto, sin nada antes.
+                int lejos = 2 + n / 3 % 12;
+                if (n % 3 == 0) mar.getChunk(p[0] + lejos, p[1] + n % 2);
+                if (n % 3 == 1) for (int x = 0; x < 3; x++) for (int z = -1; z <= 1; z++) mar.setChunkForced(p[0] + lejos + x, p[1] + z, true);
+            }
+        });
+        espera(400);
+        paso("lo suelta", () -> {
+            for (long cual : new ArrayList<>(mar.getForcedChunks())) mar.setChunkForced(ChunkPos.getX(cual), ChunkPos.getZ(cual), false);
+        });
+        espera(400);
+        paso("lo guarda", () -> servidor.saveEverything(true, true, true));
+        espera(200);
+        paso("lo termina", () -> {
+            System.out.println("VESTIGIOS cargados: " + mar.getChunkSource().getLoadedChunksCount());
+            for (var p : todos) for (int x = -1; x <= 2; x++) for (int z = -1; z <= 2; z++) mar.setChunkForced(p[0] + x, p[1] + z, true);
+        });
+        espera(1200);
+        paso("salen todos enteros", () -> {
+            int mal = 0;
+            var esta = mar.registryAccess().registryOrThrow(Registries.STRUCTURE).get(Vestigios.CUAL);
+            for (int n = 0; n < todos.size(); n++) {
+                var p = todos.get(n);
+                for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) mar.getChunk(p[0] + x, p[1] + z);
+                var plan = plan(p[0], p[1]);
+                var celdas = celdas(plan.eleccion().ruta(), plan.eleccion().cuartos(), origen(plan));
+                int bien = calzan(celdas, new StringBuilder());
+                if (bien == celdas.size()) continue;
+                mal++;
+                var inicio = mar.getChunk(p[0], p[1]).getStartForStructure(esta);
+                var sabe = new StringBuilder();
+                for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) sabe.append(' ').append(mar.getChunk(p[0] + x, p[1] + z).getReferencesForStructure(esta));
+                System.out.println("VESTIGIOS MAL grupo " + n % 3 + " a " + (2 + n / 3 % 12) + ": " + plan + " desde " + p[0] + " " + p[1] + ": " + bien + " de " + celdas.size() + "; empieza "
+                    + (inicio == null ? "nada" : inicio.isValid() + " " + inicio.getBoundingBox()) + "; saben" + sabe);
+            }
+            System.out.println("VESTIGIOS a medias: " + (todos.size() - mal) + " de " + todos.size() + " enteros");
+            que(mal == 0, "todos enteros");
+        });
     }
 
     private final Map<String, List<int[]>> salen = new TreeMap<>();

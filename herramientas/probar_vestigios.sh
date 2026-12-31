@@ -14,6 +14,7 @@ probar() {
     grep -a VESTIGIOS -A6 /tmp/vestigios_$1.txt | grep -aE 'VESTIGIOS|^ +[-0-9]+, ' | sed -E 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //'
     grep -qa "VESTIGIOS $1 completa" /tmp/vestigios_$1.txt || { echo "VESTIGIOS failed at $1"; tail -80 /tmp/vestigios_$1.txt; exit 1; }
 }
+mundo; probar medias
 mundo; probar ida
 mundo; probar vuelta
 a=$(grep -aoE 'VESTIGIOS firma [0-9a-f]+' /tmp/vestigios_ida.txt); b=$(grep -aoE 'VESTIGIOS firma [0-9a-f]+' /tmp/vestigios_vuelta.txt)
