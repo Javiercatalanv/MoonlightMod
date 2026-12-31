@@ -28,7 +28,7 @@ No cambiaron balance, premios, voces, Juicios, relatos, logros, el Cristal del E
 
 ## 3. Pruebas
 
-**Automáticas, todas bien en la misma corrida:** 44 pruebas dentro de Minecraft, las de lógica, 18 vueltas del santuario en un servidor dedicado (cuatro nuevas) y tres mundos de vestigios.
+**Automáticas, todas bien en la misma corrida:** 44 pruebas dentro de Minecraft, las de lógica, 18 vueltas del santuario en un servidor dedicado (cuatro nuevas) y cuatro mundos de vestigios.
 
 ### Vestigios y huellas
 
@@ -38,8 +38,11 @@ No cambiaron balance, premios, voces, Juicios, relatos, logros, el Cristal del E
 | Las mismas, generadas solas | Una de cada familia en cada giro, enteras y con sus cofres sin abrir |
 | Relieve calculado contra el real | 616 columnas iguales |
 | Mundo recorrido en órdenes opuestos | El mismo resultado |
+| Terreno guardado a medio generar, descargado y terminado después | 72 de 72 vestigios enteros |
 | Mundo hecho con la aelyra.24 | Nada cambió en lo viejo, nada quedó a medias en el borde, y lejos sí salen |
 | Costo | 1 ms por candidato. Entre 4 y 7 ms por trozo en total |
+
+**Un error grave que apareció aquí y quedó corregido.** Al explorar, Minecraft guarda terreno a medio hacer. Al terminarlo más tarde, el vestigio se perdía: de 72 salían 23. Las primeras pruebas no lo vieron porque generaban todo de una vez. Se notó en una captura donde faltaba un puesto. Ahora hay una prueba para eso.
 
 **Densidad,** en 490 000 trozos con una semilla. De 10 000 cuadros quedan 7 533 candidatos: el resto está cerca de catedrales o Ruinas Celestiales.
 
