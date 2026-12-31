@@ -364,8 +364,8 @@ public final class DibujoTronos {
         }
 
         /**
-         * Para cuando hay shaders. Lo que suma luz, algunos lo multiplican hasta dejarlo blanco sin mirar cuánto se pidió: MakeUp lo hacía incluso en
-         * reposo. Esto es el color de la gema a plena luz, más o menos transparente: nunca puede quedar más claro que su dibujo.
+         * Solo para MakeUp, que deja blanco todo lo que suma luz sin mirar cuánto se pidió, incluso en reposo. Los demás quedan como estaban.
+         * Esto es el color de la gema a plena luz, más o menos transparente: nunca puede quedar más claro que su dibujo.
          */
         static RenderType suave(ResourceLocation cual) {
             return RenderType.create("moonlight_trono_suave", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 17, false, true,
@@ -391,7 +391,7 @@ public final class DibujoTronos {
             pose.translate(puesto.base.getX() + 0.5 - camara.x, puesto.base.getY() - camara.y, puesto.base.getZ() + 0.5 - camara.z);
             pose.mulPose(Axis.YP.rotationDegrees(-90 * puesto.vueltas));
             pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
-            var tipo = Shaders.activos() ? modelo.suave : modelo.brillo;
+            var tipo = Shaders.quema() ? modelo.suave : modelo.brillo;
             gemas(puesto, modelo, ahora, pose.last(), pinceles.getBuffer(tipo), tipo == modelo.suave);
             pinceles.endBatch(tipo);
             if (puesto.llama) {

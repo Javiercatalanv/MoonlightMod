@@ -31,6 +31,7 @@ probar() { # nombre corto, archivo del paquete o nada
     grep -aE "VISTA|TAJO|CIELO|Using shaderpack|shader|Shader|OpenGL error|GL_INVALID|Exception|Crash|moonlight.*(ERROR|WARN)" /tmp/shaders_$1.txt | grep -av "ALSA\|punycode" | cut -c1-220 | sort | uniq -c | sort -rn | head -45
     # Si no hubo ninguna foto, algo impidió abrir el juego.
     grep -qa "VISTA $1_\|VISTA entrada" /tmp/shaders_$1.txt || { echo "SHADERS sin fotos con $1:"; grep -av "ALSA\|snd_\|Ambiguity" /tmp/shaders_$1.txt | cut -c1-240 | tail -60; }
+    grep -qa "Failed to create shader rendering pipeline" /tmp/shaders_$1.txt && echo "SHADERS OJO: $1 no cargó aquí; sus capturas son sin shaders. $(grep -am1 "ShaderCompileException" /tmp/shaders_$1.txt | cut -c1-160)"
     echo "SHADERS termina $1"
 }
 probar sin ""
