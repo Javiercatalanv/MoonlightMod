@@ -133,7 +133,7 @@ public final class RedCliente {
     }
 
     private final Map<String, Boolean> seisAlas = new java.util.HashMap<>();
-    private int tecla, acabados;
+    private int tecla, acabados, construidos, puestos;
     private boolean volvio;
 
     private void tickDos() {
@@ -166,6 +166,20 @@ public final class RedCliente {
         int dominio = moonlight.cielo.cliente.dominio.Acabados.cuantos();
         if (dominio != acabados) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": acabados " + dominio + " en " + juego.level.dimension().location().getPath());
         acabados = dominio;
+        int afuera = moonlight.cielo.cliente.dominio.Construidos.cuantos();
+        if (afuera != construidos) System.out.println("RED cliente " + yo.getGameProfile().getName() + ": construidos " + afuera);
+        construidos = afuera;
+        // Con el 15 Sol pone tres, y con el 16 Luna rompe el del medio.
+        if (yo.experienceLevel == 15 && yo.getGameProfile().getName().equals("Sol") && puestos < 3 && yo.tickCount % 10 == 0) {
+            yo.getInventory().selected = 0;
+            var suelo = new net.minecraft.core.BlockPos(14 + puestos++, -61, 7);
+            juego.gameMode.useItemOn(yo, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(suelo).add(0, 0.5, 0), net.minecraft.core.Direction.UP, suelo, false));
+        }
+        if (yo.experienceLevel == 16 && !yo.getGameProfile().getName().equals("Sol") && puestos == 0) {
+            puestos = 1;
+            juego.gameMode.startDestroyBlock(new net.minecraft.core.BlockPos(15, -60, 7), net.minecraft.core.Direction.UP);
+        }
         // Del 11 al 13, una tecla de la corona, una sola vez.
         if (yo.experienceLevel != tecla) {
             tecla = yo.experienceLevel;
@@ -256,6 +270,7 @@ public final class RedCliente {
         seFue = 60;
         seisAlas.clear();
         acabados = 0;
+        construidos = 0;
         serie = -1;
         juego.level.disconnect();
         juego.disconnect(new net.minecraft.client.gui.screens.TitleScreen());

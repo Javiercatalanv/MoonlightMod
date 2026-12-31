@@ -2556,8 +2556,10 @@ public final class Vistas {
         foto("a25_puestos");
         mirar(6, 1, 0, -20, 14);
         foto("a25_telescopios");
+        servidor((mundo, jugador) -> jugador.setGameMode(GameType.SURVIVAL), 10);
         cliente(() -> {
             juego.options.hideGui = false;
+            juego.getToasts().clear();
             juego.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(juego.player));
         }, 20);
         foto("a25_inventario");
@@ -2565,6 +2567,22 @@ public final class Vistas {
             juego.setScreen(null);
             juego.options.hideGui = true;
         }, 5);
+        servidor((mundo, jugador) -> {
+            jugador.setGameMode(GameType.CREATIVE);
+            orden("time set 16000");
+        }, 20);
+        // De noche, el telescopio se usa con la mano y abre el cielo.
+        mirar(6, 0, 3, -90, 25);
+        foto("a25_telescopio_noche");
+        cliente(() -> juego.gameMode.useItemOn(juego.player, InteractionHand.MAIN_HAND, new BlockHitResult(
+            Vec3.atCenterOf(base.offset(8, 0, 3)), Direction.WEST, base.offset(8, 0, 3), false)), 40);
+        cliente(() -> {
+            System.out.println("TELESCOPIO abre " + juego.screen);
+            if (juego.screen == null) throw new AssertionError("el telescopio no abrió nada");
+        }, 0);
+        foto("a25_telescopio_abierto");
+        cliente(() -> juego.setScreen(null), 5);
+        servidor((mundo, jugador) -> orden("time set 6000"), 10);
         // Uno se cambia por otra cosa, y otro lo empuja un pistón.
         servidor((mundo, jugador) -> {
             mundo.setBlockAndUpdate(base.offset(-3, 0, 5), Blocks.STONE.defaultBlockState());

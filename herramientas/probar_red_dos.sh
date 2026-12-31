@@ -76,6 +76,8 @@ if bien:
     vistos = {n: re.findall(rf'cliente {n}: acabados (\d+) en (\w+)', t) for n, t in (('Sol', sol), ('Luna', luna))}
     mar = {n: [int(c) for c, d in v if d == 'mar_lunar' and int(c)] for n, v in vistos.items()}
     bien &= que(all(('392', 'santuario_lunar') in v for v in vistos.values()) and len(mar['Sol']) >= 2 and mar['Luna'] and all(c >= 22 for v in mar.values() for c in v), f'las dos ven los acabados del santuario y de la catedral, y Sol también al volver a entrar: {vistos}')
+    fuera = {n: [int(c) for c in re.findall(rf'cliente {n}: construidos (\d+)', t) if int(c)] for n, t in (('Sol', sol), ('Luna', luna))}
+    bien &= que(fuera['Luna'] == [1, 2, 3, 2] and fuera['Sol'] == [1, 2, 3, 3, 2], f'los acabados que Sol pone afuera los ven las dos, Sol también al volver, y al romper uno se apaga para las dos: {fuera}')
     bien &= que('RED dos_sello|2' in s, 'las dos tocaron el mismo sello y contó una vez')
     premios = dict(re.findall(r'RED premio (\w+)\|(\d+\|\d+\|\d+\|\d+)', s))
     bien &= que(premios == {'Sol': '1|1|2|1', 'Luna': '1|1|2|1'}, f'un alma, una corona y dos de oro divino cada una: {premios}')

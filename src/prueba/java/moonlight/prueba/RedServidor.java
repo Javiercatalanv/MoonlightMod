@@ -384,6 +384,27 @@ public final class RedServidor {
         paso(() -> de("Sol") == null, () -> {});
         paso(() -> de("Sol") != null, () -> toca(0));
         espera(300);
+        // Afuera, Sol pone tres acabados con la mano, uno en cada lado de un borde de chunk; se va, vuelve, y Luna rompe uno.
+        paso(() -> true, () -> {
+            for (var quien : List.of("Sol", "Luna")) {
+                de(quien).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                de(quien).getInventory().clearContent();
+                de(quien).teleportTo(servidor.overworld(), 15.5, -60, quien.equals("Sol") ? 5.5 : 9.5, quien.equals("Sol") ? 0 : 180, 40);
+            }
+            var pila = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(moonlight.cielo.logica.dominio.Acabado.NACAR.bloque)), 8);
+            pila.set(moonlight.cielo.Marcas.LLEVA.get(), moonlight.cielo.logica.dominio.Acabado.NACAR);
+            de("Sol").getInventory().selected = 0;
+            de("Sol").getInventory().setItem(0, pila);
+        });
+        espera(200);
+        paso(() -> true, () -> toca(15));
+        espera(80);
+        paso(() -> true, () -> toca(6));
+        paso(() -> de("Sol") == null, () -> {});
+        paso(() -> de("Sol") != null, () -> toca(0));
+        espera(120);
+        paso(() -> true, () -> toca(16));
+        espera(60);
         paso(() -> true, () -> {
             System.out.println("RED completo");
             servidor.halt(false);

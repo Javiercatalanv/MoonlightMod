@@ -36,6 +36,7 @@ jobs:
           java -cp /tmp/logica PruebaLimites
           java -cp /tmp/logica PruebaDominios
           java -cp /tmp/logica PruebaVestigios
+          java -cp /tmp/logica PruebaCosecha
           java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaFaseTres rapido
           java -Dstdout.encoding=UTF-8 -cp /tmp/logica SimulaUltimaOrden
           java -cp /tmp/logica moonlight.actualizador.PruebaActualizador
