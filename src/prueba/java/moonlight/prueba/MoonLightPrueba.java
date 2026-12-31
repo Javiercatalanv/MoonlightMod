@@ -391,7 +391,7 @@ public final class MoonLightPrueba {
                 var limite = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(base, base.offset(medida.getX() - 1, medida.getY() - 1, medida.getZ() - 1));
                 sigue = sigue.thenExecute(() -> {
                     for (var donde : BlockPos.betweenClosed(base.offset(-1, -1, -1), base.offset(medida.getX(), -1, medida.getZ()))) mundo.setBlock(donde, Mar.LADRILLO.get().defaultBlockState(), 2);
-                    plantilla.placeInWorld(mundo, esquina, esquina, ajustes, mundo.random, 2);
+                    plantilla.placeInWorld(mundo, esquina, esquina, ajustes, mundo.random, 2 | 16);
                     var bloques = datos.getList("blocks", 10);
                     for (int n = 0; n < bloques.size(); n++) {
                         var pos = bloques.getCompound(n).getList("pos", 3);
