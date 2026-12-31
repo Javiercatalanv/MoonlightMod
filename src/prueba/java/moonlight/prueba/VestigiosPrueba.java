@@ -217,7 +217,7 @@ public final class VestigiosPrueba {
             if (frontera != null) System.out.println("VESTIGIOS frontera " + frontera[0] + " " + frontera[1] + " " + frontera[2] + " " + frontera[3]);
         });
         paso("las huellas y las ruinas", () -> {
-            int cx0 = 40, cz0 = -20, n = 40, propuestas = 0, puestas = 0, ruinas = 0, islas = 0;
+            int cx0 = 40, cz0 = -20, n = 40, propuestas = 0, puestas = 0, ruinas = 0, islas = 0, cofres = 0;
             var trozos = new ArrayList<ChunkPos>();
             for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) trozos.add(new ChunkPos(cx0 + x, cz0 + z));
             if (alReves) Collections.reverse(trozos);
@@ -228,7 +228,11 @@ public final class VestigiosPrueba {
             var lista = new StringBuilder();
             for (var t : trozos) {
                 if (mar.getHeight(Heightmap.Types.WORLD_SURFACE, t.getMiddleBlockX(), t.getMiddleBlockZ()) > 0) islas++;
-                if (Reparto.ruina(mar.getSeed(), t.x, t.z) != null) ruinas++;
+                var ruina = Reparto.ruina(mar.getSeed(), t.x, t.z);
+                if (ruina != null) {
+                    ruinas++;
+                    if (mar.getBlockState(new BlockPos(ruina[0], mar.getHeight(Heightmap.Types.WORLD_SURFACE, ruina[0], ruina[1]) - 1, ruina[1])).is(net.minecraft.world.level.block.Blocks.CHEST)) cofres++;
+                }
                 var plan = SelectorHuellas.proponer(mar.getSeed(), t.x, t.z, false, Reparto.HUELLA).orElse(null);
                 if (plan == null) continue;
                 propuestas++;
@@ -242,8 +246,8 @@ public final class VestigiosPrueba {
                     lista.append(plan.ruta()).append(plan.giro()).append(t);
                 } else que(bien * 2 < celdas.size(), plan.ruta() + " quedó a medias en " + t + ": " + bien + " de " + celdas.size() + mal);
             }
-            System.out.printf(java.util.Locale.ROOT, "VESTIGIOS huellas: %d propuestas y %d puestas en %d trozos (%d con isla al medio), una cada %.0f; %d lugares de ruina; %.1f ms por trozo%n",
-                propuestas, puestas, trozos.size(), islas, trozos.size() / (double) Math.max(1, puestas), ruinas, tardo);
+            System.out.printf(java.util.Locale.ROOT, "VESTIGIOS huellas: %d propuestas y %d puestas en %d trozos (%d con isla al medio), una cada %.0f; %d lugares de ruina y %d puestas; %.1f ms por trozo%n",
+                propuestas, puestas, trozos.size(), islas, trozos.size() / (double) Math.max(1, puestas), ruinas, cofres, tardo);
             System.out.println("VESTIGIOS firma " + Integer.toHexString(lista.toString().hashCode()));
         });
     }
