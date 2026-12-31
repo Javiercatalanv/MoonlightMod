@@ -173,15 +173,7 @@ public final class RedServidor {
 
     /** Luna acaba de levantar una defensa y todavía dura. */
     private static boolean levantada() {
-        long hasta;
-        try {
-            var plazos = MemoriaCelestial.class.getDeclaredField("defensaHasta");
-            plazos.setAccessible(true);
-            hasta = (Long) ((java.util.Map<?, ?>) plazos.get(MemoriaCelestial.de(servidor))).entrySet().stream().filter(uno -> uno.getKey().equals(de("Luna").getUUID())).map(java.util.Map.Entry::getValue).findFirst().orElse(0L);
-        } catch (ReflectiveOperationException problema) {
-            throw new AssertionError(problema);
-        }
-        return hasta - servidor.overworld().getGameTime() > moonlight.cielo.logica.eclipse.CoronaEquilibrio.RECARGA - 18;
+        return moonlight.cielo.celestial.Juramento.defensaHasta(de("Luna")) - servidor.overworld().getGameTime() > moonlight.cielo.logica.eclipse.CoronaEquilibrio.RECARGA - 18;
     }
 
     private static void armarDos() {

@@ -202,6 +202,11 @@ public final class Juramento {
         });
     }
 
+    /** Cuándo puede volver a levantar una defensa. */
+    public static long defensaHasta(ServerPlayer quien) {
+        return memoria(quien).defensaHasta.getOrDefault(quien.getUUID(), 0L);
+    }
+
     public static void intentar(ServerPlayer quien, int poder) {
         if (poder < 1 || poder > 3 || !vale(quien) || !conoce(quien)) return;
         var e = suyo(quien);
