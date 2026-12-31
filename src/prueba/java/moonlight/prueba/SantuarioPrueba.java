@@ -2528,8 +2528,9 @@ public final class SantuarioPrueba {
         paso("con ayuda de comandos", () -> es(Estado.PELEA) && jefa().accion() != Accion.APARICION, () -> {
             for (var quien : List.of(ana, beto)) quien.setInvulnerable(true);
             orden("moonlight aelyra fase 2");
-            jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE);
         });
+        paso("la vencen con ayuda", () -> jefa().accion() == Accion.REPOSO && jefa().fase() == 1, () -> jefa().hurt(santuario.damageSources().genericKill(), Float.MAX_VALUE));
+        paso("termina", () -> es(Estado.VICTORIA), () -> {});
         despues("cuenta la victoria y no deja recoger", 20, () -> {
             conPico(ana, false);
             que(es(Estado.VICTORIA) && Recoleccion.queda(servidor) == -1 && !pica(ana, 20, -1, 5), "sin permiso");

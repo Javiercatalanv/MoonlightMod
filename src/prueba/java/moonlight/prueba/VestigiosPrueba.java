@@ -355,15 +355,27 @@ public final class VestigiosPrueba {
         cadaCofre("sigue sin repetirse", cofre -> que(abre(una, cofre, false).isEmpty() && !abre(otra, cofre, false).isEmpty(), "igual que antes en " + cofre.toShortString()));
     }
 
+    /** Lo que habría cargado alrededor de alguien de verdad. */
+    private void forzar(BlockPos medio, boolean si) {
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+            mar.setChunkForced((medio.getX() >> 4) + x, (medio.getZ() >> 4) + z, si);
+            if (si) mar.getChunk((medio.getX() >> 4) + x, (medio.getZ() >> 4) + z);
+        }
+    }
+
     /** Se paran junto a cada uno, esperan a que ese lugar ande como en una partida, y lo abren. */
     private void cadaCofre(String que, java.util.function.Consumer<BlockPos> hacer) {
         int[] va = {-1, 0};
         pasos.add(new Paso(que, () -> {
             int ahora = servidor.getTickCount();
             if (va[0] >= 0 && ahora < va[1]) return false;
-            if (va[0] >= 0) hacer.accept(cofres.get(va[0]));
+            if (va[0] >= 0) {
+                hacer.accept(cofres.get(va[0]));
+                forzar(cofres.get(va[0]), false);
+            }
             if (++va[0] == cofres.size()) return true;
             var cofre = cofres.get(va[0]);
+            forzar(cofre, true);
             for (var quien : List.of(una, otra)) {
                 quien.teleportTo(mar, cofre.getX() + 0.5, cofre.getY() + 1.2, cofre.getZ() + 0.5, 0, 90);
                 quien.hasChangedDimension();
