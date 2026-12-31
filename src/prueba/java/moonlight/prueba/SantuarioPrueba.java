@@ -2336,8 +2336,9 @@ public final class SantuarioPrueba {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(moonlight.cielo.MoonLightCielo.id(cual));
     }
 
-    private static final net.minecraft.world.level.block.state.properties.IntegerProperty GEMA =
-        VA ? (net.minecraft.world.level.block.state.properties.IntegerProperty) material("glifo_lunar").getStateDefinition().getProperty("gema") : null;
+    private static net.minecraft.world.level.block.state.properties.IntegerProperty gema() {
+        return (net.minecraft.world.level.block.state.properties.IntegerProperty) material("glifo_lunar").getStateDefinition().getProperty("gema");
+    }
 
     private static BlockPos local(int x, int y, int z) {
         return Santuario.CENTRO.offset(x, y, z);
@@ -2456,7 +2457,7 @@ public final class SantuarioPrueba {
                 var estado = santuario.getBlockState(local(x, -1, z));
                 if (!estado.is(material("glifo_lunar")) || glifos == 3 || !pica(ana, x, -1, z)) continue;
                 var cosas = suelto();
-                int gema = estado.getValue(GEMA);
+                int gema = estado.getValue(gema());
                 var lleva = cosas.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
                 que(cosas.size() == 1 && lleva != null && lleva.properties().get("gema").equals(String.valueOf(gema)), "el glifo conserva su gema " + gema + ": " + cosas);
                 glifos++;
@@ -2541,7 +2542,7 @@ public final class SantuarioPrueba {
                 if (lleva.isEmpty()) continue;
                 int gema = Integer.parseInt(lleva.get(net.minecraft.core.component.DataComponents.BLOCK_STATE).properties().get("gema"));
                 var donde = pone(ana, 20 + n, 10 + n);
-                que(mar.getBlockState(donde).getValue(GEMA) == gema, "el glifo queda con su gema " + gema);
+                que(mar.getBlockState(donde).getValue(gema()) == gema, "el glifo queda con su gema " + gema);
             }
             // Una linterna de Minecraft al lado no se contagia.
             beto.getInventory().setItem(30, new ItemStack(Items.SEA_LANTERN));
