@@ -22,7 +22,7 @@ Se miró con MakeUp, BSL, Complementary y Photon, sin tarjeta de video. Falta:
 - El cierre del libro y la hoja doblándose con MakeUp, BSL y Complementary: esas capturas salieron a destiempo. Con Photon se vieron bien.
 - **Las seis alas, los espíritus, el aura y sus cierres:** solo se miraron sin shaders.
 - La corona en su ranura, la natación y los bloques nuevos: también.
-- **Los tronos:** el tono exacto de las gemas encendidas con cada shader, en un computador de verdad.
+- **Los tronos:** MakeUp deja las gemas casi blancas incluso en reposo, así que ahí el despertar se nota menos. Complementary las enciende poco. Falta verlo en un computador de verdad.
 - **Los dominios y las criaturas** se miraron con MakeUp, BSL y Complementary. Con Photon falta mirarlos con una tarjeta de video.
 - FPS con cada uno, en un computador de verdad. Varias escenas de Aelyra midieron entre 3 y 6 % más lentas que en la .22, sin causa conocida: conviene confirmarlo ahí.
 

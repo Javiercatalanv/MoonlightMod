@@ -29,7 +29,25 @@ El friso del juramento sigue igual. No cambiaron balance, premios, voces, Juicio
 
 ## 3. Pruebas
 
-PRUEBAS
+**Automáticas:** 42 pruebas dentro de Minecraft, las de lógica y las catorce vueltas en un servidor dedicado, que incluyen un mundo hecho con la beta 15.
+
+| Qué se comprobó | Resultado |
+| --- | --- |
+| Vaelkor: primera vez y tras la guardia, tocando dos veces | Ningún rey antes de tiempo, uno solo a los 60 ticks |
+| Ofrendas | Siguen puestas durante el despertar. Se cobran una vez, al aparecer |
+| Trono que desaparece a la mitad | Se cancela, y se puede empezar otra vez |
+| Aelyra: tres llamadas seguidas | Ninguna Aelyra hasta el tick 60, y una sola |
+| Cerrar el santuario a la mitad | No aparece nadie, y vuelve la llama |
+| Quince mil ticks al azar con ocho personas | Sin peleas sueltas ni premios repetidos |
+| Logros | Fase III y último serafín, sí. Serafines que se retiran solos, no. Eternal Eclipse, solo a quien lo activa |
+| Catedrales en los cuatro giros | El lugar del trono está libre, mirando a la puerta y con sus dos cofres |
+| Ocho combinaciones de relatos | Cada una agrega sus pliegos y ninguno más |
+
+**Dos juegos conectados,** con 100 ms de atraso: las dos personas ven encenderse el trono. Una se fue a la mitad, volvió y lo vio en el tick en que iba.
+
+**Dentro del juego:** reposo, despertar y llama de los dos tronos. Con algo construido en medio se ve el de antes, y uno puesto al lado no cambia.
+
+**Sodium, Iris y shaders,** una pasada corta: con Sodium solo, MakeUp, BSL, Complementary y Photon se ven los dos tronos. Ahí apareció un error y se corrigió: **con Sodium, a veces el trono de Aelyra no se dibujaba al entrar.** El mismo arreglo cubre los acabados de la aelyra.23. MakeUp deja las gemas muy blancas también en reposo, y Complementary las enciende poco.
 
 ## 4. Lo que no se probó
 
