@@ -55,6 +55,7 @@ public final class Acabados {
     public static void registrar(IEventBus bus) {
         bus.addListener(Acabados::cocer);
         DibujoTronos.registrar(bus);
+        NeoForge.EVENT_BUS.register(Remalla.class);
         NeoForge.EVENT_BUS.register(Acabados.class);
     }
 
@@ -139,6 +140,7 @@ public final class Acabados {
         if (mundo == actual) return;
         mundo = actual;
         conocidos.clear();
+        Remalla.olvidar();
         // El santuario está siempre en el mismo lugar de su dimensión.
         if (actual.dimension() == Santuario.LLAVE) conocidos.add(new Dominios.Aviso(Zona.A, Santuario.CENTRO, 0));
     }
@@ -192,8 +194,7 @@ public final class Acabados {
     private static void remallar(Dominios.Aviso aviso) {
         var secciones = new LongOpenHashSet();
         for (var sitio : sitios) if (sitio.zona() == aviso.zona()) secciones.add(SectionPos.asLong(lugar(aviso, sitio.x(), sitio.y(), sitio.z())));
-        var dibujo = Minecraft.getInstance().levelRenderer;
-        for (long una : secciones) dibujo.setSectionDirty(SectionPos.x(una), SectionPos.y(una), SectionPos.z(una));
+        for (long una : secciones) Remalla.pedir(una);
     }
 
     // ------------------------------------------------------------- para las pruebas

@@ -267,11 +267,10 @@ public final class DibujoTronos {
     }
 
     private static void remallar(Puesto puesto) {
-        var dibujo = Minecraft.getInstance().levelRenderer;
         var c = puesto.caja.inflate(1);
         for (int x = SectionPos.blockToSectionCoord(c.minX); x <= SectionPos.blockToSectionCoord(c.maxX); x++)
             for (int y = SectionPos.blockToSectionCoord(c.minY); y <= SectionPos.blockToSectionCoord(c.maxY); y++)
-                for (int z = SectionPos.blockToSectionCoord(c.minZ); z <= SectionPos.blockToSectionCoord(c.maxZ); z++) dibujo.setSectionDirty(x, y, z);
+                for (int z = SectionPos.blockToSectionCoord(c.minZ); z <= SectionPos.blockToSectionCoord(c.maxZ); z++) Remalla.pedir(SectionPos.asLong(x, y, z));
     }
 
     // ------------------------------------------------------------- la piedra, en la malla del terreno
@@ -448,6 +447,11 @@ public final class DibujoTronos {
     /** Cuántos tronos aprobados se ven ahora en este mundo. */
     public static int cuantos() {
         return (int) puestos.stream().filter(puesto -> puesto.va).count();
+    }
+
+    /** Cuántas secciones faltan por rehacerse con lo que cambió. */
+    public static int porRehacer() {
+        return Remalla.faltan();
     }
 
     /** Si arde la llama del trono que está ahí. */

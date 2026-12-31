@@ -2593,7 +2593,7 @@ public final class Vistas {
     private void aLaVista(String cuando, int cuantos) {
         cliente(() -> {
             int hay = moonlight.cielo.cliente.dominio.DibujoTronos.cuantos();
-            System.out.println("TRONOS " + cuando + ": " + hay);
+            System.out.println("TRONOS " + cuando + ": " + hay + ", por rehacer " + moonlight.cielo.cliente.dominio.DibujoTronos.porRehacer());
             if (hay != cuantos) throw new AssertionError(cuando + " debían verse " + cuantos + " tronos y se ven " + hay);
         }, 0);
     }
